@@ -377,3 +377,9 @@ translated by section, checked for #, tags, entities and $-tokens), `i18n.js` (L
 (`APP_TXT.de`, `CARRY_TXT.de`), push words in `supabase/functions/javeda-push/index.ts` and the `de` code allowed in
 `javeda_push_set` (`supabase-javeda-push-de.sql`, also in the schema). Terms: Challenge, Bestenliste, Endlos, Ufo,
 "Hol dir die App", informal "du". **A new English text in the game needs a de.js entry too**, like it/tr/ja/zh/tw.
+
+**Level 21 Part 2 (Snap) easier (2026-11-29, Jo: too hard when the beat drops):** on its own (`SN_STORY`: not online,
+not endless/remix): (A) a late tap still takes the pair up to 0.25 s after the next card lands (`SN_GRACE`, `s.prev`,
+`missPrev`); (B) no look-alikes (DECOY) in the hooks; (C) a pair let by in a hook only costs the combo, no heart (a snap on
+no pair still does); (D) every 8 snaps a heart back; (E) the phone camera comes closer (cards ~30% bigger). Texts in all
+10 languages. The hooks keep their 8ths.

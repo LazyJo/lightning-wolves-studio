@@ -628,6 +628,10 @@ const V1 = {
 // card; the same picture on both: SNAP. The flips go by the song's grid, card k at a time worked out
 // from card k-1, so two players online get exactly the same cards at the same moments.
 const DECOY = { heart:"broken", broken:"heart", moon:"sun", sun:"moon", star:"flower", flower:"star", phone:"letter", letter:"phone" };
+// Snap on its own (not online, not endless/remix) - Jo, 2026-11-29: too hard when the beat drops. A late tap still takes
+// the pair for a moment after the next card lands; the hooks have no look-alikes and a pair let by there only costs the
+// combo; every 8 snaps a heart comes back; the camera comes closer on a phone.
+const SN_STORY = !ONLINE && !CFG.endless && PART === 2, SN_GRACE = .25;
 const SN = {
   name:"SNAP", start:0, clockName:"THE CARDS",
   get tag(){ return "SNAP"; }, get hint(){ return "the same on both piles? tap!"; },
@@ -664,10 +668,11 @@ const SN = {
   info(){ const s = this.st; return ONLINE ? "CARD " + Math.min(W2.LAST, s.n) + " / " + W2.LAST : s.snaps + " SNAPS · " + s.n + " TURNED"; },
   gap(t){ return section(t + .001) === "hook" ? BEAT/2 : BEAT; },
   // card k for both piles: a pair about 3 times in 10 (always within 5), decoys more often as it goes
-  deal(k, since, L){ const sd = this.st.seed*1.37 + k*3.1;
+  deal(k, since, L, plain){ const sd = this.st.seed*1.37 + k*3.1;
     const match = since >= 5 || rnd(sd + 1) < .28, a = ICONS[Math.floor(rnd(sd*1.7 + 2)*ICONS.length)];
-    let b = match ? a : DECOY[a] && rnd(sd*2.3) < .3 + .3*clamp(L, 0, 1) ? DECOY[a] : ICONS[Math.floor(rnd(sd*5.9 + 4)*ICONS.length)];
+    let b = match ? a : DECOY[a] && !plain && rnd(sd*2.3) < .3 + .3*clamp(L, 0, 1) ? DECOY[a] : ICONS[Math.floor(rnd(sd*5.9 + 4)*ICONS.length)];
     if (!match && b === a) b = ICONS[(ICONS.indexOf(a) + 3) % ICONS.length];
+    if (!match && plain && DECOY[a] === b) b = ICONS[(ICONS.indexOf(a) + 5) % ICONS.length];
     return { a, b, match }; },
   card(side, icon, t){ const s = this.st, p = this.pool.find(p => !p.on && (this.pool.indexOf(p) % 2 === side)) || this.pool.find(p => !p.on); p.on = true; p.m.visible = true; p.m.scale.setScalar(1);
     p.face.map = iconTex(icon); p.face.needsUpdate = true; p.from = new THREE.Vector3((side ? 1 : -1)*3.6, -1.4, -1.3);
@@ -676,23 +681,34 @@ const SN = {
     return p; },
   flip(t, at){ const s = this.st, cur = s.cur;
     if (ONLINE) W2.closed(s.n - 1, t);
+    else if (SN_STORY){ if (this.missPrev(at, true)) return; if (cur && cur.match && !cur.snapped){ s.prev = cur; s.prevUntil = at + SN_GRACE; } }
     else if (cur && cur.match && !cur.snapped){ cur.snapped = true; s.combo = 0; if (S.inv <= 0 && hurt("MISSED A PAIR", "When both piles show the same picture, tap - SNAP. A heart and a broken heart aren't the same.")) return; }
-    const k = s.n++, d = this.deal(k, s.since, this.L(t)); s.since = d.match ? 0 : s.since + 1;
+    const k = s.n++, d = this.deal(k, s.since, this.L(t), SN_STORY && section(at + .001) === "hook"); s.since = d.match ? 0 : s.since + 1;
     this.card(0, d.a, t); this.card(1, d.b, t); sfx.clink();
     s.cur = Object.assign(d, { k, at, snapped:false }); s.flips[k] = s.cur; },
-  press(){ const s = this.st, c = s.cur; if (!c || c.snapped || S.done || S.end >= 0) return;
-    if (ONLINE){ W2.mine(c, Math.max(0, S.t)); return; }
+  // (story) the pair before this card, still in its late-tap moment: missed for real once that's over (true = run over)
+  missPrev(t, force){ const s = this.st, p = s.prev; if (!p || (!force && t <= s.prevUntil)) return false; s.prev = null; if (p.snapped) return false;
+    p.snapped = true; s.combo = 0;
+    if (section(p.at + .001) === "hook"){ say("MISSED A PAIR", "combo lost · no heart in the hook", .8, "x"); return false; }
+    return S.inv <= 0 && hurt("MISSED A PAIR", "When both piles show the same picture, tap - SNAP. A late tap still counts for a moment. A heart and a broken heart aren't the same."); },
+  press(){ let s = this.st, c = s.cur; if (!c || S.done || S.end >= 0) return;
+    if (ONLINE){ if (!c.snapped) W2.mine(c, Math.max(0, S.t)); return; }
+    // (story) a tap just after the next card landed still takes the pair before it
+    if (SN_STORY && (c.snapped || !c.match) && s.prev && !s.prev.snapped && S.t <= s.prevUntil){ c = s.prev; s.prev = null; }
+    if (c.snapped) return;
     c.snapped = true;
     // right after a heart is lost (the blink) a wrong snap costs nothing: one late tap can't take two hearts
     if (!c.match){ s.combo = 0; if (S.inv <= 0) hurt("NOT A PAIR", "Only snap when both piles show the same picture. A heart and a broken heart aren't the same, nor the sun and the moon."); return; }
     s.snaps++; s.combo++; S.combo = s.combo; const beat = onBeat(S.t), n = Math.round(100*(beat ? 2 : 1)*(section(S.t) === "hook" ? 2 : 1)*Math.min(2.5, 1 + s.combo*.2)) + (s.piles[0].length + s.piles[1].length)*10;
     S.score += n; sfx.good(s.combo); sfx.clap(); say(beat ? "SNAP! ON THE BEAT" : "SNAP!", "+" + n + " · both piles", .8);
+    if (SN_STORY && s.snaps % 8 === 0 && S.hearts < HEARTS){ S.hearts++; sfx.heart(); say("A HEART BACK", s.snaps + " snaps", 1.2, "g"); }
     this.collect();
     if (turnUp(S.t)){ s.nextDeal = S.t + BEAT; s.next = Infinity; } },    // the remix: a turn that's up ends on a snap: no more cards, the other game comes in
   collect(){ const s = this.st; for (const side of [0, 1]){ for (const p of s.piles[side]){ p.flyT = S.t; s.fly.push(p); } s.piles[side] = []; } },
   update(dt, t){ const s = this.st;
     s.fly = s.fly.filter(p => { if (t - p.flyT < .7) return true; p.m.visible = false; p.on = false; p.m.scale.setScalar(1); return false; });
     if (ONLINE && s.n >= W2.LAST){ if (t >= s.next) W2.closed(s.n - 1, t); W2.update(t); return; }
+    if (SN_STORY && this.missPrev(t, false)) return;
     while (t >= s.next){ const at = s.next; s.next = at + this.gap(at); this.flip(t, at); if (S.done) return; if (ONLINE && s.n >= W2.LAST) break; }
     if (ONLINE) W2.update(t);
   },
@@ -705,7 +721,7 @@ const SN = {
     ME.userData.beam.visible = true; ME.userData.beam.scale.set(.5, .6, .5); ME.userData.beam.position.y = -1.1; ME.userData.beam.material.opacity = s.fly.length && who === ME ? .6 : .18;
     if (ONLINE && OPP){ OPP.visible = NET.inMatch(); OPP.scale.setScalar(.6); OPP.position.set(1.6, .7 + Math.sin(t*1.5 + 1)*.08, .6); OPP.rotation.set(0, -t*2, 0); animSaucer(OPP, t, beat);
       OPP.userData.beam.visible = true; OPP.userData.beam.scale.set(.5, .6, .5); OPP.userData.beam.position.y = -1.1; OPP.userData.beam.material.opacity = s.fly.length && who === OPP ? .6 : .18; }
-    if (portrait){ CAMP.set(0, 13.5, 11); CAML.set(0, -1.6, -.2); } else { CAMP.set(0, 7.6, 7.6); CAML.set(0, -1.2, -.6); }
+    if (portrait){ if (SN_STORY){ CAMP.set(0, 11.6, 9.2); CAML.set(0, -1.45, -.15); } else { CAMP.set(0, 13.5, 11); CAML.set(0, -1.6, -.2); } } else { CAMP.set(0, 7.6, 7.6); CAML.set(0, -1.2, -.6); }
   },
   // online
   mine(){ return W2.pts[NET.seat]; },
@@ -1127,7 +1143,7 @@ $("intro").innerHTML = ONLINE === "cards" ? "<b>LOVE CARDS 1v1:</b> you and a re
 $("how").innerHTML = ONLINE === "cards" ? "<b>Tap</b> a card to turn it. Ten seconds a card on the clock."
   : ONLINE === "snap" ? "<b>Tap anywhere</b> (or Space) when both piles show the same picture. A heart and a broken heart aren't the same, nor the sun and the moon."
   : REMIX ? "<b>Love Cards:</b> tap two cards to turn them - the same picture is a pair and the saucer beams them up; clear the bed before the time's up. <b>Snap:</b> on every beat both piles turn a card - the same picture on both: <b>tap anywhere</b> (or Space). A heart and a broken heart aren't the same. A snap on no pair, a pair let by, or running out of time costs a heart (3). When a game's turn is up you finish what you're on, then the other one comes in."
-  : PART === 2 ? "On every beat both piles turn a card. The same picture on both: <b>tap anywhere</b> (or Space) - SNAP, and the saucer beams both piles up. A heart and a broken heart aren't the same, nor the sun and the moon. A snap on no pair, or a pair let by, costs a heart (3). On the 8ths in the hooks, for <b>double points</b>."
+  : PART === 2 ? (ENDLESS ? "On every beat both piles turn a card. The same picture on both: <b>tap anywhere</b> (or Space) - SNAP, and the saucer beams both piles up. A heart and a broken heart aren't the same, nor the sun and the moon. A snap on no pair, or a pair let by, costs a heart (3). On the 8ths in the hooks, for <b>double points</b>." : "On every beat both piles turn a card. The same picture on both: <b>tap anywhere</b> (or Space) - SNAP, and the saucer beams both piles up. A heart and a broken heart aren't the same, nor the sun and the moon. A snap on no pair, or a pair let by, costs a heart (3). On the 8ths in the hooks, for <b>double points</b>. A late tap still counts for a moment. In the hooks there are no look-alikes, and a pair let by there only costs your combo. Every 8 snaps give a heart back.")
   : ENDLESS ? "<b>Tap</b> two cards to turn them: the same picture is a pair and the saucer beams them up; not the same, they turn back. Clear the bed and a bigger one is dealt. A pair turned <b>on the beat</b> counts double; in the hooks the cards <b>peek</b> on every bar's 1, for <b>double points</b>. Out of time costs a heart (3)."
   : "<b>Tap</b> two cards to turn them: the same picture is a pair and the saucer beams them up; not the same, they turn back. Clear the bed and a bigger one is dealt. A pair turned <b>on the beat</b> counts double; in the hooks the cards <b>peek</b> on every bar's 1, for <b>double points</b>. Every bed shows its cards first: <b>remember them</b>. The bar at the top is the bed's time: out of time costs a heart (3) and gives you 10 more seconds on the same bed. Two beds cleared in a row give a heart back.";
 if (ONLINE){ $("go").textContent = "Find a match"; $("practice").classList.remove("hid"); $("snd").classList.add("hid"); NET.init(); }

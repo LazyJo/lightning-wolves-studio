@@ -371,3 +371,9 @@ online, not endless/remix) now (A) shows the bed's time — a bar under PAIRS + 
 whole bed face up first ("LOOK!", 2–3 beats, taps wait); (C) gives ×1.4 time; (D) a time-out costs a heart but keeps the
 same bed with +10 s; (E) two beds cleared in a row give a heart back. The how-to/tip/HUD texts are translated in all 8
 languages (i18n-levels.js + lang/*.js). Endless, remix and the 1v1 are unchanged.
+
+**German (2026-11-29):** JAVEDA has a 10th language, **Deutsch** (`de`): `lang/de.js` (same keys as it.js: S, HTML, P, HP;
+translated by section, checked for #, tags, entities and $-tokens), `i18n.js` (LANGS, PACKED, locale de-DE), `index.html`
+(`APP_TXT.de`, `CARRY_TXT.de`), push words in `supabase/functions/javeda-push/index.ts` and the `de` code allowed in
+`javeda_push_set` (`supabase-javeda-push-de.sql`, also in the schema). Terms: Challenge, Bestenliste, Endlos, Ufo,
+"Hol dir die App", informal "du". **A new English text in the game needs a de.js entry too**, like it/tr/ja/zh/tw.

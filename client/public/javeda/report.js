@@ -22,11 +22,15 @@
   }
   window.JAVEDA_DEVICE = device;
   // noise that isn't a bug in JAVEDA: blocked autoplay, an extension, a browser quirk
-  const NOISE = /^Script error\.?$|ResizeObserver loop|NotAllowedError|AbortError|The play\(\) request was interrupted|play\(\) failed|chrome-extension|moz-extension|safari-extension|Non-Error promise rejection|_AutofillCallbackHandler|webkit\.messageHandlers/i;   // the last two: what Instagram's and Facebook's own browser adds to every page
+  const NOISE = /^Script error\.?$|ResizeObserver loop|NotAllowedError|AbortError|The play\(\) request was interrupted|play\(\) failed|chrome-extension|moz-extension|safari-extension|Non-Error promise rejection|_AutofillCallbackHandler|webkit\.messageHandlers|__firefox__|window\.ethereum|ethereum\.selectedAddress/i;   // the last ones: what Instagram's, Facebook's and Firefox's
+  // own browsers (and crypto wallet apps) add to every page
   function report(message, detail){
     message = String(message || "").replace(/^Uncaught (?:exception: )?/, "").slice(0, 400); if (!message || NOISE.test(message) || NOISE.test(detail || "")) return;
     // a stack that never passes through a file: code the browser put in the page itself (Chrome on iPhone does that), not JAVEDA's
     if (/\n/.test(detail || "") && !/https?:|\.js|\.html|\/javeda\//.test(detail)) return;
+    // code another app put in the page: it runs as if it were the page's own line 1 ("global code@…/javeda/:1:16"), and
+    // JAVEDA's pages have nothing there but <!doctype html>
+    if (/^global code@\S+:1:\d+$/.test(String(detail || "").trim())) return;
     if (sent.has(message) || ++n > 5) return; sent.add(message);
     const r = { kind:"error", message, detail:String(detail || "").slice(0, 2000), page:location.pathname + location.search.replace(/[?&](room|rides)=[^&]*/g, ""),
       device:device(), lang:window.JAVEDA_LANG || "", app:matchMedia("(display-mode: standalone)").matches || navigator.standalone === true };

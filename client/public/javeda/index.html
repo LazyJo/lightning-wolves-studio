@@ -1047,6 +1047,9 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
 .st.pll img{width:36px; height:36px; border-radius:8px; display:block}
 .st.pll .nm b{color:var(--ink)}
 .st.pll .em{display:block; overflow:hidden; text-overflow:ellipsis; color:var(--mute)}
+.st.ufl li{grid-template-columns:minmax(0,1fr) auto}
+.st.pll .tg.off{color:var(--mute); border-color:var(--line)}
+.st.pll .tg.buy{color:#ff9ad0; border-color:#ff3d8b66}
 .st.pll .tg{font:700 10px/1 var(--cond); letter-spacing:.12em; text-transform:uppercase; color:var(--gold); border:1px solid #ffd60a55; border-radius:999px; padding:2px 6px; margin-left:4px; vertical-align:2px}
 /* a yes/no box: JAVEDA news by email */
 .chk{display:flex; gap:10px; align-items:flex-start; font-size:14px; line-height:1.4; color:var(--dim); cursor:pointer}
@@ -1075,6 +1078,8 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
 .plbar .in{flex:1 1 200px; min-width:0}
 .st.pll .tg.news{color:var(--good); border-color:#3ddc9759}
 @media (max-width:560px){ .st.pll li{grid-template-columns:36px minmax(0,1fr)} .st.pll .num{grid-column:2; text-align:left; white-space:normal} .st.pll li.hd span:last-child{display:none} }
+.st.ufl .nm{white-space:normal} .st.ufl .nm b{overflow-wrap:anywhere; margin-right:2px}
+@media (max-width:560px){ .st.ufl li{grid-template-columns:minmax(0,1fr)} .st.ufl .num{grid-column:1; text-align:left} }
 </style>
 </head>
 <body>
@@ -1468,6 +1473,19 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
     <div class="err" id="plErr"></div>
     <ol class="st pll" id="plList"></ol>
     <p class="small">Only the players with the <b>news</b> tag asked for emails, and <b>Copy news emails</b> copies just theirs. Put them in Bcc (so nobody sees the others) and end every email with how to stop: profile &gt; Email me JAVEDA news. The other emails are only for helping someone with their account.</p>
+  </div>
+</div>
+
+<!-- Lazy Jo's Universe fan list (creators): the emails from the Universe's sign-up (javeda_universe_fans) -->
+<div class="sheet hid" id="ufans" role="dialog" aria-modal="true" aria-labelledby="ufT" data-i18n-skip>
+  <div class="card wide">
+    <button class="x" type="button" data-close aria-label="Close">&times;</button>
+    <h3 id="ufT">Universe fans</h3>
+    <div class="ptiles" id="ufTiles"></div>
+    <div class="plbar"><input class="in" id="ufFind" type="search" placeholder="Find a name or email" autocomplete="off"><button class="btn small" id="ufCopy" type="button">Copy confirmed emails</button></div>
+    <div class="err" id="ufErr"></div>
+    <ol class="st pll ufl" id="ufList"></ol>
+    <p class="small">Everyone who left their email in Lazy Jo's Universe (the sign-up when they enter, the bell, the Lazy Jo card or a purchase). Only <b>confirmed</b> fans said yes to emails twice: <b>Copy confirmed emails</b> copies just theirs, never the waiting or unsubscribed ones. Put them in Bcc, or send from the main site's admin page &gt; Fans (it adds the unsubscribe link for you).</p>
   </div>
 </div>
 
@@ -2216,7 +2234,7 @@ addEventListener("resize", () => requestAnimationFrame(fitMe));
 function renderNow(){
   const songs = SONGS_N.filter(songDone).length, parts = LEVELS.filter(l => cleared(l.id)).length, nx = continueLevel();
   const st = starTotal(), stars = st ? '<em class="stt">&#9733; ' + st + ' of ' + LEVELS.length * 3 + ' stars</em>' : '';
-  const crt = creator ? '<div class="crt"><div class="hs"><span>Creator</span><button class="btn small" data-reports="1">Reports' + (reportsOpen ? '<span class="nb">' + reportsOpen + '</span>' : '') + '</button><button class="btn small" data-players="1">Players &amp; downloads</button><button class="btn small" data-stats="1">Where players get stuck</button>' +
+  const crt = creator ? '<div class="crt"><div class="hs"><span>Creator</span><button class="btn small" data-reports="1">Reports' + (reportsOpen ? '<span class="nb">' + reportsOpen + '</span>' : '') + '</button><button class="btn small" data-players="1">Players &amp; downloads</button><button class="btn small" data-ufans="1">Universe fans</button><button class="btn small" data-stats="1">Where players get stuck</button>' +
     (albumDone() ? '' : '<button class="btn small" data-marathon="1">Marathon</button><button class="btn small" data-credits="1">Credits</button>') +
     '<button class="btn small" data-codes="1">Pass codes</button><button class="btn small" data-chadmin="1">Challenges</button><button class="btn small" data-swarm="1">Swarmfall (test)</button><button class="btn small' + (freeView ? ' gold' : '') + '" data-freeview="1" aria-pressed="' + freeView + '">' +
     (freeView ? 'Free view: on' : 'See it free') + '</button></div></div>' : '';
@@ -3965,6 +3983,7 @@ $("now").addEventListener("click", e => {
   else if (b.dataset.marathon) startMarathon();
   else if (b.dataset.credits) openCredits();
   else if (b.dataset.players) openPlayers();
+  else if (b.dataset.ufans) openUFans();
   else if (b.dataset.reports) openReports();
   else if (b.dataset.stats) openStats();
   else if (b.dataset.codes) openCodes();
@@ -4666,6 +4685,45 @@ $("plFind").oninput = listPlayers;
 $("plCopy").onclick = async () => {
   const list = plRows.filter(p => p.news && p.email).map(p => p.email);
   if (!list.length){ toast("Nobody has asked for news yet."); return; }
+  try { await navigator.clipboard.writeText(list.join(", ")); toast("Copied " + list.length + (list.length === 1 ? " email" : " emails") + ". Paste them in Bcc.", 5000); }
+  catch(e){ toast(esc(list.join(", ")), 12000); }
+};
+
+/* ---- Lazy Jo's Universe fans (creators): the emails from the Universe, read-only (supabase-javeda-universe-fans.sql) ---- */
+let ufRows = [];
+const UF_SRC = { gate:"entered", universe:"Universe", purchase:"bought", profile:"Lazy Jo card", card:"Lazy Jo card", "even-import":"from EVEN" };
+const ufState = f => f.unsubscribed_at ? "off" : f.confirmed_at ? "ok" : "wait";
+async function openUFans(){
+  openSheet("ufans"); $("ufFind").blur(); $("ufErr").textContent = ""; $("ufFind").value = ""; $("ufTiles").innerHTML = "";
+  $("ufList").innerHTML = "<li><span>Loading&hellip;</span></li>";
+  const { data, error } = await sb.rpc("javeda_universe_fans").then(r => r, e => ({ error:e }));
+  if (error){ $("ufList").innerHTML = ""; $("ufErr").textContent = netErr(error) ? "No internet." : /function|schema cache/i.test(error.message || "") ? "Not there yet: run supabase-javeda-universe-fans.sql in Supabase once." : error.message; return; }
+  ufRows = (data && data.fans) || [];
+  const week = Date.now() - 7 * 864e5, tile = (n, what, sub) => '<div><b>' + fmt(n) + '</b><span>' + what + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+  $("ufTiles").innerHTML =
+    tile(ufRows.length, "Emails", "+" + fmt(ufRows.filter(f => new Date(f.created_at).getTime() > week).length) + " this week") +
+    tile(ufRows.filter(f => ufState(f) === "ok").length, "Confirmed", "get your emails") +
+    tile(ufRows.filter(f => ufState(f) === "wait").length, "Waiting", "haven't tapped the confirm link yet") +
+    tile(ufRows.filter(f => ufState(f) === "off").length, "Unsubscribed") +
+    tile(ufRows.filter(f => f.records > 0).length, "Bought a song");
+  listUFans();
+}
+function listUFans(){
+  const q = $("ufFind").value.trim().toLowerCase();
+  const rows = q ? ufRows.filter(f => (f.name || "").toLowerCase().includes(q) || (f.email || "").toLowerCase().includes(q)) : ufRows;
+  const day = t => new Date(t).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
+  const tag = f => { const st = ufState(f); return '<span class="tg' + (st === "ok" ? '' : ' off') + '">' + (st === "ok" ? "confirmed" : st === "off" ? "unsubscribed" : "waiting") + '</span>'; };
+  $("ufList").innerHTML = '<li class="hd"><span>' + (q ? fmt(rows.length) + " of " + fmt(ufRows.length) : "Fan") + '</span><span>Since</span></li>' + (rows.length ? rows.map(f =>
+    '<li><span class="nm"><b>' + esc(f.email) + '</b>' + tag(f) + (f.records > 0 ? '<span class="tg buy">' + f.records + (f.records === 1 ? ' song' : ' songs') + '</span>' : '') +
+      '<small class="em">' + (f.name ? esc(f.name) + ' &middot; ' : '') + esc(UF_SRC[f.source] || f.source || "") + '</small></span>' +
+    '<span class="num">' + day(f.created_at) + '</span></li>').join("")
+    : '<li><span>' + (q ? "Nobody matches." : "No fans yet.") + '</span></li>');
+}
+$("ufFind").oninput = listUFans;
+// only the confirmed ones (double opt-in, not unsubscribed), ready for Bcc
+$("ufCopy").onclick = async () => {
+  const list = ufRows.filter(f => ufState(f) === "ok" && f.email).map(f => f.email);
+  if (!list.length){ toast("No confirmed fans yet."); return; }
   try { await navigator.clipboard.writeText(list.join(", ")); toast("Copied " + list.length + (list.length === 1 ? " email" : " emails") + ". Paste them in Bcc.", 5000); }
   catch(e){ toast(esc(list.join(", ")), 12000); }
 };

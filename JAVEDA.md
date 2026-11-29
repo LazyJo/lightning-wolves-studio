@@ -360,3 +360,8 @@ oldest goes (`javeda_chat_send`), the chat shows the newest 100 and old messages
 **My Fault reel card (2026-11-28):** a one-time fan card (`fanCard("reel")`, `FAN_REEL` in `index.html`) for app users only
 (`STANDALONE`, incl. store builds) until 2027-01-01: the "judged live on stream" Instagram reel, poster `fans/myfault-reel.jpg`.
 First in the catching-up cards, shown once per phone (`javeda.fans.v1` → `c.reel`), respects the one-card-a-day rule.
+
+**Universe fans in the creator panel (2026-11-29):** creator button "Universe fans" (`openUFans`, sheet `#ufans`) lists the
+Lazy Jo's Universe email list read-only via `javeda_universe_fans()` (`supabase-javeda-universe-fans.sql`, creators only:
+email, name, source, confirmed/waiting/unsubscribed, songs bought). "Copy confirmed emails" copies only double-opt-in,
+not-unsubscribed fans. Same data as the main site's admin page → Fans tab (which also sends with the unsubscribe link).

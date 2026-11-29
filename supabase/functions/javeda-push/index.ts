@@ -20,34 +20,36 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
   "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-type Lang = "en" | "nl" | "fr" | "es" | "it" | "tr" | "ja" | "zh" | "tw";
+type Lang = "en" | "nl" | "fr" | "es" | "de" | "it" | "tr" | "ja" | "zh" | "tw";
 type Sub = { endpoint: string; p256dh: string; auth: string; lang: Lang };
 type Chat = Sub & { mentions: number; m_by: string | null; m_body: string | null; reacts: number; people: number; r_by: string | null; emojis: string | null; r_body: string | null };
 type Beaten = Sub & { n: number; people: number; level: string; num: number; title: string; endless: boolean; daily: boolean; by: string | null; score: number };
 
 // the words, in the phone's language
 const W = {
-  daily: { en: "Today's challenge is up", nl: "De uitdaging van vandaag staat klaar", fr: "Le défi du jour est là", es: "El reto de hoy ya está aquí",
+  daily: { en: "Today's challenge is up", nl: "De uitdaging van vandaag staat klaar", fr: "Le défi du jour est là", es: "El reto de hoy ya está aquí", de: "Die Challenge von heute ist da",
     it: "La sfida di oggi è qui", tr: "Günün meydan okuması hazır", ja: "今日のチャレンジが始まったよ", zh: "今日挑战来了", tw: "今日挑戰來了" },
   dailyBody: {
     en: (lv: string) => lv + ". The same song for everyone today, with a board of its own.",
     nl: (lv: string) => lv + ". Vandaag hetzelfde nummer voor iedereen, met een eigen scorebord.",
     fr: (lv: string) => lv + ". Le même morceau pour tout le monde aujourd'hui, avec son propre classement.",
     es: (lv: string) => lv + ". La misma canción para todos hoy, con su propia clasificación.",
+    de: (lv: string) => lv + ". Heute für alle derselbe Song, mit eigener Bestenliste.",
     it: (lv: string) => lv + ". La stessa canzone per tutti oggi, con una classifica tutta sua.",
     tr: (lv: string) => lv + ". Bugün herkes için aynı şarkı, kendi skor tablosuyla.",
     ja: (lv: string) => lv + "。今日はみんな同じ曲、専用のランキング付き。",
     zh: (lv: string) => lv + "。今天大家玩同一首歌，有专属排行榜。",
     tw: (lv: string) => lv + "。今天大家玩同一首歌，有專屬排行榜。",
   },
-  level: { en: "Level", nl: "Level", fr: "Niveau", es: "Nivel", it: "Livello", tr: "Seviye", ja: "レベル", zh: "第", tw: "第" },
-  today: { en: "Today's challenge", nl: "De uitdaging van vandaag", fr: "Le défi du jour", es: "El reto de hoy", it: "La sfida di oggi", tr: "Günün meydan okuması", ja: "今日のチャレンジ", zh: "今日挑战", tw: "今日挑戰" },
-  someone: { en: "Someone", nl: "Iemand", fr: "Quelqu'un", es: "Alguien", it: "Qualcuno", tr: "Biri", ja: "だれか", zh: "有人", tw: "有人" },
+  level: { en: "Level", nl: "Level", fr: "Niveau", es: "Nivel", de: "Level", it: "Livello", tr: "Seviye", ja: "レベル", zh: "第", tw: "第" },
+  today: { en: "Today's challenge", nl: "De uitdaging van vandaag", fr: "Le défi du jour", es: "El reto de hoy", de: "Die Challenge von heute", it: "La sfida di oggi", tr: "Günün meydan okuması", ja: "今日のチャレンジ", zh: "今日挑战", tw: "今日挑戰" },
+  someone: { en: "Someone", nl: "Iemand", fr: "Quelqu'un", es: "Alguien", de: "Jemand", it: "Qualcuno", tr: "Biri", ja: "だれか", zh: "有人", tw: "有人" },
   beat: {
     en: (by: string, more: number) => by + (more ? " and " + more + " more" : "") + " beat your score",
     nl: (by: string, more: number) => by + (more ? " en nog " + more : "") + (more ? " hebben" : " heeft") + " je score verslagen",
     fr: (by: string, more: number) => by + (more ? " et " + more + (more > 1 ? " autres ont" : " autre ont") : " a") + " battu ton score",
     es: (by: string, more: number) => by + (more ? " y " + more + " más han" : " ha") + " superado tu puntuación",
+    de: (by: string, more: number) => by + (more ? " und " + more + " weitere haben" : " hat") + " deinen Score geschlagen",
     it: (by: string, more: number) => by + (more ? " e altri " + more + " hanno" : " ha") + " battuto il tuo punteggio",
     tr: (by: string, more: number) => "Skorun geçildi: " + by + (more ? " ve " + more + " kişi daha" : ""),
     ja: (by: string, more: number) => by + (more ? "とほか" + more + "人" : "") + "があなたのスコアを抜いた",
@@ -59,6 +61,7 @@ const W = {
     nl: (board: string, s: string) => board + ": " + s + ". Pak je plek terug?",
     fr: (board: string, s: string) => board + " : " + s + ". Tu reprends ta place ?",
     es: (board: string, s: string) => board + ": " + s + ". ¿Recuperas tu puesto?",
+    de: (board: string, s: string) => board + ": " + s + ". Holst du dir deinen Platz zurück?",
     it: (board: string, s: string) => board + ": " + s + ". Ti riprendi il tuo posto?",
     tr: (board: string, s: string) => board + ": " + s + ". Yerini geri alır mısın?",
     ja: (board: string, s: string) => board + "：" + s + "。順位を取り戻す？",
@@ -67,7 +70,7 @@ const W = {
   },
   mention: {
     en: (by: string) => by + " mentioned you in the chat", nl: (by: string) => by + " noemde je in de chat",
-    fr: (by: string) => by + " t'a mentionné dans le chat", es: (by: string) => by + " te mencionó en el chat",
+    fr: (by: string) => by + " t'a mentionné dans le chat", es: (by: string) => by + " te mencionó en el chat", de: (by: string) => by + " hat dich im Chat erwähnt",
     it: (by: string) => by + " ti ha menzionato nella chat", tr: (by: string) => by + " sohbette senden bahsetti",
     ja: (by: string) => by + "がチャットであなたをメンションしたよ", zh: (by: string) => by + " 在聊天中提到了你", tw: (by: string) => by + " 在聊天中提到了你",
   },
@@ -76,19 +79,21 @@ const W = {
     nl: (by: string, more: number, e: string) => by + (more ? " en nog " + more : "") + " reageerde" + (more ? "n" : "") + " " + e + " op je bericht",
     fr: (by: string, more: number, e: string) => by + (more ? " et " + more + (more > 1 ? " autres ont" : " autre ont") : " a") + " réagi " + e + " à ton message",
     es: (by: string, more: number, e: string) => by + (more ? " y " + more + " más reaccionaron" : " reaccionó") + " " + e + " a tu mensaje",
+    de: (by: string, more: number, e: string) => by + (more ? " und " + more + " weitere haben" : " hat") + " mit " + e + " auf deine Nachricht reagiert",
     it: (by: string, more: number, e: string) => by + (more ? " e altri " + more + " hanno" : " ha") + " reagito " + e + " al tuo messaggio",
     tr: (by: string, more: number, e: string) => by + (more ? " ve " + more + " kişi daha" : "") + " mesajına " + e + " tepkisi verdi",
     ja: (by: string, more: number, e: string) => by + (more ? "とほか" + more + "人" : "") + "があなたのメッセージに" + e + "でリアクションしたよ",
     zh: (by: string, more: number, e: string) => by + (more ? "和另外" + more + "人" : "") + "用 " + e + " 回应了你的消息",
     tw: (by: string, more: number, e: string) => by + (more ? "和另外" + more + "人" : "") + "用 " + e + " 回應了你的訊息",
   },
-  hello: { en: "JAVEDA notifications are on", nl: "JAVEDA-meldingen staan aan", fr: "Les notifications JAVEDA sont activées", es: "Las notificaciones de JAVEDA están activadas",
+  hello: { en: "JAVEDA notifications are on", nl: "JAVEDA-meldingen staan aan", fr: "Les notifications JAVEDA sont activées", es: "Las notificaciones de JAVEDA están activadas", de: "JAVEDA-Benachrichtigungen sind an",
     it: "Le notifiche di JAVEDA sono attive", tr: "JAVEDA bildirimleri açık", ja: "JAVEDAの通知がオンになったよ", zh: "JAVEDA 通知已开启", tw: "JAVEDA 通知已開啟" },
   helloBody: {
     en: "This is how they look. You can turn them off in your player, any time.",
     nl: "Zo zien ze eruit. Je zet ze uit bij je speler, wanneer je wil.",
     fr: "Voilà à quoi elles ressemblent. Tu peux les couper dans ton joueur, quand tu veux.",
     es: "Así se ven. Puedes desactivarlas en tu jugador cuando quieras.",
+    de: "So sehen sie aus. Du kannst sie jederzeit bei deinem Spieler ausschalten.",
     it: "Ecco come appaiono. Puoi disattivarle nel tuo giocatore, quando vuoi.",
     tr: "Bildirimler böyle görünür. Oyuncu sayfandan istediğin zaman kapatabilirsin.",
     ja: "通知はこんな感じで届きます。プレイヤー画面でいつでもオフにできます。",
@@ -96,13 +101,14 @@ const W = {
     tw: "通知就是這樣的。你隨時可以在玩家頁面關閉。",
   },
   // once, to the phones with no account (javeda_push_acct_due): create one and join the challenges
-  acct: { en: "🏆 Join the JAVEDA challenges", nl: "🏆 Doe mee aan de JAVEDA-uitdagingen", fr: "🏆 Rejoins les défis JAVEDA", es: "🏆 Únete a los retos de JAVEDA",
+  acct: { en: "🏆 Join the JAVEDA challenges", nl: "🏆 Doe mee aan de JAVEDA-uitdagingen", fr: "🏆 Rejoins les défis JAVEDA", es: "🏆 Únete a los retos de JAVEDA", de: "🏆 Mach bei den JAVEDA-Challenges mit",
     it: "🏆 Partecipa alle sfide JAVEDA", tr: "🏆 JAVEDA meydan okumalarına katıl", ja: "🏆 JAVEDAチャレンジに参加しよう", zh: "🏆 加入 JAVEDA 挑战", tw: "🏆 加入 JAVEDA 挑戰" },
   acctBody: {
     en: (a: string, n: string) => "Create a free account to play the Monthly and the Super. " + a + " of the " + n + " accounts are there: yours counts.",
     nl: (a: string, n: string) => "Maak een gratis account om de maanduitdaging en de Superuitdaging te spelen. " + a + " van de " + n + " accounts zijn er al: die van jou telt mee.",
     fr: (a: string, n: string) => "Crée un compte gratuit pour jouer au défi du mois et au Super défi. " + a + " comptes sur " + n + " sont déjà là : le tien compte aussi.",
     es: (a: string, n: string) => "Crea una cuenta gratis para jugar el reto mensual y el Super reto. Ya hay " + a + " de " + n + " cuentas: la tuya también suma.",
+    de: (a: string, n: string) => "Erstell ein kostenloses Konto, um die Monats- und die Super-Challenge zu spielen. " + a + " von " + n + " Konten sind schon da: deins zählt mit.",
     it: (a: string, n: string) => "Crea un account gratuito per giocare la sfida mensile e la Super sfida. Ci sono già " + a + " account su " + n + ": anche il tuo conta.",
     tr: (a: string, n: string) => "Aylık ve Süper meydan okumayı oynamak için ücretsiz bir hesap oluştur. " + n + " hesabın " + a + " tanesi hazır: seninki de sayılır.",
     ja: (a: string, n: string) => "無料アカウントを作って、マンスリーとスーパーに参加しよう。" + n + "アカウント中" + a + "まで来たよ。あなたの分もカウントされる。",
@@ -111,13 +117,14 @@ const W = {
   },
   // ...once the challenges are open
   acctOpen: { en: "🏆 The JAVEDA challenges are open", nl: "🏆 De JAVEDA-uitdagingen zijn begonnen", fr: "🏆 Les défis JAVEDA sont ouverts",
-    es: "🏆 Los retos de JAVEDA ya están abiertos", it: "🏆 Le sfide JAVEDA sono aperte", tr: "🏆 JAVEDA meydan okumaları açıldı",
+    es: "🏆 Los retos de JAVEDA ya están abiertos", de: "🏆 Die JAVEDA-Challenges sind offen", it: "🏆 Le sfide JAVEDA sono aperte", tr: "🏆 JAVEDA meydan okumaları açıldı",
     ja: "🏆 JAVEDAチャレンジが始まったよ", zh: "🏆 JAVEDA 挑战开始了", tw: "🏆 JAVEDA 挑戰開始了" },
   acctOpenBody: {
     en: "Create a free account to play the Monthly and the Super, with prizes for the top three.",
     nl: "Maak een gratis account om de maanduitdaging en de Superuitdaging te spelen, met prijzen voor de top drie.",
     fr: "Crée un compte gratuit pour jouer au défi du mois et au Super défi, avec des prix pour les trois premiers.",
     es: "Crea una cuenta gratis para jugar el reto mensual y el Super reto, con premios para los tres primeros.",
+    de: "Erstell ein kostenloses Konto, um die Monats- und die Super-Challenge zu spielen, mit Preisen für die Top 3.",
     it: "Crea un account gratuito per giocare la sfida mensile e la Super sfida, con premi per i primi tre.",
     tr: "Aylık ve Süper meydan okumayı oynamak için ücretsiz bir hesap oluştur; ilk üçe ödüller var.",
     ja: "無料アカウントを作って、マンスリーとスーパーに参加しよう。上位3人には賞品も。",
@@ -125,7 +132,7 @@ const W = {
     tw: "建立免費帳號，參加每月挑戰和超級挑戰，前三名有獎品。",
   },
 };
-const L = (s: Sub): Lang => (["en", "nl", "fr", "es", "it", "tr", "ja", "zh", "tw"].includes(s.lang) ? s.lang : "en");
+const L = (s: Sub): Lang => (["en", "nl", "fr", "es", "de", "it", "tr", "ja", "zh", "tw"].includes(s.lang) ? s.lang : "en");
 const LOCALE = { en: "en-GB", nl: "nl-BE", fr: "fr-BE", es: "es-ES", it: "it-IT", tr: "tr-TR", ja: "ja-JP", zh: "zh-CN", tw: "zh-TW" };
 // "Level 3" - in Chinese "第3关" / "第3關"
 const levelName = (l: Lang, num: number, title: string, endless = false) =>

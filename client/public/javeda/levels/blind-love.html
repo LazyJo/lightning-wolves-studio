@@ -36,6 +36,9 @@ canvas{display:block; touch-action:none}
 .bar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#ff7ad0,#ff7ad0)}
 .bl{font-size:11px; letter-spacing:.18em; color:#f8e0ff; text-align:right; text-shadow:0 0 6px #000}
 #info{font-family:Bungee,sans-serif; font-size:14px; color:#ff7ad0; margin-top:8px; text-align:right; text-shadow:0 0 8px #000}
+/* Love Cards (story): the time left on this bed, red in its last 5 seconds */
+#bedbar{width:160px; height:8px; margin-top:6px} #bedbar i{background:linear-gradient(90deg,#ff7ad0,#ffd0f0); transition:background .2s}
+#bedbar.low i{background:#ff3a5a} #info.low{color:#ff3a5a}
 body.gold .bar i{background:linear-gradient(90deg,#b8860b,#ffe08a)}
 body.gold #m{color:#c8a0ff}
 /* the other player, top middle: both of you and your pairs */
@@ -108,7 +111,7 @@ body.gold #veil h1{text-shadow:0 0 24px #ffb000}
 <div id="cab"></div>
 <div id="hud" class="off">
   <div><div id="m">0</div><div id="ml">SCORE</div><div id="hearts"></div></div>
-  <div><div class="bl" id="bl">THE SONG</div><div class="bar" id="songbar"><i></i></div><div id="info"></div></div>
+  <div><div class="bl" id="bl">THE SONG</div><div class="bar" id="songbar"><i></i></div><div id="info"></div><div class="bar hid" id="bedbar"><i></i></div></div>
 </div>
 <div id="vs" class="hid"></div>
 <div id="phase" class="off"></div>
@@ -456,6 +459,10 @@ function hud(){
   else if (CFG.endless){ $("bl").textContent = "ENDLESS · " + clock(t); $("songbar").firstChild.style.width = (clamp((t - S.stint*STINT)/STINT, 0, 1)*100).toFixed(1) + "%"; }
   else $("songbar").firstChild.style.width = (clamp(t / END_AT, 0, 1)*100).toFixed(1) + "%";
   $("info").textContent = G.info();
+  const bed = G === LC && LC_STORY && LC.st && LC.st.need ? LC.left(t) : null;
+  $("bedbar").classList.toggle("hid", bed == null);
+  if (bed != null){ const low = bed.s <= 5 && bed.s > 0; $("bedbar").firstChild.style.width = (bed.f*100).toFixed(1) + "%"; $("bedbar").classList.toggle("low", low); $("info").classList.toggle("low", low); }
+  else $("info").classList.remove("low");
   const p = $("phase");
   if (ONLINE) vsHud();
   if (S.end >= 0 || S.done){ p.className = "off"; return; }
@@ -474,6 +481,9 @@ function hurt(why, tip){
 /* ================= PART 1 · LOVE CARDS ================= */
 const pickRay = new THREE.Raycaster();
 const rayAt = (cx, cy, objs) => { pickRay.setFromCamera({ x:cx/innerWidth*2 - 1, y:-(cy/innerHeight)*2 + 1 }, cam); return pickRay.intersectObjects(objs, true)[0]; };
+// Love Cards on its own (not online, not endless/remix): every bed opens face up for a moment, gets more time, a time-out
+// keeps the same bed (+10 s), and two beds cleared in a row give a heart back (Jo, 2026-11-29: Part 1 was too hard)
+const LC_STORY = !ONLINE && !CFG.endless && PART === 1;
 const LC = {
   name:"LOVE CARDS", start:0, clockName:"TURN CLOCK",
   get tag(){ return "LOVE CARDS"; }, get hint(){ return "turn two - find the pairs"; },
@@ -511,7 +521,11 @@ const LC = {
     if (ONLINE){ V1.reset(); this.deal(t0, V1.deck()); } else this.deal(t0 + BAR);
   },
   L(t){ return this.L0 + (this.L1 - this.L0)*clamp((t - this.t0)/(this.t1 - this.t0), 0, 1); },
-  info(){ const s = this.st; return ONLINE ? "PAIRS LEFT " + (s.need - V1.pairs[0] - V1.pairs[1]) : "PAIRS " + s.pairs + "/" + s.need + " · BED " + (s.boards + 1); },
+  info(){ const s = this.st; if (ONLINE) return "PAIRS LEFT " + (s.need - V1.pairs[0] - V1.pairs[1]);
+    const l = LC_STORY && s.need && !s.nextDeal ? this.left(S.t) : null;
+    return "PAIRS " + s.pairs + "/" + s.need + " · BED " + (s.boards + 1) + (l ? " · " + (S.t < s.showUntil ? "LOOK!" : Math.ceil(l.s) + "S") : ""); },
+  // the time left on this bed: seconds and how much of it (the look at the start counts as full)
+  left(t){ const s = this.st; if (s.nextDeal) return { s:0, f:0 }; const sec = Math.max(0, s.deadline - Math.max(t, s.showUntil || 0)); return { s:sec, f:clamp(sec/(s.span || s.allow), 0, 1) }; },
   // a bed of cards: from the bed number on your own, or the deck both players share online
   deal(t, deck){ const s = this.st;
     const [cols, rows] = deck ? [5, 4] : [[4, 3], [4, 4], [5, 4]][Math.min(2, s.board)], n = cols*rows, pairs = n/2;
@@ -523,11 +537,13 @@ const LC = {
       c.icon = deck[i]; c.face.map = iconTex(c.icon); c.face.needsUpdate = true; c.state = "down"; c.rot = 0; c.fly = 0; c.beat = false;
       c.home = new THREE.Vector3((col - (cols - 1)/2)*sx, -1.18, (row - (rows - 1)/2)*sz - .1); c.m.position.copy(c.home); c.m.visible = true; c.m.scale.setScalar(1); });
     s.need = pairs; s.pairs = 0; s.open = []; s.wait = 0; s.nextDeal = 0;
-    s.allow = BEAT*(5 + pairs*2.2)*(1.25 - .3*clamp(this.L(t), 0, 1.5)); s.deadline = t + s.allow;
+    s.allow = BEAT*(5 + pairs*2.2)*(1.25 - .3*clamp(this.L(t), 0, 1.5)); s.deadline = t + s.allow; s.showUntil = 0; s.span = s.allow;
+    // on your own: about 40% more time, and the whole bed face up first (2 beats, a little longer for the bigger beds)
+    if (LC_STORY){ const look = BEAT*(pairs >= 10 ? 3 : pairs >= 8 ? 2.5 : 2); s.allow *= 1.4; s.span = s.allow; s.showUntil = t + look; s.deadline = s.showUntil + s.allow; }
   },
   down(cx, cy){ const hit = rayAt(cx, cy, this.cards.filter(c => c.state === "down").map(c => c.m)); if (!hit) return; const c = this.cards.find(c => c.m === hit.object);
     if (ONLINE) V1.mine(c.i, Math.max(0, S.t)); else this.flip(c); },
-  flip(c){ const s = this.st; if (!c || c.state !== "down" || s.open.length >= 2 || s.wait > 0 || s.nextDeal) return;
+  flip(c){ const s = this.st; if (!c || c.state !== "down" || s.open.length >= 2 || s.wait > 0 || s.nextDeal || S.t < (s.showUntil || 0)) return;
     c.state = "up"; c.beat = onBeat(S.t); s.open.push(c); s.last = c; sfx.clink();
     if (s.open.length === 2) s.wait = .6; },
   update(dt, t){ const s = this.st;
@@ -542,18 +558,22 @@ const LC = {
           const n = Math.round(100*(beat ? 2 : 1)*(section(t) === "hook" ? 2 : 1)*Math.min(2, 1 + s.combo*.15)); S.score += n; sfx.good(s.combo);
           say(beat ? "A PAIR ON THE BEAT" : "A PAIR", "+" + n, .7);
           if (s.pairs === s.need){ const left = Math.max(0, s.deadline - t), bonus = 500 + Math.round(left*60); S.score += bonus; s.boards++; s.board++; sfx.big();
-            say("BED CLEARED", "+" + fmt(bonus) + (turnUp(t) ? "" : " · a bigger one"), 1.2, "g"); s.nextDeal = t + BEAT*3; } }
+            say("BED CLEARED", "+" + fmt(bonus) + (turnUp(t) ? "" : " · a bigger one"), 1.2, "g"); s.nextDeal = t + BEAT*3;
+            if (LC_STORY){ s.clean = (s.clean || 0) + 1;
+              if (s.clean % 2 === 0 && S.hearts < HEARTS){ S.hearts++; sfx.heart(); say("A HEART BACK", "two beds in a row", 1.4, "g"); } } } }
         else { a.state = b.state = "down"; s.combo = 0; } } }
     if (s.nextDeal && t > s.nextDeal) this.deal(t);
     if (!s.nextDeal && t > s.deadline){ s.combo = 0;
       if (turnUp(t)){ s.nextDeal = t + BEAT*2; return; }     // the remix: the turn's up, so no heart and no new bed: the other game comes in
-      if (hurt("OUT OF TIME", "Turn two cards: the same picture is a pair. Remember where the others were - and clear the bed before the time's up.")) return;
+      if (LC_STORY) s.clean = 0;
+      if (hurt("OUT OF TIME", LC_STORY ? "Every bed shows its cards first: remember them, then turn two - the same picture is a pair. The bar at the top is the bed's time: clear the bed before it runs out." : "Turn two cards: the same picture is a pair. Remember where the others were - and clear the bed before the time's up.")) return;
+      if (LC_STORY){ s.deadline = t + BEAT*12; s.span = BEAT*12; say("OUT OF TIME · +10 S", S.hearts + (S.hearts === 1 ? " heart" : " hearts") + " left · same bed", 1.3, "x"); return; }
       this.deal(t); }
   },
   render(dt, t){ const s = this.st, beat = onBeat(t), portrait = cam.aspect < .8;
     for (const c of this.cards){ if (!c.m.visible) continue;
       if (c.state === "gone"){ c.fly = Math.min(1, c.fly + dt*1.6); c.m.position.lerp(ME.position, Math.min(1, dt*4*c.fly)); c.m.scale.setScalar(Math.max(.01, 1 - c.fly)); if (c.fly >= 1) c.m.visible = false; c.m.rotation.z = Math.PI; continue; }
-      const want = c.state === "up" || (s.peek > 0 && c.state === "down") ? Math.PI : 0; c.rot += (want - c.rot)*Math.min(1, dt*12); c.m.rotation.z = c.rot; c.m.position.y = c.home.y + Math.sin(c.rot)*.6; }
+      const want = c.state === "up" || ((s.peek > 0 || t < (s.showUntil || 0)) && c.state === "down") ? Math.PI : 0; c.rot += (want - c.rot)*Math.min(1, dt*12); c.m.rotation.z = c.rot; c.m.position.y = c.home.y + Math.sin(c.rot)*.6; }
     const mine = !ONLINE || V1.up === NET.seat;
     const p = s.last ? s.last.home : new THREE.Vector3(0, -1.2, -2); ME.scale.setScalar(.5); ME.position.lerp(new THREE.Vector3(p.x, p.y + 2.2, p.z), Math.min(1, dt*8)); ME.rotation.set(0, t*2, 0);
     ME.userData.beam.visible = true; ME.userData.beam.scale.set(.35, .5, .35); ME.userData.beam.position.y = -.9;
@@ -1108,7 +1128,8 @@ $("how").innerHTML = ONLINE === "cards" ? "<b>Tap</b> a card to turn it. Ten sec
   : ONLINE === "snap" ? "<b>Tap anywhere</b> (or Space) when both piles show the same picture. A heart and a broken heart aren't the same, nor the sun and the moon."
   : REMIX ? "<b>Love Cards:</b> tap two cards to turn them - the same picture is a pair and the saucer beams them up; clear the bed before the time's up. <b>Snap:</b> on every beat both piles turn a card - the same picture on both: <b>tap anywhere</b> (or Space). A heart and a broken heart aren't the same. A snap on no pair, a pair let by, or running out of time costs a heart (3). When a game's turn is up you finish what you're on, then the other one comes in."
   : PART === 2 ? "On every beat both piles turn a card. The same picture on both: <b>tap anywhere</b> (or Space) - SNAP, and the saucer beams both piles up. A heart and a broken heart aren't the same, nor the sun and the moon. A snap on no pair, or a pair let by, costs a heart (3). On the 8ths in the hooks, for <b>double points</b>."
-  : "<b>Tap</b> two cards to turn them: the same picture is a pair and the saucer beams them up; not the same, they turn back. Clear the bed and a bigger one is dealt. A pair turned <b>on the beat</b> counts double; in the hooks the cards <b>peek</b> on every bar's 1, for <b>double points</b>. Out of time costs a heart (3).";
+  : ENDLESS ? "<b>Tap</b> two cards to turn them: the same picture is a pair and the saucer beams them up; not the same, they turn back. Clear the bed and a bigger one is dealt. A pair turned <b>on the beat</b> counts double; in the hooks the cards <b>peek</b> on every bar's 1, for <b>double points</b>. Out of time costs a heart (3)."
+  : "<b>Tap</b> two cards to turn them: the same picture is a pair and the saucer beams them up; not the same, they turn back. Clear the bed and a bigger one is dealt. A pair turned <b>on the beat</b> counts double; in the hooks the cards <b>peek</b> on every bar's 1, for <b>double points</b>. Every bed shows its cards first: <b>remember them</b>. The bar at the top is the bed's time: out of time costs a heart (3) and gives you 10 more seconds on the same bed. Two beds cleared in a row give a heart back.";
 if (ONLINE){ $("go").textContent = "Find a match"; $("practice").classList.remove("hid"); $("snd").classList.add("hid"); NET.init(); }
 else if (PRACTICE){ $("practice").textContent = "Back to the 1v1"; $("practice").classList.remove("hid"); }
 else if (!HUB){

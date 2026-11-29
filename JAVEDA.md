@@ -365,3 +365,9 @@ First in the catching-up cards, shown once per phone (`javeda.fans.v1` → `c.re
 Lazy Jo's Universe email list read-only via `javeda_universe_fans()` (`supabase-javeda-universe-fans.sql`, creators only:
 email, name, source, confirmed/waiting/unsubscribed, songs bought). "Copy confirmed emails" copies only double-opt-in,
 not-unsubscribed fans. Same data as the main site's admin page → Fans tab (which also sends with the unsubscribe link).
+
+**Level 21 Part 1 easier (2026-11-29, Jo: "too hard, hearts run out too fast"):** Love Cards on its own (`LC_STORY`: not
+online, not endless/remix) now (A) shows the bed's time — a bar under PAIRS + "· 24S", red in the last 5 s; (B) shows the
+whole bed face up first ("LOOK!", 2–3 beats, taps wait); (C) gives ×1.4 time; (D) a time-out costs a heart but keeps the
+same bed with +10 s; (E) two beds cleared in a row give a heart back. The how-to/tip/HUD texts are translated in all 8
+languages (i18n-levels.js + lang/*.js). Endless, remix and the 1v1 are unchanged.

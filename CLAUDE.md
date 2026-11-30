@@ -247,7 +247,7 @@ Gateways: the big ringed purple planet = JAVEDA (warp, then a plain link to
 `/javeda/?src=lazyjo-universe` — never import JAVEDA code); the spiral galaxy opens the
 Lazy Jo card (`ARTIST_PROFILE` in `catalog.ts`; also reachable via the glowing yellow dot):
 "My story" expands the full bio *inside* the card (Jo doesn't want it to leave), co-sign faces
-show their proof (quote + link + optional photos/video), "Merch" → even.biz, IG is @lazyjo_.
+show their proof (quote + link + optional photos/video), "Merch" is hidden for now (`merchUrl: null`; the old Shopify store behind the EVEN link is gone, 2026-11-30 - Jo plans his own shop: Printify API + Stripe), IG is @lazyjo_.
 Proof media: small images in `client/public/lazyjo/proof/`; videos go to Supabase `media`
 (`media/lazyjo/…`) — stage them in `media-uploads/` (not deployed) and Jo runs
 `node scripts/upload-media.js` on his PC. DDG's crowd video (`lazyjo/ddg-crowd.mp4`) was
@@ -265,7 +265,7 @@ fail-open on network/5xx; `EMAIL_GATE = "optional"` adds a skip link. Double opt
 **live since 2026-11-23**: domain `lightningwolves.studio` verified in Resend (Ireland/eu-west-1,
 DNS records added by Resend's Vercel auto-configure), both keys set on the Vercel project
 (Production + Preview), sender `Lazy Jo <news@lightningwolves.studio>`; Jo's own sign-up confirmed.
-EVEN import: `node scripts/import-fans.js export.csv` on Jo's PC. Merch still lives on EVEN.
+EVEN import: `node scripts/import-fans.js export.csv` on Jo's PC. **Merch is hidden everywhere** (2026-11-30: the old store is gone): `MERCH_ON = false` in javeda/index.html, `class="merch hid"` on every level's end screen, `merchUrl: null` in the Universe, no merch link on Lazy Jo's Wolf profile or in the Discord bot. Next: Jo's own shop (Printify "API" store + Stripe + Resend), then turn them back on.
 **Supporters (2026-11-24):** Universe buyers with a JAVEDA account on the same confirmed email get a ⚡ SUPPORTER badge
 on JAVEDA boards/chat and are always in every Super (`supabase-lazyjo-supporters.sql`: `lazyjo_purchases` filled by
 `recordLazyjoPurchase` in server.js from the download page + Stripe webhook, `javeda_supporters()`, extra rule in

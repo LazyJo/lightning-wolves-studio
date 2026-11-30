@@ -417,6 +417,10 @@ h2{margin:0 0 10px; font:700 13px/1 var(--cond); letter-spacing:.3em; text-trans
 @media (max-width:400px){ .vfollow a{font-size:13px; letter-spacing:.02em; padding:9px 2px} }
 .vfollow .merch{color:var(--gold); border-color:#ffd60a80; background:#ffd60a14}
 .vfollow .even{color:#ff7ac2; border-color:#ff3d8b80; background:#ff3d8b14}
+/* no merch shop for now (MERCH_ON): True Fans and Discord share the second row */
+.vfollow.nomerch{grid-template-columns:repeat(6,minmax(0,1fr))} .vfollow.nomerch a{grid-column:span 2} .vfollow.nomerch .even, .vfollow.nomerch .disc{grid-column:span 3}
+.vfollow.nomerch.store .disc{grid-column:span 6}
+[data-merch].off{display:none!important}
 .vfollow .disc{color:#b9c2ff; border-color:#7b8cff80; background:#5865f214}
 .vfollow .ig{color:#ff9bd2; border-color:#e1306c88; background:linear-gradient(135deg,#f5851f1a,#e1306c1f,#833ab41f)}
 .vfollow .spot{color:#4ade80; border-color:#1db95499; background:#1db9541c}
@@ -1106,7 +1110,7 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
       <a class="spot" href="https://open.spotify.com/artist/1gxwDVgOKYnTA3iq2CjLtM" target="_blank" rel="noopener" data-i18n-skip>&#127911; Spotify</a>
       <a class="yt" href="https://www.youtube.com/channel/UCBt7oknMx1TmoRjX3hqUgWQ?sub_confirmation=1" target="_blank" rel="noopener" data-i18n-skip>&#9654;&#65039; YouTube</a>
       <a class="ig" href="https://www.instagram.com/lazyjo_/" target="_blank" rel="noopener" data-i18n-skip>&#128248; Instagram</a>
-      <a class="merch" data-link="merch" target="_blank" rel="noopener" data-i18n-skip>&#128085; Merch</a>
+      <a class="merch" data-link="merch" data-merch target="_blank" rel="noopener" data-i18n-skip>&#128085; Merch</a>
       <a class="even" data-link="universe" target="_blank" rel="noopener" data-i18n-skip>&#128156; True Fans</a>
       <a class="disc" data-link="discord" target="_blank" rel="noopener" data-i18n-skip>&#128172; Discord</a>
     </div>
@@ -1418,7 +1422,7 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
     <label class="f">A code from EVEN or your merch
       <span class="linkrow"><input class="in" id="psCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EVEN-XXXX-XXXX"><button class="btn" id="psRedeem" type="button">Redeem</button></span>
     </label>
-    <p class="fine">No code? <a data-link="even" target="_blank" rel="noopener">EVEN</a> &middot; <a data-link="merch" target="_blank" rel="noopener">Merch</a></p>
+    <p class="fine">No code? <a data-link="even" target="_blank" rel="noopener">EVEN</a><span data-merch> &middot; <a data-link="merch" target="_blank" rel="noopener">Merch</a></span></p>
     <div class="err" id="psErr"></div>
   </div>
 </div>
@@ -1649,15 +1653,19 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
    functions (see supabase-javeda-schema.sql). A guest plays the same game
    with progress in this browser, and brings it along on first log-in. */
 
+const MERCH_ON = false;           // the merch shop (see LINKS.merch)
 const LINKS = {
   spotify: "https://open.spotify.com/playlist/57mcBqSkldvZZwS7MccYj7",
   merch:   "https://www.even.biz/l/lightningwolves",
+  // (Jo, 2026-11-30) the old merch shop is gone: every Merch button, card and link hides until the new shop is live.
+  // Put MERCH_ON back to true (and merch: to the new shop's address) to bring them back.
   even:    "https://www.even.biz/l/lazyjomusic",
   universe: "/lazyjo/?src=javeda",     // True Fans -> Lazy Jo's Universe (EVEN stays only for Pass codes)
   discord: "https://discord.gg/SES7XPJvBH",
   youtube: "https://www.youtube.com/@lazyjo_?sub_confirmation=1"
 };
 document.querySelectorAll("[data-link]").forEach(a => { a.href = LINKS[a.dataset.link]; });
+if (!MERCH_ON){ document.querySelectorAll("[data-merch]").forEach(e => e.classList.add("off")); document.querySelectorAll(".vfollow").forEach(e => e.classList.add("nomerch")); }
 // the credits that roll when the album is done (after the 28 songs), and the song they roll to
 const CREDITS = [["Label", "Lightning Wolves"]];
 const SONGS_URL = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media/javeda/";
@@ -2383,7 +2391,7 @@ function prizeCards(){
         : (p.code ? '<p class="dd">' + (p.prize === "merch" ? "Your merch code:" : "Your discount code:") + '</p><code data-i18n-skip>' + esc(p.code) + '</code><p class="dd">Use it in Lazy Jo\'s merch shop.</p>'
           : '<p class="dd">Lazy Jo is adding your code. Check back soon.</p>') + '<p class="dd">Plus a key to open a song of your choice.</p>') +
       (p.prize === "key" ? '' : '<div class="row"><span class="btns">' + (p.code ? '<button class="btn small" type="button" data-copycode="' + esc(p.code) + '">Copy</button>' : '') +
-      '<a class="btn gold small" href="' + LINKS.merch + '" target="_blank" rel="noopener">Open the shop</a></span></div>') + '</article>'; }).join("");
+      (MERCH_ON ? '<a class="btn gold small" href="' + LINKS.merch + '" target="_blank" rel="noopener">Open the shop</a>' : '') + '</span></div>') + '</article>'; }).join("");
 }
 /* ---- the challenges (javeda_challenges_now): the Monthly (one song's endless for a calendar month) and the Super (a
    remix, two weeks, three a year, invite only). The Monthly waits for 100 downloads and 30 accounts, the Super for 50
@@ -5451,7 +5459,7 @@ const fanMay = c => !c || (!c.done && (!(c.n > 0) || (c.n === 1 && Date.now() - 
 function fanWants(k){
   if (k === "discord") return cleared("lvl3");
   if (k === "ig"){ const t = signedIn() && session.user ? Date.parse(session.user.created_at) : NaN; return t > 0 && t < Date.now() && fanDay(t) !== fanDay(Date.now()); }
-  if (k === "merch") return cleared("lvl10");
+  if (k === "merch") return MERCH_ON && cleared("lvl10");
   if (k === "fans") return !STORE && cleared("lvl14");
   if (k === "album") return albumDone();
   if (k === "reel") return STANDALONE && Date.now() < FAN_REEL.until;
@@ -5539,8 +5547,8 @@ function fanCard(k){
     const all = MARATHON.length;
     return { cls:"ffin", html:FAN_SPARKS + FAN_X + fanEb("lvl28", true) + '<div class="chip">' + all + ' / ' + all + ' songs</div><h3 id="fcT">You finished JAVEDA!</h3>' +
       '<div class="cover"><img src="fans/album.jpg" alt=""></div><p>You played the whole album. Thank you, from Lazy Jo.</p>' +
-      (STORE ? fanA("fgo fmg", LINKS.merch, "merch", "&#128085;&nbsp; Shop the merch")
-        : fanA("fgo fev", LINKS.universe, "fans", "&#128156;&nbsp; Become a True Fan") + fanA("fol", LINKS.merch, "merch", "&#128085;&nbsp; Shop the merch")) + FAN_NO };
+      (STORE ? (MERCH_ON ? fanA("fgo fmg", LINKS.merch, "merch", "&#128085;&nbsp; Shop the merch") : "")
+        : fanA("fgo fev", LINKS.universe, "fans", "&#128156;&nbsp; Become a True Fan") + (MERCH_ON ? fanA("fol", LINKS.merch, "merch", "&#128085;&nbsp; Shop the merch") : "")) + FAN_NO };
   }
   return null;
 }

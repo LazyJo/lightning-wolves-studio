@@ -73,7 +73,7 @@ export const wolves: Wolf[] = [
       instagram: "https://instagram.com/lazyjo_",
       youtube: "https://youtube.com/@lightningwolves",
       booking: "https://www.gigstarter.be/artists/lazy-jo",
-      merch: "https://www.even.biz/l/lightningwolves",
+      // merch: the old shop is gone (2026-11-30) - put the new shop's address back here
       fanSupport: "/lazyjo/?join=1", // our own fan list (replaces EVEN)
       universe: "/lazyjo/",
       email: "Lazyjo.official@gmail.com",

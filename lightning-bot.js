@@ -76,7 +76,7 @@ const fmt = n => Number(n || 0).toLocaleString('en-US');
 const medal = i => ['🥇', '🥈', '🥉'][i] || '`' + String(i + 1).padStart(2, ' ') + '`';
 const link = (label, url, emoji) => ({ type: 2, style: 5, label, url, ...(emoji ? { emoji: { name: emoji } } : {}) });
 const row = (...components) => ({ type: 1, components });
-const musicRow = () => row(link('Play JAVEDA', JAVEDA, '🎮'), link('Spotify', LINKS.spotify, '🎧'), link('Merch', LINKS.merch, '👕'), link('EVEN', LINKS.even, '💜'));
+const musicRow = () => row(link('Play JAVEDA', JAVEDA, '🎮'), link('Spotify', LINKS.spotify, '🎧'), link('EVEN', LINKS.even, '💜'));
 
 // ── what the bot says ──
 function javedaCard() {

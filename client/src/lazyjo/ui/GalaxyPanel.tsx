@@ -123,9 +123,11 @@ export default function GalaxyPanel({ onClose }: Props) {
           <button className="lj-btn lj-btn-primary" onClick={() => setStory(!story)} aria-expanded={story}>
             <BookOpen size={18} aria-hidden /> {story ? "Short bio" : "My story"}
           </button>
-          <a className="lj-btn lj-btn-ghost" href={A.merchUrl} target="_blank" rel="noreferrer">
-            <ShoppingBag size={18} aria-hidden /> Merch
-          </a>
+          {A.merchUrl && (
+            <a className="lj-btn lj-btn-ghost" href={A.merchUrl} target="_blank" rel="noreferrer">
+              <ShoppingBag size={18} aria-hidden /> Merch
+            </a>
+          )}
         </div>
         <div className="lj-galaxy-join">
           <p className="lj-tel-label">Stay in the loop</p>

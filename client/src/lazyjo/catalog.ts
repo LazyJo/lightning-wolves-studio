@@ -173,7 +173,8 @@ export const ARTIST_PROFILE = {
     },
     { name: "Kid Hazel", photo: "/Kid Hazel.jpeg", quote: "Them songs was hard on ya page fam", context: "DM on Instagram" },
   ] as CoSign[],
-  merchUrl: "https://www.even.biz/l/lightningwolves",
+  /** null = no merch button (the old shop is gone; Jo, 2026-11-30) - the new shop's address goes here */
+  merchUrl: null as string | null,
   instagramHandle: "@lazyjo_",
   instagramUrl: "https://instagram.com/lazyjo_",
 };

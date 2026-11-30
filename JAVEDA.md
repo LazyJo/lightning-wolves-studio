@@ -385,7 +385,7 @@ no pair still does); (D) every 8 snaps a heart back; (E) the phone camera comes 
 10 languages. The hooks keep their 8ths.
 
 **Level 29 LIFE BE MOVING QUICK (preview, 2026-11-30):** `levels/life-be-moving-quick.html`, a single that isn't on the album,
-in the world of its cover (Rotterdam at sunset, the Erasmus bridge, Jo from behind on the quay, taped polaroids). Grid from
+in the world of its cover (Rotterdam at sunset, the Erasmus bridge, Jo from behind on the quay, taped polaroids). You are the saucer (Jo: "the original idea is always the UFO"): its beam is the viewfinder in Part 1, it flies the lanes in Part 2. Grid from
 the master: 143.55 BPM, first beat 0.906 s, END_AT = bar 89. **Part 1 · Catch the Moment** (`lvl29`): a camera roll, one
 frame a beat; tap when a moment is in the viewfinder (on the beat = perfect, the hooks double); a moment let by = a heart;
 every 12 kept = a heart back; rare gold "saucer" moment; at the end a 1080×1350 **collage** of the polaroids you kept

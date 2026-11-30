@@ -39,6 +39,8 @@ canvas{display:block; touch-action:none}
 #phase.ready{color:#ffd04a}
 #phase.off{opacity:0}
 body.p2 #phase{bottom:calc(118px + env(safe-area-inset-bottom))}
+body.p1 #msg{top:auto; bottom:calc(64px + 24%)}
+body.p1 #msg.t{top:22%; bottom:auto}
 #msg{position:fixed; left:0; right:0; top:22%; text-align:center; pointer-events:none; z-index:3; font-family:Bungee,sans-serif;
   font-size:26px; opacity:0; transition:opacity .25s; color:#ffb04a; text-shadow:0 0 14px #ff6a1a, 0 2px 0 #000; padding:0 16px}
 #msg.on{opacity:1}
@@ -140,8 +142,9 @@ body.slowing #tint{opacity:1}
    moments come thicker as the song goes. Tap when one is in the frame to keep it as a polaroid (on the beat it
    counts double; double again in the hooks). A moment let go costs a heart (3); every 12 kept give one back. At
    the end the polaroids you kept become a collage of your run, to share.
-   PART 2 · SLOW IT DOWN (?part=2): Jo runs the quay and everything comes at him - clocks, phones, deadlines -
-   too fast in the hooks. Change lanes to dodge (a hit costs a heart); grab the polaroids. HOLD the slow button:
+   You are Jo's saucer, as everywhere in JAVEDA: in Part 1 it hovers over the roll and its beam is the viewfinder.
+   PART 2 · SLOW IT DOWN (?part=2): the saucer flies low along the quay and everything comes at it - clocks,
+   phones, deadlines - too fast in the hooks. Change lanes to dodge (a hit costs a heart); grab the polaroids. HOLD the slow button:
    the song and the world slow down while the meter lasts; it fills again on the beat. Every 10 polaroids give a
    heart back. At the end of the song: the cover. */
 
@@ -164,7 +167,7 @@ const Q = new URLSearchParams(location.search);
 const PART = Q.get("part") === "2" ? 2 : 1;
 const NAMES = ["", "Catch the Moment", "Slow It Down"];
 const CFG = { id:PART === 2 ? "lvl29b" : "lvl29", title:NAMES[PART], by:"LEVEL 29" + (PART === 2 ? " PART 2" : "") };
-if (PART === 2) document.body.classList.add("p2");
+document.body.classList.add(PART === 2 ? "p2" : "p1");
 
 const LINKS = {
   spotify: "https://open.spotify.com/artist/1gxwDVgOKYnTA3iq2CjLtM",
@@ -457,7 +460,7 @@ const CM = {
     const gold = moment && rnd(k*7.7 + 1) < .06, scene = gold ? "saucer" : SCENES[Math.floor(rnd(k*3.3 + 2)*SCENES.length)];
     return { k, t, moment, gold, scene }; },
   begin(t0, t1){ this.t0 = t0; this.t1 = t1; this.start = t0; this.first = t0 + BAR*2;
-    this.st = { caught:[], kept:0, perfect:0, missed:0, gold:0, done:{}, cool:0, combo:0, best:0 };
+    this.st = { caught:[], kept:0, perfect:0, missed:0, gold:0, done:{}, cool:0, combo:0, best:0, beamT:0 };
     this.flyers.forEach(f => { f.m.visible = false; }); this.flyers = [];
     for (const p of this.pool){ p.m.visible = false; p.k = null; } },
   info(){ const s = this.st; return s.kept + (s.kept === 1 ? " MOMENT" : " MOMENTS") + " KEPT"; },
@@ -473,7 +476,7 @@ const CM = {
     s.done[c.k] = "kept"; s.kept++; s.combo++; S.combo = s.combo; s.best = Math.max(s.best, s.combo); if (perfect) s.perfect++; if (c.gold) s.gold++;
     const pts = Math.round(100*(perfect ? 2 : 1)*(hook ? 2 : 1)*Math.min(2, 1 + s.combo*.1)) + (c.gold ? 500 : 0); S.score += pts;
     s.caught.push({ scene:c.scene, k:c.k, perfect, gold:c.gold });
-    sfx.good(s.combo); say(c.gold ? "THE SAUCER!" : perfect ? "PERFECT SHOT" : "KEPT IT", "+" + pts, .7, c.gold || perfect ? "g" : "");
+    s.beamT = .35; sfx.good(s.combo); say(c.gold ? "THE SAUCER!" : perfect ? "PERFECT SHOT" : "BEAMED UP", "+" + pts, .7, c.gold || perfect ? "g" : "");
     // the frame turns into a polaroid and flies up to your pile (top left, like the strip on the cover)
     const p = this.pool.find(p => p.k === c.k); if (p){ const f = { m:p.m, t:0, from:p.m.position.clone(), spin:(rnd(c.k) - .5)*.6 }; p.k = null; this.flyers.push(f); }
     if (s.kept % 12 === 0) heartBack(s.kept + " moments");
@@ -497,13 +500,17 @@ const CM = {
     const n = this.near(t), lit = !!n && Math.abs(n.d) < .2;
     this.fm.color.setHex(lit ? 0xff9a3a : 0xfff4e0); this.finder.scale.setScalar(beat && !STILL ? 1.03 : 1);
     this.dot.material.opacity = Math.floor(t*2) % 2 ? .9 : .25;
-    for (const f of this.flyers){ f.t += dt*1.8; const e = Math.min(1, f.t), portrait = cam.aspect < .8;
-      f.m.position.set(f.from.x + ((portrait ? -2.2 : -7) - f.from.x)*e, f.from.y + (portrait ? 4.8 : 3.2)*e, f.from.z + .3*e); f.m.rotation.z = f.spin*e; f.m.scale.setScalar(1 - .55*e);
-      if (f.t >= 1.2) f.m.visible = false; }
-    this.flyers = this.flyers.filter(f => f.t < 1.2);
+    // a kept moment rises up the beam into the saucer
+    for (const f of this.flyers){ f.t += dt*2.2; const e = Math.min(1, f.t), up = this.FH/2 + 1.4;
+      f.m.position.set(f.from.x*(1 - e), f.from.y + up*e*e, f.from.z); f.m.rotation.z = f.spin*e; f.m.scale.setScalar(Math.max(.02, 1 - .95*e));
+      if (f.t >= 1) f.m.visible = false; }
+    this.flyers = this.flyers.filter(f => f.t < 1);
     const portrait = cam.aspect < .8;
     if (portrait){ CAMP.set(0, 1.4, 12.5); CAML.set(0, 2.4, -12); } else { CAMP.set(0, 1.2, 9); CAML.set(0, 2.2, -16); }
     JO.position.set(portrait ? 1.3 : 2.2, -2, 3); JO.rotation.y = 0;
+    // you: Jo's saucer over the roll, its beam on the viewfinder (a flash when it takes a moment)
+    ME.scale.setScalar(1); ME.rotation.set(.08, t*.6, 0); ME.position.set(0, this.root.position.y + this.FH/2 + 1.75 + (STILL ? 0 : Math.sin(t*1.6)*.08), this.root.position.z);
+    ME.userData.beam.visible = true; ME.userData.beam.scale.set(.9, 1.05, .9); animSaucer(ME, t, beat); if (this.st.beamT > 0){ this.st.beamT -= dt; ME.userData.beam.material.opacity = .25 + this.st.beamT*1.6; }
   }
 };
 
@@ -573,8 +580,9 @@ const SD = {
     s.slow = on; S.rate = on ? .5 : 1; if (haveSong) song.playbackRate = S.rate; document.body.classList.toggle("slowing", on); (on ? sfx.slowIn : sfx.slowOut)(); },
   render(dt, t){ const s = this.st, beat = onBeat(t);
     s.x += (( s.lane - 1)*LANE - s.x)*Math.min(1, dt*14);
-    JO.position.set(s.x, -2, RUN_Z); JO.rotation.y = 0;
-    const run = STILL ? 0 : Math.sin(t*Math.PI*2/BEAT/2)*.7; JO.userData.legs[0].rotation.x = run; JO.userData.legs[1].rotation.x = -run; JO.userData.arms[0].rotation.x = -run*.8; JO.userData.arms[1].rotation.x = run*.8;
+    // you: Jo's saucer, low over the quay, leaning into a lane change
+    const lean = ((s.lane - 1)*LANE - s.x)*.35; ME.scale.setScalar(.62); ME.position.set(s.x, -.75 + (STILL ? 0 : Math.sin(t*3)*.06), RUN_Z); ME.rotation.set(-.12, t*1.2, -lean);
+    ME.userData.beam.visible = false; animSaucer(ME, t, beat);
     World.quay.material.map.offset.y = -(t/BEAT)*.18;
     for (const p of this.pool){ p.seen = false; }
     this.each(t, (id, at, lane, kind) => { const st = s.items[id]; if (st === "got" || st === "hit") return;
@@ -593,8 +601,8 @@ function reset(){
   S = { t:-1, started:false, done:false, fail:false, score:0, end:-1, msgT:0, flashT:0, hearts:HEARTS, inv:0, combo:0, rate:1, rdt:0 };
   lastH = ""; $("msg").className = ""; $("flash").style.opacity = 0; song.playbackRate = 1; document.body.classList.remove("slowing");
   G = PART === 2 ? SD : CM; camInit = false;
-  CM.root.visible = PART === 1; SD.root.visible = PART === 2; ME.visible = false; END.on = false;
-  JO.position.set(0, -2, 3);
+  CM.root.visible = PART === 1; SD.root.visible = PART === 2; ME.visible = true; END.on = false;
+  JO.position.set(0, -2, 3); JO.visible = PART === 1; ME.rotation.set(0, 0, 0);
   G.begin(0, END_AT);
 }
 function update(dt){
@@ -635,15 +643,15 @@ function render(dt){
   const t = Math.max(0, S ? S.t : 0), beat = onBeat(t);
   if (S.end >= 0){
     const portrait = cam.aspect < .8;
-    if (!END.on){ END.on = true; CM.root.visible = false; SD.root.visible = false; ME.visible = true; camInit = true; }
+    if (!END.on){ END.on = true; CM.root.visible = false; SD.root.visible = false; ME.visible = true; JO.visible = true; JO.position.set(portrait ? .6 : 1.4, -2, 3); camInit = true; }
     const u = clamp((S.end - .6)/3, 0, 1), e = 1 - Math.pow(1 - u, 3);
     JO.position.lerp(new THREE.Vector3(portrait ? .6 : 1.4, -2, 3), Math.min(1, dt*3)); JO.userData.legs.forEach(l => l.rotation.x *= .9); JO.userData.arms.forEach(a => a.rotation.x *= .9);
-    ME.scale.setScalar(.9); ME.rotation.set(.1, t*.4, 0); ME.position.set(portrait ? -2.5 : -5, 7 - e*3.5 + Math.sin(t*1.6)*.12, -24); animSaucer(ME, t, beat);
+    ME.scale.setScalar(.55); ME.rotation.set(.1, t*.5, 0); ME.position.set(portrait ? -.9 : -1.4, 1.6 + (1 - e)*5 + Math.sin(t*1.6)*.08, 1.6); ME.userData.beam.visible = true; ME.userData.beam.scale.set(.6, .7, .6); animSaucer(ME, t, beat);
     CAMP.set(0, portrait ? .9 : .6, portrait ? 12.5 : 10); CAML.set(0, 3.5, -30);
     $("flash").style.opacity = S.end > END.out - 1.2 ? Math.min(1, (S.end - (END.out - 1.2))/1.2) : 0; $("flash").style.background = "#0c0705";
     if (S.end > 1.6 && !S.saidEnd){ S.saidEnd = true; say("LIFE BE MOVING QUICK", "LAZY JO", 4.5, "t"); }
   } else G.render(dt, t);
-  JO.visible = !(S.inv > 0 && Math.floor(S.inv*12) % 2);
+  if (S.end < 0) ME.visible = !(S.inv > 0 && Math.floor(S.inv*12) % 2);
   const k = camInit ? Math.min(1, dt*(S.end >= 0 ? 1 : 7)) : 1; camInit = true;
   cam.position.lerp(CAMP, k); LOOK.lerp(CAML, k); cam.lookAt(LOOK);
   ren.render(scene, cam);
@@ -761,10 +769,10 @@ $("go").addEventListener("click", () => {
 $("by").textContent = "LAZY JO · " + CFG.by;
 $("title").textContent = "LIFE BE MOVING QUICK";
 $("intro").innerHTML = "Rotterdam at sunset from the cover - the Erasmus bridge against a burning sky, the river, the towers - and Jo on the quay in the black hoodie. " +
-  (PART === 1 ? "<b>Part 1 · Catch the Moment:</b> the moments of a life rush past like a camera roll." : "<b>Part 2 · Slow It Down:</b> Jo runs the quay, and everything comes at him at once.");
+  (PART === 1 ? "<b>Part 1 · Catch the Moment:</b> the moments of a life rush past like a camera roll, and Jo's saucer hovers over them with its beam on." : "<b>Part 2 · Slow It Down:</b> Jo's saucer flies low along the quay to the bridge, and everything comes at it at once.");
 $("how").innerHTML = PART === 1
-  ? "<b>Tap</b> (or Space) when a moment is in the frame - the corners turn orange - to keep it as a polaroid. On the beat it's a <b>perfect shot</b> (double points), and the hooks double it again. A moment you let go by costs a heart (3); every 12 you keep give one back. Watch for the <b>saucer</b>. At the end, your polaroids become a <b>collage</b> to share."
-  : "<b>Tap left or right</b> (or swipe, or the arrow keys) to change lanes - a clock, a phone, a page or a NO TIME sign that reaches you costs a heart (3). Grab the <b>polaroids</b>; every 10 give a heart back. When it's too fast, <b>hold SLOW</b> (or Space): the world and the song drop to half speed while the meter lasts - it fills again on the beat.";
+  ? "<b>Tap</b> (or Space) when a moment is in the beam's frame - the corners turn orange - and the saucer beams it up as a polaroid. On the beat it's a <b>perfect shot</b> (double points), and the hooks double it again. A moment you let go by costs a heart (3); every 12 you keep give one back. Watch for the <b>saucer</b>. At the end, your polaroids become a <b>collage</b> to share."
+  : "<b>Tap left or right</b> (or swipe, or the arrow keys) to change lanes - a clock, a phone, a page or a NO TIME sign that hits the saucer costs a heart (3). Grab the <b>polaroids</b>; every 10 give a heart back. When it's too fast, <b>hold SLOW</b> (or Space): the world and the song drop to half speed while the meter lasts - it fills again on the beat.";
 if (!HUB){
   $("parts").classList.remove("hid");
   document.querySelectorAll("#parts button").forEach(b => {

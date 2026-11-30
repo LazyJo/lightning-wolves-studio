@@ -9,22 +9,23 @@ const LOGO = "/merch/logo-wide.png";
 export const PACK_COLOURS = true;
 const rgb = (c: Rgb, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
-// a wolf whose door isn't open yet, behind a LOCKED band (in the doors' place; × or another wolf closes it)
-function Locked({ wolf, close }: { wolf: (typeof COMING)[number]; close: () => void }) {
+// a wolf whose door isn't open yet: it takes the left door's place, behind a LOCKED tape (Zirka/Rosakay named, the rest colour only)
+function Locked({ wolf }: { wolf: (typeof COMING)[number] }) {
   return (
-    <div className="mr-locked" role="status" style={{ ["--wolf" as string]: rgb(wolf.rgb), ["--wolf-soft" as string]: rgb(wolf.rgb, 0.16) }}>
+    <div className="mr-door mr-locked" role="status" style={{ ["--wolf" as string]: rgb(wolf.rgb), ["--wolf-soft" as string]: rgb(wolf.rgb, 0.16) }}>
       <span className="mr-wolf" aria-hidden="true" />
-      {wolf.name ? <span className="mr-door-name">{wolf.name}</span> : <span className="mr-sr">A wolf</span>}
+      {wolf.name ? <span className="mr-door-name">{wolf.name}</span> : <span className="mr-door-name" aria-hidden="true">&nbsp;</span>}
       <span className="mr-band" aria-hidden="true"><span>Locked · Locked · Locked · Locked · Locked · Locked</span></span>
-      <span className="mr-sr">Locked for now.</span>
-      <button className="mr-locked-x" onClick={close} aria-label="Close">×</button>
+      <span className="mr-sr">{wolf.name ? `${wolf.name}: locked for now.` : "A new wolf: locked for now."}</span>
     </div>
   );
 }
 
 export default function MerchHome({ instant, onEnter }: { instant: boolean; onEnter: (w: Brand) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null), storm = useRef<Storm | null>(null);
-  const [leaving, setLeaving] = useState(false), [nudge, setNudge] = useState(-1), [peek, setPeek] = useState(-1);
+  const [leaving, setLeaving] = useState(false), [nudge, setNudge] = useState(-1);
+  // the left door holds Lazy Jo (-1) or a coming wolf; the small row holds the rest. Tapping a small wolf swaps it with the left door.
+  const [slot, setSlot] = useState(-1), [swapped, setSwapped] = useState(false), [row, setRow] = useState<number[]>(() => COMING.map((_, i) => i));
   useEffect(() => {
     let dead = false, rt = 0;
     const onResize = () => { clearTimeout(rt); rt = window.setTimeout(() => storm.current?.resize(), 150); };
@@ -49,38 +50,41 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
     const [x, y] = spot(el); storm.current?.hit(x, y, w.rgb, true); setLeaving(true);
     window.setTimeout(() => onEnter(w.id), 650);
   };
-  const tease = (i: number, el: HTMLElement) => {
-    const [x, y] = spot(el); storm.current?.hit(x, y, COMING[i].rgb);
-    setNudge(-1); requestAnimationFrame(() => setNudge(i)); setPeek(i);
+  const jo = WORLDS[0];
+  const swap = (pos: number, el: HTMLElement) => {
+    const id = row[pos], [x, y] = spot(el); storm.current?.hit(x, y, id < 0 ? jo.rgb : COMING[id].rgb);
+    setRow((r) => r.map((v, k) => (k === pos ? slot : v))); setSlot(id); setSwapped(true);
+    setNudge(-1); requestAnimationFrame(() => setNudge(pos));
   };
+  const door = (w: (typeof WORLDS)[number]) => (
+    <button key={w.id} className="mr-door" style={{ ["--wolf" as string]: rgb(w.rgb), ["--wolf-soft" as string]: rgb(w.rgb, 0.16) }} onClick={(e) => enter(w, e.currentTarget)}>
+      {w.mark === "logo" ? <img src="/merch/logo-wide.png" alt="" /> : <span className="mr-wolf" aria-hidden="true" />}
+      <span className="mr-door-name">{w.name}</span>
+      <span className="mr-door-go" aria-hidden="true">Enter ›</span>
+    </button>
+  );
 
   return (
-    <section className={"mr-home" + (instant ? " is-instant" : "") + (leaving ? " is-leaving" : "")} aria-label="Lightning Wolves merch">
+    <section className={"mr-home" + (instant || swapped ? " is-instant" : "") + (leaving ? " is-leaving" : "")} aria-label="Lightning Wolves merch">
       <canvas ref={canvas} className="mr-home-canvas" aria-hidden="true" />
       <p className="mr-home-cap">Lightning Wolves <i>·</i> Merch</p>
       <h1 className="mr-sr">Lightning Wolves merch: pick a wolf</h1>
       <div className="mr-doors">
         <p className="mr-doors-ask">Pick your wolf</p>
-        {peek >= 0 ? (
-          <Locked key={peek} wolf={COMING[peek]} close={() => setPeek(-1)} />
-        ) : (
         <div className="mr-doors-open">
-          {WORLDS.map((w) => (
-            <button key={w.id} className="mr-door" style={{ ["--wolf" as string]: rgb(w.rgb), ["--wolf-soft" as string]: rgb(w.rgb, 0.16) }} onClick={(e) => enter(w, e.currentTarget)}>
-              {w.mark === "logo" ? <img src="/merch/logo-wide.png" alt="" /> : <span className="mr-wolf" aria-hidden="true" />}
-              <span className="mr-door-name">{w.name}</span>
-              <span className="mr-door-go" aria-hidden="true">Enter ›</span>
-            </button>
-          ))}
+          {slot < 0 ? door(jo) : <Locked key={slot} wolf={COMING[slot]} />}
+          {WORLDS.slice(1).map(door)}
         </div>
-        )}
-        <div className="mr-doors-soon" role="group" aria-label="More wolves, coming soon">
-          {COMING.map((c, i) => (
-            <button key={i} className={"mr-soon" + (nudge === i ? " is-nudged" : "") + (peek === i ? " is-on" : "")} style={{ ["--wolf" as string]: rgb(c.rgb) }}
-              aria-label={c.name ? `${c.name}, locked` : "A wolf, locked"} aria-pressed={peek === i} onClick={(e) => tease(i, e.currentTarget)}>
-              <span className="mr-wolf" aria-hidden="true" />
-            </button>
-          ))}
+        <div className="mr-doors-soon" role="group" aria-label="More wolves">
+          {row.map((id, pos) => {
+            const c = id < 0 ? { rgb: jo.rgb, name: jo.name } : COMING[id];
+            return (
+              <button key={id} className={"mr-soon" + (nudge === pos ? " is-nudged" : "") + (id < 0 ? " is-jo" : "")} style={{ ["--wolf" as string]: rgb(c.rgb) }}
+                aria-label={id < 0 ? "Back to Lazy Jo" : c.name ? `${c.name}, locked` : "A wolf, locked"} onClick={(e) => swap(pos, e.currentTarget)}>
+                <span className="mr-wolf" aria-hidden="true" />
+              </button>
+            );
+          })}
         </div>
         <p className="mr-doors-note">More wolves coming</p>
       </div>

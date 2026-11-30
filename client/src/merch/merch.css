@@ -91,21 +91,19 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-door-go { font-size: 12.5px; color: var(--wolf); font-weight: 600; }
 .mr-door:active { transform: scale(.97); }
 @media (hover: hover) { .mr-door:hover { transform: translateY(-3px); border-color: var(--wolf); box-shadow: 0 10px 40px -12px var(--wolf); } }
-.mr-locked { position: relative; width: 100%; max-width: 520px; min-height: 160px; display: grid; place-items: center; align-content: center; gap: 16px; overflow: hidden;
-  border-radius: 18px; background: linear-gradient(180deg, var(--wolf-soft), rgba(17,17,21,.6)); border: 1px solid color-mix(in srgb, var(--wolf) 40%, transparent);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: mr-rise .45s cubic-bezier(.22,1,.36,1) both; }
-.mr-locked .mr-wolf { width: 50px; height: 70px; opacity: .55; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--wolf) 60%, transparent)); }
-.mr-locked .mr-door-name { color: var(--wolf); font-size: 15px; letter-spacing: .2em; text-shadow: 0 0 18px color-mix(in srgb, var(--wolf) 50%, transparent); }
-.mr-locked .mr-band { top: 44%; }
+.mr-locked { position: relative; overflow: hidden; cursor: default; animation: mr-swap .45s cubic-bezier(.22,1,.36,1) both; }
+.mr-locked .mr-wolf { opacity: .5; }
+.mr-locked .mr-door-name { color: var(--wolf); margin-top: 4px; text-shadow: 0 0 18px color-mix(in srgb, var(--wolf) 50%, transparent); }
+.mr-locked .mr-band { top: 46%; }
+@media (hover: hover) { .mr-door.mr-locked:hover { transform: none; box-shadow: none; border-color: color-mix(in srgb, var(--wolf) 38%, transparent); } }
+@keyframes mr-swap { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
 /* the LOCKED band: a strip of tape across the card, in the wolf's colour */
 .mr-band { position: absolute; left: -10%; right: -10%; top: 50%; transform: translateY(-50%) rotate(-7deg); background: var(--wolf); color: #0a0a0c;
   padding: 7px 0; overflow: hidden; white-space: nowrap; box-shadow: 0 6px 22px -6px rgba(0,0,0,.7); animation: mr-tape .5s cubic-bezier(.22,1,.36,1) .12s both; }
-.mr-band span { display: block; text-align: center; font: 700 12px/1 Syncopate, sans-serif; letter-spacing: .32em; text-transform: uppercase; }
+.mr-band span { display: block; text-align: center; font: 700 11px/1 Syncopate, sans-serif; letter-spacing: .28em; text-transform: uppercase; }
 @keyframes mr-tape { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.mr-locked-x { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(240,240,244,.14); background: rgba(10,10,12,.55);
-  color: var(--moon); font-size: 20px; line-height: 1; display: grid; place-items: center; padding: 0; z-index: 1; }
-.mr-soon.is-on { border-color: var(--wolf); box-shadow: 0 0 18px -4px var(--wolf); }
-.mr-soon.is-on .mr-wolf { opacity: 1; }
+.mr-soon.is-jo { border-color: var(--wolf); box-shadow: 0 0 18px -4px var(--wolf); }
+.mr-soon.is-jo .mr-wolf { opacity: 1; }
 .mr-doors-soon { display: flex; gap: 10px; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) 4.2s both; }
 .mr-soon { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; padding: 0; background: rgba(17,17,21,.6); cursor: pointer;
   border: 1px solid color-mix(in srgb, var(--wolf) 45%, transparent); }
@@ -261,7 +259,7 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-toast button { background: none; border: 1px solid var(--iron); border-radius: 8px; padding: 6px 10px; font-weight: 600; font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mr-home-cap, .mr-doors-ask, .mr-door, .mr-doors-soon, .mr-doors-note, .mr-soon.is-nudged, .mr-locked, .mr-band,
+  .mr-home-cap, .mr-doors-ask, .mr-door, .mr-doors-soon, .mr-doors-note, .mr-soon.is-nudged, .mr-locked, .mr-band, .mr-door.mr-locked,
   .mr-drawer, .mr-pp, .mr-dock, .mr-card, .mr-eyebrow, .mr-hero-pre, .mr-mega, .mr-hero-piece, .mr-hero-foot, .mr-pp-piece, .mr-pp-info, .mr-sizes.is-asking { animation: none !important; }
   .mr-card-pic .mr-garment { transition: none; }
   .mr-card, .mr-primary, .mr-toast, .mr-intro { transition: none; }

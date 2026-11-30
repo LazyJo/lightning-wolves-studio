@@ -326,7 +326,11 @@ code `client/src/merch/` (`MerchApp.tsx`, `products.ts`, `Garment.tsx`, `merch.c
 (DESIGN.md: night black, one gold action per view, Syncopate/Inter/Bebas Neue). **Redesign 2026-11-30** (Jo's two reference videos +
 the motionsites skill): the product floats over a giant silver word (`.mr-mega`, sized by `mega()` to fit: `--mega`), one studio light
 from the top left + a grounded blurred shadow (`Garment.tsx`), each page tinted from its product (`tone`, giant `word` in products.ts),
-one frosted glass dock (colour · size · Add to cart) on the full-screen product page, grain overlay; no bordered notes / 3-box strips. **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
+one frosted glass dock (colour · size · Add to cart) on the full-screen product page, grain overlay; no bordered notes / 3-box strips.
+**Particle logo (2026-11-30):** `ParticleLogo.tsx`, the first section (175svh, sticky stage): the real LW logo PNG is read pixel by pixel
+(~230/330 px sample, alpha > 140) into three.js Points in its own colours (gold wolf, white lettering); they fly in from a star cloud (2.6 s),
+part round the pointer (shader push, 90 px), and scatter back to stars with scroll (`uScatter`). three.js is a dynamic import; drawing stops
+off-screen; reduced motion = formed logo, no shimmer. Any other picture can be swapped in the same way (saucer, a cover, another wolf). **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
 "Preview" bar), flat SVG mockups (`Garment.tsx`) with real artwork (covers, album art, the LW logo); filter chips, product sheet (`?p=id`,
 colours, sizes + guide, qty), cart drawer saved in localStorage `lw-merch-cart`, Checkout shows "opens soon". **Intro:** Jo's 18 s city film
 (`media/merch/intro.mp4`, 4.5 MB, + `intro-poster.jpg`; staged in `media-uploads/merch/`, Jo uploads with upload-media.js), once per

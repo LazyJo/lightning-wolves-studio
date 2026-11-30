@@ -383,3 +383,15 @@ not endless/remix): (A) a late tap still takes the pair up to 0.25 s after the n
 `missPrev`); (B) no look-alikes (DECOY) in the hooks; (C) a pair let by in a hook only costs the combo, no heart (a snap on
 no pair still does); (D) every 8 snaps a heart back; (E) the phone camera comes closer (cards ~30% bigger). Texts in all
 10 languages. The hooks keep their 8ths.
+
+**Level 29 LIFE BE MOVING QUICK (preview, 2026-11-30):** `levels/life-be-moving-quick.html`, a single that isn't on the album,
+in the world of its cover (Rotterdam at sunset, the Erasmus bridge, Jo from behind on the quay, taped polaroids). Grid from
+the master: 143.55 BPM, first beat 0.906 s, END_AT = bar 89. **Part 1 · Catch the Moment** (`lvl29`): a camera roll, one
+frame a beat; tap when a moment is in the viewfinder (on the beat = perfect, the hooks double); a moment let by = a heart;
+every 12 kept = a heart back; rare gold "saucer" moment; at the end a 1080×1350 **collage** of the polaroids you kept
+(Web Share / Save). **Part 2 · Slow It Down** (`lvl29b`, `?part=2`): run the quay in 3 lanes, dodge clocks/phones/pages/
+NO TIME signs, grab polaroids (every 10 = a heart back); HOLD **SLOW** (or Space/Shift/S): `song.playbackRate = .5` with
+pitch drop, the game follows the song's time, the meter drains in real time and fills +5% a beat. The free lane walks one
+lane at a time. Both cleared by a bot at normal speed. Song: `media/javeda/lvl29.mp3`, uploaded from Jo's PC with
+`node scripts/upload-level-song.js "<wav>" 29`. **Not wired yet** (waiting for Jo's OK): hub LEVELS entries, the
+`javeda_levels` rows (lvl29/lvl29b, max scores from the bot: ~87k / ~26k), the translations, the Universe track number.

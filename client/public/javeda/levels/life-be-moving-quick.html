@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../report.js"></script>
+<script src="../touch.js"></script>
+<script src="../sound.js"></script>
+<script src="../season.js"></script>
+<script src="../i18n-levels.js" defer></script>
+<script src="../i18n.js" defer></script>
+</head>
+<body>
+<title>LIFE BE MOVING QUICK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@600;700&family=Permanent+Marker&display=swap">
+<style>
+:root{color-scheme:dark}
+html,body{height:100%}
+body{margin:0; background:#0c0705; color:#f3e6cf; overflow:hidden; font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent}
+#cab{position:fixed; inset:0}
+canvas{display:block; touch-action:none}
+#hud{position:fixed; left:0; right:0; top:0; pointer-events:none; padding:16px 18px; z-index:3; display:flex; justify-content:space-between; align-items:flex-start; transition:opacity .4s}
+#hud.off{opacity:0}
+#m{font-family:Bungee,sans-serif; font-size:24px; color:#fff4e0; line-height:1; text-shadow:0 0 14px #ff8a2a}
+#ml{font-size:11px; letter-spacing:.18em; color:#ffd8b0; margin-top:3px; text-shadow:0 0 6px #000}
+#hearts{font-size:18px; letter-spacing:.12em; margin-top:7px; color:#ff4a3a; text-shadow:0 0 8px #000; min-height:20px}
+#hearts.hit{animation:hurt .5s}
+@keyframes hurt{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bar{width:120px; height:6px; border-radius:3px; background:#ff8a2a22; margin:4px 0 0 auto; overflow:hidden}
+.bar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#ff8a2a,#ffd04a)}
+.bl{font-size:11px; letter-spacing:.18em; color:#ffd8b0; text-align:right; text-shadow:0 0 6px #000}
+#info{font-family:Bungee,sans-serif; font-size:14px; color:#ff9a3a; margin-top:8px; text-align:right; text-shadow:0 0 8px #000}
+#phase{position:fixed; left:0; right:0; bottom:calc(14px + env(safe-area-inset-bottom)); text-align:center; pointer-events:none; z-index:3;
+  font-family:Bungee,sans-serif; font-size:17px; letter-spacing:.06em; transition:opacity .3s; color:#ff9a3a; text-shadow:0 0 12px #000, 0 2px 0 #000}
+#phase small{display:block; font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:13px; letter-spacing:.18em; color:#ffe2c0; margin-top:2px}
+#phase.ready{color:#ffd04a}
+#phase.off{opacity:0}
+body.p2 #phase{bottom:calc(118px + env(safe-area-inset-bottom))}
+#msg{position:fixed; left:0; right:0; top:22%; text-align:center; pointer-events:none; z-index:3; font-family:Bungee,sans-serif;
+  font-size:26px; opacity:0; transition:opacity .25s; color:#ffb04a; text-shadow:0 0 14px #ff6a1a, 0 2px 0 #000; padding:0 16px}
+#msg.on{opacity:1}
+#msg.x{color:#ff6a5a}
+#msg.g{color:#ffe08a}
+#msg.t{font-size:clamp(28px,7.5vw,56px); color:#fff4e0; font-family:'Permanent Marker',cursive; letter-spacing:.04em; text-shadow:0 0 24px #ff6a1a, 0 3px 0 #000}
+#msg small{display:block; font-family:"Barlow Condensed",sans-serif; font-size:15px; letter-spacing:.14em; color:#ffe2c0; margin-top:6px}
+#flash{position:fixed; inset:0; pointer-events:none; z-index:2; opacity:0; background:#fff}
+/* Part 2: the slow-motion button with its meter, and the look while it's on */
+#slow{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:84px; height:84px; z-index:4; border:0; border-radius:50%;
+  background:radial-gradient(circle at 50% 40%, #2a1a10, #120a06); color:#ffe2c0; font-family:Bungee,sans-serif; font-size:13px; letter-spacing:.04em; cursor:pointer; touch-action:none;
+  box-shadow:0 0 0 2px #ff8a2a55, 0 6px 18px #000a; display:grid; place-items:center; padding:0}
+#slow svg{position:absolute; inset:0; transform:rotate(-90deg)}
+#slow circle{fill:none; stroke-width:6}
+#slow .tr{stroke:#ff8a2a22} #slow .lv{stroke:#ffb04a; stroke-linecap:round; transition:stroke .2s}
+#slow.full .lv{stroke:#ffe08a} #slow.on{box-shadow:0 0 0 3px #8ad8ff, 0 0 30px #8ad8ffaa} #slow.on .lv{stroke:#8ad8ff}
+#slow span{position:relative; line-height:1.05; text-align:center}
+#slow small{display:block; font-family:"Barlow Condensed",sans-serif; font-size:10px; letter-spacing:.14em; opacity:.8}
+#tint{position:fixed; inset:0; pointer-events:none; z-index:1; opacity:0; transition:opacity .25s;
+  background:radial-gradient(ellipse at 50% 55%, transparent 45%, #061a2ccc 100%), linear-gradient(#5ab8ff14, #5ab8ff14)}
+body.slowing #tint{opacity:1}
+#veil{position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; gap:14px; z-index:9; text-align:center; padding:24px; overflow-y:auto; color:#f3e6cf;
+  background:radial-gradient(60% 34% at 50% 70%, #ff7a1a44 0%, transparent 70%), radial-gradient(120% 80% at 50% 30%, #2a1408 0%, #0c0705 72%)}
+#veil .sp{flex:1 0 0; display:block}
+#veil .by{letter-spacing:.42em; font-size:14px; color:#ffcf9a; margin:0 0 -8px}
+#veil h1{font-family:'Permanent Marker',cursive; font-weight:400; margin:0; font-size:clamp(32px,9.5vw,58px); line-height:1.02; color:#fff4e0; text-shadow:0 0 22px #ff6a1a, 0 3px 0 #000}
+#veil p{margin:0; color:#f3e6cf; font-size:17px; max-width:42ch}
+#veil b{color:#ffb04a}
+#go{font-family:Bungee,sans-serif; font-size:19px; background:linear-gradient(180deg,#ffd04a,#ff7a1a); color:#2a0e02; border:0; border-radius:4px; padding:15px 36px; cursor:pointer; box-shadow:0 0 24px #ff7a1a66}
+#go:disabled{opacity:.45; cursor:default; box-shadow:none}
+#go.alt{background:none; color:#ffb04a; border:1.5px solid #ffb04a; font-size:15px; padding:12px 30px; box-shadow:none}
+#veil small{color:#ffcf9a; letter-spacing:.14em; text-transform:uppercase; font-size:12px}
+#parts{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+#parts button{font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:14px; letter-spacing:.1em; text-transform:uppercase; padding:8px 14px; border-radius:4px; cursor:pointer;
+  color:#f3e6cf; background:none; border:1.5px solid #ff8a2a55}
+#parts button[aria-pressed="true"]{color:#fff; border-color:#ff8a2a; background:#ff8a2a22}
+/* the collage of your run (Part 1) */
+#col{display:grid; gap:10px; justify-items:center; width:min(340px, 86vw)}
+#col img{width:100%; border-radius:6px; box-shadow:0 10px 30px #000c, 0 0 0 1px #ffffff1a}
+#col .cb{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+#col button{font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:15px; letter-spacing:.12em; text-transform:uppercase; padding:10px 16px; border-radius:4px; cursor:pointer;
+  color:#2a0e02; background:#ffb04a; border:0}
+#col button.alt{color:#ffb04a; background:none; border:1.5px solid #ffb04a99}
+#outs{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:360px}
+#outs a{font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:15px; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; padding:10px 14px; border-radius:4px; border:1.5px solid}
+#outs .spot{color:#4ade80; border-color:#1db95499; background:#1db9541c}
+#outs .merch{color:#ffd60a; border-color:#ffd60a80; background:#ffd60a14}
+#outs .even{color:#ff7ac2; border-color:#ff3d8b80; background:#ff3d8b14}
+#outs .disc{color:#b9c2ff; border-color:#7b8cff80; background:#5865f214}
+#outs .yt{color:#ff9a9a; border-color:#ff4d4d80; background:#ff000014}
+#home{font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:15px; letter-spacing:.16em; text-transform:uppercase; text-decoration:none; color:#ffb04a; padding:9px 22px;
+  border-radius:4px; border:1.5px solid #ffb04a99; background:#ffb04a14}
+#veil a:focus-visible, #veil button:focus-visible{outline:2px solid #ffe08a; outline-offset:3px}
+@media (max-height:520px){ #veil{gap:9px; padding:14px} #veil p{font-size:15px} #veil h1{font-size:36px} #outs{max-width:none} }
+@media (prefers-reduced-motion:reduce){ #msg, #phase, #tint{transition:none} }
+.hid{display:none!important}
+</style>
+
+<div id="cab"></div>
+<div id="tint"></div>
+<div id="hud" class="off">
+  <div><div id="m">0</div><div id="ml">SCORE</div><div id="hearts"></div></div>
+  <div><div class="bl" id="bl">THE SONG</div><div class="bar" id="songbar"><i></i></div><div id="info"></div></div>
+</div>
+<div id="phase" class="off"></div>
+<div id="msg"></div>
+<div id="flash"></div>
+<button id="slow" class="hid" type="button" aria-label="Slow it down (hold)"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="37"/><circle class="lv" id="slowLv" cx="42" cy="42" r="37"/></svg><span>SLOW<small>hold</small></span></button>
+<div id="veil">
+  <i class="sp"></i>
+  <p class="by" id="by">LAZY JO</p>
+  <h1 id="title">LIFE BE MOVING QUICK</h1>
+  <p id="intro"></p>
+  <div id="col" class="hid"><img id="colImg" alt="Your collage of the moments you caught"><div class="cb"><button id="colShare" type="button">Share my collage</button><button id="colSave" class="alt" type="button">Save</button></div></div>
+  <p id="how"></p>
+  <div id="parts" class="hid" role="group" aria-label="Part">
+    <button type="button" data-part="1">Catch the Moment</button><button type="button" data-part="2">Slow It Down</button>
+  </div>
+  <button id="go" type="button">Start</button>
+  <div id="outs" class="hid">
+    <a class="spot" data-link="spotify" target="_blank" rel="noopener">&#127911; <span data-i18n-skip>Lazy Jo</span> &middot; Spotify</a>
+    <a class="merch" data-link="merch" target="_blank" rel="noopener">&#128085; Merch</a>
+    <a class="even" data-link="universe" target="_blank" rel="noopener" data-i18n-skip>&#128156; True Fans</a>
+    <a class="disc" data-link="discord" target="_blank" rel="noopener">&#128172; Discord</a>
+    <a class="yt" data-link="youtube" target="_blank" rel="noopener">&#9654;&#65039; YouTube</a>
+  </div>
+  <a id="home" class="hid" data-link="home" target="_blank" rel="noopener">&#8962; Home</a>
+  <small id="snd">sound on</small>
+  <i class="sp"></i>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous"></script>
+<script>
+/* ================= LIFE BE MOVING QUICK =================
+   Level 29 of JAVEDA (a single that isn't on the album), in the world of its cover: Rotterdam at sunset - the
+   Erasmus bridge against an orange sky full of heavy clouds, the river, the towers - and Jo from behind on the
+   quay in the black hoodie. Round it, taped polaroids and handwritten lines, like the cover.
+   PART 1 · CATCH THE MOMENT: the moments of a life rush past like a camera roll, one frame a beat, and the
+   moments come thicker as the song goes. Tap when one is in the frame to keep it as a polaroid (on the beat it
+   counts double; double again in the hooks). A moment let go costs a heart (3); every 12 kept give one back. At
+   the end the polaroids you kept become a collage of your run, to share.
+   PART 2 · SLOW IT DOWN (?part=2): Jo runs the quay and everything comes at him - clocks, phones, deadlines -
+   too fast in the hooks. Change lanes to dodge (a hit costs a heart); grab the polaroids. HOLD the slow button:
+   the song and the world slow down while the meter lasts; it fills again on the beat. Every 10 polaroids give a
+   heart back. At the end of the song: the cover. */
+
+// the song's grid, measured from the master (143.55 BPM, the first beat at 0.906 s); 4 beats a bar
+const GRID = { bpm:143.55, t0:.906 };
+const BEAT = 60 / GRID.bpm, BAR = BEAT * 4;
+const barT = (b, beat) => GRID.t0 + b * BAR + (beat || 0) * BEAT;
+const END_AT = barT(89);                      // "your life be movin' quick" - the last line, then the outro fades
+// how the song feels: intro, the hooks ("I wish that I can go back..."), the verse, the pre-hook, the last hooks
+const SECTIONS = [[8, "calm"], [16, "hook"], [24, "calm"], [33, "hook"], [56, "loud"], [64, "calm"], [81, "hook"], [89, "calm"]];
+function section(t){
+  const b = Math.floor((t - GRID.t0) / BAR);
+  if (b < 0) return "calm";
+  for (const [end, sec] of SECTIONS) if (b < end) return sec;
+  return "calm";
+}
+const HEARTS = 3;
+
+const Q = new URLSearchParams(location.search);
+const PART = Q.get("part") === "2" ? 2 : 1;
+const NAMES = ["", "Catch the Moment", "Slow It Down"];
+const CFG = { id:PART === 2 ? "lvl29b" : "lvl29", title:NAMES[PART], by:"LEVEL 29" + (PART === 2 ? " PART 2" : "") };
+if (PART === 2) document.body.classList.add("p2");
+
+const LINKS = {
+  spotify: "https://open.spotify.com/artist/1gxwDVgOKYnTA3iq2CjLtM",
+  merch:   "https://www.even.biz/l/lightningwolves",
+  universe: "/lazyjo/?single=life-be-moving-quick&src=javeda",
+  discord: "https://discord.gg/SES7XPJvBH", youtube: "https://www.youtube.com/@lazyjo_?sub_confirmation=1",
+  home:    "https://lightningwolves.studio/javeda/"
+};
+document.querySelectorAll("[data-link]").forEach(a => { a.href = LINKS[a.dataset.link]; });
+const HUB = window.parent !== window && new URLSearchParams(location.search).has("hub");
+const toHub = msg => { try { window.parent.postMessage(msg, location.origin); } catch(e){} };
+if (HUB) document.getElementById("home").addEventListener("click", e => { e.preventDefault(); song.pause(); toHub({ type:"javeda:menu" }); });
+
+const rnd = n => { const x = Math.sin(n*127.1)*43758.5453; return x - Math.floor(x); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const $ = id => document.getElementById(id);
+const STILL = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* ---------------- sound: the song, or the stand-in beat ---------------- */
+const SONGS = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media/javeda/";   // the level songs live in Supabase Storage (bucket media), not in the deploy
+const song = new Audio(SONGS + "lvl29.mp3"); song.preload = "auto";
+// slowed down, the song drops in pitch like a tape (Part 2's slow-motion)
+song.preservesPitch = false; song.mozPreservesPitch = false; song.webkitPreservesPitch = false;
+let haveSong = true; song.addEventListener("error", () => { haveSong = false; });
+let ac = null, bus = null, noise = null, beatT0 = 0, nextStep = 0, stepI = 0;
+const PROG = [110, 87.3, 130.8, 98];          // A minor-ish, like the song's loop
+function audioInit(){
+  try {
+    if (!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.gain.value = .45; bus.connect(ac.destination);
+      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; }
+    if (ac.state === "suspended") ac.resume();
+  } catch(e){ ac = null; }
+}
+function tone(type, f0, f1, at, dur, gain, lp){
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+  f.type = "lowpass"; f.frequency.value = lp || 8000; o.type = type;
+  o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(gain, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+  o.connect(f); f.connect(g); g.connect(bus); o.start(at); o.stop(at + dur + .05);
+}
+function hiss(at, dur, gain, hp, bp){
+  if (!ac) return;
+  const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+  s.buffer = noise; f.type = bp ? "bandpass" : "highpass"; f.frequency.value = bp || hp;
+  g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+  s.connect(f); f.connect(g); g.connect(bus); s.start(at); s.stop(at + dur + .02);
+}
+function synthBeat(){
+  if (!ac || haveSong || !S.started || S.done || S.end >= 0) return;
+  while (nextStep < ac.currentTime + .15){
+    const i = stepI++, at = nextStep, s8 = i % 8, bar = Math.floor(i / 8), sec = section(GRID.t0 + bar*BAR + .01), full = sec !== "calm";
+    if (s8 === 0 || (full && s8 === 5)) tone("sine", 110, 38, at, .45, .5, 800);
+    if (s8 === 4){ hiss(at, .2, .2, 0, 1800); tone("triangle", 190, 140, at, .1, .07); }
+    hiss(at, .03, s8 % 2 ? .025 : .045, 8000);
+    if (s8 === 0){ const f = PROG[bar % 4]; tone("sine", f/2, f/2, at, BAR*.9, .14, 300);
+      [2, 2.38, 3, 3.56].forEach(m => tone("triangle", f*m, f*m, at, BAR*.8, sec === "hook" ? .03 : .02, 1800)); }
+    nextStep += BEAT / 2;
+  }
+}
+const sfx = {
+  good: n => ac && tone("triangle", 784*Math.pow(2, ((n || 0) % 8)/24), 1175*Math.pow(2, ((n || 0) % 8)/24), ac.currentTime, .12, .06, 6000),
+  big:  () => ac && [523, 659, 784, 1047].forEach((f, i) => tone("triangle", f, f, ac.currentTime + i*.06, .3, .05, 6000)),
+  bad:  () => ac && (tone("sawtooth", 220, 60, ac.currentTime, .35, .08, 1200), hiss(ac.currentTime, .3, .12, 0, 600)),
+  shutter: () => ac && (hiss(ac.currentTime, .04, .2, 3000), hiss(ac.currentTime + .05, .05, .14, 2000), tone("triangle", 2400, 1800, ac.currentTime, .04, .03, 9000)),
+  blur: () => ac && hiss(ac.currentTime, .12, .08, 0, 900),
+  step: () => ac && hiss(ac.currentTime, .06, .06, 0, 1200),
+  slowIn: () => ac && tone("sine", 520, 140, ac.currentTime, .4, .07, 1500),
+  slowOut: () => ac && tone("sine", 160, 520, ac.currentTime, .3, .06, 1500),
+  heart:() => ac && [880, 1320].forEach((f, i) => tone("triangle", f, f, ac.currentTime + i*.09, .3, .07, 6000)),
+  whoosh:() => ac && hiss(ac.currentTime, .9, .16, 0, 900)
+};
+const onBeat = t => { const ph = (((t - GRID.t0) % BEAT) + BEAT) % BEAT / BEAT; return ph < .14 || ph > .86; };
+
+/* ---------------- the moments: little photos of a life, drawn (no real photos) ----------------
+   Each one is a scene in the warm, grainy light of the cover. The same drawing makes the card in the game and the
+   polaroid in your collage. */
+const SCENES = ["bridge", "boat", "pool", "peace", "night", "studio", "crowd", "beach", "drive", "dinner", "plane", "rain"];
+const CAPTION = { bridge:"the bridge", boat:"out on the boat", pool:"pool day", peace:"✌ that night", night:"city lights", studio:"late in the studio",
+  crowd:"the show", beach:"summer", drive:"night drive", dinner:"family", plane:"take off", rain:"rainy days", saucer:"the saucer ★" };
+function drawScene(x, name, w, h, seed){
+  const r = k => rnd(seed*13.7 + k*7.1), sky = (a, b, c) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(.6, b); g.addColorStop(1, c); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+  const sil = c => { x.fillStyle = c; }, disc = (cx, cy, rr, c) => { x.fillStyle = c; x.beginPath(); x.arc(cx, cy, rr, 0, Math.PI*2); x.fill(); };
+  const person = (cx, by, s, c, arm) => { sil(c); x.beginPath(); x.arc(cx, by - s*1.55, s*.32, 0, Math.PI*2); x.fill(); x.beginPath(); x.moveTo(cx - s*.5, by); x.quadraticCurveTo(cx - s*.55, by - s*1.1, cx, by - s*1.18); x.quadraticCurveTo(cx + s*.55, by - s*1.1, cx + s*.5, by); x.fill();
+    if (arm){ x.strokeStyle = c; x.lineWidth = s*.18; x.lineCap = "round"; x.beginPath(); x.moveTo(cx + s*.35, by - s*.95); x.lineTo(cx + s*.75, by - s*1.75); x.stroke(); x.lineWidth = s*.08; x.beginPath(); x.moveTo(cx + s*.75, by - s*1.75); x.lineTo(cx + s*.68, by - s*2.05); x.moveTo(cx + s*.75, by - s*1.75); x.lineTo(cx + s*.88, by - s*2.02); x.stroke(); } };
+  x.save();
+  if (name === "bridge"){ sky("#2a1206", "#e8741e", "#3a1a0a"); disc(w*.62, h*.6, w*.09, "#ffd890");
+    sil("#120806"); x.fillRect(0, h*.72, w, h*.28); x.beginPath(); x.moveTo(w*.22, h*.72); x.lineTo(w*.3, h*.38); x.lineTo(w*.27, h*.12); x.lineTo(w*.3, h*.12); x.lineTo(w*.34, h*.38); x.lineTo(w*.3, h*.72); x.fill();
+    x.strokeStyle = "rgba(255,230,200,.5)"; x.lineWidth = 1.2; for (let i = 0; i < 9; i++){ x.beginPath(); x.moveTo(w*.285, h*.16 + i*h*.025); x.lineTo(w*.35 + i*w*.07, h*.66); x.stroke(); }
+    x.fillStyle = "#1a0c06"; x.fillRect(0, h*.64, w, h*.03); x.fillStyle = "rgba(255,180,90,.5)"; x.fillRect(w*.55, h*.74, w*.14, h*.2); }
+  else if (name === "boat"){ sky("#6ab0d8", "#cfe8f4", "#3a7aa0"); x.fillStyle = "#2a6a90"; x.fillRect(0, h*.55, w, h*.45);
+    x.fillStyle = "#f0f0f0"; x.beginPath(); x.moveTo(0, h*.72); x.lineTo(w*.7, h*.66); x.lineTo(w, h*.8); x.lineTo(w, h); x.lineTo(0, h); x.fill();
+    person(w*.3, h*.78, h*.2, "#3a2418"); person(w*.55, h*.8, h*.22, "#241410", true); person(w*.78, h*.82, h*.19, "#4a2a1a"); x.fillStyle = "#fff"; x.fillRect(w*.47, h*.6, w*.12, h*.05); }
+  else if (name === "pool"){ sky("#7ad0f0", "#bfeaf8", "#2a9ac8"); x.fillStyle = "#1a8ac0"; x.fillRect(0, h*.45, w, h*.55);
+    for (let i = 0; i < 9; i++){ const cx = r(i)*w, cy = h*(.55 + r(i + 9)*.35); disc(cx, cy, h*.06, ["#5a3420", "#8a5a3a", "#2a1810", "#c08a5a"][i % 4]); }
+    x.strokeStyle = "#ffe04a"; x.lineWidth = h*.04; x.beginPath(); x.ellipse(w*.7, h*.62, w*.12, h*.05, 0, 0, Math.PI*2); x.stroke(); x.strokeStyle = "rgba(255,255,255,.4)"; x.lineWidth = 2;
+    for (let i = 0; i < 6; i++){ x.beginPath(); x.moveTo(0, h*(.5 + i*.08)); x.bezierCurveTo(w*.3, h*(.48 + i*.08), w*.6, h*(.53 + i*.08), w, h*(.5 + i*.08)); x.stroke(); } }
+  else if (name === "peace"){ sky("#4a2a1a", "#a8603a", "#2a1408"); disc(w*.3, h*.25, w*.25, "rgba(255,200,140,.25)"); person(w*.48, h*1.02, h*.5, "#1a0c08", true);
+    x.fillStyle = "#fff"; x.fillRect(w*.39, h*.6, w*.18, h*.05); }
+  else if (name === "night"){ sky("#0a0a24", "#1a1440", "#06060e"); for (let i = 0; i < 12; i++){ const bw = w*(.06 + r(i)*.08), bh = h*(.25 + r(i + 4)*.45), bx = i*w/11 - bw*.3;
+      x.fillStyle = "#0a0814"; x.fillRect(bx, h - bh, bw, bh); x.fillStyle = "rgba(255,200,110,.85)"; for (let k = 0; k < 10; k++) if (r(i*10 + k) < .45) x.fillRect(bx + bw*.2 + (k % 2)*bw*.4, h - bh + 6 + Math.floor(k/2)*bh*.15, 3, 3); }
+    disc(w*.8, h*.18, w*.05, "#fff4d0"); }
+  else if (name === "studio"){ sky("#0a1a22", "#0e2a34", "#040c10"); x.fillStyle = "rgba(60,220,255,.25)"; x.fillRect(0, h*.62, w, h*.05);
+    x.strokeStyle = "#cfd8e0"; x.lineWidth = h*.025; x.beginPath(); x.moveTo(w*.5, h*.95); x.lineTo(w*.5, h*.45); x.stroke(); x.fillStyle = "#3a4048"; x.beginPath(); x.ellipse(w*.5, h*.35, w*.08, h*.12, 0, 0, Math.PI*2); x.fill();
+    x.strokeStyle = "#8a9aa8"; x.lineWidth = 1; for (let i = 0; i < 7; i++){ x.beginPath(); x.moveTo(w*.43, h*(.26 + i*.028)); x.lineTo(w*.57, h*(.26 + i*.028)); x.stroke(); }
+    x.strokeStyle = "#9a3aff"; x.lineWidth = 3; x.beginPath(); x.moveTo(w*.08, h*.1); x.lineTo(w*.08, h*.6); x.moveTo(w*.92, h*.1); x.lineTo(w*.92, h*.6); x.stroke(); }
+  else if (name === "crowd"){ sky("#1a0624", "#5a1a6a", "#0a0410"); for (let i = 0; i < 6; i++){ x.fillStyle = "rgba(255," + (180 + i*10) + ",120," + (.12 + r(i)*.15) + ")"; x.beginPath(); x.moveTo(w*.5, 0); x.lineTo(r(i + 3)*w - w*.1, h*.8); x.lineTo(r(i + 3)*w + w*.1, h*.8); x.fill(); }
+    x.fillStyle = "#06020a"; for (let i = 0; i < 22; i++){ const cx = r(i + 20)*w, cy = h*(.78 + r(i + 40)*.22); x.beginPath(); x.arc(cx, cy, h*.05, 0, Math.PI*2); x.fill(); if (i % 3 === 0) x.fillRect(cx - 2, cy - h*.22, 4, h*.18); } }
+  else if (name === "beach"){ sky("#ffb05a", "#ffe0a0", "#ffd07a"); disc(w*.5, h*.46, w*.14, "#fff2c0"); x.fillStyle = "#3a8ab0"; x.fillRect(0, h*.5, w, h*.18); x.fillStyle = "#e8c08a"; x.fillRect(0, h*.68, w, h*.32);
+    x.strokeStyle = "#2a1a0a"; x.lineWidth = h*.025; x.beginPath(); x.moveTo(w*.15, h*.95); x.quadraticCurveTo(w*.2, h*.6, w*.12, h*.3); x.stroke(); x.fillStyle = "#1a3a10"; for (let i = 0; i < 5; i++){ x.beginPath(); x.ellipse(w*.12, h*.3, w*.14, h*.03, i*.7, 0, Math.PI*2); x.fill(); } }
+  else if (name === "drive"){ sky("#140a1a", "#2a1430", "#08040a"); x.fillStyle = "#0e0a10"; x.beginPath(); x.moveTo(w*.42, h*.5); x.lineTo(w*.58, h*.5); x.lineTo(w, h); x.lineTo(0, h); x.fill();
+    x.strokeStyle = "#ffe08a"; x.setLineDash([8, 10]); x.lineWidth = 3; x.beginPath(); x.moveTo(w*.5, h*.52); x.lineTo(w*.5, h); x.stroke(); x.setLineDash([]);
+    for (let i = 0; i < 6; i++){ disc(w*(.46 + (i % 2)*.08), h*(.52 + i*.02), 2.5, "#ff3a2a"); } x.fillStyle = "#1a1420"; x.fillRect(0, 0, w, h*.14); x.fillRect(0, h*.86, w, h*.14); }
+  else if (name === "dinner"){ sky("#3a1a0a", "#8a4a1a", "#2a1206"); disc(w*.5, h*.4, w*.3, "rgba(255,190,90,.25)"); x.fillStyle = "#e8d8c0"; x.fillRect(0, h*.62, w, h*.38);
+    for (let i = 0; i < 3; i++){ disc(w*(.22 + i*.28), h*.75, w*.09, "#fff"); disc(w*(.22 + i*.28), h*.75, w*.05, "#c06a2a"); } x.fillStyle = "#fff0c0"; x.fillRect(w*.49, h*.5, w*.02, h*.12); disc(w*.5, h*.48, 3, "#ffb04a");
+    person(w*.18, h*.64, h*.17, "#2a140a"); person(w*.82, h*.64, h*.17, "#2a140a"); }
+  else if (name === "plane"){ x.fillStyle = "#202428"; x.fillRect(0, 0, w, h); const gw = w*.62, gh = h*.7; x.save(); x.beginPath(); x.ellipse(w/2, h/2, gw/2, gh/2, 0, 0, Math.PI*2); x.clip();
+    const g = x.createLinearGradient(0, h*.15, 0, h*.85); g.addColorStop(0, "#4a8ad8"); g.addColorStop(.6, "#ffd0a0"); g.addColorStop(1, "#f8f0e8"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = "#fff"; for (let i = 0; i < 6; i++){ x.beginPath(); x.ellipse(w*(.25 + r(i)*.5), h*(.62 + r(i + 7)*.15), w*.12, h*.04, 0, 0, Math.PI*2); x.fill(); }
+    x.fillStyle = "#8a9098"; x.beginPath(); x.moveTo(w*.3, h*.58); x.lineTo(w*.78, h*.5); x.lineTo(w*.8, h*.53); x.lineTo(w*.32, h*.62); x.fill(); x.restore(); }
+  else if (name === "rain"){ sky("#2a3038", "#4a5058", "#1a1e22"); x.strokeStyle = "rgba(220,230,240,.35)"; x.lineWidth = 1.2; for (let i = 0; i < 40; i++){ const px = r(i)*w, py = r(i + 50)*h; x.beginPath(); x.moveTo(px, py); x.lineTo(px - 3, py + 10); x.stroke(); }
+    x.fillStyle = "#c02a2a"; x.beginPath(); x.arc(w*.5, h*.55, w*.2, Math.PI, 0); x.fill(); x.strokeStyle = "#1a1a1a"; x.lineWidth = 3; x.beginPath(); x.moveTo(w*.5, h*.55); x.lineTo(w*.5, h*.85); x.stroke(); person(w*.5, h*1.02, h*.24, "#14100c"); }
+  else if (name === "saucer"){ sky("#1a0a2a", "#e8741e", "#2a1206"); disc(w*.5, h*.5, w*.32, "rgba(255,220,140,.18)");
+    x.fillStyle = "rgba(240,230,255,.35)"; x.beginPath(); x.moveTo(w*.42, h*.45); x.lineTo(w*.58, h*.45); x.lineTo(w*.75, h); x.lineTo(w*.25, h); x.fill();
+    x.fillStyle = "#3a4868"; x.beginPath(); x.ellipse(w*.5, h*.42, w*.3, h*.07, 0, 0, Math.PI*2); x.fill(); x.fillStyle = "#c03aff"; x.beginPath(); x.arc(w*.5, h*.39, w*.13, Math.PI, 0); x.fill();
+    x.fillStyle = "#fff"; x.font = "bold " + Math.round(h*.09) + "px Bungee, Impact, sans-serif"; x.textAlign = "center"; x.fillText("L", w*.5, h*.37);
+    for (let i = 0; i < 8; i++) disc(w*(.24 + i*.074), h*.44, 2.5, i % 2 ? "#e8f4ff" : "#d86aff"); }
+  // film grain and a warm wash, like the cover's photos
+  x.globalCompositeOperation = "overlay"; x.fillStyle = "rgba(255,150,60,.12)"; x.fillRect(0, 0, w, h); x.globalCompositeOperation = "source-over";
+  for (let i = 0; i < 260; i++){ x.fillStyle = "rgba(" + (r(i + 99) < .5 ? "0,0,0" : "255,240,220") + "," + (.04 + r(i + 199)*.06) + ")"; x.fillRect(r(i + 300)*w, r(i + 400)*h, 1.5, 1.5); }
+  x.restore();
+}
+// a polaroid: cream border, the photo, a handwritten caption under it
+function drawPolaroid(x, name, seed, W, gold){
+  const H = W*1.2, m = W*.06, pw = W - m*2;
+  x.fillStyle = gold ? "#ffe9a8" : "#f3e9d8"; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(m, m); drawScene(x, name, pw, pw, seed); x.restore();
+  x.strokeStyle = "rgba(0,0,0,.25)"; x.lineWidth = 1; x.strokeRect(m, m, pw, pw);
+  x.fillStyle = "#2a1a10"; x.font = Math.round(W*.075) + "px 'Permanent Marker', cursive"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(CAPTION[name] || "", W/2, m + pw + (H - m - pw)/2);
+  if (gold){ x.strokeStyle = "#e0a41a"; x.lineWidth = W*.02; x.strokeRect(W*.01, W*.01, W*.98, H - W*.02); }
+}
+
+/* ---------------- the world of the cover: Rotterdam at sunset ---------------- */
+let scene, cam, ren, clockR, crashed = null;
+const SC = { night:0x0c0705, orange:0xff8a2a, ember:0xe8741e, cream:0xf3e6cf, steel:0xe8e2d8, ink:0x120806, gold:0xffc84a };
+function canvasTex(w, h, draw, rep){ const cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d"), w, h); const t = new THREE.CanvasTexture(cv);
+  if (rep){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; }
+function radial(stops, size){ const cv = document.createElement("canvas"); cv.width = cv.height = size || 128; const r = cv.width/2, x = cv.getContext("2d"), g = x.createRadialGradient(r, r, 0, r, r, r);
+  stops.forEach(([o, c]) => g.addColorStop(o, c)); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.width); return new THREE.CanvasTexture(cv); }
+const DOT = radial([[0, "rgba(255,255,255,1)"], [.25, "rgba(255,255,255,.6)"], [1, "rgba(255,255,255,0)"]], 64);
+const sprite = (color, size, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:DOT, color, transparent:true, opacity:op == null ? 1 : op, depthWrite:false, blending:THREE.AdditiveBlending })); s.scale.setScalar(size); return s; };
+const at3 = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+const basic = c => new THREE.MeshBasicMaterial({ color:c });
+const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+// the sky: dark at the top, burning orange at the horizon, heavy clouds lit from under
+const SKY = canvasTex(1024, 512, (x, w, h) => {
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0e0806"); g.addColorStop(.35, "#3a1a0a"); g.addColorStop(.62, "#e8741e"); g.addColorStop(.72, "#ffb050"); g.addColorStop(.8, "#5a2a10"); g.addColorStop(1, "#140a06");
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const sun = x.createRadialGradient(w*.58, h*.7, 0, w*.58, h*.7, h*.45); sun.addColorStop(0, "rgba(255,230,160,.95)"); sun.addColorStop(.15, "rgba(255,170,80,.6)"); sun.addColorStop(1, "rgba(255,120,40,0)"); x.fillStyle = sun; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 140; i++){ const cx = rnd(i*3.1)*w, cy = h*(.08 + rnd(i*5.7)*.55), rx = 40 + rnd(i*2.3)*120, ry = 12 + rnd(i*4.4)*30, lit = cy > h*.35;
+    const cg = x.createRadialGradient(cx, cy + ry*.4, 0, cx, cy, rx); cg.addColorStop(0, lit ? "rgba(255,150,60,.5)" : "rgba(120,60,30,.35)"); cg.addColorStop(.5, "rgba(30,14,8,.55)"); cg.addColorStop(1, "rgba(20,10,6,0)");
+    x.fillStyle = cg; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI*2); x.fill(); } });
+// the river: dark, the sun's road of light on it
+const WATER = canvasTex(256, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#5a2a10"); g.addColorStop(.3, "#2a1408"); g.addColorStop(1, "#0a0604"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++){ const y = rnd(i*1.7)*h*.7, wid = (1 - y/h)*60 + 6; x.fillStyle = "rgba(255," + (150 + Math.round(rnd(i)*80)) + ",80," + (.15 + rnd(i*2.2)*.35)*(1 - y/h) + ")"; x.fillRect(w*.58*1 - wid/2 + (rnd(i*3.3) - .5)*wid, y, wid*rnd(i*4.4), 2); } });
+// the quay: dark stone with the orange of the sky on its edges
+const QUAY = canvasTex(256, 256, (x, w, h) => { x.fillStyle = "#1a1410"; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++){ x.fillStyle = "rgba(" + (40 + Math.round(rnd(i*4 + j)*20)) + "," + (30 + Math.round(rnd(i*7 + j)*14)) + ",24,1)"; x.fillRect(j*64 + (i % 2)*32 + 2, i*32 + 2, 60, 28); }
+  x.fillStyle = "rgba(255,140,60,.07)"; x.fillRect(0, 0, w, h); }, [3, 6]);
+function buildWorld(){
+  const g = new THREE.Group(); scene.add(g);
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(320, 160), new THREE.MeshBasicMaterial({ map:SKY, depthWrite:false, fog:false })); sky.position.set(0, 34, -110); g.add(sky);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(320, 120), new THREE.MeshBasicMaterial({ map:WATER })); water.rotation.x = -Math.PI/2; water.position.set(0, -2.4, -50); g.add(water);
+  // the far bank: the towers against the sky, a few windows lit
+  const ink = basic(SC.ink), dark = basic(0x1a0e08);
+  for (let i = 0; i < 26; i++){ const bw = 2 + rnd(i*3.3)*4, bh = 4 + rnd(i*5.1)*(i % 5 === 2 ? 26 : 12), bx = -40 + i*4.2 + rnd(i)*2; if (bx > -16 && bx < -2) continue;
+    g.add(at3(box(bw, bh, 2, i % 3 ? ink : dark), bx, -2.4 + bh/2, -72 - rnd(i*2.2)*8)); }
+  const winP = []; for (let i = 0; i < 140; i++){ const bx = -40 + rnd(i*9.1)*96; if (bx > -16 && bx < -2) continue; winP.push(bx, -1 + rnd(i*3.9)*12, -70.5); }
+  const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(winP, 3));
+  g.add(new THREE.Points(wg, new THREE.PointsMaterial({ color:0xffb050, size:.35, transparent:true, opacity:.8 })));
+  // the Erasmus bridge: the white pylon with its bend, the cables fanning down to the deck
+  const steel = basic(SC.steel), pyX = -12, pyZ = -88;
+  const seg = (x0, y0, x1, y1, w) => { const m = box(w, Math.hypot(x1 - x0, y1 - y0), w, steel); m.position.set((x0 + x1)/2, (y0 + y1)/2, pyZ); m.rotation.z = -Math.atan2(x1 - x0, y1 - y0); g.add(m); };
+  seg(pyX, -2.4, pyX + 3.2, 14, 1.4); seg(pyX + 3.2, 14, pyX + 2.2, 34, 1.1);
+  g.add(at3(box(150, .8, 2.4, basic(0x0e0806)), 10, 3.2, pyZ));
+  const cab = []; for (let i = 0; i < 16; i++){ const ty = 18 + i*1; cab.push(pyX + 2.9 - i*.05, ty, pyZ, pyX + 6 + i*3.4, 3.6, pyZ); cab.push(pyX + 2.9 - i*.05, ty, pyZ, pyX - 4 - i*1.6, 3.6, pyZ); }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute("position", new THREE.Float32BufferAttribute(cab, 3));
+  g.add(new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color:0xfff0e0, transparent:true, opacity:.55 })));
+  const glow = sprite(0xffb050, 70, .35); glow.material.fog = false; glow.position.set(8, 6, -100); g.add(glow);
+  // the quay Jo stands on (Part 2 runs along it)
+  const quay = new THREE.Mesh(new THREE.PlaneGeometry(9, 140), new THREE.MeshStandardMaterial({ map:QUAY, roughness:.9 })); quay.rotation.x = -Math.PI/2; quay.position.set(0, -2, -55); g.add(quay);
+  const edge = box(9.2, .5, 140, basic(0x0e0a08)); edge.position.set(0, -2.26, -55); g.add(edge);
+  for (const sx of [-1, 1]){ const rim = box(.08, .06, 140, basic(0x8a4a1a)); rim.position.set(sx*4.55, -1.98, -55); g.add(rim); }
+  World.quay = quay; World.root = g;
+}
+const World = {};
+// Jo from behind, like on the cover: the black hoodie with a light print on the back, dark jeans, white sneakers, braids
+const PRINT = canvasTex(128, 128, (x, w, h) => { x.fillStyle = "#0c0a0a"; x.fillRect(0, 0, w, h); x.strokeStyle = "rgba(220,220,230,.7)"; x.lineWidth = 3;
+  for (let i = 0; i < 9; i++){ x.beginPath(); x.moveTo(30 + rnd(i)*70, 20 + rnd(i + 3)*40); x.lineTo(30 + rnd(i + 6)*70, 30 + rnd(i + 9)*50); x.stroke(); } });
+function buildJo(){
+  const g = new THREE.Group(), hood = new THREE.MeshStandardMaterial({ color:0x111014, roughness:.9 }), jean = new THREE.MeshStandardMaterial({ color:0x1a1c24, roughness:.9 });
+  const torso = box(1, 1.1, .55, [hood, hood, hood, hood, hood, new THREE.MeshStandardMaterial({ map:PRINT, roughness:.9 })]); torso.position.y = 1.55; torso.rotation.y = Math.PI; g.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.3, 14, 10), new THREE.MeshStandardMaterial({ color:0x1a100a, roughness:.8 })); head.position.y = 2.35; g.add(head);
+  for (let i = 0; i < 9; i++){ const b = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .5, 5), new THREE.MeshStandardMaterial({ color:0x0e0806 })); const a = (i/8 - .5)*2.2; b.position.set(Math.sin(a)*.24, 2.1, -Math.cos(a)*.12 - .1); b.rotation.x = .2; g.add(b); }
+  const legs = [], arms = [];
+  for (const sx of [-1, 1]){ const leg = new THREE.Group(); leg.position.set(sx*.22, 1, 0); leg.add(at3(box(.34, 1, .36, jean), 0, -.5, 0)); leg.add(at3(box(.38, .2, .55, new THREE.MeshStandardMaterial({ color:0xf0eee8, roughness:.6 })), 0, -1.02, -.06)); g.add(leg); legs.push(leg);
+    const arm = new THREE.Group(); arm.position.set(sx*.62, 2.0, 0); arm.add(at3(box(.24, .95, .26, hood), 0, -.45, 0)); g.add(arm); arms.push(arm); }
+  g.userData = { legs, arms }; g.position.set(0, -2, 3); return g;
+}
+// Jo's saucer, for the ending (as everywhere in JAVEDA: the purple dome with the "L")
+const BADGE = (letter, bg) => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const x = cv.getContext("2d");
+  x.fillStyle = "#e8f4ff"; x.beginPath(); x.arc(64, 64, 58, 0, Math.PI*2); x.fill(); x.fillStyle = bg; x.beginPath(); x.arc(64, 64, 50, 0, Math.PI*2); x.fill();
+  x.fillStyle = "#06102a"; x.font = "bold 76px Bungee, Impact, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(letter, 66, 70); return new THREE.CanvasTexture(cv); };
+function buildSaucer(){
+  const g = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 14), new THREE.MeshStandardMaterial({ color:0x3a4868, roughness:.3, metalness:.8, emissive:0x101a3a, emissiveIntensity:.5 })); hull.scale.set(1.3, .28, 1.3); g.add(hull);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(.58, 24, 10, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color:0xc03aff, roughness:.2, metalness:.3, emissive:0x9a1aff, emissiveIntensity:.8 })); dome.position.y = .14; g.add(dome);
+  const badge = new THREE.Mesh(new THREE.CircleGeometry(.3, 24), new THREE.MeshBasicMaterial({ map:BADGE("L", "#e06aff"), transparent:true })); badge.rotation.x = -Math.PI/2; badge.position.y = .73; g.add(badge);
+  const lights = new THREE.Group(); g.add(lights);
+  for (let i = 0; i < 14; i++){ const a = i/14*Math.PI*2, l = new THREE.Mesh(new THREE.SphereGeometry(.075, 6, 5), new THREE.MeshBasicMaterial({ color:i % 2 ? 0xd86aff : 0xe8f4ff })); l.position.set(Math.sin(a)*1.3, 0, Math.cos(a)*1.3); lights.add(l); }
+  const under = sprite(0xd86aff, 3, .5); under.position.y = -.2; g.add(under);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.35, 1.5, 3.2, 24, 1, true), new THREE.MeshBasicMaterial({ color:0xfff0e0, transparent:true, opacity:.25, depthWrite:false, side:THREE.DoubleSide })); beam.position.y = -1.8; g.add(beam);
+  g.userData = { lights, beam, under }; g.visible = false; return g;
+}
+function animSaucer(g, t, beat){ g.userData.lights.rotation.y = t*2.5; g.userData.beam.material.opacity = .18 + (beat ? .14 : 0); g.userData.under.material.opacity = .45 + (beat ? .3 : 0); }
+
+/* ---------------- state, HUD ---------------- */
+let S = null, G = null, ME = null, JO = null;
+const CAMP = new THREE.Vector3(), CAML = new THREE.Vector3(), LOOK = new THREE.Vector3();
+let camInit = false;
+function say(a, b, t, kind){ const m = $("msg"); m.innerHTML = a + (b ? "<small>" + b + "</small>" : ""); m.className = "on" + (kind ? " " + kind : ""); S.msgT = t || 1.2; }
+let lastH = "";
+const clock = t => Math.floor(t/60) + ":" + String(Math.floor(t) % 60).padStart(2, "0");
+const fmt = n => Math.round(n).toLocaleString("en");
+function hud(){
+  $("m").textContent = fmt(S.score);
+  const h = "♥".repeat(Math.max(0, S.hearts)) + "♡".repeat(Math.max(0, HEARTS - S.hearts));
+  if (h !== lastH){ if ((h.match(/♥/g) || []).length < (lastH.match(/♥/g) || []).length){ const e = $("hearts"); e.classList.remove("hit"); void e.offsetWidth; e.classList.add("hit"); }
+    lastH = h; $("hearts").textContent = h; }
+  const t = Math.max(0, S.t);
+  $("songbar").firstChild.style.width = (clamp(t / END_AT, 0, 1)*100).toFixed(1) + "%";
+  $("info").textContent = G.info();
+  const p = $("phase");
+  if (S.end >= 0 || S.done){ p.className = "off"; return; }
+  if (t < G.start + BAR){ p.className = "ready"; p.innerHTML = "GET READY<small>" + G.hint + "</small>"; }
+  else { const sec = section(t); p.className = sec === "hook" ? "ready" : ""; p.innerHTML = (sec === "hook" ? "HOOK &middot; DOUBLE POINTS" : G.tag) + "<small>" + G.hint + "</small>"; }
+}
+function hurt(why, tip){
+  S.hearts--; S.inv = 1.2; S.combo = 0; sfx.bad(); $("flash").style.background = "#ff3a2a"; S.flashT = .4;
+  if (S.hearts <= 0){ lose(why, tip); return true; }
+  say(why, S.hearts + (S.hearts === 1 ? " heart" : " hearts") + " left", 1.1, "x");
+  return false;
+}
+function heartBack(why){ if (S.hearts >= HEARTS) return; S.hearts++; sfx.heart(); say("A HEART BACK", why, 1.3, "g"); }
+
+/* ================= PART 1 · CATCH THE MOMENT =================
+   The camera roll runs right to left across the sky, one frame a beat. A frame is either a moment (a photo) or
+   just the blur of life going by. The viewfinder sits in the middle: tap while a moment is in it. */
+const CM = {
+  name:"CATCH THE MOMENT", start:0, SP:3.1, FW:2.5, FH:3.0,
+  get tag(){ return "CATCH THE MOMENT"; }, get hint(){ return "tap when a moment is in the frame"; },
+  setup(){
+    const g = new THREE.Group(); scene.add(g); this.root = g; g.position.set(0, 2.9, -4);
+    // the frames: a pool, re-used as the roll runs; each one's texture is made once per moment
+    this.pool = []; for (let i = 0; i < 16; i++){ const m = new THREE.Mesh(new THREE.PlaneGeometry(this.FW, this.FH), new THREE.MeshBasicMaterial({ transparent:true })); m.visible = false; g.add(m); this.pool.push({ m, k:null }); }
+    // the blur between moments: life going by too fast to see
+    this.BLUR = canvasTex(128, 154, (x, w, h) => { x.fillStyle = "rgba(30,16,10,.55)"; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 40; i++){ x.fillStyle = "rgba(" + (180 + Math.round(rnd(i)*70)) + "," + (100 + Math.round(rnd(i + 3)*80)) + ",60," + (.08 + rnd(i + 5)*.18) + ")"; x.fillRect(0, rnd(i + 9)*h, w, 2 + rnd(i + 11)*7); } });
+    // the film strip itself: the dark band with its sprocket holes, behind the frames
+    const STRIP = canvasTex(256, 64, (x, w, h) => { x.fillStyle = "rgba(10,6,4,.78)"; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(243,230,207,.75)"; for (let i = 0; i < 8; i++){ x.fillRect(8 + i*32, 4, 16, 8); x.fillRect(8 + i*32, h - 12, 16, 8); } }, [16, 1]);
+    this.strip = new THREE.Mesh(new THREE.PlaneGeometry(this.SP*16*2, this.FH + 1.2), new THREE.MeshBasicMaterial({ map:STRIP, transparent:true, depthWrite:false })); this.strip.position.z = -.05; g.add(this.strip);
+    // the viewfinder: four corners, orange when a moment is in it
+    const fm = new THREE.LineBasicMaterial({ color:0xfff4e0, transparent:true }); this.fm = fm; const w = this.FW/2 + .18, h = this.FH/2 + .18, c = .55, P = [];
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P.push(sx*w, sy*h, .05, sx*(w - c), sy*h, .05, sx*w, sy*h, .05, sx*w, sy*(h - c), .05);
+    const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); this.finder = new THREE.LineSegments(fg, fm); g.add(this.finder);
+    this.dot = sprite(0xff3a2a, .35, .9); this.dot.position.set(-w + .3, h - .3, .06); g.add(this.dot);        // the red REC dot
+    this.flyers = [];
+    this.TEX = {};
+  },
+  tex(k){ if (this.TEX[k]) return this.TEX[k]; const c = this.card(k), W = 256;
+    const t = canvasTex(W, Math.round(W*1.2), x => drawPolaroid(x, c.scene, k, W, c.gold)); this.TEX[k] = t;
+    const keys = Object.keys(this.TEX); if (keys.length > 40) delete this.TEX[keys[0]]; return t; },
+  // what frame k (the k-th beat of the song) is: a moment or the blur, and which moment
+  card(k){ const t = GRID.t0 + k*BEAT, b = Math.floor(k/4), sec = section(t + .01);
+    if (t < this.first) return { k, t, moment:false };
+    const L = clamp((t - this.t0)/(this.t1 - this.t0), 0, 1), every = sec === "calm" ? 4 : 2;
+    let moment = k % every === 0;
+    if (!moment && sec === "hook" && b >= 64 && rnd(k*1.9 + 4) < .35) moment = true;          // the last hooks: two in a row now and then
+    if (!moment && sec === "loud" && L > .4 && k % 4 === 1 && rnd(k*2.7) < .3) moment = true;
+    const gold = moment && rnd(k*7.7 + 1) < .06, scene = gold ? "saucer" : SCENES[Math.floor(rnd(k*3.3 + 2)*SCENES.length)];
+    return { k, t, moment, gold, scene }; },
+  begin(t0, t1){ this.t0 = t0; this.t1 = t1; this.start = t0; this.first = t0 + BAR*2;
+    this.st = { caught:[], kept:0, perfect:0, missed:0, gold:0, done:{}, cool:0, combo:0, best:0 };
+    this.flyers.forEach(f => { f.m.visible = false; }); this.flyers = [];
+    for (const p of this.pool){ p.m.visible = false; p.k = null; } },
+  info(){ const s = this.st; return s.kept + (s.kept === 1 ? " MOMENT" : " MOMENTS") + " KEPT"; },
+  // the moment nearest the middle that's still out there
+  near(t){ const k = Math.round((t - GRID.t0)/BEAT); let best = null;
+    for (let i = k - 1; i <= k + 1; i++){ const c = this.card(i); if (!c.moment || this.st.done[i]) continue; const d = t - c.t; if (Math.abs(d) <= .22 && (!best || Math.abs(d) < Math.abs(best.d))) best = { c, d }; }
+    return best; },
+  press(){ const s = this.st, t = haveSong && !song.paused && song.currentTime > 0 ? song.currentTime : S.t; if (t < this.first - BEAT || s.cool > 0) return;   // the song's own time at the tap, not the last frame's
+    s.cool = .18; sfx.shutter(); $("flash").style.background = "#fff"; S.flashT = .18;
+    const n = this.near(t);
+    if (!n){ s.combo = 0; S.combo = 0; sfx.blur(); say("BLURRY", "nothing in the frame", .55, "x"); return; }
+    const c = n.c, perfect = Math.abs(n.d) <= .085, hook = section(c.t + .01) === "hook";
+    s.done[c.k] = "kept"; s.kept++; s.combo++; S.combo = s.combo; s.best = Math.max(s.best, s.combo); if (perfect) s.perfect++; if (c.gold) s.gold++;
+    const pts = Math.round(100*(perfect ? 2 : 1)*(hook ? 2 : 1)*Math.min(2, 1 + s.combo*.1)) + (c.gold ? 500 : 0); S.score += pts;
+    s.caught.push({ scene:c.scene, k:c.k, perfect, gold:c.gold });
+    sfx.good(s.combo); say(c.gold ? "THE SAUCER!" : perfect ? "PERFECT SHOT" : "KEPT IT", "+" + pts, .7, c.gold || perfect ? "g" : "");
+    // the frame turns into a polaroid and flies up to your pile (top left, like the strip on the cover)
+    const p = this.pool.find(p => p.k === c.k); if (p){ const f = { m:p.m, t:0, from:p.m.position.clone(), spin:(rnd(c.k) - .5)*.6 }; p.k = null; this.flyers.push(f); }
+    if (s.kept % 12 === 0) heartBack(s.kept + " moments");
+  },
+  update(dt, t){ const s = this.st; if (s.cool > 0) s.cool -= dt;
+    // a moment that went by without you: lost (a heart)
+    const k = Math.floor((t - GRID.t0)/BEAT);
+    for (let i = k - 2; i <= k; i++){ const c = this.card(i); if (!c.moment || s.done[i] || t - c.t < .22) continue;
+      s.done[i] = "lost"; s.missed++; s.combo = 0;
+      if (S.inv <= 0 && hurt("LET IT GO BY", "Tap when a moment is in the frame - the corners go orange. On the beat is a perfect shot.")) return; }
+  },
+  render(dt, t){ const s = this.st, pos = (t - GRID.t0)/BEAT, k0 = Math.floor(pos), beat = onBeat(t);
+    const want = new Set(); for (let i = k0 - 4; i <= k0 + 5; i++) want.add(i);
+    for (const p of this.pool) if (p.k != null && !want.has(p.k)){ p.k = null; p.m.visible = false; }
+    for (const i of want){ if (s.done[i] === "kept") continue; let p = this.pool.find(p => p.k === i);
+      if (!p){ p = this.pool.find(p => p.k == null && !this.flyers.some(f => f.m === p.m)); if (!p) continue; p.k = i; const c = this.card(i);
+        p.m.material.map = c.moment ? this.tex(i) : this.BLUR; p.m.material.opacity = c.moment ? 1 : .8; p.m.material.needsUpdate = true; p.m.scale.setScalar(c.moment ? 1 : .92); p.m.rotation.set(0, 0, 0); }
+      const x = (i - pos)*this.SP; p.m.visible = true; p.m.position.set(x, 0, 0);
+      if (s.done[i] === "lost"){ p.m.material.opacity = Math.max(.25, p.m.material.opacity - dt*2); } }
+    this.strip.position.x = -((pos*this.SP) % (this.SP*2));
+    const n = this.near(t), lit = !!n && Math.abs(n.d) < .2;
+    this.fm.color.setHex(lit ? 0xff9a3a : 0xfff4e0); this.finder.scale.setScalar(beat && !STILL ? 1.03 : 1);
+    this.dot.material.opacity = Math.floor(t*2) % 2 ? .9 : .25;
+    for (const f of this.flyers){ f.t += dt*1.8; const e = Math.min(1, f.t), portrait = cam.aspect < .8;
+      f.m.position.set(f.from.x + ((portrait ? -2.2 : -7) - f.from.x)*e, f.from.y + (portrait ? 4.8 : 3.2)*e, f.from.z + .3*e); f.m.rotation.z = f.spin*e; f.m.scale.setScalar(1 - .55*e);
+      if (f.t >= 1.2) f.m.visible = false; }
+    this.flyers = this.flyers.filter(f => f.t < 1.2);
+    const portrait = cam.aspect < .8;
+    if (portrait){ CAMP.set(0, 1.4, 12.5); CAML.set(0, 2.4, -12); } else { CAMP.set(0, 1.2, 9); CAML.set(0, 2.2, -16); }
+    JO.position.set(portrait ? 1.3 : 2.2, -2, 3); JO.rotation.y = 0;
+  }
+};
+
+/* ================= PART 2 · SLOW IT DOWN =================
+   Jo runs the quay toward the bridge and life comes at him: alarm clocks, buzzing phones, calendar pages, NO TIME
+   signs - on the beat, then on the 8ths in the hooks, faster than anyone can take. Three lanes: change lanes to get
+   out of the way. Polaroids come too: grab them. HOLD the slow button and the world (and the song) drops to half
+   speed while the meter lasts; it fills again a little on every beat. */
+const OBJ = ["clock", "phone", "page", "sign"];
+function objTex(kind){ return canvasTex(128, 128, (x, w, h) => {
+  if (kind === "clock"){ x.fillStyle = "#e84a2a"; x.beginPath(); x.arc(64, 70, 54, 0, Math.PI*2); x.fill(); x.fillStyle = "#fff4e0"; x.beginPath(); x.arc(64, 70, 44, 0, Math.PI*2); x.fill();
+    x.strokeStyle = "#2a1a10"; x.lineWidth = 6; x.lineCap = "round"; x.beginPath(); x.moveTo(64, 70); x.lineTo(64, 38); x.moveTo(64, 70); x.lineTo(88, 80); x.stroke(); x.fillStyle = "#e84a2a"; x.beginPath(); x.arc(28, 22, 14, 0, Math.PI*2); x.arc(100, 22, 14, 0, Math.PI*2); x.fill(); }
+  else if (kind === "phone"){ x.fillStyle = "#14141a"; x.fillRect(30, 6, 68, 116); x.fillStyle = "#3a8aff"; x.fillRect(36, 16, 56, 94); x.fillStyle = "#fff"; for (let i = 0; i < 4; i++){ x.fillRect(40, 22 + i*22, 48, 14); } x.fillStyle = "#ff3a3a"; x.beginPath(); x.arc(92, 12, 12, 0, Math.PI*2); x.fill(); }
+  else if (kind === "page"){ x.fillStyle = "#f3e6cf"; x.fillRect(14, 10, 100, 110); x.fillStyle = "#e84a2a"; x.fillRect(14, 10, 100, 26); x.fillStyle = "#2a1a10"; x.font = "bold 54px Bungee, Impact, sans-serif"; x.textAlign = "center"; x.fillText("31", 64, 100); }
+  else { x.fillStyle = "#ffd04a"; x.fillRect(6, 28, 116, 72); x.strokeStyle = "#1a0e06"; x.lineWidth = 6; x.strokeRect(9, 31, 110, 66); x.fillStyle = "#1a0e06"; x.font = "bold 30px Bungee, Impact, sans-serif"; x.textAlign = "center"; x.fillText("NO", 64, 62); x.fillText("TIME", 64, 92); }
+}); }
+const LANE = 1.9, RUN_Z = 3, AHEAD = 2.6*BEAT*4;        // where Jo runs; things show up this far ahead (in song seconds) and arrive on their beat
+const SD = {
+  name:"SLOW IT DOWN", start:0,
+  get tag(){ return "SLOW IT DOWN"; }, get hint(){ return "change lanes · hold SLOW when it's too fast"; },
+  setup(){
+    const g = new THREE.Group(); scene.add(g); this.root = g;
+    this.mats = {}; for (const k of OBJ) this.mats[k] = new THREE.MeshBasicMaterial({ map:objTex(k), transparent:true });
+    this.pool = []; for (let i = 0; i < 30; i++){ const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), this.mats.clock); m.visible = false; g.add(m); this.pool.push({ m, id:null }); }
+    this.picMats = []; for (let i = 0; i < 6; i++) this.picMats.push(new THREE.MeshBasicMaterial({ transparent:true, map:canvasTex(128, 154, x => drawPolaroid(x, SCENES[i*2], i*31 + 7, 128, false)) }));
+    this.glow = sprite(0xffe08a, 1.8, .5); this.glow.visible = false; g.add(this.glow);
+  },
+  // what arrives on beat k (and on the 8th after it, in the rush): which lanes are blocked, is there a polaroid
+  wave(k, half){ const t = GRID.t0 + (k + (half ? .5 : 0))*BEAT, sec = section(t + .01), b = Math.floor(k/4);
+    if (t < this.first) return null;
+    const L = clamp((t - this.t0)/(this.t1 - this.t0), 0, 1), r = rnd(k*3.7 + (half ? 51 : 0));
+    let n = 0;
+    if (half){ if (sec === "hook" && (k % 4 === 2 || k % 4 === 3) && b % 2 === 1) n = 1; }        // the rush: things on the 8ths, every other bar of a hook
+    else if (sec === "calm") n = k % 2 === 0 ? 1 : 0;
+    else if (sec === "loud") n = 1 + (k % 4 === 0 && L > .3 ? 1 : 0);
+    else n = k % 2 === 0 ? 2 : 1;
+    if (!n) return { t, lanes:[], pic:half ? -1 : (r < .3 ? Math.floor(rnd(k*9.1)*3) : -1) };
+    // the free lane walks one lane at a time (left-middle-right-middle, or the other way round every 8 bars), never a jump
+    const free = (rnd(Math.floor(k/32)*4.1 + 2) < .5 ? [0, 1, 2, 1] : [2, 1, 0, 1])[Math.floor(k/2) % 4], lanes = [0, 1, 2].filter(l => l !== free); if (n === 1) lanes.splice(Math.floor(r*2), 1);
+    return { t, lanes, pic:!half && rnd(k*8.3) < .4 ? free : -1 }; },
+  begin(t0, t1){ this.t0 = t0; this.t1 = t1; this.start = t0; this.first = t0 + BAR*2;
+    this.st = { lane:1, x:0, items:{}, dodged:0, pics:0, hits:0, meter:1, slow:false, lastBeat:-1, used:0, slowT:0 };
+    for (const p of this.pool){ p.m.visible = false; p.id = null; } },
+  info(){ const s = this.st; return s.pics + (s.pics === 1 ? " POLAROID" : " POLAROIDS") + " · " + s.dodged + " DODGED"; },
+  move(d){ const s = this.st, l = clamp(s.lane + d, 0, 2); if (l !== s.lane){ s.lane = l; sfx.step(); } },
+  // the items around now, made from the beats (so the same song always brings the same things)
+  each(t, fn){ const k0 = Math.floor((t - GRID.t0)/BEAT) - 1, k1 = Math.floor((t + AHEAD - GRID.t0)/BEAT) + 1;
+    for (let k = k0; k <= k1; k++) for (const half of [false, true]){ const w = this.wave(k, half); if (!w) continue;
+      w.lanes.forEach((l, j) => fn(k + (half ? "h" : "") + ":" + l, w.t, l, OBJ[Math.floor(rnd(k*2.9 + l + (half ? 3 : 0))*OBJ.length)]));
+      if (w.pic >= 0) fn(k + "p", w.t, w.pic, "pic"); } },
+  update(dt, t){ const s = this.st;
+    // the meter: it drains while you hold (in real time), fills on every beat you don't
+    const bi = Math.floor((t - GRID.t0)/BEAT);
+    if (bi !== s.lastBeat){ s.lastBeat = bi; if (!s.slow) s.meter = Math.min(1, s.meter + .05); }
+    if (s.slow){ s.meter -= S.rdt/2.6; s.used += S.rdt; if (s.meter <= 0){ s.meter = 0; this.slow(false); } }
+    // what reaches Jo: a thing in his lane hits; a polaroid in his lane is his
+    this.each(t, (id, at, lane, kind) => { if (s.items[id] || t < at - .06) return; if (t > at + .12){ if (kind !== "pic") { s.items[id] = "by"; s.dodged++; S.score += 20; } else s.items[id] = "gone"; return; }
+      if (lane !== s.lane) return;
+      if (kind === "pic"){ s.items[id] = "got"; s.pics++; const pts = 100*(section(at + .01) === "hook" ? 2 : 1); S.score += pts; sfx.good(s.pics); say("A MEMORY", "+" + pts, .6, "g"); if (s.pics % 10 === 0) heartBack(s.pics + " polaroids"); return; }
+      s.items[id] = "hit"; s.hits++;
+      if (S.inv <= 0) hurt("TOO FAST", "Change lanes before things reach you (tap left or right, swipe, or the arrow keys). Too much at once? Hold SLOW."); });
+    // the meter on the button
+    const lv = $("slowLv"), C = 2*Math.PI*37; lv.style.strokeDasharray = C; lv.style.strokeDashoffset = C*(1 - s.meter);
+    $("slow").classList.toggle("full", s.meter >= .999); $("slow").classList.toggle("on", s.slow);
+  },
+  slow(on){ const s = this.st; if (on && (s.meter < .08 || s.slow)) return; if (!on && !s.slow) return;
+    s.slow = on; S.rate = on ? .5 : 1; if (haveSong) song.playbackRate = S.rate; document.body.classList.toggle("slowing", on); (on ? sfx.slowIn : sfx.slowOut)(); },
+  render(dt, t){ const s = this.st, beat = onBeat(t);
+    s.x += (( s.lane - 1)*LANE - s.x)*Math.min(1, dt*14);
+    JO.position.set(s.x, -2, RUN_Z); JO.rotation.y = 0;
+    const run = STILL ? 0 : Math.sin(t*Math.PI*2/BEAT/2)*.7; JO.userData.legs[0].rotation.x = run; JO.userData.legs[1].rotation.x = -run; JO.userData.arms[0].rotation.x = -run*.8; JO.userData.arms[1].rotation.x = run*.8;
+    World.quay.material.map.offset.y = -(t/BEAT)*.18;
+    for (const p of this.pool){ p.seen = false; }
+    this.each(t, (id, at, lane, kind) => { const st = s.items[id]; if (st === "got" || st === "hit") return;
+      const z = RUN_Z - (at - t)/AHEAD*60; if (z < -60 || z > RUN_Z + 6) return;
+      let p = this.pool.find(p => p.id === id); if (!p){ p = this.pool.find(p => p.id == null); if (!p) return; p.id = id;
+        if (kind === "pic"){ p.m.material = this.picMats[Math.floor(rnd(at*1.3)*6)]; p.m.scale.set(1, 1.2, 1); } else { p.m.material = this.mats[kind]; p.m.scale.set(1, 1, 1); } }
+      p.seen = true; p.m.visible = true; p.m.position.set((lane - 1)*LANE, kind === "pic" ? -.8 + Math.sin(t*4)*.12 : -1.1, z); p.m.rotation.y = kind === "pic" ? t*2 : 0; });
+    for (const p of this.pool) if (!p.seen && p.id != null){ p.id = null; p.m.visible = false; }
+    const portrait = cam.aspect < .8;
+    if (portrait){ CAMP.set(s.x*.4, 6.4, 15.5); CAML.set(s.x*.3, -1.4, -9); } else { CAMP.set(s.x*.4, 3.6, 10); CAML.set(s.x*.3, -.3, -14); }
+  }
+};
+
+/* ---------------- the run ---------------- */
+function reset(){
+  S = { t:-1, started:false, done:false, fail:false, score:0, end:-1, msgT:0, flashT:0, hearts:HEARTS, inv:0, combo:0, rate:1, rdt:0 };
+  lastH = ""; $("msg").className = ""; $("flash").style.opacity = 0; song.playbackRate = 1; document.body.classList.remove("slowing");
+  G = PART === 2 ? SD : CM; camInit = false;
+  CM.root.visible = PART === 1; SD.root.visible = PART === 2; ME.visible = false; END.on = false;
+  JO.position.set(0, -2, 3);
+  G.begin(0, END_AT);
+}
+function update(dt){
+  S.rdt = dt;
+  if (haveSong && !song.paused && song.currentTime > 0 && S.end < 0 && !S.done) S.t = song.currentTime;
+  else if (!haveSong && ac && S.end < 0 && !S.done) S.t += dt*S.rate;
+  else S.t += dt;
+  if (S.msgT > 0){ S.msgT -= dt; if (S.msgT <= 0) $("msg").className = ""; }
+  if (S.flashT > 0){ S.flashT -= dt; $("flash").style.opacity = Math.max(0, S.flashT/.5*.6); }
+  if (S.end >= 0){ S.end += dt; if (S.end > END.out && !S.finished){ S.finished = true; finish(); } return; }
+  if (S.done) return;
+  const t = Math.max(0, S.t);
+  if (S.inv > 0) S.inv -= dt;
+  G.update(dt, t);
+  if (t >= END_AT && !S.done && S.end < 0) win();
+}
+
+/* ================= THE ENDING =================
+   The cover: the run stops, the camera finds Jo on the quay from behind, the bridge and the burning sky in front
+   of him - and Jo's saucer comes down over the river. */
+const END = { out:8, on:false };
+function win(){
+  if (S.end >= 0 || S.done) return;
+  if (PART === 2 && SD.st.slow) SD.slow(false);
+  S.end = 0; S.score += S.hearts*500; sfx.big(); sfx.whoosh();
+  $("hud").classList.add("off"); $("phase").className = "off"; $("slow").classList.add("hid");
+}
+function lose(why, tip){
+  if (S.done) return;
+  if (PART === 2 && SD.st.slow) SD.slow(false);
+  S.fail = true; S.done = true; S.why = why; S.tip = tip;
+  say(why, "", 2, "x"); $("phase").className = "off"; $("slow").classList.add("hid");
+  setTimeout(finish, 1500);
+}
+
+/* ---------------- drawing ---------------- */
+function render(dt){
+  const t = Math.max(0, S ? S.t : 0), beat = onBeat(t);
+  if (S.end >= 0){
+    const portrait = cam.aspect < .8;
+    if (!END.on){ END.on = true; CM.root.visible = false; SD.root.visible = false; ME.visible = true; camInit = true; }
+    const u = clamp((S.end - .6)/3, 0, 1), e = 1 - Math.pow(1 - u, 3);
+    JO.position.lerp(new THREE.Vector3(portrait ? .6 : 1.4, -2, 3), Math.min(1, dt*3)); JO.userData.legs.forEach(l => l.rotation.x *= .9); JO.userData.arms.forEach(a => a.rotation.x *= .9);
+    ME.scale.setScalar(.9); ME.rotation.set(.1, t*.4, 0); ME.position.set(portrait ? -2.5 : -5, 7 - e*3.5 + Math.sin(t*1.6)*.12, -24); animSaucer(ME, t, beat);
+    CAMP.set(0, portrait ? .9 : .6, portrait ? 12.5 : 10); CAML.set(0, 3.5, -30);
+    $("flash").style.opacity = S.end > END.out - 1.2 ? Math.min(1, (S.end - (END.out - 1.2))/1.2) : 0; $("flash").style.background = "#0c0705";
+    if (S.end > 1.6 && !S.saidEnd){ S.saidEnd = true; say("LIFE BE MOVING QUICK", "LAZY JO", 4.5, "t"); }
+  } else G.render(dt, t);
+  JO.visible = !(S.inv > 0 && Math.floor(S.inv*12) % 2);
+  const k = camInit ? Math.min(1, dt*(S.end >= 0 ? 1 : 7)) : 1; camInit = true;
+  cam.position.lerp(CAMP, k); LOOK.lerp(CAML, k); cam.lookAt(LOOK);
+  ren.render(scene, cam);
+}
+function frame(){
+  try {
+    const dt = Math.min(.05, clockR.getDelta());
+    if (S.started){ synthBeat(); if (!S.finished) update(dt); if (!S.done && S.end < 0) hud(); }
+    render(dt);
+  } catch(e){ if (!crashed){ crashed = e; console.error(e); } }
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- the collage (Part 1): the polaroids you kept, taped on the night, to share ---------------- */
+let collageBlob = null, collageUrl = null;
+function makeCollage(){
+  const all = CM.st.caught; if (!all.length) return null;
+  // the best of the run: the saucer (once) first, then the perfect shots, then the rest, at most 9, each scene once if it can
+  const pick = [], seen = new Set();
+  for (const pass of [c => c.gold && !seen.has(c.scene), c => c.perfect && !seen.has(c.scene), c => !seen.has(c.scene), () => true])
+    for (const c of all){ if (pick.length >= 9) break; if (pick.includes(c) || !pass(c)) continue; pick.push(c); seen.add(c.scene); }
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#120a06"); g.addColorStop(.55, "#3a1a0a"); g.addColorStop(.8, "#b8561a"); g.addColorStop(1, "#1a0c06"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 1400; i++){ x.fillStyle = "rgba(255,230,200," + (rnd(i)*.05) + ")"; x.fillRect(rnd(i + 7)*W, rnd(i + 9)*H, 2, 2); }
+  x.fillStyle = "#fff4e0"; x.textAlign = "center"; x.font = "76px 'Permanent Marker', cursive"; x.fillText("LIFE BE MOVING QUICK", W/2, 120);
+  x.fillStyle = "#ffb04a"; x.font = "700 34px 'Barlow Condensed', sans-serif"; x.fillText("LAZY JO  ·  " + all.length + (all.length === 1 ? " MOMENT" : " MOMENTS") + " KEPT  ·  " + fmt(score()) + " POINTS", W/2, 172);
+  const cols = pick.length <= 4 ? 2 : 3, pw = cols === 2 ? 360 : 280, rows = Math.ceil(pick.length/cols), gapX = (W - cols*pw)/(cols + 1), top = 230, cellH = (H - top - 120)/rows;
+  pick.forEach((c, i) => { const cx = gapX + (i % cols)*(pw + gapX) + pw/2, cy = top + Math.floor(i/cols)*cellH + cellH/2, a = (rnd(i*3.3 + c.k) - .5)*.22;
+    const pc = document.createElement("canvas"); pc.width = pw; pc.height = Math.round(pw*1.2); drawPolaroid(pc.getContext("2d"), c.scene, c.k, pw, c.gold);
+    x.save(); x.translate(cx, cy); x.rotate(a); x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 24; x.shadowOffsetY = 10; x.drawImage(pc, -pw/2, -pc.height/2); x.shadowColor = "transparent";
+    x.fillStyle = "rgba(220,200,160,.75)"; x.save(); x.translate(0, -pc.height/2); x.rotate((rnd(i + 5) - .5)*.4); x.fillRect(-48, -16, 96, 32); x.restore(); x.restore(); });
+  x.fillStyle = "#ffe2c0"; x.font = "30px 'Permanent Marker', cursive"; x.fillText("I wish that I can go back...", W/2, H - 70);
+  x.fillStyle = "rgba(255,226,192,.7)"; x.font = "700 24px 'Barlow Condensed', sans-serif"; x.fillText("JAVEDA · LIGHTNINGWOLVES.STUDIO/JAVEDA", W/2, H - 30);
+  return cv;
+}
+function showCollage(){
+  const cv = makeCollage(); if (!cv){ $("col").classList.add("hid"); return; }
+  cv.toBlob(b => { if (!b) return; collageBlob = b; if (collageUrl) URL.revokeObjectURL(collageUrl); collageUrl = URL.createObjectURL(b); $("colImg").src = collageUrl; $("col").classList.remove("hid");
+    const file = new File([b], "life-be-moving-quick.png", { type:"image/png" });
+    $("colShare").classList.toggle("hid", !(navigator.canShare && navigator.canShare({ files:[file] }))); }, "image/png");
+}
+$("colShare").addEventListener("click", () => { if (!collageBlob) return; const file = new File([collageBlob], "life-be-moving-quick.png", { type:"image/png" });
+  navigator.share({ files:[file], title:"Life Be Moving Quick", text:"The moments I caught in JAVEDA · lightningwolves.studio/javeda" }).catch(() => {}); });
+$("colSave").addEventListener("click", () => { if (!collageUrl) return; const a = document.createElement("a"); a.href = collageUrl; a.download = "life-be-moving-quick.png"; document.body.appendChild(a); a.click(); a.remove(); });
+
+function score(){ return S.fail ? Math.floor(S.score / 4) : Math.round(S.score); }
+function finish(){
+  song.pause(); song.playbackRate = 1;
+  const v = $("veil"); v.classList.remove("hid");
+  const go = $("go");
+  go.textContent = "Play again"; go.classList.toggle("alt", !S.fail);
+  for (const id of ["outs", "home"]) $(id).classList.remove("hid");
+  $("snd").classList.add("hid"); $("hud").classList.add("off"); $("parts").classList.add("hid"); $("phase").className = "off"; $("slow").classList.add("hid");
+  const intro = $("intro"), how = $("how");
+  let stat, metres;
+  if (PART === 1){ const s = CM.st; metres = s.kept; stat = s.kept + (s.kept === 1 ? " moment" : " moments") + " kept" + (s.perfect ? " · " + s.perfect + " perfect" : "") + (s.gold ? " · the saucer ×" + s.gold : ""); showCollage(); }
+  else { const s = SD.st; metres = s.pics; stat = s.pics + (s.pics === 1 ? " polaroid" : " polaroids") + " · " + s.dodged + " dodged"; $("col").classList.add("hid"); }
+  if (HUB) toHub({ type:"javeda:result", level:CFG.id, cleared:!S.fail, score:score(), metres });
+  if (S.fail){
+    $("by").textContent = S.why; $("title").textContent = "NOT YET";
+    intro.innerHTML = "Score <b>" + fmt(score()) + "</b> &middot; " + stat;
+    how.innerHTML = S.tip + " <b>Go again.</b>";
+    return;
+  }
+  $("by").textContent = CFG.by + " COMPLETE"; $("title").textContent = "LIFE BE MOVING QUICK";
+  intro.innerHTML = "Score <b>" + fmt(score()) + "</b> &middot; " + stat;
+  how.innerHTML = PART === 1 ? "Life went by fast - and you kept these. <b>Share your collage.</b>" : "You slowed it down. Life still moves quick - but you were there for it.";
+}
+function boot(){
+  ren = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:false }); ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.setSize(innerWidth, innerHeight); $("cab").appendChild(ren.domElement);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x0c0705); scene.fog = new THREE.Fog(0x2a1208, 60, 140);
+  cam = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, .1, 600);
+  scene.add(new THREE.HemisphereLight(0xffb070, 0x1a0a06, 1.1));
+  const key = new THREE.DirectionalLight(0xffa050, .9); key.position.set(4, 10, -20); scene.add(key);
+  const back = new THREE.DirectionalLight(0xffe0c0, .35); back.position.set(-6, 8, 14); scene.add(back);
+  buildWorld(); JO = buildJo(); scene.add(JO); ME = buildSaucer(); scene.add(ME);
+  CM.setup(); SD.setup();
+  clockR = new THREE.Clock();
+  addEventListener("resize", () => { ren.setSize(innerWidth, innerHeight); cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); });
+}
+
+/* ---------------- input ---------------- */
+const veilUp = () => !$("veil").classList.contains("hid");
+const live = () => S.started && !S.done && S.end < 0;
+let swipe = null;
+addEventListener("pointerdown", e => { if (veilUp() || !live() || e.target.closest("#slow")) return; e.preventDefault();
+  if (PART === 1) CM.press(); else swipe = { x:e.clientX, y:e.clientY, id:e.pointerId, moved:false }; }, { passive:false });
+addEventListener("pointermove", e => { if (!swipe || e.pointerId !== swipe.id || swipe.moved) return; const dx = e.clientX - swipe.x;
+  if (Math.abs(dx) > 34){ swipe.moved = true; SD.move(dx > 0 ? 1 : -1); } });
+addEventListener("pointerup", e => { if (!swipe || e.pointerId !== swipe.id) return; if (!swipe.moved && live()) SD.move(e.clientX < innerWidth/2 ? -1 : 1); swipe = null; });
+// the slow button: hold it (or Shift / S / Space on a keyboard)
+const slowOn = e => { if (!live() || PART !== 2) return; if (e) e.preventDefault(); SD.slow(true); }, slowOff = e => { if (PART !== 2 || !S) return; if (e) e.preventDefault(); if (S.started) SD.slow(false); };
+$("slow").addEventListener("pointerdown", e => { $("slow").setPointerCapture && $("slow").setPointerCapture(e.pointerId); slowOn(e); });
+for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) $("slow").addEventListener(ev, slowOff);
+$("slow").addEventListener("contextmenu", e => e.preventDefault());
+addEventListener("keydown", e => { if (veilUp() || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !live()) return;
+  const k = e.key.toLowerCase();
+  if (PART === 1){ if (k === " " || k === "enter"){ e.preventDefault(); CM.press(); } return; }
+  if (k === "arrowleft" || k === "a"){ e.preventDefault(); SD.move(-1); } else if (k === "arrowright" || k === "d"){ e.preventDefault(); SD.move(1); }
+  else if (k === " " || k === "shift" || k === "s"){ e.preventDefault(); slowOn(); } });
+addEventListener("keyup", e => { const k = e.key.toLowerCase(); if (PART === 2 && (k === " " || k === "shift" || k === "s")) slowOff(); });
+addEventListener("blur", () => { if (PART === 2 && S && S.started) slowOff(); });
+
+$("go").addEventListener("click", () => {
+  reset();
+  $("veil").classList.add("hid"); $("hud").classList.remove("off"); $("col").classList.add("hid");
+  if (PART === 2) $("slow").classList.remove("hid");
+  audioInit();
+  if (haveSong){ try { song.currentTime = 0; song.playbackRate = 1; } catch(e){} const p = song.play(); if (p && p.catch) p.catch(() => {}); }
+  if (ac){ beatT0 = ac.currentTime + .05; nextStep = beatT0 + GRID.t0; stepI = 0; }
+  S.started = true; S.t = 0;
+  if (HUB) toHub({ type:"javeda:start", level:CFG.id });
+  say(PART === 1 ? "CATCH THE MOMENT" : "SLOW IT DOWN", PART === 1 ? "life moves quick - keep what you can" : "it all comes at once - hold SLOW", 3, "");
+});
+$("by").textContent = "LAZY JO · " + CFG.by;
+$("title").textContent = "LIFE BE MOVING QUICK";
+$("intro").innerHTML = "Rotterdam at sunset from the cover - the Erasmus bridge against a burning sky, the river, the towers - and Jo on the quay in the black hoodie. " +
+  (PART === 1 ? "<b>Part 1 · Catch the Moment:</b> the moments of a life rush past like a camera roll." : "<b>Part 2 · Slow It Down:</b> Jo runs the quay, and everything comes at him at once.");
+$("how").innerHTML = PART === 1
+  ? "<b>Tap</b> (or Space) when a moment is in the frame - the corners turn orange - to keep it as a polaroid. On the beat it's a <b>perfect shot</b> (double points), and the hooks double it again. A moment you let go by costs a heart (3); every 12 you keep give one back. Watch for the <b>saucer</b>. At the end, your polaroids become a <b>collage</b> to share."
+  : "<b>Tap left or right</b> (or swipe, or the arrow keys) to change lanes - a clock, a phone, a page or a NO TIME sign that reaches you costs a heart (3). Grab the <b>polaroids</b>; every 10 give a heart back. When it's too fast, <b>hold SLOW</b> (or Space): the world and the song drop to half speed while the meter lasts - it fills again on the beat.";
+if (!HUB){
+  $("parts").classList.remove("hid");
+  document.querySelectorAll("#parts button").forEach(b => {
+    b.setAttribute("aria-pressed", String(+b.dataset.part === PART));
+    b.addEventListener("click", () => { const q = new URLSearchParams(location.search); q.delete("part"); if (b.dataset.part === "2") q.set("part", "2"); location.search = q.toString(); });
+  });
+}
+boot();
+reset();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

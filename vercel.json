@@ -34,6 +34,10 @@
     {
       "source": "/lazyjo/room",
       "destination": "/lazyjo/room/index.html"
+    },
+    {
+      "source": "/merch",
+      "destination": "/merch/index.html"
     }
   ],
   "headers": [

@@ -1,0 +1,86 @@
+// Lightning Wolves Merch: the catalogue.
+// For now SAMPLE products (the layout, Jo 2026-11-30). Later they come from Printify (an "API" store): the same shape,
+// filled by /api/merch/products from Printify's products (title, variants = colour × size, prices, mockup images).
+
+export type Garment = "hoodie" | "tee" | "cap" | "tote";
+export type Brand = "lazy-jo" | "lightning-wolves";
+
+export interface Colour {
+  name: string;
+  hex: string;
+}
+
+export interface Product {
+  id: string;
+  title: string;
+  brand: Brand;
+  garment: Garment;
+  priceCents: number;
+  colours: Colour[];
+  sizes: string[];
+  /** the artwork printed on it */
+  print: string;
+  /** a logo (transparent) rather than a square picture */
+  printIsLogo?: boolean;
+  tag?: string;
+  blurb: string;
+  details: string[];
+}
+
+export const BRANDS: Record<Brand, { name: string; accent: string }> = {
+  "lazy-jo": { name: "Lazy Jo", accent: "#f5c518" },
+  "lightning-wolves": { name: "Lightning Wolves", accent: "#f0f0f4" },
+};
+
+const APPAREL = ["S", "M", "L", "XL", "XXL"];
+const LOGO = "/LightningWolvesLogoTransparentBG.png";
+
+export const SAMPLE = true;
+
+export const PRODUCTS: Product[] = [
+  {
+    id: "lbmq-hoodie", title: "Life Be Moving Quick Hoodie", brand: "lazy-jo", garment: "hoodie", priceCents: 5500, tag: "New",
+    colours: [{ name: "Black", hex: "#141416" }, { name: "Sand", hex: "#d9ccb2" }], sizes: APPAREL,
+    print: "/lazyjo/covers/s01-life-be-moving-quick.webp",
+    blurb: "The sunset over the Erasmus bridge, on a heavy hoodie made for late nights.",
+    details: ["Heavyweight cotton blend", "Cover print on the chest", "Printed on demand, just for you"],
+  },
+  {
+    id: "javeda-tee", title: "JAVEDA Album Tee", brand: "lazy-jo", garment: "tee", priceCents: 3200,
+    colours: [{ name: "Black", hex: "#141416" }, { name: "White", hex: "#f2f1ec" }], sizes: APPAREL,
+    print: "/javeda/fans/album.jpg",
+    blurb: "The playable album, on a tee. Played all 28 levels? Wear it.",
+    details: ["100% cotton", "Album art on the chest", "Printed on demand, just for you"],
+  },
+  {
+    id: "pack-hoodie", title: "Pack Logo Hoodie", brand: "lightning-wolves", garment: "hoodie", priceCents: 5900,
+    colours: [{ name: "Black", hex: "#141416" }, { name: "Bone", hex: "#e7e1d4" }], sizes: APPAREL,
+    print: LOGO, printIsLogo: true,
+    blurb: "The Lightning Wolves mark. For everyone who runs with the pack.",
+    details: ["Heavyweight cotton blend", "Logo on the chest", "Printed on demand, just for you"],
+  },
+  {
+    id: "insane-tee", title: "INSANE Tee", brand: "lazy-jo", garment: "tee", priceCents: 3200, tag: "2027",
+    colours: [{ name: "White", hex: "#f2f1ec" }, { name: "Black", hex: "#141416" }], sizes: APPAREL,
+    print: "/lazyjo/covers/s04-insane.webp",
+    blurb: "The black-and-white cover of the 2027 single, before it drops.",
+    details: ["100% cotton", "Cover print on the chest", "Printed on demand, just for you"],
+  },
+  {
+    id: "pack-cap", title: "Pack Cap", brand: "lightning-wolves", garment: "cap", priceCents: 2800,
+    colours: [{ name: "Black", hex: "#141416" }, { name: "Navy", hex: "#1c2740" }], sizes: ["One size"],
+    print: LOGO, printIsLogo: true,
+    blurb: "Six panels, curved brim, the wolf up front.",
+    details: ["Adjustable strap", "Embroidered-look logo", "Printed on demand, just for you"],
+  },
+  {
+    id: "wolf-tote", title: "Wolf Tote", brand: "lightning-wolves", garment: "tote", priceCents: 2200,
+    colours: [{ name: "Natural", hex: "#e8dcc4" }, { name: "Black", hex: "#141416" }], sizes: ["One size"],
+    print: LOGO, printIsLogo: true,
+    blurb: "Records, laptop, everything. Carry the pack.",
+    details: ["Sturdy cotton canvas", "Logo print", "Printed on demand, just for you"],
+  },
+];
+
+export const euro = (cents: number) =>
+  new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(cents / 100);

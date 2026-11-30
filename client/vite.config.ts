@@ -16,6 +16,7 @@ export default defineConfig({
         main: here("./index.html"),
         lazyjo: here("./lazyjo/index.html"),
         lazyjoroom: here("./lazyjo/room/index.html"),
+        merch: here("./merch/index.html"),          // Lightning Wolves Merch at /merch
       },
     },
   },

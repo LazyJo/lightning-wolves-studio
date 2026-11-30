@@ -319,6 +319,19 @@ saved by `markFan(email)`), `POST /api/lazyjo/room/link` emails a 6-digit code +
 JAVEDA's **True Fans** buttons link to the Universe (`/lazyjo/?src=javeda`, a plain link); JAVEDA
 Pass codes still come from EVEN ("No code? EVEN"), and store-app builds hide both (see JAVEDA.md).
 
+## LIGHTNING WOLVES MERCH (`/merch`)
+
+Jo's own merch shop (2026-11-30), replacing the dead Shopify store behind the EVEN link: 4th Vite entry `client/merch/index.html`,
+code `client/src/merch/` (`MerchApp.tsx`, `products.ts`, `Garment.tsx`, `merch.css`), vercel.json rewrite `/merch`. Main-brand look
+(DESIGN.md: night black, one gold action per view, Syncopate/Inter/Bebas Neue). **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
+"Preview" bar), flat SVG mockups (`Garment.tsx`) with real artwork (covers, album art, the LW logo); filter chips, product sheet (`?p=id`,
+colours, sizes + guide, qty), cart drawer saved in localStorage `lw-merch-cart`, Checkout shows "opens soon". **Intro:** Jo's 18 s city film
+(`media/merch/intro.mp4`, 4.5 MB, + `intro-poster.jpg`; staged in `media-uploads/merch/`, Jo uploads with upload-media.js), once per
+device (`lw-merch-intro`), Skip / tap for sound, "▶ Intro" replays; a film that can't load never blocks the shop (5 s). Later: a live 3D
+version of that city. **Next:** Printify "API" store + `PRINTIFY_API_TOKEN` on Vercel → `/api/merch/products` (Printify products =
+the same `Product` shape, real mockups), Stripe checkout with shipping from Printify + Stripe Tax, webhook → Printify order, Resend
+order emails; then `MERCH_ON = true` / merch links back everywhere (see the Universe notes). Not linked from anywhere yet.
+
 ## Design skills (`.claude/skills/`, vetted 2026-11-23)
 
 - **Emil Kowalski** (motion/interaction craft, plain markdown): `animate`, `choreograph`,

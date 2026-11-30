@@ -9,9 +9,22 @@ const LOGO = "/merch/logo-wide.png";
 export const PACK_COLOURS = true;
 const rgb = (c: Rgb, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
+// a wolf whose door isn't open yet, behind a LOCKED band (in the doors' place; × or another wolf closes it)
+function Locked({ wolf, close }: { wolf: (typeof COMING)[number]; close: () => void }) {
+  return (
+    <div className="mr-locked" role="status" style={{ ["--wolf" as string]: rgb(wolf.rgb), ["--wolf-soft" as string]: rgb(wolf.rgb, 0.16) }}>
+      <span className="mr-wolf" aria-hidden="true" />
+      {wolf.name ? <span className="mr-door-name">{wolf.name}</span> : <span className="mr-sr">A wolf</span>}
+      <span className="mr-band" aria-hidden="true"><span>Locked · Locked · Locked · Locked · Locked · Locked</span></span>
+      <span className="mr-sr">Locked for now.</span>
+      <button className="mr-locked-x" onClick={close} aria-label="Close">×</button>
+    </div>
+  );
+}
+
 export default function MerchHome({ instant, onEnter }: { instant: boolean; onEnter: (w: Brand) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null), storm = useRef<Storm | null>(null);
-  const [leaving, setLeaving] = useState(false), [nudge, setNudge] = useState(-1), [soon, setSoon] = useState(false);
+  const [leaving, setLeaving] = useState(false), [nudge, setNudge] = useState(-1), [peek, setPeek] = useState(-1);
   useEffect(() => {
     let dead = false, rt = 0;
     const onResize = () => { clearTimeout(rt); rt = window.setTimeout(() => storm.current?.resize(), 150); };
@@ -38,7 +51,7 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
   };
   const tease = (i: number, el: HTMLElement) => {
     const [x, y] = spot(el); storm.current?.hit(x, y, COMING[i].rgb);
-    setNudge(-1); requestAnimationFrame(() => setNudge(i)); setSoon(true);
+    setNudge(-1); requestAnimationFrame(() => setNudge(i)); setPeek(i);
   };
 
   return (
@@ -48,6 +61,9 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
       <h1 className="mr-sr">Lightning Wolves merch: pick a wolf</h1>
       <div className="mr-doors">
         <p className="mr-doors-ask">Pick your wolf</p>
+        {peek >= 0 ? (
+          <Locked key={peek} wolf={COMING[peek]} close={() => setPeek(-1)} />
+        ) : (
         <div className="mr-doors-open">
           {WORLDS.map((w) => (
             <button key={w.id} className="mr-door" style={{ ["--wolf" as string]: rgb(w.rgb), ["--wolf-soft" as string]: rgb(w.rgb, 0.16) }} onClick={(e) => enter(w, e.currentTarget)}>
@@ -57,14 +73,16 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
             </button>
           ))}
         </div>
+        )}
         <div className="mr-doors-soon" role="group" aria-label="More wolves, coming soon">
           {COMING.map((c, i) => (
-            <button key={i} className={"mr-soon" + (nudge === i ? " is-nudged" : "")} style={{ ["--wolf" as string]: rgb(c.rgb) }} aria-label="A wolf joining soon" onClick={(e) => tease(i, e.currentTarget)}>
+            <button key={i} className={"mr-soon" + (nudge === i ? " is-nudged" : "") + (peek === i ? " is-on" : "")} style={{ ["--wolf" as string]: rgb(c.rgb) }}
+              aria-label={c.name ? `${c.name}, locked` : "A wolf, locked"} aria-pressed={peek === i} onClick={(e) => tease(i, e.currentTarget)}>
               <span className="mr-wolf" aria-hidden="true" />
             </button>
           ))}
         </div>
-        <p className="mr-doors-note" role="status">{soon ? "This wolf's drop is coming. Not yet." : "More wolves coming"}</p>
+        <p className="mr-doors-note">More wolves coming</p>
       </div>
     </section>
   );

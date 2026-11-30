@@ -67,9 +67,11 @@ export const WORLDS: World[] = [
   { id: "lightning-wolves", name: "Lightning Wolves", mark: "logo", rgb: [130, 165, 255], word: "Pack", pre: "Wear the", hero: "pack-hoodie",
     lede: "The Lightning Wolves mark. For everyone who runs with the pack." },
 ];
-/** wolves whose door isn't open yet: the wolf in their colour, nothing else (same colours as src/data/wolves.ts) */
-export const COMING: { rgb: [number, number, number] }[] = [
-  { rgb: [155, 109, 255] }, { rgb: [255, 149, 0] }, { rgb: [130, 177, 255] }, { rgb: [105, 240, 174] }, { rgb: [229, 57, 53] },
+/** wolves whose door isn't open yet. Tapping one shows it behind a LOCKED band: Zirka and Rosakay with their name; the others
+ *  only as their colour, no name (Jo 2026-11-30: not officially in the team yet). Same colours as src/data/wolves.ts. */
+export const COMING: { rgb: [number, number, number]; name?: string }[] = [
+  { rgb: [155, 109, 255], name: "Zirka" }, { rgb: [255, 149, 0], name: "Rosakay" },
+  { rgb: [130, 177, 255] }, { rgb: [105, 240, 174] }, { rgb: [229, 57, 53] },
 ];
 export const worldOf = (id: string | null | undefined) => WORLDS.find((w) => w.id === id);
 

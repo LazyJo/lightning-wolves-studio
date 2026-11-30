@@ -331,7 +331,8 @@ one frosted glass dock (colour · size · Add to cart) on the full-screen produc
 five bolts in the pack's colours (Zirka, Rosakay, Drippydesigns, Shiteux, Hendrik Vits) burn the LW logo in, a last gold one (Lazy Jo)
 hits the wolf; **no names on the bolts yet** (`names` option off: the other wolves aren't announced). Then "Pick your wolf": a door per
 open `WORLDS` entry in products.ts (Lazy Jo = the logo's wolf in gold via `public/merch/wolf-mark.png` as a CSS mask; Lightning Wolves =
-`public/merch/logo-wide.png`) + 5 unnamed coloured wolves (`COMING`, "coming soon" on tap). A door gets a bolt in its colour, then that
+`public/merch/logo-wide.png`) + 5 small coloured wolves (`COMING`): a tap shows that wolf behind a "LOCKED" tape in the doors' place - Zirka and Rosakay with
+their name, blue/green/red only as their colour, no name (Jo: not officially in the team yet). A door gets a bolt in its colour, then that
 wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro film (Lazy Jo = the city film, always through the door, once per device
 by link), hero, its own products, "Also in the pack" + "All wolves". A new wolf's drop = a `WORLDS` entry (brand, mark, colour, film) and
 products with that brand. Reduced motion = logo shown, no flashes. Private previews (built from the real code with esbuild, assets inlined):

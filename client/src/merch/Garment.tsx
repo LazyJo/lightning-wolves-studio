@@ -29,34 +29,41 @@ const shade = (hex: string, k: number) => {
   return `rgb(${c(n >> 16)}, ${c((n >> 8) & 255)}, ${c(n & 255)})`;
 };
 
-export default function Garment({ kind, colour, print, logo, id }: { kind: Kind; colour: string; print: string; logo?: boolean; id: string }) {
+// One studio light from the top left: a soft highlight across the piece, its far side falling into shade, and a grounded
+// contact shadow under it (blurred, darkest right under the hem) - so it sits in the light instead of on a flat card.
+export default function Garment({ kind, colour, print, logo, id, shadow = true }: { kind: Kind; colour: string; print: string; logo?: boolean; id: string; shadow?: boolean }) {
   const s = SHAPES[kind], [cx, cy, size] = s.print, light = parseInt(colour.slice(1, 3), 16) > 150;
-  const line = light ? shade(colour, -0.28) : shade(colour, 0.22);
+  const line = light ? shade(colour, -0.22) : shade(colour, 0.14);
   return (
     <svg className="mr-garment" viewBox="0 0 400 440" role="img" aria-hidden="true">
       <defs>
         <linearGradient id={`g-${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={shade(colour, 0.1)} />
-          <stop offset="1" stopColor={shade(colour, -0.18)} />
+          <stop offset="0" stopColor={shade(colour, light ? 0.06 : 0.16)} />
+          <stop offset=".55" stopColor={colour} />
+          <stop offset="1" stopColor={shade(colour, light ? -0.3 : -0.45)} />
         </linearGradient>
+        <radialGradient id={`k-${id}`} cx=".28" cy=".18" r=".75">
+          <stop offset="0" stopColor="#fff" stopOpacity={light ? 0.35 : 0.16} />
+          <stop offset=".45" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={`b-${id}`}><path d={s.body} /></clipPath>
         <clipPath id={`c-${id}`}>
-          <rect x={cx - size / 2} y={cy - size / 2} width={size} height={size} rx={logo ? 0 : 4} />
+          <rect x={cx - size / 2} y={cy - size / 2} width={size} height={size} rx={logo ? 0 : 3} />
         </clipPath>
+        <filter id={`s-${id}`} x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="9" /></filter>
       </defs>
-      <ellipse cx="200" cy="418" rx="150" ry="12" fill="rgba(0,0,0,.45)" />
-      <path d={s.body} fill={`url(#g-${id})`} stroke={line} strokeWidth="2" strokeLinejoin="round" />
-      {s.extra && <path d={s.extra} fill="none" stroke={line} strokeWidth="2" strokeLinecap="round" />}
-      <image
-        href={print}
-        x={cx - size / 2}
-        y={cy - size / 2}
-        width={size}
-        height={size}
-        preserveAspectRatio="xMidYMid slice"
-        clipPath={`url(#c-${id})`}
-        opacity={logo ? 0.95 : 0.92}
-        style={logo && light ? { filter: "brightness(.25)" } : undefined}
-      />
+      {shadow && <>
+        <ellipse cx="214" cy="420" rx="150" ry="13" fill="rgba(0,0,0,.55)" filter={`url(#s-${id})`} />
+        <ellipse cx="208" cy="418" rx="96" ry="6" fill="rgba(0,0,0,.6)" filter={`url(#s-${id})`} />
+      </>}
+      <path d={s.body} fill={`url(#g-${id})`} />
+      <g clipPath={`url(#b-${id})`}>
+        {s.extra && <path d={s.extra} fill="none" stroke={line} strokeWidth="2.2" strokeLinecap="round" opacity=".8" />}
+        <image href={print} x={cx - size / 2} y={cy - size / 2} width={size} height={size} preserveAspectRatio="xMidYMid slice"
+          clipPath={`url(#c-${id})`} opacity={logo ? 0.95 : 0.9} style={logo && light ? { filter: "brightness(.25)" } : undefined} />
+        <rect x="0" y="0" width="400" height="440" fill={`url(#k-${id})`} />
+      </g>
+      <path d={s.body} fill="none" stroke={line} strokeWidth="1.4" strokeLinejoin="round" opacity=".7" />
     </svg>
   );
 }

@@ -1,3 +1,4 @@
+html, body { background: #0a0a0c; }
 /* Lightning Wolves Merch - DESIGN.md: "Lightning in the Dark". Near-black graphite, one gold action per view,
    Syncopate headings (short), Inter body, Bebas Neue numbers. */
 :root {
@@ -34,54 +35,18 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-intro-ui { position: absolute; left: 0; right: 0; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 10px; }
 
 /* top */
-.mr-preview { background: var(--smoke); border-bottom: 1px solid var(--iron); color: var(--dusk); font-size: 12px; font-weight: 500; text-align: center; padding: 6px 12px; letter-spacing: .04em; }
-.mr-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: rgba(10,10,12,.82);
-  backdrop-filter: blur(10px); border-bottom: 1px solid var(--iron); }
+.mr-preview { font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--dusk); border: 1px solid var(--iron); border-radius: 999px; padding: 2px 8px; }
+.mr-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: rgba(10,10,12,.72);
+  backdrop-filter: blur(14px); border-bottom: 1px solid rgba(240,240,244,.06); }
 .mr-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .mr-logo img { width: 38px; height: 38px; }
 .mr-logo span { font-family: Syncopate, sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
-.mr-nav { display: flex; gap: 10px; align-items: center; }
-.mr-cartbtn { position: relative; width: 42px; height: 42px; border-radius: 8px; border: 1px solid var(--iron); background: var(--graphite); display: grid; place-items: center; }
-.mr-cartbtn svg { width: 22px; height: 22px; }
+.mr-nav { display: flex; gap: 14px; align-items: center; }
+.mr-round { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(240,240,244,.14); background: rgba(17,17,21,.55); backdrop-filter: blur(14px); display: grid; place-items: center; }
+.mr-round svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mr-navlink { font-size: 14px; font-weight: 500; text-decoration: none; color: #c8c8d8; padding: 8px 4px; }
+.mr-navlink:hover { color: var(--moon); }
 .mr-count { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--gold); color: var(--night); font: 400 15px/20px "Bebas Neue", sans-serif; padding: 0 5px; }
-
-/* hero */
-.mr-hero { position: relative; min-height: min(72svh, 620px); display: grid; align-items: end; overflow: hidden; border-bottom: 1px solid var(--iron); }
-.mr-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
-.mr-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,10,12,.15) 0%, rgba(10,10,12,.55) 55%, var(--night) 100%); }
-.mr-hero-in { position: relative; z-index: 1; padding: 48px 16px 40px; max-width: 1100px; width: 100%; margin: 0 auto; }
-.mr-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--dusk); margin: 0 0 10px; }
-.mr-hero h1 { font-size: clamp(30px, 8vw, 60px); line-height: 1.05; text-wrap: balance; }
-.mr-lede { color: #c8c8d8; max-width: 44ch; margin: 14px 0 24px; }
-
-/* the shop */
-.mr-shop { max-width: 1100px; margin: 0 auto; padding: 28px 16px 8px; }
-.mr-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; scrollbar-width: none; }
-.mr-chips::-webkit-scrollbar { display: none; }
-.mr-chip { flex: none; background: var(--smoke); color: var(--dusk); border: 1px solid transparent; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 500; }
-.mr-chip.is-on { color: var(--moon); border-color: rgba(240,240,244,.35); background: rgba(240,240,244,.08); }
-.mr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (min-width: 760px) { .mr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
-.mr-card { background: var(--smoke); border: 1px solid var(--iron); border-radius: 16px; overflow: hidden; transition: transform .2s, box-shadow .2s, border-color .2s; }
-.mr-card:hover { transform: translateY(-2px); border-color: #3a3a48; box-shadow: 0 16px 30px -18px rgba(0,0,0,.9); }
-.mr-card-pic { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1.02; border: 0; padding: 14px 10px 0; background: radial-gradient(80% 70% at 50% 45%, #22222c 0%, var(--graphite) 70%); }
-.mr-garment { width: 100%; height: 100%; }
-.mr-tag { position: absolute; top: 10px; left: 10px; background: var(--night); border: 1px solid var(--iron); color: var(--moon); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
-.mr-card-body { padding: 12px 14px 14px; }
-.mr-brand { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 4px; }
-.mr-card-title { font-family: Inter, sans-serif; text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 600; line-height: 1.3; }
-.mr-card-title button { background: none; border: 0; padding: 0; text-align: left; }
-.mr-card-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; gap: 8px; }
-.mr-price { font: 400 22px/1 "Bebas Neue", sans-serif; letter-spacing: .02em; }
-.mr-dots { display: flex; gap: 6px; }
-.mr-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #5a5a6a; padding: 0; }
-.mr-dot.is-on { box-shadow: 0 0 0 2px var(--night), 0 0 0 3.5px var(--moon); }
-
-.mr-promise-strip { max-width: 1100px; margin: 36px auto 0; padding: 0 16px; display: grid; gap: 12px; grid-template-columns: 1fr; }
-@media (min-width: 760px) { .mr-promise-strip { grid-template-columns: repeat(3, 1fr); } }
-.mr-promise-strip div { background: var(--graphite); border: 1px solid var(--iron); border-radius: 12px; padding: 16px; display: grid; gap: 4px; }
-.mr-promise-strip b { font-weight: 600; }
-.mr-promise-strip span { color: var(--dusk); font-size: 14px; }
 
 .mr-foot { max-width: 1100px; margin: 48px auto 0; padding: 28px 16px calc(32px + env(safe-area-inset-bottom)); border-top: 1px solid var(--iron); display: grid; gap: 14px; justify-items: center; text-align: center; }
 .mr-foot img { width: 56px; opacity: .8; }
@@ -90,42 +55,114 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-foot nav a:hover { color: var(--moon); }
 .mr-foot p { color: #5c5c72; font-size: 12px; margin: 0; }
 
-/* product sheet */
-.mr-sheet { position: fixed; inset: 0; z-index: 30; background: rgba(5,5,8,.72); backdrop-filter: blur(6px); display: grid; align-items: end; justify-items: center; overflow-y: auto; }
-@media (min-width: 900px) { .mr-sheet { align-items: center; padding: 24px; } }
-.mr-sheet-in { position: relative; width: min(980px, 100%); background: var(--graphite); border: 1px solid var(--iron); border-radius: 16px 16px 0 0; max-height: 100svh; overflow-y: auto;
-  animation: mr-up .32s cubic-bezier(.2,.8,.2,1); box-shadow: 0 -20px 60px rgba(0,0,0,.6); }
-@media (min-width: 900px) { .mr-sheet-in { border-radius: 16px; max-height: calc(100svh - 48px); } }
-@keyframes mr-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-.mr-pv { display: grid; grid-template-columns: 1fr; }
-@media (min-width: 900px) { .mr-pv { grid-template-columns: 1.05fr 1fr; } }
-.mr-pv-pic { position: relative; background: radial-gradient(80% 70% at 50% 45%, #22222c 0%, var(--night) 75%); padding: 32px 24px 16px; border-radius: 16px 16px 0 0; }
-.mr-pv-pic .mr-garment { max-height: 46svh; }
-.mr-pv-art { position: absolute; right: 16px; bottom: 16px; width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--iron); background: var(--smoke); }
-.mr-pv-info { padding: 22px 18px calc(28px + env(safe-area-inset-bottom)); }
-.mr-pv-title { font-size: clamp(20px, 4.4vw, 28px); line-height: 1.15; margin-top: 2px; }
-.mr-pv-price { font: 400 34px/1 "Bebas Neue", sans-serif; margin: 12px 0 8px; }
-.mr-pv-blurb { color: #c8c8d8; margin: 0 0 18px; }
-.mr-label { font-size: 13px; color: var(--dusk); margin: 16px 0 8px; }
-.mr-label b { color: var(--moon); font-weight: 600; }
-.mr-swatches, .mr-sizes { display: flex; flex-wrap: wrap; gap: 8px; }
-.mr-swatch { display: inline-flex; align-items: center; gap: 8px; background: var(--smoke); border: 1px solid var(--iron); border-radius: 999px; padding: 6px 14px 6px 6px; font-size: 14px; }
-.mr-swatch i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #5a5a6a; }
-.mr-swatch.is-on, .mr-size.is-on { border-color: var(--moon); background: rgba(240,240,244,.08); }
-.mr-size { min-width: 52px; background: var(--smoke); border: 1px solid var(--iron); border-radius: 8px; padding: 10px 12px; font-weight: 600; }
+
+/* ---------- the shared look: one studio light, grain, the giant word ---------- */
+.mr-mega { display: block; font-family: Syncopate, sans-serif; font-weight: 700; text-transform: uppercase; line-height: .8; letter-spacing: -.02em; white-space: nowrap;
+  background: linear-gradient(180deg, #ffffff 0%, #d9d9e2 55%, #8f8fa3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; user-select: none; }
+.mr-grain { position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+@keyframes mr-rise { from { opacity: 0; transform: translateY(26px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes mr-settle { from { opacity: 0; transform: translateY(34px) scale(1.04); } to { opacity: 1; transform: none; } }
+@keyframes mr-ask { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* ---------- hero: PACK, with the hoodie standing in front of it ---------- */
+.mr-hero { position: relative; min-height: calc(100svh - 65px); display: grid; grid-template-rows: auto auto 1fr auto; justify-items: center; text-align: center; overflow: hidden;
+  padding: 28px 20px max(32px, env(safe-area-inset-bottom));
+  background: radial-gradient(70% 55% at 30% 18%, rgba(255,255,255,.07), transparent 70%), var(--night); }
+.mr-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--dusk); margin: 0; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .1s both; }
+.mr-hero-h1 { margin: 18px 0 0; display: grid; justify-items: center; position: relative; z-index: 1; }
+.mr-hero-pre { font-family: Syncopate, sans-serif; font-size: clamp(13px, 1.6vw, 18px); letter-spacing: .5em; margin-right: -.5em; color: #c8c8d8; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .2s both; }
+.mr-mega.hero { font-size: var(--mega); margin-top: .08em; animation: mr-rise 1s cubic-bezier(.22,1,.36,1) .3s both; }
+.mr-hero-piece { position: relative; z-index: 2; width: min(78vw, 470px); margin-top: calc(var(--mega) * -.5); animation: mr-settle 1.2s cubic-bezier(.16,1,.3,1) .45s both; }
+.mr-hero-piece .mr-garment { filter: drop-shadow(-18px 24px 30px rgba(0,0,0,.55)); }
+.mr-hero-foot { display: grid; justify-items: center; gap: 18px; margin-top: 8px; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .65s both; }
+.mr-lede { color: #b8b8ca; font-size: 15.5px; max-width: 30rem; margin: 0; }
+.mr-ctas { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.mr-ctas .mr-primary, .mr-glass { border-radius: 999px; padding: 13px 24px; font-size: 15px; }
+.mr-glass { display: inline-flex; align-items: center; gap: 8px; background: rgba(240,240,244,.06); color: var(--moon); border: 1px solid rgba(240,240,244,.16); backdrop-filter: blur(14px); font-weight: 600; transition: background .2s, border-color .2s; }
+.mr-glass:hover { background: rgba(240,240,244,.1); border-color: rgba(240,240,244,.3); }
+.mr-glass svg { width: 15px; height: 15px; fill: currentColor; }
+@media (min-width: 900px) {
+  .mr-hero { grid-template-rows: auto auto 1fr; justify-items: stretch; text-align: left; padding: 40px 64px 56px; }
+  .mr-eyebrow { justify-self: start; }
+  .mr-hero-h1 { justify-self: center; }
+  .mr-hero-piece { justify-self: center; width: min(36vw, 520px); }
+  .mr-hero-foot { position: absolute; left: 64px; right: 64px; bottom: 56px; grid-template-columns: 1fr auto; align-items: end; justify-items: start; z-index: 3; }
+  .mr-lede { max-width: 22rem; }
+}
+
+/* ---------- the drop ---------- */
+.mr-shop { max-width: 1200px; margin: 0 auto; padding: 72px 20px 8px; }
+.mr-shop-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
+.mr-shop-head h2 { font-size: clamp(22px, 3.2vw, 34px); }
+.mr-n { font: 400 clamp(34px, 5vw, 56px)/1 "Bebas Neue", sans-serif; color: var(--dusk); letter-spacing: .02em; }
+.mr-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 22px; scrollbar-width: none; }
+.mr-chips::-webkit-scrollbar { display: none; }
+.mr-chip { flex: none; background: var(--smoke); color: var(--dusk); border: 1px solid transparent; border-radius: 999px; padding: 8px 15px; font-size: 13px; font-weight: 500; min-height: 36px; }
+.mr-chip.is-on { color: var(--night); background: var(--moon); }
+.mr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 900px) { .mr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+.mr-card { position: relative; border-radius: 20px; overflow: hidden; animation: mr-rise .7s cubic-bezier(.22,1,.36,1) both; }
+.mr-card-pic { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; border: 0; padding: 18% 8% 6%; overflow: hidden;
+  background: radial-gradient(85% 60% at 28% 12%, rgba(255,255,255,.12), transparent 65%), linear-gradient(170deg, var(--tone) 0%, #0d0d10 92%); }
+.mr-card-word { position: absolute; left: 50%; top: 10%; transform: translateX(-50%); font-family: Syncopate, sans-serif; font-weight: 700; font-size: clamp(30px, 8vw, 74px); letter-spacing: -.02em;
+  color: rgba(255,255,255,.1); white-space: nowrap; pointer-events: none; }
+.mr-card-pic .mr-garment { position: relative; transition: transform .5s cubic-bezier(.22,1,.36,1); }
+.mr-card:hover .mr-card-pic .mr-garment { transform: translateY(-6px) scale(1.02); }
+.mr-tag { position: absolute; top: 12px; left: 12px; background: rgba(10,10,12,.6); backdrop-filter: blur(10px); color: var(--moon); font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+.mr-card-body { display: grid; gap: 10px; padding: 12px 4px 18px; }
+.mr-brand { font-size: 10.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; margin: 0 0 3px; color: var(--dusk); }
+.mr-card-title { font-family: Inter, sans-serif; text-transform: none; letter-spacing: -.01em; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.mr-card-title button { background: none; border: 0; padding: 0; text-align: left; }
+.mr-card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mr-price { font: 400 22px/1 "Bebas Neue", sans-serif; letter-spacing: .02em; }
+.mr-dots { display: flex; gap: 8px; }
+.mr-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); padding: 0; position: relative; }
+.mr-dot::after { content: ""; position: absolute; inset: -9px; }
+.mr-dot.is-on { box-shadow: 0 0 0 2px var(--night), 0 0 0 3.5px var(--moon); }
+.mr-dots.big .mr-dot { width: 26px; height: 26px; }
+.mr-quiet { margin: 40px 0 0; text-align: center; color: var(--dusk); font-size: 13px; letter-spacing: .02em; }
+.mr-quiet i { font-style: normal; margin: 0 8px; opacity: .5; }
+
+/* ---------- the product page: its colour, its word, one glass dock ---------- */
+.mr-pp { position: fixed; inset: 0; z-index: 30; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 190px;
+  background: radial-gradient(80% 50% at 26% 8%, rgba(255,255,255,.1), transparent 65%), linear-gradient(175deg, var(--tone) 0%, #0b0b0e 70%); animation: mr-fade .35s ease both; }
+@keyframes mr-fade { from { opacity: 0; } to { opacity: 1; } }
+.mr-pp-bar { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+.mr-pp-brand { font-size: 11px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: rgba(240,240,244,.7); }
+.mr-pp-stage { position: relative; display: grid; justify-items: center; padding: 6px 12px 0; }
+.mr-pp-stage .mr-mega { font-size: var(--mega); animation: mr-rise .9s cubic-bezier(.22,1,.36,1) .05s both; }
+.mr-pp-piece { position: relative; z-index: 2; width: min(84vw, 480px); margin-top: calc(var(--mega) * -.42); animation: mr-settle 1s cubic-bezier(.16,1,.3,1) .1s both; }
+.mr-pp-piece .mr-garment { filter: drop-shadow(-16px 22px 26px rgba(0,0,0,.5)); }
+.mr-pp-info { max-width: 620px; margin: 0 auto; padding: 12px 20px 0; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .25s both; }
+.mr-pp-title { font-size: clamp(20px, 4.6vw, 30px); line-height: 1.12; }
+.mr-pp-price { display: flex; align-items: center; gap: 12px; font: 400 34px/1 "Bebas Neue", sans-serif; margin: 12px 0 10px; }
+.mr-pp-tag { font: 600 10.5px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; border: 1px solid rgba(240,240,244,.25); border-radius: 999px; padding: 5px 10px; }
+.mr-pp-blurb { color: #d0d0dc; margin: 0 0 22px; max-width: 34rem; }
+.mr-facts { margin: 0 0 14px; display: grid; gap: 0; border-top: 1px solid rgba(240,240,244,.1); }
+.mr-facts div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(240,240,244,.1); font-size: 14px; }
+.mr-facts dt { color: var(--dusk); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; padding-top: 2px; }
+.mr-facts dd { margin: 0; color: #e4e4ec; }
 .mr-guide { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; color: #c8c8d8; }
-.mr-guide th, .mr-guide td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--iron); }
+.mr-guide th, .mr-guide td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(240,240,244,.1); }
 .mr-guide th { color: var(--dusk); font-weight: 500; }
-.mr-buy { display: flex; gap: 10px; margin-top: 22px; }
-.mr-buy .mr-primary { flex: 1; }
-.mr-qty { display: flex; align-items: center; border: 1px solid var(--iron); border-radius: 8px; background: var(--smoke); }
-.mr-qty button { width: 40px; height: 48px; background: none; border: 0; font-size: 20px; }
-.mr-qty span { min-width: 22px; text-align: center; font: 400 20px/1 "Bebas Neue", sans-serif; }
-.mr-qty.small button { width: 32px; height: 32px; font-size: 17px; }
-.mr-note { margin: 12px 0 0; border: 1px solid rgba(245,197,24,.4); border-radius: 8px; padding: 10px 12px; font-size: 14px; color: #f3e3a0; background: rgba(245,197,24,.06); }
-.mr-details { margin: 22px 0 0; padding-left: 18px; color: #c8c8d8; font-size: 14px; }
-.mr-promises { list-style: none; margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--iron); display: grid; gap: 8px; font-size: 13px; color: var(--dusk); }
-.mr-promises b { color: var(--moon); font-weight: 600; margin-right: 6px; }
+.mr-link { background: none; border: 0; color: var(--dusk); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; padding: 6px 0; }
+/* the one glass dock: colour, size, add */
+.mr-dock { position: fixed; z-index: 5; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); display: grid; gap: 12px; padding: 14px;
+  border-radius: 22px; background: rgba(20,20,26,.55); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.45); animation: mr-rise .7s cubic-bezier(.22,1,.36,1) .35s both; }
+.mr-dock-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.mr-sizes { display: flex; gap: 6px; }
+.mr-sizes.is-asking { animation: mr-ask .45s ease; }
+.mr-size { min-width: 40px; height: 40px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-size: 13px; font-weight: 600; padding: 0 10px; }
+.mr-size.is-on { background: var(--moon); color: var(--night); border-color: var(--moon); }
+.mr-dock .mr-primary { width: 100%; border-radius: 999px; padding: 15px 24px; font-size: 15px; }
+@media (min-width: 900px) {
+  .mr-pp { padding-bottom: 140px; }
+  .mr-dock { left: 0; right: 0; margin: 0 auto; width: min(760px, calc(100% - 48px)); grid-template-columns: 1fr auto; align-items: center; padding: 10px 10px 10px 20px; border-radius: 999px; }
+  .mr-dock .mr-primary { width: auto; }
+}
+@media (max-width: 380px) { .mr-size { min-width: 36px; height: 36px; padding: 0 8px; } .mr-dock-row { gap: 10px; } }
 
 /* cart drawer */
 .mr-drawer-wrap { position: fixed; inset: 0; z-index: 40; background: rgba(5,5,8,.6); backdrop-filter: blur(4px); display: flex; justify-content: flex-end; }
@@ -149,13 +186,16 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-small { color: var(--dusk); font-size: 13px; margin: 4px 0 14px; }
 
 /* toast */
-.mr-toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translate(-50%, 140%); z-index: 45; display: flex; align-items: center; gap: 14px;
+.mr-toast { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translate(-50%, -160%); z-index: 45; display: flex; align-items: center; gap: 14px;
   background: var(--smoke); border: 1px solid var(--iron); border-radius: 12px; padding: 10px 10px 10px 16px; font-size: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.6);
   transition: transform .3s cubic-bezier(.2,.8,.2,1); max-width: calc(100% - 32px); white-space: nowrap; }
 .mr-toast.is-on { transform: translate(-50%, 0); }
 .mr-toast button { background: none; border: 1px solid var(--iron); border-radius: 8px; padding: 6px 10px; font-weight: 600; font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .mr-sheet-in, .mr-drawer { animation: none; }
+  .mr-drawer, .mr-pp, .mr-dock, .mr-card, .mr-eyebrow, .mr-hero-pre, .mr-mega, .mr-hero-piece, .mr-hero-foot, .mr-pp-piece, .mr-pp-info, .mr-sizes.is-asking { animation: none !important; }
+  .mr-card-pic .mr-garment { transition: none; }
   .mr-card, .mr-primary, .mr-toast, .mr-intro { transition: none; }
 }
+
+::selection { background: rgba(245,197,24,.3); }

@@ -23,6 +23,10 @@ export interface Product {
   /** a logo (transparent) rather than a square picture */
   printIsLogo?: boolean;
   tag?: string;
+  /** the giant word behind it on its page */
+  word: string;
+  /** the colour its page takes (from its artwork) */
+  tone: string;
   blurb: string;
   details: string[];
 }
@@ -39,42 +43,42 @@ export const SAMPLE = true;
 
 export const PRODUCTS: Product[] = [
   {
-    id: "lbmq-hoodie", title: "Life Be Moving Quick Hoodie", brand: "lazy-jo", garment: "hoodie", priceCents: 5500, tag: "New",
+    id: "lbmq-hoodie", word: "QUICK", tone: "#3a1606", title: "Life Be Moving Quick Hoodie", brand: "lazy-jo", garment: "hoodie", priceCents: 5500, tag: "New",
     colours: [{ name: "Black", hex: "#141416" }, { name: "Sand", hex: "#d9ccb2" }], sizes: APPAREL,
     print: "/lazyjo/covers/s01-life-be-moving-quick.webp",
     blurb: "The sunset over the Erasmus bridge, on a heavy hoodie made for late nights.",
     details: ["Heavyweight cotton blend", "Cover print on the chest", "Printed on demand, just for you"],
   },
   {
-    id: "javeda-tee", title: "JAVEDA Album Tee", brand: "lazy-jo", garment: "tee", priceCents: 3200,
+    id: "javeda-tee", word: "JAVEDA", tone: "#24123e", title: "JAVEDA Album Tee", brand: "lazy-jo", garment: "tee", priceCents: 3200,
     colours: [{ name: "Black", hex: "#141416" }, { name: "White", hex: "#f2f1ec" }], sizes: APPAREL,
     print: "/javeda/fans/album.jpg",
     blurb: "The playable album, on a tee. Played all 28 levels? Wear it.",
     details: ["100% cotton", "Album art on the chest", "Printed on demand, just for you"],
   },
   {
-    id: "pack-hoodie", title: "Pack Logo Hoodie", brand: "lightning-wolves", garment: "hoodie", priceCents: 5900,
+    id: "pack-hoodie", word: "PACK", tone: "#16161c", title: "Pack Logo Hoodie", brand: "lightning-wolves", garment: "hoodie", priceCents: 5900,
     colours: [{ name: "Black", hex: "#141416" }, { name: "Bone", hex: "#e7e1d4" }], sizes: APPAREL,
     print: LOGO, printIsLogo: true,
     blurb: "The Lightning Wolves mark. For everyone who runs with the pack.",
     details: ["Heavyweight cotton blend", "Logo on the chest", "Printed on demand, just for you"],
   },
   {
-    id: "insane-tee", title: "INSANE Tee", brand: "lazy-jo", garment: "tee", priceCents: 3200, tag: "2027",
+    id: "insane-tee", word: "INSANE", tone: "#1c1c1c", title: "INSANE Tee", brand: "lazy-jo", garment: "tee", priceCents: 3200, tag: "2027",
     colours: [{ name: "White", hex: "#f2f1ec" }, { name: "Black", hex: "#141416" }], sizes: APPAREL,
     print: "/lazyjo/covers/s04-insane.webp",
     blurb: "The black-and-white cover of the 2027 single, before it drops.",
     details: ["100% cotton", "Cover print on the chest", "Printed on demand, just for you"],
   },
   {
-    id: "pack-cap", title: "Pack Cap", brand: "lightning-wolves", garment: "cap", priceCents: 2800,
+    id: "pack-cap", word: "PACK", tone: "#111a30", title: "Pack Cap", brand: "lightning-wolves", garment: "cap", priceCents: 2800,
     colours: [{ name: "Black", hex: "#141416" }, { name: "Navy", hex: "#1c2740" }], sizes: ["One size"],
     print: LOGO, printIsLogo: true,
     blurb: "Six panels, curved brim, the wolf up front.",
     details: ["Adjustable strap", "Embroidered-look logo", "Printed on demand, just for you"],
   },
   {
-    id: "wolf-tote", title: "Wolf Tote", brand: "lightning-wolves", garment: "tote", priceCents: 2200,
+    id: "wolf-tote", word: "WOLF", tone: "#2a2216", title: "Wolf Tote", brand: "lightning-wolves", garment: "tote", priceCents: 2200,
     colours: [{ name: "Natural", hex: "#e8dcc4" }, { name: "Black", hex: "#141416" }], sizes: ["One size"],
     print: LOGO, printIsLogo: true,
     blurb: "Records, laptop, everything. Carry the pack.",

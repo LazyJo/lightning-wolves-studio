@@ -323,7 +323,10 @@ Pass codes still come from EVEN ("No code? EVEN"), and store-app builds hide bot
 
 Jo's own merch shop (2026-11-30), replacing the dead Shopify store behind the EVEN link: 4th Vite entry `client/merch/index.html`,
 code `client/src/merch/` (`MerchApp.tsx`, `products.ts`, `Garment.tsx`, `merch.css`), vercel.json rewrite `/merch`. Main-brand look
-(DESIGN.md: night black, one gold action per view, Syncopate/Inter/Bebas Neue). **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
+(DESIGN.md: night black, one gold action per view, Syncopate/Inter/Bebas Neue). **Redesign 2026-11-30** (Jo's two reference videos +
+the motionsites skill): the product floats over a giant silver word (`.mr-mega`, sized by `mega()` to fit: `--mega`), one studio light
+from the top left + a grounded blurred shadow (`Garment.tsx`), each page tinted from its product (`tone`, giant `word` in products.ts),
+one frosted glass dock (colour · size · Add to cart) on the full-screen product page, grain overlay; no bordered notes / 3-box strips. **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
 "Preview" bar), flat SVG mockups (`Garment.tsx`) with real artwork (covers, album art, the LW logo); filter chips, product sheet (`?p=id`,
 colours, sizes + guide, qty), cart drawer saved in localStorage `lw-merch-cart`, Checkout shows "opens soon". **Intro:** Jo's 18 s city film
 (`media/merch/intro.mp4`, 4.5 MB, + `intro-poster.jpg`; staged in `media-uploads/merch/`, Jo uploads with upload-media.js), once per

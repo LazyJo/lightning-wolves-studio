@@ -56,6 +56,8 @@ export interface World {
   lede: string;
   /** its intro film (Supabase `media`), if it has one */
   film?: { src: string; poster: string };
+  /** the song under its intro (instead of the film's own sound): `bars` = where the titles land, `kicks` = the flashes (seconds) */
+  song?: { src: string; title: string; bars: number[]; kicks: number[] };
   /** the piece standing in its hero */
   hero: string;
 }
@@ -63,7 +65,11 @@ const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public
 export const WORLDS: World[] = [
   { id: "lazy-jo", name: "Lazy Jo", mark: "wolf", rgb: [245, 197, 24], word: "Lazy Jo", pre: "The world of", hero: "lbmq-hoodie",
     lede: "The covers off the records, on pieces made for late nights. Printed the moment you order it.",
-    film: { src: `${MEDIA}/merch/intro.mp4`, poster: `${MEDIA}/merch/intro-poster.jpg` } },
+    film: { src: `${MEDIA}/merch/intro.mp4`, poster: `${MEDIA}/merch/intro-poster.jpg` },
+    // Insane (Jo 2026-11-30): its public 30 s preview, the same file the Universe plays - nothing new uploaded. ~77 BPM, a bar every 3.12 s.
+    song: { src: `${MEDIA}/lazyjo/previews/insane.mp3`, title: "Insane",
+      bars: [0.56, 3.69, 6.8, 9.91, 13.03, 16.16],
+      kicks: [0.56, 1.74, 1.93, 2.14, 3.11, 3.69, 4.85, 6.22, 6.66, 6.8, 7.96, 8.17, 9.33, 9.8, 9.91, 10.59, 11.1, 12.45, 13.03, 13.77, 14.21, 14.4, 15.58, 16.16, 17.32] } },
   { id: "lightning-wolves", name: "Lightning Wolves", mark: "logo", rgb: [130, 165, 255], word: "Pack", pre: "Wear the", hero: "pack-hoodie",
     lede: "The Lightning Wolves mark. For everyone who runs with the pack." },
 ];

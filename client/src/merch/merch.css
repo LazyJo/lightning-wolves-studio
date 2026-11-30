@@ -32,6 +32,25 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-intro.is-leaving { opacity: 0; }
 .mr-intro-bg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) brightness(.45); }
 .mr-intro-film { position: relative; width: 100%; max-height: 100svh; object-fit: contain; }
+/* the cut: black and white like the Insane cover, gold titles on the bars, flashes on the kicks */
+.mr-intro.is-cut .mr-intro-film { filter: grayscale(1) contrast(1.22) brightness(.88); transform: scale(1.02); will-change: transform; }
+.mr-intro.is-cut .mr-intro-bg { filter: grayscale(1) blur(28px) brightness(.4); }
+.mr-intro-flash { position: absolute; inset: 0; background: #fff; opacity: 0; mix-blend-mode: overlay; pointer-events: none; }
+.mr-intro-titles { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; pointer-events: none; padding: 0 16px;
+  background: radial-gradient(60% 40% at 50% 50%, rgba(0,0,0,.45), transparent 75%); }
+.mr-intro-titles p { margin: 0; opacity: 0; transform: translateY(14px); filter: blur(8px); transition: opacity .5s, transform .6s cubic-bezier(.22,1,.36,1), filter .5s; }
+.mr-intro-titles p.on { opacity: 1; transform: none; filter: none; }
+.mr-it-pre { grid-area: 1 / 1; font-size: 12px; font-weight: 600; letter-spacing: .4em; text-transform: uppercase; color: #e6e6ee; }
+.mr-it-of { grid-area: 1 / 1; font-family: Syncopate, sans-serif; font-weight: 700; font-size: clamp(13px, 1.8vw, 20px); letter-spacing: .5em; margin-right: -.5em !important; text-transform: uppercase; color: #e6e6ee;
+  align-self: start; transform: translateY(-2.4em); }
+.mr-it-of.on { transform: translateY(-2.4em) !important; }
+.mr-it-name { grid-area: 1 / 1; font-family: Syncopate, sans-serif; font-weight: 700; font-size: min(17vw, 150px); line-height: .9; letter-spacing: -.02em; text-transform: uppercase; color: var(--gold);
+  text-shadow: 0 0 40px rgba(245,197,24,.45); transform: scale(1.18) !important; transition-duration: .35s !important; }
+.mr-it-name.on { transform: scale(1) !important; }
+.mr-intro-credit { position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: calc(84px + env(safe-area-inset-bottom)); margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: #e6e6ee; opacity: 0; transform: translateX(-10px); transition: opacity .6s, transform .6s cubic-bezier(.22,1,.36,1); }
+.mr-intro-credit span { color: var(--gold); margin-right: 4px; }
+.mr-intro-credit.on { opacity: .9; transform: none; }
 .mr-intro-ui { position: absolute; left: 0; right: 0; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 10px; }
 
 /* top */

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Garment from "./Garment";
 import MerchHome from "./MerchHome";
+import { currentSong, primeSong, stopSong } from "./introSong";
 import { BRANDS, PRODUCTS, SAMPLE, WORLDS, euro, worldOf, type Brand, type Garment as Kind, type Product, type World } from "./products";
 
 // Lightning Wolves Merch (/merch): the storm home with a door per wolf (MerchHome), each wolf's world (its intro film,
@@ -22,27 +23,63 @@ const byId = (id: string) => PRODUCTS.find((p) => p.id === id);
 const mega = (word: string, cap: number) => ({ ["--mega" as string]: `min(${cap}px, ${(90 / (word.length * 0.92)).toFixed(2)}vw)` });
 const lineKey = (l: Line) => `${l.id}|${l.colour}|${l.size}`;
 
-/* ---------------- a wolf's intro film (Lazy Jo: his film of the city) ---------------- */
-function Intro({ film, onDone }: { film: { src: string; poster: string }; onDone: () => void }) {
-  const INTRO = film.src, POSTER = film.poster;
-  const v = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(true), [leaving, setLeaving] = useState(false);
-  const done = useCallback(() => { setLeaving(true); window.setTimeout(onDone, 600); }, [onDone]);
+/* ---------------- a wolf's intro: its film, cut to its song (Lazy Jo: the city film in black and white, to Insane) ----------------
+   The song's clock leads: the titles land on its bars, a flash and a small zoom punch on its kicks. The song was started by the
+   tap that opened the world (introSong.ts); opened from a link there was no tap, so it asks for one ("Tap for sound"). */
+function Intro({ world, onDone }: { world: World; onDone: () => void }) {
+  const film = world.film!, song = world.song;
+  const v = useRef<HTMLVideoElement>(null), flash = useRef<HTMLDivElement>(null);
+  const [leaving, setLeaving] = useState(false), [step, setStep] = useState(0), [credit, setCredit] = useState(false), [needTap, setNeedTap] = useState(false), [muted, setMuted] = useState(!song);
+  const done = useCallback(() => { setLeaving(true); stopSong(1.2); window.setTimeout(onDone, 600); }, [onDone]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Enter") done(); };
     addEventListener("keydown", k);
     // a film that can't play (not uploaded yet, no connection) never holds the shop back
     const t = window.setTimeout(() => { if (!v.current || v.current.readyState < 2) done(); }, 5000);
-    return () => { removeEventListener("keydown", k); clearTimeout(t); };
-  }, [done]);
+    if (!song) return () => { removeEventListener("keydown", k); clearTimeout(t); };
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const a = currentSong() ?? primeSong(song.src);
+    a.play().then(() => setMuted(false)).catch(() => setNeedTap(true));
+    // the song may have started a moment before the film (under the bolt): the film runs that much behind it
+    const lead = a.paused ? 0 : a.currentTime, t0 = performance.now();
+    let raf = 0, k0 = 0, at = 0, punch = 0, last = performance.now();
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const now = performance.now(), dt = (now - last) / 1000; last = now;
+      const c = !a.paused ? a.currentTime : lead + (now - t0) / 1000;
+      const vid = v.current;
+      if (vid && !a.paused && vid.readyState >= 2 && Math.abs(vid.currentTime - (c - lead)) > 0.3) vid.currentTime = Math.max(0, c - lead);
+      const b = song.bars, st = c < b[0] + 0.3 ? 0 : c < b[1] ? 1 : c < b[2] ? 2 : c < b[3] + 0.6 ? 3 : 4;
+      setStep((p) => (p === st ? p : st)); setCredit(c > b[4] - 0.6 && c < b[5] + 2.4);
+      while (k0 < song.kicks.length && song.kicks[k0] <= c) { const big = b.includes(song.kicks[k0]); if (!calm && c - song.kicks[k0] < 0.15) { at = big ? 0.5 : 0.18; punch = big ? 1 : 0.5; } k0++; }
+      at *= Math.pow(0.002, dt); punch *= Math.pow(0.004, dt);
+      if (flash.current) flash.current.style.opacity = String(at);
+      if (vid) vid.style.transform = `scale(${1.02 + punch * 0.035})`;
+    };
+    tick();
+    return () => { removeEventListener("keydown", k); clearTimeout(t); cancelAnimationFrame(raf); };
+  }, [done, song]);
+  const sound = () => {
+    if (!song) { const m = !muted; setMuted(m); if (v.current) { v.current.muted = m; v.current.play().catch(() => {}); } return; }
+    const a = currentSong() ?? primeSong(song.src);
+    if (needTap || a.paused) { if (v.current) a.currentTime = v.current.currentTime; a.play().then(() => { setNeedTap(false); setMuted(false); }).catch(() => {}); }
+    else { a.muted = !a.muted; setMuted(a.muted); }
+  };
   return (
-    <div className={"mr-intro" + (leaving ? " is-leaving" : "")} role="dialog" aria-label="Intro">
-      <img className="mr-intro-bg" src={POSTER} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />
-      <video ref={v} className="mr-intro-film" src={INTRO} poster={POSTER} autoPlay muted={muted} playsInline onEnded={done} onError={done} />
+    <div className={"mr-intro" + (song ? " is-cut" : "") + (leaving ? " is-leaving" : "")} role="dialog" aria-label={`${world.name}: intro`}>
+      <img className="mr-intro-bg" src={film.poster} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />
+      <video ref={v} className="mr-intro-film" src={film.src} poster={film.poster} autoPlay muted={!!song || muted} playsInline onEnded={done} onError={done} />
+      {song && (<>
+        <div ref={flash} className="mr-intro-flash" aria-hidden="true" />
+        <div className="mr-intro-titles" aria-hidden="true">
+          <p className={"mr-it-pre" + (step === 1 ? " on" : "")}>Lightning Wolves presents</p>
+          <p className={"mr-it-of" + (step === 2 || step === 3 ? " on" : "")}>The world of</p>
+          <p className={"mr-it-name" + (step === 3 ? " on" : "")}>{world.name}</p>
+        </div>
+        <p className={"mr-intro-credit" + (credit ? " on" : "")}><span aria-hidden="true">♪</span> {world.name} · {song.title}</p>
+      </>)}
       <div className="mr-intro-ui">
-        <button className="mr-ghost" onClick={() => { setMuted(!muted); if (v.current) { v.current.muted = !muted; v.current.play().catch(() => {}); } }}>
-          {muted ? "🔊 Tap for sound" : "🔇 Mute"}
-        </button>
+        <button className="mr-ghost" onClick={sound}>{needTap || muted ? "🔊 Tap for sound" : "🔇 Mute"}</button>
         <button className="mr-ghost" onClick={done}>Skip ›</button>
       </div>
     </div>
@@ -195,7 +232,7 @@ export default function MerchApp() {
     setWorldRaw(w); setOpen(null); setFilter("all"); scrollTo(0, 0);
     const u = new URL(location.href); u.searchParams.delete("p"); if (w) u.searchParams.set("w", w); else u.searchParams.delete("w"); history.pushState({}, "", u);
     // through its door a wolf's world always opens with its intro
-    const wd = worldOf(w); if (wd?.film && viaDoor) setFilm(wd);
+    const wd = worldOf(w); if (wd?.film && viaDoor) { if (wd.song && !currentSong()) primeSong(wd.song.src); setFilm(wd); }
   }, [world]);
   useEffect(() => {
     const f = () => { setOpen(params().get("p")); setWorldRaw((was) => { const now = worldFromUrl(); if (was !== null && now === null) setBeenHome(true); return now; }); };
@@ -224,7 +261,7 @@ export default function MerchApp() {
 
   return (
     <>
-      {film?.film && <Intro key={film.id} film={film.film} onDone={endFilm} />}
+      {film?.film && <Intro key={film.id} world={film} onDone={endFilm} />}
       <div className="mr-grain" aria-hidden="true" />
       <header className={"mr-top" + (here ? "" : " is-home")}>
         {here ? (
@@ -248,7 +285,7 @@ export default function MerchApp() {
               <p className="mr-lede">{here.lede}</p>
               <div className="mr-ctas">
                 <a className="mr-primary" href="#drop">Shop {here.name}</a>
-                {here.film && <button className="mr-glass" onClick={() => setFilm(here)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the intro</button>}
+                {here.film && <button className="mr-glass" onClick={() => { if (here.song) primeSong(here.song.src); setFilm(here); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the intro</button>}
               </div>
             </div>
           </section>

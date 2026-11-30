@@ -334,8 +334,9 @@ open `WORLDS` entry in products.ts (Lazy Jo = the logo's wolf in gold via `publi
 `public/merch/logo-wide.png`) + 5 small coloured wolves (`COMING`): a tap swaps that wolf into the left door (Lazy Jo's) behind a "LOCKED" tape, and Lazy Jo drops into the row as a
 small gold wolf (tap = back) - Zirka and Rosakay with
 their name, blue/green/red only as their colour, no name (Jo: not officially in the team yet). A door gets a bolt in its colour, then that
-wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro film (Lazy Jo = the city film, always through the door, once per device
-by link), hero, its own products, "Also in the pack" + "All wolves". A new wolf's drop = a `WORLDS` entry (brand, mark, colour, film) and
+wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro (Lazy Jo = the city film in black and white cut to **Insane** -
+the public 30 s preview `media/lazyjo/previews/insane.mp3`, nothing new uploaded; titles on its bars, flashes on its kicks, `song` in
+`WORLDS`; `introSong.ts` starts the song from the door tap so phones allow sound; always through the door, once per device by link), hero, its own products, "Also in the pack" + "All wolves". A new wolf's drop = a `WORLDS` entry (brand, mark, colour, film) and
 products with that brand. Reduced motion = logo shown, no flashes. Private previews (built from the real code with esbuild, assets inlined):
 the whole shop claude.ai/artifact/SErzNnJB8ZUxq9HKBKczpR, the storm alone claude.ai/artifact/Jf7SGGFqb9TP86D58xGzNN. **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
 "Preview" bar), flat SVG mockups (`Garment.tsx`) with real artwork (covers, album art, the LW logo); filter chips, product sheet (`?p=id`,

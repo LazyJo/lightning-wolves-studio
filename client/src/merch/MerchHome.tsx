@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createStorm, type Rgb, type Storm } from "./storm";
 import { COMING, WORLDS, type Brand } from "./products";
+import { primeSong } from "./introSong";
 
 // The merch home (Jo 2026-11-30): the Lightning Wolves logo struck into a stormy night (storm.ts), in the pack's colours.
 // Once it's lit, the doors come up: Lazy Jo and the Lightning Wolves pack are open; the other wolves show only as their
@@ -48,6 +49,7 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
   const enter = (w: (typeof WORLDS)[number], el: HTMLElement) => {
     if (leaving) return;
     const [x, y] = spot(el); storm.current?.hit(x, y, w.rgb, true); setLeaving(true);
+    if (w.film && w.song) primeSong(w.song.src); // the song kicks in under the bolt (it has to start from this tap)
     window.setTimeout(() => onEnter(w.id), 650);
   };
   const jo = WORLDS[0];

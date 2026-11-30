@@ -2,7 +2,8 @@
 // A rainy night sky; five bolts burn the logo in piece by piece, a last big one hits the wolf and the whole mark lights up.
 // After that it stays charged: small arcs crawl along its edges, a strike lands now and then, a far flash lights the clouds,
 // and a tap calls a bolt down to the finger.
-// "Pack" colours: each intro bolt is one of the wolves (its colour + its name for a moment), the last one is Lazy Jo in gold;
+// "Pack" colours: each intro bolt is one of the wolves in its colour (`names` adds the wolf's name for a moment - off for now,
+// Jo 2026-11-30: the other wolves aren't announced yet), the last one is Lazy Jo in gold;
 // later strikes and taps come in a random wolf's colour. The bolt's core stays white - only its glow takes the colour.
 // Plain 2D canvas, no libraries. Also used as-is by the preview page (types stripped).
 
@@ -27,9 +28,15 @@ export interface StormOptions {
   calm: boolean;
   /** where the logo's centre sits, as a share of the height */
   centreY?: number;
+  /** show each wolf's name over its intro bolt */
+  names?: boolean;
+  /** skip the strike-in: the logo is lit from the start (coming back to the page) */
+  instant?: boolean;
 }
 export interface Storm {
   tap(x: number, y: number): void;
+  /** a bolt in this colour down onto a spot (a door being picked); doesn't touch the logo */
+  hit(x: number, y: number, rgb: Rgb, big?: boolean): void;
   replay(): void;
   resize(): void;
   setPack(on: boolean): void;
@@ -53,7 +60,7 @@ export function createStorm(cv: HTMLCanvasElement, img: HTMLImageElement, opt: S
   let opaque: Pt[] = [], edges: Pt[] = [], bolts: Bolt[] = [], sparks: Spark[] = [], labels: Label[] = [], rain: { x: number; y: number; l: number; v: number }[] = [];
   let flash = 0, flare = 0, lit = 0, t0 = 0, nextArc = 0, nextStrike = 0, nextSheet = 0, glowDirty = true;
   let tint: Rgb = [...BLUE], tintDrawn = "";
-  let script: { at: number; go: () => void }[] = [];
+  let script: { at: number; go: () => void }[] = [], first = !!opt.instant;
   const rnd = (a: number, b: number) => a + Math.random() * (b - a);
   const now = () => performance.now() / 1000;
   const mk = (a: number, b: number) => { const k = document.createElement("canvas"); k.width = Math.max(1, a); k.height = Math.max(1, b); return k; };
@@ -160,16 +167,16 @@ export function createStorm(cv: HTMLCanvasElement, img: HTMLImageElement, opt: S
 
   function intro() {
     bolts = []; sparks = []; labels = []; flash = 0; flare = 0; lit = 0; tint = [...BLUE]; if (mc) mc.clearRect(0, 0, lw, lh); glowDirty = true;
-    if (calm) { full(); script = []; return; }
+    if (calm || first) { first = false; full(); script = []; t0 = now(); nextArc = t0 + 1.5; nextStrike = t0 + rnd(6, 10); nextSheet = t0 + rnd(3, 6); return; }
     // five strikes across the mark (shuffled left to right), then the big one on the wolf
     const bands: [number, number][] = [[0, 0.2], [0.62, 0.82], [0.2, 0.4], [0.82, 1], [0.4, 0.62]], times = [0.55, 1.05, 1.5, 2.0, 2.45];
     script = bands.map((b, i) => ({ at: times[i], go: () => {
       const [x, y] = at(b[0], b[1]), wolf = pack ? PACK[i] : null;
-      strike(x, y, { flash: 0.55, radius: lw * 0.2, hue: wolf?.rgb, name: wolf?.name }); lit = Math.min(0.9, lit + 0.18);
+      strike(x, y, { flash: 0.55, radius: lw * 0.2, hue: wolf?.rgb, name: opt.names ? wolf?.name : undefined }); lit = Math.min(0.9, lit + 0.18);
     } }));
     script.push({ at: 3.25, go: () => {
       const [x, y] = at(0.12, 0.26, 0.4, 0.62);
-      strike(x, y, { width: 3.4, branches: 6, flash: 1, flare: 1.4, radius: lw * 0.4, sparks: 60, life: 0.75, hue: pack ? LAZY_JO.rgb : BLUE, name: pack ? LAZY_JO.name : undefined }); full();
+      strike(x, y, { width: 3.4, branches: 6, flash: 1, flare: 1.4, radius: lw * 0.4, sparks: 60, life: 0.75, hue: pack ? LAZY_JO.rgb : BLUE, name: pack && opt.names ? LAZY_JO.name : undefined }); full();
     } });
     t0 = now(); nextArc = t0 + 4; nextStrike = t0 + rnd(9, 13); nextSheet = t0 + rnd(5, 8);
   }
@@ -249,6 +256,7 @@ export function createStorm(cv: HTMLCanvasElement, img: HTMLImageElement, opt: S
       const ix = Math.round(x - lx), iy = Math.round(y - ly), hit = ix >= 0 && iy >= 0 && ix < lw && iy < lh && logoC.getContext("2d")!.getImageData(ix, iy, 1, 1).data[3] > 100;
       strike(x, y, { flash: 0.5, flare: hit ? 0.9 : 0.15, reveal: hit, radius: lw * 0.18, sparks: hit ? 30 : 22, hue: anyWolf() });
     },
+    hit(x, y, rgb, big) { if (w) strike(x, y, { hue: rgb, reveal: false, flash: big ? 0.8 : 0.4, flare: big ? 0.5 : 0.1, sparks: big ? 40 : 20, width: big ? 3 : 2, life: big ? 0.7 : 0.5 }); },
     replay() { intro(); },
     resize() { const was = !!w; sizeUp(); if (!was && w) { intro(); run(); } },
     setPack(on) { pack = on; },

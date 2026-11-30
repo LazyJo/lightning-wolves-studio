@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Garment from "./Garment";
-import LightningLogo from "./LightningLogo";
-import { BRANDS, PRODUCTS, SAMPLE, euro, type Brand, type Garment as Kind, type Product } from "./products";
+import MerchHome from "./MerchHome";
+import { BRANDS, PRODUCTS, SAMPLE, WORLDS, euro, worldOf, type Brand, type Garment as Kind, type Product, type World } from "./products";
 
-// Lightning Wolves Merch (/merch): the intro film, the shop, a product page and the cart.
+// Lightning Wolves Merch (/merch): the storm home with a door per wolf (MerchHome), each wolf's world (its intro film,
+// its shop), a product page and the cart. Addresses: /merch = home, ?w=<world>, ?p=<product> (its world comes with it).
 // Checkout isn't connected yet (Printify + Stripe come next): the cart is real and saved on the device.
 
-const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media";
-const INTRO = `${MEDIA}/merch/intro.mp4`, POSTER = `${MEDIA}/merch/intro-poster.jpg`;
 const SEEN = "lw-merch-intro", CART = "lw-merch-cart";
 const store = {
   get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -15,15 +14,17 @@ const store = {
 };
 
 interface Line { id: string; colour: string; size: string; qty: number }
-type Filter = "all" | Brand | Kind;
-const FILTERS: [Filter, string][] = [["all", "All"], ["lazy-jo", "Lazy Jo"], ["lightning-wolves", "Lightning Wolves"], ["hoodie", "Hoodies"], ["tee", "Tees"], ["cap", "Caps"], ["tote", "Bags"]];
+type Filter = "all" | Kind;
+const FILTERS: [Filter, string][] = [["all", "All"], ["hoodie", "Hoodies"], ["tee", "Tees"], ["cap", "Caps"], ["tote", "Bags"]];
+const seenKey = (w: Brand) => (w === "lazy-jo" ? SEEN : `${SEEN}-${w}`);
 const byId = (id: string) => PRODUCTS.find((p) => p.id === id);
 // the giant word fills the width without ever being cut: Syncopate's capitals run ~0.92em wide
 const mega = (word: string, cap: number) => ({ ["--mega" as string]: `min(${cap}px, ${(90 / (word.length * 0.92)).toFixed(2)}vw)` });
 const lineKey = (l: Line) => `${l.id}|${l.colour}|${l.size}`;
 
-/* ---------------- the intro: Jo's film of the city, once per device ---------------- */
-function Intro({ onDone }: { onDone: () => void }) {
+/* ---------------- a wolf's intro film (Lazy Jo: his film of the city) ---------------- */
+function Intro({ film, onDone }: { film: { src: string; poster: string }; onDone: () => void }) {
+  const INTRO = film.src, POSTER = film.poster;
   const v = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true), [leaving, setLeaving] = useState(false);
   const done = useCallback(() => { setLeaving(true); window.setTimeout(onDone, 600); }, [onDone]);
@@ -168,89 +169,129 @@ function Cart({ lines, setLines, close }: { lines: Line[]; setLines: (l: Line[])
   );
 }
 
+const params = () => new URLSearchParams(location.search);
+const worldFromUrl = (): Brand | null => { const q = params(), w = worldOf(q.get("w")); if (w) return w.id; const p = byId(q.get("p") || ""); return p ? p.brand : null; };
+
 export default function MerchApp() {
-  const [intro, setIntro] = useState(() => !store.get(SEEN) && !new URLSearchParams(location.search).has("p"));
+  const [world, setWorldRaw] = useState<Brand | null>(worldFromUrl);
+  const [film, setFilm] = useState<World | null>(() => { const w = worldOf(worldFromUrl()); return w?.film && !store.get(seenKey(w.id)) && !params().has("p") ? w : null; });
+  const [beenHome, setBeenHome] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
-  const [open, setOpen] = useState<string | null>(() => new URLSearchParams(location.search).get("p"));
+  const [open, setOpen] = useState<string | null>(() => params().get("p"));
   const [cartOpen, setCartOpen] = useState(false);
   const [lines, setLinesRaw] = useState<Line[]>(() => { try { const v = JSON.parse(store.get(CART) || "[]"); return Array.isArray(v) ? v.filter((l) => byId(l.id)) : []; } catch { return []; } });
   const [toast, setToast] = useState("");
   const setLines = (l: Line[]) => { setLinesRaw(l); store.set(CART, JSON.stringify(l)); };
   const count = lines.reduce((n, l) => n + l.qty, 0);
+  const here = worldOf(world);
 
-  // a product has its own address (?p=), so it can be shared and the back button closes it
+  // a world and a product each have their own address, so they can be shared and the back button works
   const openP = useCallback((id: string | null) => {
     setOpen(id); const u = new URL(location.href); if (id) u.searchParams.set("p", id); else u.searchParams.delete("p");
     history[id ? "pushState" : "replaceState"]({}, "", u);
   }, []);
-  useEffect(() => { const f = () => setOpen(new URLSearchParams(location.search).get("p")); addEventListener("popstate", f); return () => removeEventListener("popstate", f); }, []);
-  useEffect(() => { document.body.style.overflow = intro || open || cartOpen ? "hidden" : ""; }, [intro, open, cartOpen]);
+  const go = useCallback((w: Brand | null, viaDoor = false) => {
+    if (world === null) setBeenHome(true);
+    setWorldRaw(w); setOpen(null); setFilter("all"); scrollTo(0, 0);
+    const u = new URL(location.href); u.searchParams.delete("p"); if (w) u.searchParams.set("w", w); else u.searchParams.delete("w"); history.pushState({}, "", u);
+    // through its door a wolf's world always opens with its intro
+    const wd = worldOf(w); if (wd?.film && viaDoor) setFilm(wd);
+  }, [world]);
+  useEffect(() => {
+    const f = () => { setOpen(params().get("p")); setWorldRaw((was) => { const now = worldFromUrl(); if (was !== null && now === null) setBeenHome(true); return now; }); };
+    addEventListener("popstate", f); return () => removeEventListener("popstate", f);
+  }, []);
+  useEffect(() => { document.body.style.overflow = film || open || cartOpen || world === null ? "hidden" : ""; }, [film, open, cartOpen, world]);
+  useEffect(() => { document.title = here ? `${here.name} · Lightning Wolves Merch` : "Lightning Wolves Merch"; }, [here]);
 
-  const shown = useMemo(() => PRODUCTS.filter((p) => filter === "all" || p.brand === filter || p.garment === filter), [filter]);
+  const mine = useMemo(() => PRODUCTS.filter((p) => p.brand === world), [world]);
+  const kinds = FILTERS.filter(([f]) => f === "all" || mine.some((p) => p.garment === f));
+  const shown = mine.filter((p) => filter === "all" || p.garment === filter);
   const product = open ? byId(open) : undefined;
   const add = (l: Line) => {
     const i = lines.findIndex((x) => lineKey(x) === lineKey(l));
     setLines(i >= 0 ? lines.map((x, j) => (j === i ? { ...x, qty: Math.min(9, x.qty + l.qty) } : x)) : [...lines, l]);
     openP(null); setToast(`Added · ${byId(l.id)?.title}`); window.setTimeout(() => setToast(""), 2200);
   };
-  const endIntro = useCallback(() => { store.set(SEEN, "1"); setIntro(false); }, []);
+  const endFilm = useCallback(() => { setFilm((f) => { if (f) store.set(seenKey(f.id), "1"); return null; }); }, []);
+  const heroPiece = here ? byId(here.hero) : undefined;
+  const cartButton = (
+    <button className="mr-round" onClick={() => setCartOpen(true)} aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.1 11.5H6.1L5 8.5ZM9 10.5V7a3 3 0 0 1 6 0v3.5" /></svg>
+      {count > 0 && <span className="mr-count">{count}</span>}
+    </button>
+  );
 
   return (
     <>
-      {intro && <Intro onDone={endIntro} />}
+      {film?.film && <Intro key={film.id} film={film.film} onDone={endFilm} />}
       <div className="mr-grain" aria-hidden="true" />
-      <header className="mr-top">
-        <a className="mr-logo" href="/" aria-label="Lightning Wolves home"><img src="/LightningWolvesLogoTransparentBG.png" alt="" /><span>Merch</span>{SAMPLE && <em className="mr-preview">Preview</em>}</a>
-        <nav className="mr-nav">
-          <a className="mr-navlink" href="#drop">The drop</a>
-          <button className="mr-round" onClick={() => setCartOpen(true)} aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.1 11.5H6.1L5 8.5ZM9 10.5V7a3 3 0 0 1 6 0v3.5" /></svg>
-            {count > 0 && <span className="mr-count">{count}</span>}
-          </button>
-        </nav>
+      <header className={"mr-top" + (here ? "" : " is-home")}>
+        {here ? (
+          <button className="mr-back" onClick={() => go(null)} aria-label="Back to all wolves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>Wolves</span></button>
+        ) : (
+          <a className="mr-logo" href="/" aria-label="Lightning Wolves home"><img src="/LightningWolvesLogoTransparentBG.png" alt="" /><span>Merch</span>{SAMPLE && <em className="mr-preview">Preview</em>}</a>
+        )}
+        {here && <span className="mr-top-world" style={{ ["--wolf" as string]: `rgb(${here.rgb.join(",")})` }}>{here.name}</span>}
+        <nav className="mr-nav">{cartButton}</nav>
       </header>
 
-      <main>
-        <LightningLogo ready={!intro} />
-        <section className="mr-hero" aria-labelledby="mr-h1" style={mega("PACK", 340)}>
-          <p className="mr-eyebrow">Lightning Wolves · Official merch</p>
-          <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-hero-pre">Wear the</span><span className="mr-mega hero">Pack</span></h1>
-          <div className="mr-hero-piece"><Garment kind="hoodie" colour="#141416" print="/LightningWolvesLogoTransparentBG.png" logo id="hero" /></div>
-          <div className="mr-hero-foot">
-            <p className="mr-lede">Lightning Wolves and Lazy Jo. Printed the moment you order it, shipped from Europe.</p>
-            <div className="mr-ctas">
-              <a className="mr-primary" href="#drop">Shop the drop</a>
-              <button className="mr-glass" onClick={() => setIntro(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the film</button>
+      {!here ? (
+        <main><MerchHome instant={beenHome} onEnter={(w) => go(w, true)} /></main>
+      ) : (<>
+        <main key={here.id} className="mr-world" style={{ ["--wolf" as string]: `rgb(${here.rgb.join(",")})`, ["--wolf-soft" as string]: `rgba(${here.rgb.join(",")},.12)` }}>
+          <section className="mr-hero" aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
+            <p className="mr-eyebrow">{here.name} · Official merch</p>
+            <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-hero-pre">{here.pre}</span><span className="mr-mega hero">{here.word}</span></h1>
+            {heroPiece && <div className="mr-hero-piece"><Garment kind={heroPiece.garment} colour={heroPiece.colours[0].hex} print={heroPiece.print} logo={heroPiece.printIsLogo} id="hero" /></div>}
+            <div className="mr-hero-foot">
+              <p className="mr-lede">{here.lede}</p>
+              <div className="mr-ctas">
+                <a className="mr-primary" href="#drop">Shop {here.name}</a>
+                {here.film && <button className="mr-glass" onClick={() => setFilm(here)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the intro</button>}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section id="drop" className="mr-shop" aria-labelledby="mr-drop">
-          <div className="mr-shop-head">
-            <h2 id="mr-drop">The drop</h2>
-            <span className="mr-n">{String(shown.length).padStart(2, "0")}</span>
-          </div>
-          <div className="mr-chips" role="group" aria-label="Filter">
-            {FILTERS.map(([f, label]) => (
-              <button key={f} className={"mr-chip" + (filter === f ? " is-on" : "")} aria-pressed={filter === f} onClick={() => setFilter(f)}>{label}</button>
+          <section id="drop" className="mr-shop" aria-labelledby="mr-drop">
+            <div className="mr-shop-head">
+              <h2 id="mr-drop">The drop</h2>
+              <span className="mr-n">{String(shown.length).padStart(2, "0")}</span>
+            </div>
+            {kinds.length > 2 && (
+              <div className="mr-chips" role="group" aria-label="Filter">
+                {kinds.map(([f, label]) => (
+                  <button key={f} className={"mr-chip" + (filter === f ? " is-on" : "")} aria-pressed={filter === f} onClick={() => setFilter(f)}>{label}</button>
+                ))}
+              </div>
+            )}
+            <div className="mr-grid">{shown.map((p, i) => <Card key={p.id} p={p} open={openP} i={i} />)}</div>
+            {!shown.length && <p className="mr-empty">Nothing in this one yet.</p>}
+            <p className="mr-quiet">Printed when you order <i>·</i> Ships from Europe in 3–7 days <i>·</i> 14 days to return</p>
+          </section>
+
+          <section className="mr-next" aria-label="Other worlds">
+            {WORLDS.filter((w) => w.id !== here.id).map((w) => (
+              <button key={w.id} className="mr-next-door" style={{ ["--wolf" as string]: `rgb(${w.rgb.join(",")})` }} onClick={() => go(w.id, true)}>
+                {w.mark === "logo" ? <img src="/merch/logo-wide.png" alt="" /> : <span className="mr-wolf" aria-hidden="true" />}
+                <span><small>Also in the pack</small>{w.name}</span><b aria-hidden="true">›</b>
+              </button>
             ))}
-          </div>
-          <div className="mr-grid">{shown.map((p, i) => <Card key={p.id} p={p} open={openP} i={i} />)}</div>
-          {!shown.length && <p className="mr-empty">Nothing in this one yet.</p>}
-          <p className="mr-quiet">Printed when you order <i>·</i> Ships from Europe in 3–7 days <i>·</i> 14 days to return</p>
-        </section>
-      </main>
+            <button className="mr-next-home" onClick={() => go(null)}>All wolves</button>
+          </section>
+        </main>
 
-      <footer className="mr-foot">
-        <img src="/LightningWolvesLogoTransparentBG.png" alt="Lightning Wolves" />
-        <nav>
-          <a href="/lazyjo/">Lazy Jo’s Universe</a>
-          <a href="/javeda/">JAVEDA</a>
-          <a href="https://www.instagram.com/lazyjo_/" target="_blank" rel="noopener noreferrer">Instagram</a>
-          <a href="/lazyjo/privacy.html">Privacy</a>
-        </nav>
-        <p>© Lightning Wolves</p>
-      </footer>
+        <footer className="mr-foot">
+          <img src="/LightningWolvesLogoTransparentBG.png" alt="Lightning Wolves" />
+          <nav>
+            <a href="/lazyjo/">Lazy Jo’s Universe</a>
+            <a href="/javeda/">JAVEDA</a>
+            <a href="https://www.instagram.com/lazyjo_/" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href="/lazyjo/privacy.html">Privacy</a>
+          </nav>
+          <p>© Lightning Wolves</p>
+        </footer>
+      </>)}
 
       {product && <ProductView key={product.id} p={product} close={() => openP(null)} add={add} count={count} openCart={() => setCartOpen(true)} />}
       {cartOpen && <Cart lines={lines} setLines={setLines} close={() => setCartOpen(false)} />}

@@ -327,16 +327,19 @@ code `client/src/merch/` (`MerchApp.tsx`, `products.ts`, `Garment.tsx`, `merch.c
 the motionsites skill): the product floats over a giant silver word (`.mr-mega`, sized by `mega()` to fit: `--mega`), one studio light
 from the top left + a grounded blurred shadow (`Garment.tsx`), each page tinted from its product (`tone`, giant `word` in products.ts),
 one frosted glass dock (colour · size · Add to cart) on the full-screen product page, grain overlay; no bordered notes / 3-box strips.
-**Lightning logo (2026-11-30, Jo picked it over the particle version):** the first section (`LightningLogo.tsx` + engine `storm.ts`,
-plain 2D canvas, 100svh): a rainy night sky, five bolts burn the LW logo in piece by piece, a last big one hits the wolf and it lights up;
-then edge arcs, a strike every ~10 s, far flashes; a tap calls a bolt. `PACK_COLOURS = true`: each intro bolt is a wolf in its own colour
-with its name for a moment (Zirka, Rosakay, Drippydesigns, Shiteux, Hendrik Vits), the last one Lazy Jo in gold; later bolts take a random
-wolf colour (core stays white). Starts after the intro film, pauses off-screen, reduced motion = logo shown, no flashes. Preview of the
-same engine (types stripped with esbuild): private artifact claude.ai/artifact/Jf7SGGFqb9TP86D58xGzNN. **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
+**Storm home + wolf worlds (2026-11-30, Jo):** `/merch` opens on the storm (`MerchHome.tsx` + engine `storm.ts`, plain 2D canvas):
+five bolts in the pack's colours (Zirka, Rosakay, Drippydesigns, Shiteux, Hendrik Vits) burn the LW logo in, a last gold one (Lazy Jo)
+hits the wolf; **no names on the bolts yet** (`names` option off: the other wolves aren't announced). Then "Pick your wolf": a door per
+open `WORLDS` entry in products.ts (Lazy Jo = the logo's wolf in gold via `public/merch/wolf-mark.png` as a CSS mask; Lightning Wolves =
+`public/merch/logo-wide.png`) + 5 unnamed coloured wolves (`COMING`, "coming soon" on tap). A door gets a bolt in its colour, then that
+wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro film (Lazy Jo = the city film, always through the door, once per device
+by link), hero, its own products, "Also in the pack" + "All wolves". A new wolf's drop = a `WORLDS` entry (brand, mark, colour, film) and
+products with that brand. Reduced motion = logo shown, no flashes. Private previews (built from the real code with esbuild, assets inlined):
+the whole shop claude.ai/artifact/SErzNnJB8ZUxq9HKBKczpR, the storm alone claude.ai/artifact/Jf7SGGFqb9TP86D58xGzNN. **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
 "Preview" bar), flat SVG mockups (`Garment.tsx`) with real artwork (covers, album art, the LW logo); filter chips, product sheet (`?p=id`,
 colours, sizes + guide, qty), cart drawer saved in localStorage `lw-merch-cart`, Checkout shows "opens soon". **Intro:** Jo's 18 s city film
-(`media/merch/intro.mp4`, 4.5 MB, + `intro-poster.jpg`; staged in `media-uploads/merch/`, Jo uploads with upload-media.js), once per
-device (`lw-merch-intro`), Skip / tap for sound, "▶ Intro" replays; a film that can't load never blocks the shop (5 s). Later: a live 3D
+(`media/merch/intro.mp4`, 4.5 MB, + `intro-poster.jpg`; staged in `media-uploads/merch/`, Jo uploads with upload-media.js) = Lazy Jo's
+world intro (`lw-merch-intro`), Skip / tap for sound, "Watch the intro" replays; a film that can't load never blocks the shop (5 s). Later: a live 3D
 version of that city. **Next:** Printify "API" store + `PRINTIFY_API_TOKEN` on Vercel → `/api/merch/products` (Printify products =
 the same `Product` shape, real mockups), Stripe checkout with shipping from Printify + Stripe Tax, webhook → Printify order, Resend
 order emails; then `MERCH_ON = true` / merch links back everywhere (see the Universe notes). Not linked from anywhere yet.

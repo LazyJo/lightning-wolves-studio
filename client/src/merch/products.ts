@@ -41,6 +41,38 @@ const LOGO = "/LightningWolvesLogoTransparentBG.png";
 
 export const SAMPLE = true;
 
+// The merch home is the storm (Jo 2026-11-30): every wolf is a door into its own world, with its own intro.
+// Open now: Lazy Jo (his city film) and the Lightning Wolves pack. The other wolves show only as their coloured heads, no
+// names yet, until they have a drop - give one a `World` entry (brand, products, intro) to open its door.
+export interface World {
+  id: Brand;
+  name: string;
+  /** its door shows the wolf from the logo in its colour, or the whole Lightning Wolves logo */
+  mark: "wolf" | "logo";
+  rgb: [number, number, number];
+  /** the giant word on its page */
+  word: string;
+  pre: string;
+  lede: string;
+  /** its intro film (Supabase `media`), if it has one */
+  film?: { src: string; poster: string };
+  /** the piece standing in its hero */
+  hero: string;
+}
+const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media";
+export const WORLDS: World[] = [
+  { id: "lazy-jo", name: "Lazy Jo", mark: "wolf", rgb: [245, 197, 24], word: "Lazy Jo", pre: "The world of", hero: "lbmq-hoodie",
+    lede: "The covers off the records, on pieces made for late nights. Printed the moment you order it.",
+    film: { src: `${MEDIA}/merch/intro.mp4`, poster: `${MEDIA}/merch/intro-poster.jpg` } },
+  { id: "lightning-wolves", name: "Lightning Wolves", mark: "logo", rgb: [130, 165, 255], word: "Pack", pre: "Wear the", hero: "pack-hoodie",
+    lede: "The Lightning Wolves mark. For everyone who runs with the pack." },
+];
+/** wolves whose door isn't open yet: the wolf in their colour, nothing else (same colours as src/data/wolves.ts) */
+export const COMING: { rgb: [number, number, number] }[] = [
+  { rgb: [155, 109, 255] }, { rgb: [255, 149, 0] }, { rgb: [130, 177, 255] }, { rgb: [105, 240, 174] }, { rgb: [229, 57, 53] },
+];
+export const worldOf = (id: string | null | undefined) => WORLDS.find((w) => w.id === id);
+
 export const PRODUCTS: Product[] = [
   {
     id: "lbmq-hoodie", word: "QUICK", tone: "#3a1606", title: "Life Be Moving Quick Hoodie", brand: "lazy-jo", garment: "hoodie", priceCents: 5500, tag: "New",

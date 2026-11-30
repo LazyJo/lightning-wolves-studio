@@ -327,10 +327,12 @@ code `client/src/merch/` (`MerchApp.tsx`, `products.ts`, `Garment.tsx`, `merch.c
 the motionsites skill): the product floats over a giant silver word (`.mr-mega`, sized by `mega()` to fit: `--mega`), one studio light
 from the top left + a grounded blurred shadow (`Garment.tsx`), each page tinted from its product (`tone`, giant `word` in products.ts),
 one frosted glass dock (colour · size · Add to cart) on the full-screen product page, grain overlay; no bordered notes / 3-box strips.
-**Particle logo (2026-11-30):** `ParticleLogo.tsx`, the first section (175svh, sticky stage): the real LW logo PNG is read pixel by pixel
-(~230/330 px sample, alpha > 140) into three.js Points in its own colours (gold wolf, white lettering); they fly in from a star cloud (2.6 s),
-part round the pointer (shader push, 90 px), and scatter back to stars with scroll (`uScatter`). three.js is a dynamic import; drawing stops
-off-screen; reduced motion = formed logo, no shimmer. Any other picture can be swapped in the same way (saucer, a cover, another wolf). **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
+**Lightning logo (2026-11-30, Jo picked it over the particle version):** the first section (`LightningLogo.tsx` + engine `storm.ts`,
+plain 2D canvas, 100svh): a rainy night sky, five bolts burn the LW logo in piece by piece, a last big one hits the wolf and it lights up;
+then edge arcs, a strike every ~10 s, far flashes; a tap calls a bolt. `PACK_COLOURS = true`: each intro bolt is a wolf in its own colour
+with its name for a moment (Zirka, Rosakay, Drippydesigns, Shiteux, Hendrik Vits), the last one Lazy Jo in gold; later bolts take a random
+wolf colour (core stays white). Starts after the intro film, pauses off-screen, reduced motion = logo shown, no flashes. Preview of the
+same engine (types stripped with esbuild): private artifact claude.ai/artifact/Jf7SGGFqb9TP86D58xGzNN. **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
 "Preview" bar), flat SVG mockups (`Garment.tsx`) with real artwork (covers, album art, the LW logo); filter chips, product sheet (`?p=id`,
 colours, sizes + guide, qty), cart drawer saved in localStorage `lw-merch-cart`, Checkout shows "opens soon". **Intro:** Jo's 18 s city film
 (`media/merch/intro.mp4`, 4.5 MB, + `intro-poster.jpg`; staged in `media-uploads/merch/`, Jo uploads with upload-media.js), once per

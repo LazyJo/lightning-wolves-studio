@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Garment from "./Garment";
-import ParticleLogo from "./ParticleLogo";
+import LightningLogo from "./LightningLogo";
 import { BRANDS, PRODUCTS, SAMPLE, euro, type Brand, type Garment as Kind, type Product } from "./products";
 
 // Lightning Wolves Merch (/merch): the intro film, the shop, a product page and the cart.
@@ -211,7 +211,7 @@ export default function MerchApp() {
       </header>
 
       <main>
-        <ParticleLogo />
+        <LightningLogo ready={!intro} />
         <section className="mr-hero" aria-labelledby="mr-h1" style={mega("PACK", 340)}>
           <p className="mr-eyebrow">Lightning Wolves · Official merch</p>
           <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-hero-pre">Wear the</span><span className="mr-mega hero">Pack</span></h1>

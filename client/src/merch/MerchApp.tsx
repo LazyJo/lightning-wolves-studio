@@ -104,12 +104,14 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
       {city && <canvas ref={cv} className="mr-intro-city" aria-hidden="true" />}
       {song && (<>
         <div ref={flash} className="mr-intro-flash" aria-hidden="true" />
+        {world.titles !== false && (<>
         <div className="mr-intro-titles" aria-hidden="true">
           <p className={"mr-it-pre" + (step === 1 ? " on" : "")}>Lightning Wolves presents</p>
           <p className={"mr-it-of" + (step === 2 || step === 3 ? " on" : "")}>The world of</p>
           <p className={"mr-it-name" + (step === 3 ? " on" : "")}>{world.name}</p>
         </div>
         <p className={"mr-intro-credit" + (credit ? " on" : "")}><span aria-hidden="true">♪</span> {world.name} · {song.title}</p>
+        </>)}
       </>)}
       <div className="mr-intro-ui">
         <button className="mr-ghost" onClick={sound}>{needTap || muted ? "🔊 Tap for sound" : "🔇 Mute"}</button>

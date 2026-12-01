@@ -247,19 +247,24 @@ for y in range(80, int(SQ + PLAZA + 6), -26):
 # ---------------------------------------------------------------- screens
 covers = sorted(os.listdir(f"{PACK}/01-covers")) if PACK else []
 # Get What I Want and LA Vibe first (Jo), then the rest
-covers.sort(key=lambda c: (0 if "get-what" in c else 1 if "la-vibe" in c else 2, c))
-cards = sorted(f for f in os.listdir(f"{PACK}/03-neon-cards") if f.endswith("-wide.jpg")) if PACK else []
+covers.sort(key=lambda c: (0 if "get-what" in c else 1 if "la-vibe" in c else 2 if "life-be" in c else 3, c))
+cards = []
 vids = sorted(os.listdir(f"{PACK}/02-music-videos")) if PACK else []
 CM = [mat_image(f"cover{i}", f"{PACK}/01-covers/{c}", 4.0) for i, c in enumerate(covers)]
-WM = {c.replace("-wide.jpg", ""): mat_image(f"word{i}", f"{PACK}/03-neon-cards/{c}", 5.0) for i, c in enumerate(cards)}
+# Jo 2026-12-01: text only ONCE ("LAZY JO WORLD"), everything else pictures; no merch on the screens
+photos = sorted(os.listdir(f"{PACK}/07-photos")) if PACK else []
+PH = [mat_image(f"photo{i}", f"{PACK}/07-photos/{c}", 3.6) for i, c in enumerate(photos)]
+TITLE_POS = None
+TITLE = mat_image("title", f"{PACK}/08-title/lazy-jo-world.jpg", 5.0) if PACK else None
+WM = {}
 VM = [mat_image(f"video{i}", f"{PACK}/02-music-videos/{v}", 4.0, movie=True, offset=i * 37) for i, v in enumerate(vids)]
 LOOP = [mat_image(f"loop{k}", f"{PACK}/06-loops/lazyjo-music-videos-loop.mp4", 4.0, movie=True, offset=k * 149) for k in range(3)] if PACK else []
 PERF = mat_image("performance", f"{PACK}/06-loops/lazyjo-performance.mp4", 4.2, movie=True) if PACK else None
-MERCH = mat_image("merch", f"{PACK}/04-merch/stay-up-varsity-square.jpg", 3.5) if PACK else None
+MERCH = None
 LOGO = mat_image("logo", f"{PACK}/05-logo/lightning-wolves-wide.jpg", 3.5) if PACK else None
 ci = [0]
 def nxt(lst): ci[0] += 1; return lst[ci[0] % len(lst)] if lst else DARK
-wordlist = list(WM.values())
+wordlist = PH  # where word cards used to go: his photos
 def screen(mat, w_, h, x, y, z, face):
     # face: direction the screen looks: "+x", "-x", "+y", "-y"
     rot = {"+x": (math.pi / 2, 0, math.pi / 2), "-x": (math.pi / 2, 0, -math.pi / 2), "+y": (math.pi / 2, 0, math.pi), "-y": (math.pi / 2, 0, 0)}[face]
@@ -268,7 +273,7 @@ def screen(mat, w_, h, x, y, z, face):
 for i, (cx, cyy, w_, d, h, side) in enumerate(fronts):
     if h < 34 or w_ < 13 or i % 3 == 1: continue
     face = "+x" if side < 0 else "-x"; fx = cx - side * (d / 2 + 0.1)
-    if i % 4 == 2 and wordlist: ww = min(w_ - 1.5, 20); screen(nxt(wordlist), ww, ww / (1920 / 1080), fx, cyy, random.uniform(18, min(h - 6, 44)), face)
+    if i % 4 == 2 and wordlist: s_ = min(w_ - 2, 13); screen(nxt(wordlist), s_, s_, fx, cyy, random.uniform(16, min(h - s_ / 2 - 3, 40)), face)
     else:
         s_ = min(w_ - 2, 13)
         m_ = MERCH if (i % 7 == 3 and MERCH) else (VM[(i // 3) % len(VM)] if (VM and i % 5 == 0) else nxt(CM))
@@ -285,13 +290,21 @@ for i, (x, y, w_, d, h, f) in enumerate(plaza):
         m = LOOP[vi % len(LOOP)] if (LOOP and (f == "n" or i % 2 == 0)) else (MERCH if i == 3 and MERCH else VM[i % len(VM)] if VM else nxt(CM))
         if m in LOOP: vi += 1
         screen(m, 22, 22, fx, fy, 30, face)
-    screen(WM.get("lazy-jo") if i == 1 else nxt(wordlist), 24, 13.5, fx, fy, 52 if f != "s" else 24, face)
+    screen(nxt(wordlist), 14, 14, fx, fy, 52 if f != "s" else 24, face)
 for k, face in enumerate(("+y", "+x", "-y", "-x")):
     off = {"+y": (0, 6.1), "+x": (6.1, 0), "-y": (0, -6.1), "-x": (-6.1, 0)}[face]
     screen(LOOP[2] if (k == 0 and LOOP) else nxt(CM), 10.5, 10.5, off[0], SQ + off[1], 14, face)
     screen(MERCH if k % 2 == 0 and MERCH else nxt(CM), 10.5, 10.5, off[0], SQ + off[1], 38, face)
-    screen(WM.get("lazy-jo", DARK), 11.4, 6.4, off[0], SQ + off[1], 58, face)
+    screen(PH[k % len(PH)] if PH else DARK, 10.5, 10.5, off[0], SQ + off[1], 57, face)
 if LOGO: screen(LOGO, 60, 33.75, 0, HQY + 26.3, 312, "+y")
+if TITLE:
+    cand = [t for t in fronts if t[5] > 0 and abs(t[1] - (-86)) < t[2] / 2 + 6 and t[4] > 40]
+    cand = cand or sorted([t for t in fronts if t[5] > 0 and t[4] > 40], key=lambda t: abs(t[1] + 86))[:1]
+    cx_, cy_, w_, d_, h_, _ = cand[0]
+    tw = min(max(w_ - 1.0, 16), 22)
+    TITLE_POS = (cx_ - (d_ / 2 + 0.12), cy_, min(30.0, h_ - tw * 0.3 - 2))
+    screen(TITLE, tw, tw * 1080 / 1920, *TITLE_POS, "-x")
+    print("TITLE on tower at", round(cx_, 1), round(cy_, 1), "h", round(h_, 1))
 
 # ================================================================ ANIMATION v2 (the Insane hook, 37 s) - a drone film
 import bmesh
@@ -383,7 +396,7 @@ WP = [  # time, position, where it looks
     (5.6,   (8, 72, 46),           (0, 46, 0)),             # dives, looking straight down at the street
     (7.55,  (0, 40, 8.5),          (0, -60, 9)),            # pulls up into the avenue
     (9.6,   (-3, 2, 7.5),          (-40, -26, 24)),         # looks LEFT at the screens
-    (11.63, (2, -38, 9),           (42, -86, 30)),          # the drop: whips RIGHT
+    (11.63, (-4, -48, 15),         TITLE_POS if TITLE else (42, -86, 30)),  # the drop: whips RIGHT onto LAZY JO WORLD
     (13.8,  (0, -96, 14),          (0, -210, 40)),          # rising, straight ahead
     (16.2,  (-5, -176, 32),        (0, -262, 80)),          # cranes up, looking UP at the towers
     (18.6,  (0, SQ + 48, 22),      (0, SQ, 30)),            # into Lazy Jo Square

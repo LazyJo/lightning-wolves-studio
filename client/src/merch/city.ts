@@ -134,7 +134,8 @@ function tickerTexture(line: string) {
   const W = 2048, H = 128, [c, x] = canvas2d(W, H);
   x.fillStyle = "#050507"; x.fillRect(0, 0, W, H);
   x.font = "700 70px Syncopate, Impact, sans-serif"; x.textBaseline = "middle"; x.fillStyle = "#f5c518"; x.shadowColor = "#f5c518"; x.shadowBlur = 18;
-  let px = 20; while (px < W) { x.fillText(line, px, H / 2 + 4); px += x.measureText(line).width; }
+  const step = x.measureText(line).width; // an empty line would loop forever
+  let px = 20; while (step > 0 && px < W) { x.fillText(line, px, H / 2 + 4); px += step; }
   const t = tex2d(c); t.wrapS = THREE.RepeatWrapping; return t;
 }
 // the merch screen: the piece on a purple glow, its name, the address
@@ -296,7 +297,7 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
   const screens: THREE.MeshBasicMaterial[] = [];
   let ci = 0, wi = 1;
   const nextCover = () => covers[ci++ % Math.max(1, covers.length)];
-  const nextWord = () => wordTex[wi++ % wordTex.length];
+  void wi;
   const screen = (tex: THREE.Texture | undefined | null, w: number, h: number, pos: THREE.Vector3, ry: number) => {
     if (!tex) return null;
     const mat = keep(new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(SCREEN, SCREEN, SCREEN) }));
@@ -310,9 +311,9 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
   towers.slice(0, farStart).filter((t) => t.front && !t.base && t.h > 34 && t.w > 13 && t.z < 60).forEach((t, i) => {
     if (i % 3 === 1) return;
     const sx = t.side!, ry = sx < 0 ? Math.PI / 2 : -Math.PI / 2, word = i % 4 === 2;
-    const w = word ? Math.min(t.w - 1.5, 20) : Math.min(t.w - 2, 13), h = word ? w / 4 : w;
+    const w = Math.min(t.w - 2, 13), h = w; // Jo: text only once - every billboard is a picture
     const y = word ? rnd(18, Math.min(t.h - 5, 44)) : rnd(13, Math.min(t.h - h / 2 - 3, 38));
-    const tex = word ? nextWord() : i % 7 === 3 && merchTex ? merchTex : nextCover();
+    const tex = word ? nextCover() : i % 7 === 3 && merchTex ? merchTex : nextCover();
     screen(tex, w, h, new THREE.Vector3(t.x - sx * (t.d / 2 + 0.12), y, t.z), ry);
   });
   // music videos on the big screens in the square; until a clip plays, its screen shows a cover
@@ -340,7 +341,7 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
       if (vi < 3 && (p.face === "n" || i % 2 === 0)) videoScreen(vi++, big, new THREE.Vector3(fx, 30, fz), ry);
       else screen(i === 3 && merchTex ? merchTex : nextCover(), big, big, new THREE.Vector3(fx, 30, fz), ry);
     }
-    screen(i === 1 ? wordTex[0] : nextWord(), 24, 6, new THREE.Vector3(fx, big ? 50 : 22, fz), ry);
+    screen(nextCover(), 13, 13, new THREE.Vector3(fx, big ? 52 : 22, fz), ry);
     if (p.h > 120) screen(nextCover(), 12, 12, new THREE.Vector3(fx, 70, fz), ry);
   });
   // the centre tower: screens on every face, the gold ticker round it, LAZY JO on top
@@ -348,9 +349,12 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
     const ry = (f * Math.PI) / 2, n = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), at = (y: number) => new THREE.Vector3(0, y, SQ).addScaledVector(n, 6.15);
     if (f === 0) videoScreen(vi++, 10.5, at(14), ry); else screen(nextCover(), 10.5, 10.5, at(14), ry);
     screen(f % 2 ? nextCover() : merchTex ?? nextCover(), 10.5, 10.5, at(38), ry);
-    screen(wordTex[0], 11.4, 2.85, at(60), ry);
-    const tk = new THREE.Mesh(keep(new THREE.PlaneGeometry(12.3, 2.6)), keep(new THREE.MeshBasicMaterial({ map: tick })));
-    tk.position.copy(at(25.5)).addScaledVector(n, 0.05); tk.rotation.y = ry; near.add(tk);
+    // the one line of text in the whole city (Jo: "LAZY JO WORLD", once), on the face the camera comes in on
+    if (f === 0 && wordTex[0]) screen(wordTex[0], 11.4, 2.85, at(60), ry);
+    if (o.ticker) {
+      const tk = new THREE.Mesh(keep(new THREE.PlaneGeometry(12.3, 2.6)), keep(new THREE.MeshBasicMaterial({ map: tick })));
+      tk.position.copy(at(25.5)).addScaledVector(n, 0.05); tk.rotation.y = ry; near.add(tk);
+    }
   }
   tick.repeat.x = 0.6;
   // the logo glowing on top of HQ, and the LW mark on the square's floor

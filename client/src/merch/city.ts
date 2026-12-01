@@ -1,8 +1,9 @@
-// Lazy Jo's world intro (Jo 2026-12-01: "a similar world but better", not his old film): a live 3D night city in the
-// Insane look - black, white and gold. The camera drops out of the sky into an avenue of towers (thousands of lit windows,
-// rain), billboards carry his covers in black and white with gold frames, big screens carry words from the hook, the saucer
-// crosses overhead, and at the end the camera tilts up to it hovering with its gold beam. On the "LAZY JO" title every
-// billboard flashes gold. It's driven by the intro's clock (`frame(t)`), so it stays on the song's bars and kicks.
+// Lazy Jo's world intro (Jo 2026-12-01: "a similar world but better", not his old film): a live 3D night city in full colour
+// (Jo: "use all colors like normal"). The camera drops out of a deep blue night sky into an avenue of towers (thousands of
+// warm and cool windows, neon edges in the pack's colours, rain), billboards carry his covers in their own colours, neon
+// screens carry words from the hook, the saucer crosses overhead, and at the end the camera tilts up to it hovering with its
+// gold beam. On the "LAZY JO" title a gold wash runs over every billboard. It's driven by the intro's clock (`frame(t)`), so
+// it stays on the song's bars and kicks.
 import * as THREE from "three";
 
 export interface CityOptions {
@@ -16,7 +17,9 @@ export interface CityOptions {
 }
 export interface City { frame(t: number): void; pulse(k: number): void; resize(): void; destroy(): void }
 
-const GOLD = new THREE.Color("#f5c518"), FOG = new THREE.Color("#05060a");
+const GOLD = new THREE.Color("#f5c518"), FOG = new THREE.Color("#0b1024");
+// neon: gold, pink, cyan, purple, orange, green (the pack's colours)
+const NEON = ["#f5c518", "#ff3dbb", "#22d3ee", "#9b6dff", "#ff9500", "#69f0ae"];
 const SPEED = 15; // avenue units per second
 
 const BUILDING_VERT = /* glsl */ `
@@ -36,19 +39,21 @@ varying vec3 vW; varying vec3 vN; varying float vSeed; varying float vDepth;
 float h(vec2 p){ p = mod(p, 241.0); vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main(){
   vec3 n = abs(vN);
-  vec3 col = vec3(0.016, 0.018, 0.026);
+  vec3 col = vec3(0.02, 0.024, 0.045);
   if (n.y < 0.5 && vW.y > 4.0) {
     vec2 uv = n.x > 0.5 ? vec2(vW.z, vW.y) : vec2(vW.x, vW.y);
     vec2 cell = vec2(2.3, 3.1), g = uv / cell, id = floor(g), f = fract(g);
     float win = step(0.2, f.x) * step(f.x, 0.8) * step(0.26, f.y) * step(f.y, 0.78);
     float r = h(id + floor(vSeed) * 7.0);
     float lit = step(0.56, r);
-    float gold = step(0.982, h(id.yx + floor(vSeed) * 3.0 + 11.0));
-    vec3 wc = mix(vec3(0.86, 0.86, 0.83), vec3(1.0, 0.77, 0.1), gold) * (0.35 + 0.65 * h(id + 3.1));
+    float tone = h(id.yx + floor(vSeed) * 3.0 + 11.0);
+    // most windows warm (lamps), some cool (screens), a few coloured
+    vec3 wc = tone < 0.55 ? vec3(1.0, 0.82, 0.55) : tone < 0.86 ? vec3(0.72, 0.84, 1.0) : tone < 0.92 ? vec3(1.0, 0.45, 0.8) : tone < 0.96 ? vec3(0.45, 0.95, 1.0) : vec3(1.0, 0.8, 0.2);
+    wc *= 0.35 + 0.65 * h(id + 3.1);
     vec3 near = win * lit * wc * (1.0 + uFlash * 0.9 * step(0.8, h(id + 9.0)));
     // far away a window is smaller than a pixel: draw the facade's average glow there instead of flickering noise
     float px = max(length(fwidth(g)), 0.0001), far = smoothstep(0.18, 0.55, px);
-    vec3 avg = vec3(0.86, 0.86, 0.83) * 0.44 * 0.31 * (0.85 + 0.3 * fract(vSeed));
+    vec3 avg = vec3(0.9, 0.82, 0.7) * 0.44 * 0.31 * (0.85 + 0.3 * fract(vSeed));
     col += mix(near, avg, far);
   }
   float fog = 1.0 - exp(-uFogD * uFogD * vDepth * vDepth);
@@ -74,30 +79,33 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 function canvasTex(c: HTMLCanvasElement) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 
-// a cover as a billboard: black and white, a little extra contrast, in a gold frame
+// a cover as a billboard, in its own colours, in a dark bezel with a thin light edge
 async function coverTexture(url: string): Promise<THREE.Texture | null> {
   const img = new Image(); img.src = url;
   try { await img.decode(); } catch { return null; }
   const S = 384, c = document.createElement("canvas"); c.width = c.height = S;
   const x = c.getContext("2d", { willReadFrequently: true })!;
-  x.fillStyle = "#f5c518"; x.fillRect(0, 0, S, S);
-  const m = 14; x.drawImage(img, m, m, S - m * 2, S - m * 2);
-  const d = x.getImageData(m, m, S - m * 2, S - m * 2), p = d.data;
-  for (let i = 0; i < p.length; i += 4) { const l = Math.min(255, Math.max(0, (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2] - 128) * 1.18 + 128)); p[i] = p[i + 1] = p[i + 2] = l; }
-  x.putImageData(d, m, m);
-  return canvasTex(c);
+  x.fillStyle = "#101218"; x.fillRect(0, 0, S, S);
+  x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 3; x.strokeRect(4, 4, S - 8, S - 8);
+  const m = 12; x.drawImage(img, m, m, S - m * 2, S - m * 2);
+  // its average colour, for the glow it throws on the wet street
+  const d = x.getImageData(m, m, S - m * 2, S - m * 2).data; let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 64) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+  const t = canvasTex(c); t.userData.avg = new THREE.Color(r / n / 255, g / n / 255, b / n / 255);
+  return t;
 }
 // a big screen with one word or line
-function wordTexture(word: string, gold: boolean) {
+function wordTexture(word: string, colour: string) {
   const W = 1024, H = 256, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d")!;
   x.fillStyle = "#07070a"; x.fillRect(0, 0, W, H);
-  x.strokeStyle = gold ? "#f5c518" : "rgba(240,240,244,.5)"; x.lineWidth = 6; x.strokeRect(10, 10, W - 20, H - 20);
+  x.strokeStyle = colour; x.lineWidth = 6; x.strokeRect(10, 10, W - 20, H - 20);
   let fs = 150; x.font = `700 ${fs}px Syncopate, Impact, sans-serif`;
   while (x.measureText(word).width > W - 110 && fs > 40) { fs -= 6; x.font = `700 ${fs}px Syncopate, Impact, sans-serif`; }
   x.textAlign = "center"; x.textBaseline = "middle";
-  x.shadowColor = gold ? "rgba(245,197,24,.8)" : "rgba(255,255,255,.6)"; x.shadowBlur = 30;
-  x.fillStyle = gold ? "#f5c518" : "#f0f0f4"; x.fillText(word, W / 2, H / 2 + 6);
+  x.shadowColor = colour; x.shadowBlur = 34;
+  x.fillStyle = colour; x.fillText(word, W / 2, H / 2 + 6);
+  x.shadowBlur = 0; x.globalAlpha = 0.55; x.fillStyle = "#fff"; x.fillText(word, W / 2, H / 2 + 6);
   return canvasTex(c);
 }
 function glowTexture(rgb: string) {
@@ -155,13 +163,14 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
   scene.add(blocks);
 
   // gold edges on some front towers (the corner facing the street, and the roof line)
-  const edgeMat = keep(new THREE.MeshBasicMaterial({ color: GOLD })), edgeGeo = keep(new THREE.BoxGeometry(1, 1, 1));
-  const edged = towers.filter((t) => t.front && Math.random() < 0.32);
+  const edgeMat = keep(new THREE.MeshBasicMaterial({ color: 0xffffff })), edgeGeo = keep(new THREE.BoxGeometry(1, 1, 1));
+  const edged = towers.filter((t) => t.front && Math.random() < 0.42);
   const edges = new THREE.InstancedMesh(edgeGeo, edgeMat, edged.length * 2);
   edged.forEach((t, i) => {
     const fx = t.x - t.side * t.d / 2 + t.side * 0.15, corner = t.z + t.w / 2 - 0.15;
     M.compose(V.set(fx, t.h / 2, corner), new THREE.Quaternion(), new THREE.Vector3(0.3, t.h, 0.3)); edges.setMatrixAt(i * 2, M);
     M.compose(V.set(fx, t.h - 0.15, t.z), new THREE.Quaternion(), new THREE.Vector3(0.3, 0.3, t.w)); edges.setMatrixAt(i * 2 + 1, M);
+    const nc = new THREE.Color(NEON[(Math.random() * NEON.length) | 0]); edges.setColorAt(i * 2, nc); edges.setColorAt(i * 2 + 1, nc);
   });
   scene.add(edges);
 
@@ -169,7 +178,7 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
   // each with a soft reflection streak on the wet street under it
   const [covers, fade] = [await Promise.all(o.covers.map(coverTexture)), keep(fadeTexture())];
   const coverTex = covers.filter(Boolean) as THREE.Texture[]; coverTex.forEach(keep);
-  const wordTex = o.words.map((w, i) => keep(wordTexture(w, i === 0)));
+  const wordTex = o.words.map((w, i) => { const t = keep(wordTexture(w, NEON[i % NEON.length])); t.userData.avg = new THREE.Color(NEON[i % NEON.length]); return t; });
   const boards: { mat: THREE.MeshBasicMaterial; word: boolean; gold: boolean }[] = [];
   const front = towers.filter((t) => t.front && t.h > 34 && t.w > 13 && t.z < 30);
   let ci = 0, wi = 0;
@@ -178,13 +187,14 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
     const word = i % 5 === 2 && wordTex.length > 0, tex = word ? wordTex[wi++ % wordTex.length] : coverTex[ci++ % Math.max(1, coverTex.length)];
     if (!tex) return;
     const wdt = word ? Math.min(t.w - 1.5, 20) : Math.min(t.w - 2, 12), hgt = word ? wdt / 4 : wdt;
-    const mat = keep(new THREE.MeshBasicMaterial({ map: tex, color: 0xdddddd }));
+    const mat = keep(new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff }));
     const b = new THREE.Mesh(keep(new THREE.PlaneGeometry(wdt, hgt)), mat);
     const y = word ? rnd(16, Math.min(t.h - 6, 46)) : rnd(12, Math.min(t.h - hgt / 2 - 3, 40));
     b.position.set(t.x - t.side * (t.d / 2 + 0.15), y, t.z); b.rotation.y = t.side < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(b);
     boards.push({ mat, word, gold: word && tex === wordTex[0] });
-    const refl = new THREE.Mesh(keep(new THREE.PlaneGeometry(wdt * 0.9, 16)), keep(new THREE.MeshBasicMaterial({ color: word && tex === wordTex[0] ? GOLD : 0xbfc3cc,
-      alphaMap: fade, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending })));
+    const glowCol = (tex.userData.avg as THREE.Color | undefined)?.clone().multiplyScalar(1.6) ?? new THREE.Color(0xbfc3cc);
+    const refl = new THREE.Mesh(keep(new THREE.PlaneGeometry(wdt * 0.9, 16)), keep(new THREE.MeshBasicMaterial({ color: glowCol,
+      alphaMap: fade, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending })));
     refl.rotation.set(-Math.PI / 2, 0, t.side < 0 ? Math.PI / 2 : -Math.PI / 2); refl.position.set(b.position.x + t.side * -8.2, 0.05, t.z); scene.add(refl);
   });
 
@@ -238,7 +248,7 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
       bMat.uniforms.uFlash.value = flash;
       // the gold moment: on the name every billboard turns gold, then cools back to black and white
       const g = t > b3 - 0.05 ? Math.exp(-(t - b3) * 1.4) : 0;
-      for (const b of boards) { if (b.gold) continue; b.mat.color.setRGB(lerp(0.87, 1.0, g), lerp(0.87, 0.78, g), lerp(0.87, 0.12, g)); }
+      for (const b of boards) { if (b.gold) continue; b.mat.color.setRGB(1, lerp(1, 0.84, g), lerp(1, 0.35, g)); }
       // the saucer: crosses high over the street after the name, then waits above the end of the avenue with its beam on
       const cross = o.bars[4] ?? b3 + 3.1, c0 = cross - 0.5, c1 = cross + 4.5;
       if (t < fin - 1.5 && t > c0 && t < c1) {

@@ -335,8 +335,9 @@ open `WORLDS` entry in products.ts (Lazy Jo = the logo's wolf in gold via `publi
 small gold wolf (tap = back) - Zirka and Rosakay with
 their name, blue/green/red only as their colour, no name (Jo: not officially in the team yet). A door gets a bolt in its colour, then that
 wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro (Lazy Jo = **a live 3D night city** (`city.ts`, three.js, loaded only then; Jo 2026-12-01: "similar world but better",
-not his old film): drop out of the sky into an avenue of towers (shader windows, one draw call), rain, his covers B&W in gold frames on
-billboards, hook words on big screens, all billboards flash gold on the name, the saucer crosses, ends tilting up to it with its beam;
+not his old film): drop out of the sky into an avenue of towers (shader windows, one draw call), rain; **full colour** (Jo: "use all colors like
+normal", not the B&W cover look): warm/cool/coloured windows, neon edges in the pack's colours, covers in colour on billboards,
+neon word screens, a deep blue night; a gold wash over the billboards on the name, the saucer crosses, ends tilting up to it with its beam;
 `city` in `WORLDS`, the film option stays for other worlds) cut to **Insane** - for now the public 30 s preview; **the full hook** comes
 from `node scripts/cut-intro-song.js --start m:ss --end m:ss` (Jo's PC: cuts it from the private My Room copy `stream/insane.mp3` or
 `--file`, → public `media/merch/insane-hook.mp3`), then point `song.src` at it and re-time `bars`/`kicks`/`length` from that file; titles on its bars, flashes on its kicks, `song` in

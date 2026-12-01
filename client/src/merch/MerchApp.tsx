@@ -61,7 +61,7 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
         setStep((p) => (p === st ? p : st)); setCredit(c > b[4] - 0.6 && c < b[5] + 2.4);
         while (k0 < song.kicks.length && song.kicks[k0] <= c) {
           const big = b.includes(song.kicks[k0]);
-          if (!calm && c - song.kicks[k0] < 0.15) { at = big ? 0.5 : 0.18; punch = big ? 1 : 0.5; scene?.pulse(big ? 1 : 0.5); }
+          if (!calm && c - song.kicks[k0] < 0.15) { at = (big ? 0.5 : 0.18) * (city ? 0.4 : 1); punch = big ? 1 : 0.5; scene?.pulse(big ? 1 : 0.5); }
           k0++;
         }
       }

@@ -385,3 +385,4 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-thanks > *:not(.mr-drawer-head) { margin-left: 18px; margin-right: 18px; }
 .mr-thanks > .mr-primary.wide { width: auto; }
 .mr-thanks > .mr-fan { width: auto; }
+.mr-back img { height: 32px; width: auto; display: block; }

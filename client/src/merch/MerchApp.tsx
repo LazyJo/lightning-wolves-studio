@@ -460,7 +460,7 @@ export default function MerchApp() {
       <div className="mr-grain" aria-hidden="true" />
       <header className={"mr-top" + (here ? "" : " is-home")}>
         {here ? (
-          <button className="mr-back" onClick={() => go(null)} aria-label="Back to all wolves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>Wolves</span></button>
+          <button className="mr-back" onClick={() => go(null)} aria-label="Back to Lightning Wolves merch, all wolves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><img src="/merch/logo-wide.png" alt="" /></button>
         ) : (
           <a className="mr-logo" href="/" aria-label="Lightning Wolves home"><img src="/LightningWolvesLogoTransparentBG.png" alt="" /><span>Merch</span>{SAMPLE && !live && <em className="mr-preview">Preview</em>}</a>
         )}

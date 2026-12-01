@@ -40,15 +40,20 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const a = currentSong() ?? primeSong(song.src);
     a.play().then(() => setMuted(false)).catch(() => setNeedTap(true));
-    // the song may have started a moment before the film (under the bolt): the film runs that much behind it
-    const lead = a.paused ? 0 : a.currentTime, t0 = performance.now();
-    let raf = 0, k0 = 0, at = 0, punch = 0, last = performance.now();
+    // The film leads, the song follows it. (The song can still be loading, or be blocked: then its clock sits at 0:00 and
+    // must never hold the film back.) It may have started a moment before the film, under the bolt: that head start (`lead`)
+    // is kept, so the titles and flashes stay on the song's beat.
+    let lead = -1, raf = 0, k0 = 0, at = 0, punch = 0, last = performance.now();
+    const t0 = performance.now();
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const now = performance.now(), dt = (now - last) / 1000; last = now;
-      const c = !a.paused ? a.currentTime : lead + (now - t0) / 1000;
-      const vid = v.current;
-      if (vid && !a.paused && vid.readyState >= 2 && Math.abs(vid.currentTime - (c - lead)) > 0.3) vid.currentTime = Math.max(0, c - lead);
+      const vid = v.current, filmT = vid && vid.readyState >= 2 && vid.currentTime > 0 ? vid.currentTime : -1;
+      const songOn = !a.paused && a.readyState >= 3 && a.currentTime > 0.05;
+      if (lead < 0 && filmT >= 0) lead = songOn ? Math.max(0, a.currentTime - filmT) : 0;
+      // where the song should be; nudge it back in line if it drifts
+      const c = filmT >= 0 ? filmT + Math.max(0, lead) : (now - t0) / 1000;
+      if (songOn && filmT >= 0 && Math.abs(a.currentTime - c) > 0.35) a.currentTime = c;
       const b = song.bars, st = c < b[0] + 0.3 ? 0 : c < b[1] ? 1 : c < b[2] ? 2 : c < b[3] + 0.6 ? 3 : 4;
       setStep((p) => (p === st ? p : st)); setCredit(c > b[4] - 0.6 && c < b[5] + 2.4);
       while (k0 < song.kicks.length && song.kicks[k0] <= c) { const big = b.includes(song.kicks[k0]); if (!calm && c - song.kicks[k0] < 0.15) { at = big ? 0.5 : 0.18; punch = big ? 1 : 0.5; } k0++; }
@@ -62,7 +67,7 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
   const sound = () => {
     if (!song) { const m = !muted; setMuted(m); if (v.current) { v.current.muted = m; v.current.play().catch(() => {}); } return; }
     const a = currentSong() ?? primeSong(song.src);
-    if (needTap || a.paused) { if (v.current) a.currentTime = v.current.currentTime; a.play().then(() => { setNeedTap(false); setMuted(false); }).catch(() => {}); }
+    if (needTap || a.paused) { if (v.current) a.currentTime = v.current.currentTime; a.muted = false; a.play().then(() => { setNeedTap(false); setMuted(false); }).catch(() => {}); }
     else { a.muted = !a.muted; setMuted(a.muted); }
   };
   return (
@@ -326,17 +331,20 @@ export default function MerchApp() {
           <section className="mr-hero" aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
             <p className="mr-eyebrow">{here.name} · Official merch</p>
             <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-hero-pre">{here.pre}</span><span className="mr-mega hero">{here.word}</span></h1>
-            {heroPiece && <div className="mr-hero-piece"><Piece p={heroPiece} colour={heroPiece.colours[0].hex} id="hero" /></div>}
+            {heroPiece ? <div className="mr-hero-piece"><Piece p={heroPiece} colour={heroPiece.colours[0].hex} id="hero" /></div>
+              : <div className="mr-hero-piece is-mark">{here.mark === "logo" ? <img src="/merch/logo-wide.png" alt="" /> : <span className="mr-wolf" aria-hidden="true" />}</div>}
             <div className="mr-hero-foot">
               <p className="mr-lede">{here.lede}</p>
               <div className="mr-ctas">
-                <a className="mr-primary" href="#drop">Shop {here.name}</a>
+                {mine.length ? <a className="mr-primary" href="#drop">Shop {here.name}</a>
+                  : WORLDS.filter((w) => w.id !== here.id && PRODUCTS.some((p) => p.brand === w.id)).slice(0, 1).map((w) => (
+                    <button key={w.id} className="mr-primary" onClick={() => go(w.id, true)}>Shop {w.name}</button>))}
                 {here.film && <button className="mr-glass" onClick={() => { if (here.song) primeSong(here.song.src); setFilm(here); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the intro</button>}
               </div>
             </div>
           </section>
 
-          <section id="drop" className="mr-shop" aria-labelledby="mr-drop">
+          {mine.length > 0 && <section id="drop" className="mr-shop" aria-labelledby="mr-drop">
             <div className="mr-shop-head">
               <h2 id="mr-drop">The drop</h2>
               <span className="mr-n">{String(shown.length).padStart(2, "0")}</span>
@@ -351,7 +359,7 @@ export default function MerchApp() {
             <div className="mr-grid">{shown.map((p, i) => <Card key={p.id} p={p} open={openP} i={i} />)}</div>
             {!shown.length && <p className="mr-empty">Nothing in this one yet.</p>}
             <p className="mr-quiet">Printed when you order <i>·</i> Ships from Europe in 3–7 days <i>·</i> 14 days to return</p>
-          </section>
+          </section>}
 
           <section className="mr-next" aria-label="Other worlds">
             {WORLDS.filter((w) => w.id !== here.id).map((w) => (

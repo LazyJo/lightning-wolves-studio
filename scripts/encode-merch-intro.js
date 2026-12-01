@@ -34,9 +34,9 @@ fs.mkdirSync(outDir, { recursive: true });
 const vi = process.argv.indexOf('--v'), ver = vi > 0 ? process.argv[vi + 1] : '1';
 const mp4 = path.join(outDir, `lazy-jo-city-v${ver}.mp4`), poster = path.join(outDir, `lazy-jo-city-v${ver}-poster.jpg`);
 console.log(`Making the web video from ${pngs.length} frames…`);
-// 1280x720 H.264, small enough for phones (~6-10 MB for 37 s), starts playing before it's fully loaded (faststart); no sound (the site plays the hook)
+// 1920x1080 H.264 (Jo: full quality, ~12-20 MB for 38 s), starts playing before it's fully loaded (faststart); no sound (the site plays the hook)
 let r = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-framerate', '24', '-start_number', pngs[0].slice(2, 6).replace(/^0+(?=\d)/, ''),
-  '-i', path.join(frames, 'f_%04d.png'), '-vf', 'scale=1280:720:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24',
+  '-i', path.join(frames, 'f_%04d.png'), '-vf', 'scale=1920:1080:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22',
   '-movflags', '+faststart', '-an', mp4], { stdio: 'inherit' });
 if (r.status !== 0) { console.error('ffmpeg could not make the video.'); process.exit(1); }
 r = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-i', path.join(frames, pngs[Math.min(pngs.length - 1, 180)]), '-vf', 'scale=1280:720', '-q:v', '3', poster], { stdio: 'inherit' });

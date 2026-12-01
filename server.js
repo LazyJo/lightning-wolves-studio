@@ -154,6 +154,7 @@ app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async
         const session = event.data.object;
         if (session.metadata?.kind === 'javeda_pass') { await grantJavedaPass(session); break; }
         if (session.metadata?.kind === 'lazyjo-single') { await recordLazyjoPurchase(session); break; }
+        if (session.metadata?.kind === 'merch') { await merchShop.onPaid(session); break; }
         const userId = session.client_reference_id || session.metadata?.userId;
         const tier = session.metadata?.tier;
         if (userId && tier && TIER_CREDITS[tier] !== undefined) {
@@ -172,6 +173,7 @@ app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async
       // a JAVEDA Pass paid with a method that settles later (SEPA and the like)
       case 'checkout.session.async_payment_succeeded': {
         if (event.data.object.metadata?.kind === 'lazyjo-single') { await recordLazyjoPurchase(event.data.object); break; }
+        if (event.data.object.metadata?.kind === 'merch') { await merchShop.onPaid(event.data.object); break; }
         await grantJavedaPass(event.data.object);
         break;
       }
@@ -1048,6 +1050,12 @@ async function lazyjoSendEmails(messages) {
   }
   return { sent, error: null };
 }
+
+// Lightning Wolves Merch: Printify + Stripe + Resend (lib/merch.js). The webhook below calls merchShop.onPaid.
+const merchShop = require('./lib/merch')(app, {
+  get stripe() { return stripe; }, get supabase() { return supabase; }, bucket: LAZYJO_BUCKET,
+  sendEmails: lazyjoSendEmails, emailHtml: lazyjoEmailHtml, esc: lazyjoEsc, baseUrl: lazyjoBaseUrl,
+});
 
 function lazyjoConfirmMessage(req, fan) {
   const base = lazyjoBaseUrl(req);

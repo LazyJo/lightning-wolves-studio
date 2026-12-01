@@ -3,7 +3,7 @@ import Garment from "./Garment";
 import MerchHome from "./MerchHome";
 import { currentSong, primeSong, stopSong } from "./introSong";
 import type { City } from "./city";
-import { BRANDS, PRODUCTS, SAMPLE, WORLDS, euro, worldOf, type Brand, type Garment as Kind, type Product, type World } from "./products";
+import { BRANDS, PRODUCTS, SAMPLE, WORLDS, euro, priceFor, setLiveProducts, soldOut, worldOf, type Brand, type Garment as Kind, type Product, type World } from "./products";
 
 // Lightning Wolves Merch (/merch): the storm home with a door per wolf (MerchHome), each wolf's world (its intro film,
 // its shop), a product page and the cart. Addresses: /merch = home, ?w=<world>, ?p=<product> (its world comes with it).
@@ -126,7 +126,7 @@ function Piece({ p, colour, id, back = false }: { p: Product; colour: string; id
   if (!p.photos) return <Garment kind={p.garment} colour={colour} print={p.print} logo={p.printIsLogo} id={id} />;
   const f = p.photos;
   return (
-    <span className={"mr-photo" + (back && f.back ? " is-back" : "")}>
+    <span className={"mr-photo" + (back && f.back ? " is-back" : "") + (f.studio ? " is-studio" : "")}>
       <img src={f.front} alt="" className="mr-photo-front" loading="lazy" decoding="async" />
       {f.back && <img src={f.back} alt="" className="mr-photo-back" loading="lazy" decoding="async" />}
     </span>
@@ -196,7 +196,7 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
       </div>
       <div className="mr-pp-info">
         <h2 className="mr-pp-title">{p.title}</h2>
-        <p className="mr-pp-price">{euro(p.priceCents)}{p.tag && <span className="mr-pp-tag">{p.tag}</span>}</p>
+        <p className="mr-pp-price">{euro(priceFor(p, p.colours[c].name, size || null))}{p.tag && <span className="mr-pp-tag">{p.tag}</span>}</p>
         <p className="mr-pp-blurb">{p.blurb}</p>
         {p.photos?.gallery.length ? (
           <div className="mr-gallery" role="list" aria-label="Photos">
@@ -233,7 +233,8 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
             </span>
           )}
         </div>
-        <button className="mr-primary" onClick={buy}>{!size && need ? "Pick your size" : `Add to cart · ${euro(p.priceCents)}`}</button>
+        <button className="mr-primary" onClick={buy} disabled={!!size && soldOut(p, p.colours[c].name, size)}>
+          {!size && need ? "Pick your size" : size && soldOut(p, p.colours[c].name, size) ? "Sold out in this size" : `Add to cart · ${euro(priceFor(p, p.colours[c].name, size || null))}`}</button>
       </div>
       {zoom >= 0 && shots[zoom] && (
         <div className="mr-zoom" role="dialog" aria-modal="true" aria-label={`Photo ${zoom + 1} of ${shots.length}`} onClick={() => setZoom(-1)}>
@@ -251,10 +252,23 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
 }
 
 /* ---------------- the cart ---------------- */
-function Cart({ lines, setLines, close }: { lines: Line[]; setLines: (l: Line[]) => void; close: () => void }) {
-  const [tried, setTried] = useState(false);
+function Cart({ lines, setLines, close, live, countries }: { lines: Line[]; setLines: (l: Line[]) => void; close: () => void; live: boolean; countries: string[] }) {
+  const [tried, setTried] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  const [country, setCountry] = useState(() => store.get(COUNTRY) || guessCountry(countries));
+  const unit = (l: Line) => { const p = byId(l.id); return p ? priceFor(p, l.colour, l.size) : 0; };
+  const checkout = async () => {
+    if (!live) { setTried(true); return; }
+    setBusy(true); setErr(""); store.set(COUNTRY, country);
+    try {
+      const r = await fetch("/api/merch/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country, lines }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.url) { location.href = j.url; return; }
+      setErr(j.error || "Checkout didn’t open - try again in a minute");
+    } catch { setErr("No connection - try again"); }
+    setBusy(false);
+  };
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
-  const total = lines.reduce((t, l) => t + (byId(l.id)?.priceCents || 0) * l.qty, 0);
+  const total = lines.reduce((t, l) => t + unit(l) * l.qty, 0);
   const change = (l: Line, d: number) => setLines(lines.flatMap((x) => (lineKey(x) === lineKey(l) ? (x.qty + d > 0 ? [{ ...x, qty: Math.min(9, x.qty + d) }] : []) : [x])));
   return (
     <div className="mr-drawer-wrap" onClick={(e) => e.target === e.currentTarget && close()}>
@@ -268,20 +282,53 @@ function Cart({ lines, setLines, close }: { lines: Line[]; setLines: (l: Line[])
                   <div className="mr-line-pic"><Piece p={p} colour={col.hex} id={`ln-${lineKey(l)}`} /></div>
                   <div className="mr-line-info">
                     <p className="mr-line-title">{p.title}</p>
-                    <p className="mr-line-meta">{l.colour}{l.size !== "One size" ? ` · ${l.size}` : ""}</p>
+                    <p className="mr-line-meta">{[l.colour !== "Default" ? l.colour : "", l.size !== "One size" ? l.size : ""].filter(Boolean).join(" · ")}</p>
                     <div className="mr-qty small"><button onClick={() => change(l, -1)} aria-label="One less">−</button><span>{l.qty}</span><button onClick={() => change(l, 1)} aria-label="One more">+</button></div>
                   </div>
-                  <span className="mr-line-price">{euro(p.priceCents * l.qty)}</span>
+                  <span className="mr-line-price">{euro(unit(l) * l.qty)}</span>
                 </li>
               ); })}
           </ul>
         )}
         <div className="mr-drawer-foot">
           <p className="mr-total"><span>Subtotal</span><b>{euro(total)}</b></p>
-          <p className="mr-small">Shipping and VAT are worked out at checkout.</p>
-          <button className="mr-primary wide" disabled={!lines.length} onClick={() => setTried(true)}>Checkout</button>
+          {live && <label className="mr-country">Ship to
+            <select value={country} onChange={(e) => setCountry(e.target.value)}>
+              {countries.map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
+            </select></label>}
+          <p className="mr-small">{live ? "VAT included. Shipping is added at checkout, printed just for you, ships in 3–7 working days." : "Shipping and VAT are worked out at checkout."}</p>
+          <button className="mr-primary wide" disabled={!lines.length || busy} onClick={checkout}>{busy ? "Opening checkout…" : "Checkout"}</button>
+          {err && <p className="mr-small mr-err" role="alert">{err}</p>}
           {tried && <p className="mr-small" role="status">Checkout opens soon, the shop is still being set up. Your cart stays saved on this device.</p>}
         </div>
+      </aside>
+    </div>
+  );
+}
+
+const COUNTRY = "lw-merch-country";
+const countryName = (c: string) => { try { return new Intl.DisplayNames([navigator.language || "en"], { type: "region" }).of(c) || c; } catch { return c; } };
+const guessCountry = (list: string[]) => { const m = (navigator.language || "").match(/-([A-Z]{2})$/i); const c = m ? m[1].toUpperCase() : "BE"; return list.includes(c) ? c : list[0] || "BE"; };
+
+/* ---------------- back from Stripe: the order, a thank-you ---------------- */
+function Thanks({ sessionId, close, paid }: { sessionId: string; close: () => void; paid: () => void }) {
+  const [o, setO] = useState<{ paid: boolean; email: string | null; items: { name: string; qty: number }[] } | null>(null), [err, setErr] = useState(false);
+  useEffect(() => {
+    fetch(`/api/merch/order?session_id=${encodeURIComponent(sessionId)}`).then((r) => r.json()).then((j) => { setO(j); if (j.paid) paid(); }).catch(() => setErr(true));
+  }, [sessionId, paid]);
+  return (
+    <div className="mr-drawer-wrap" onClick={(e) => e.target === e.currentTarget && close()}>
+      <aside className="mr-drawer mr-thanks" role="dialog" aria-modal="true" aria-label="Order confirmed">
+        <div className="mr-drawer-head"><h2>{o && !o.paid ? "Almost there" : "It’s yours"}</h2><button className="mr-x" onClick={close} aria-label="Close">×</button></div>
+        {!o && !err && <p className="mr-small">Checking your order…</p>}
+        {err && <p className="mr-small">Your payment went through. The confirmation email is on its way.</p>}
+        {o && o.paid && (<>
+          <p className="mr-lede">Thanks for running with the pack. It’s being printed just for you and ships in about 3–7 working days.</p>
+          <ul className="mr-thanks-list">{o.items.map((i, k) => <li key={k}>{i.qty} × {i.name}</li>)}</ul>
+          {o.email && <p className="mr-small">A confirmation is on its way to {o.email}, and a tracking link follows when it ships.</p>}
+        </>)}
+        {o && !o.paid && <p className="mr-small">Your payment is still being confirmed. You’ll get an email as soon as it’s through.</p>}
+        <button className="mr-primary wide" onClick={close}>Back to the shop</button>
       </aside>
     </div>
   );
@@ -299,6 +346,20 @@ export default function MerchApp() {
   const [cartOpen, setCartOpen] = useState(false);
   const [lines, setLinesRaw] = useState<Line[]>(() => { try { const v = JSON.parse(store.get(CART) || "[]"); return Array.isArray(v) ? v.filter((l) => byId(l.id)) : []; } catch { return []; } });
   const [toast, setToast] = useState("");
+  // Jo's Printify products (when the shop is connected); until then the built-in list stays and checkout says "opens soon"
+  const [live, setLive] = useState(false), [countries, setCountries] = useState<string[]>(["BE"]), [, setVersion] = useState(0);
+  const [thanks, setThanks] = useState(() => (params().get("order") === "success" && params().get("session_id")) || "");
+  useEffect(() => {
+    let dead = false;
+    fetch("/api/merch/products").then((r) => r.json()).then((j) => {
+      if (dead || !j || !Array.isArray(j.products)) return;
+      if (Array.isArray(j.countries) && j.countries.length) setCountries(j.countries);
+      if (j.live && j.products.length) { setLiveProducts(j.products); setLive(true); setVersion((v) => v + 1);
+        setLinesRaw((ls) => ls.filter((l) => byId(l.id))); }
+    }).catch(() => {});
+    return () => { dead = true; };
+  }, []);
+  const clearCart = useCallback(() => { setLinesRaw([]); store.set(CART, "[]"); }, []);
   const setLines = (l: Line[]) => { setLinesRaw(l); store.set(CART, JSON.stringify(l)); };
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const here = worldOf(world);
@@ -322,7 +383,7 @@ export default function MerchApp() {
   useEffect(() => { document.body.style.overflow = film || open || cartOpen || world === null ? "hidden" : ""; }, [film, open, cartOpen, world]);
   useEffect(() => { document.title = here ? `${here.name} · Lightning Wolves Merch` : "Lightning Wolves Merch"; }, [here]);
 
-  const mine = useMemo(() => PRODUCTS.filter((p) => p.brand === world), [world]);
+  const mine = useMemo(() => PRODUCTS.filter((p) => p.brand === world), [world, live]);
   const kinds = FILTERS.filter(([f]) => f === "all" || mine.some((p) => p.garment === f));
   const shown = mine.filter((p) => filter === "all" || p.garment === filter);
   const product = open ? byId(open) : undefined;
@@ -332,7 +393,7 @@ export default function MerchApp() {
     openP(null); setToast(`Added · ${byId(l.id)?.title}`); window.setTimeout(() => setToast(""), 2200);
   };
   const endFilm = useCallback(() => { setFilm((f) => { if (f) store.set(seenKey(f.id), "1"); return null; }); }, []);
-  const heroPiece = here ? byId(here.hero) : undefined;
+  const heroPiece = here ? byId(here.hero) || PRODUCTS.find((p) => p.brand === here.id) : undefined;
   const cartButton = (
     <button className="mr-round" onClick={() => setCartOpen(true)} aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.1 11.5H6.1L5 8.5ZM9 10.5V7a3 3 0 0 1 6 0v3.5" /></svg>
@@ -348,7 +409,7 @@ export default function MerchApp() {
         {here ? (
           <button className="mr-back" onClick={() => go(null)} aria-label="Back to all wolves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>Wolves</span></button>
         ) : (
-          <a className="mr-logo" href="/" aria-label="Lightning Wolves home"><img src="/LightningWolvesLogoTransparentBG.png" alt="" /><span>Merch</span>{SAMPLE && <em className="mr-preview">Preview</em>}</a>
+          <a className="mr-logo" href="/" aria-label="Lightning Wolves home"><img src="/LightningWolvesLogoTransparentBG.png" alt="" /><span>Merch</span>{SAMPLE && !live && <em className="mr-preview">Preview</em>}</a>
         )}
         {here && <span className="mr-top-world" style={{ ["--wolf" as string]: `rgb(${here.rgb.join(",")})` }}>{here.name}</span>}
         <nav className="mr-nav">{cartButton}</nav>
@@ -415,7 +476,8 @@ export default function MerchApp() {
       </>)}
 
       {product && <ProductView key={product.id} p={product} close={() => openP(null)} add={add} count={count} openCart={() => setCartOpen(true)} />}
-      {cartOpen && <Cart lines={lines} setLines={setLines} close={() => setCartOpen(false)} />}
+      {cartOpen && <Cart lines={lines} setLines={setLines} close={() => setCartOpen(false)} live={live} countries={countries} />}
+      {thanks && <Thanks sessionId={thanks} close={() => { setThanks(""); const u = new URL(location.href); u.searchParams.delete("order"); u.searchParams.delete("session_id"); history.replaceState({}, "", u); }} paid={clearCart} />}
       <div className={"mr-toast" + (toast ? " is-on" : "")} role="status">{toast}<button onClick={() => { setToast(""); setCartOpen(true); }}>View cart</button></div>
     </>
   );

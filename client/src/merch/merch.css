@@ -316,3 +316,11 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 }
 
 ::selection { background: rgba(245,197,24,.3); }
+
+/* live (Printify) photos are on white: a studio card, not a cut-out */
+.mr-photo.is-studio img { inset: 3%; width: 94%; height: 94%; object-fit: contain; background: #fff; border-radius: 18px; filter: drop-shadow(0 24px 34px rgba(0,0,0,.55)); }
+.mr-country { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--dusk); margin: 0 0 10px; }
+.mr-country select { flex: 1; max-width: 62%; background: var(--graphite); color: var(--moon); border: 1px solid var(--iron); border-radius: 10px; padding: 10px 12px; font: inherit; }
+.mr-err { color: #ff8a80; }
+.mr-thanks .mr-lede { margin: 6px 0 14px; }
+.mr-thanks-list { margin: 0 0 14px; padding-left: 18px; color: var(--moon); line-height: 1.7; }

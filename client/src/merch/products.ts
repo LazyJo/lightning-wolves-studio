@@ -30,7 +30,10 @@ export interface Product {
   blurb: string;
   details: string[];
   /** real photos (Jo's Printify mockups): front/back cut out so the piece floats on the page; gallery = the model shots */
-  photos?: { front: string; back?: string; gallery: string[] };
+  photos?: { front: string; back?: string; gallery: string[]; studio?: boolean };
+  /** live from Printify: every colour × size with its own price (the server re-checks prices at checkout) */
+  variants?: { id: number; colour: string; size: string; priceCents: number; available: boolean }[];
+  live?: boolean;
 }
 
 export const BRANDS: Record<Brand, { name: string; accent: string }> = {
@@ -41,6 +44,21 @@ export const BRANDS: Record<Brand, { name: string; accent: string }> = {
 const APPAREL = ["S", "M", "L", "XL", "XXL"];
 
 export const SAMPLE = true;
+
+/** Jo's Printify products replace the built-in list once /api/merch/products answers (same array, so imports stay live).
+ *  LOOKS dresses a Printify product (by its Printify id) in our own cut-out photos, giant word and colour. */
+export const LOOKS: Record<string, Partial<Product>> = {};
+export function setLiveProducts(list: Product[]) {
+  const dressed = list.map((p) => ({ ...p, ...(LOOKS[p.id] || {}) }));
+  PRODUCTS.splice(0, PRODUCTS.length, ...dressed);
+}
+/** the price for a colour + size (the lowest one while no size is picked) */
+export function priceFor(p: Product, colour?: string, size?: string | null) {
+  const v = p.variants?.find((x) => (!colour || x.colour === colour || p.colours.length === 1) && x.size === size);
+  return v ? v.priceCents : p.priceCents;
+}
+export const soldOut = (p: Product, colour: string, size: string) =>
+  !!p.variants && !p.variants.some((x) => (x.colour === colour || p.colours.length === 1) && x.size === size && x.available);
 
 // The merch home is the storm (Jo 2026-11-30): every wolf is a door into its own world, with its own intro.
 // Open now: Lazy Jo (his city film) and the Lightning Wolves pack. The other wolves show only as their coloured heads, no

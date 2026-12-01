@@ -21,46 +21,40 @@ const FILTERS: [Filter, string][] = [["all", "All"], ["hoodie", "Hoodies"], ["te
 const seenKey = (w: Brand) => (w === "lazy-jo" ? SEEN : `${SEEN}-${w}`);
 const byId = (id: string) => PRODUCTS.find((p) => p.id === id);
 // the giant word fills the width without ever being cut: Syncopate's capitals run ~0.92em wide
-/* The photo poster (Lazy Jo, Jo 2026-12-01): his studio shot fills the hero and the two words of the name sit either side of
-   his neck - LAZY on the left, JO on the right. Measured per screen: the words get the biggest size that fits, then the photo
-   (a square, so its coordinates are known) is scaled and moved so its `split` point lands in the gap and it still covers. */
+/* The photo poster (Lazy Jo, Jo 2026-12-01): magazine-cover style - his studio shot fills the hero, LAZY JO runs across it and
+   his cut-out (head, headphones, mic, hand) is drawn over the letters, so the name sits behind him. The photo is a square, so it
+   is placed in px: covering the hero, face centred, the name's line at ~30% of the height. */
 function PosterHero({ world, canShop, onIntro }: { world: World; canShop: boolean; onIntro?: () => void }) {
-  const photo = world.photo!, split = photo.split ?? { x: 0.5, y: 0.6, half: 0.06 };
-  const [left, right] = (() => { const w = world.word.trim().split(/\s+/); return [w.slice(0, -1).join(" ") || w[0], w.length > 1 ? w[w.length - 1] : ""]; })();
-  const box = useRef<HTMLElement>(null), a = useRef<HTMLSpanElement>(null), b = useRef<HTMLSpanElement>(null);
-  const [lay, setLay] = useState<null | { S: number; x: number; y: number; nx: number; ny: number; gap: number; em: number }>(null);
+  const photo = world.photo!, t = photo.title ?? { fx: 0.5, ny: 0.35 };
+  const box = useRef<HTMLElement>(null), probe = useRef<HTMLSpanElement>(null), probe1 = useRef<HTMLSpanElement>(null);
+  const [lay, setLay] = useState<null | { S: number; x: number; y: number; ty: number; em: number; stack: boolean }>(null);
   useEffect(() => {
     const el = box.current; if (!el) return;
     const fit = () => {
       const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
-      // the words' widths per px of font (measured at 100px, so any font works)
-      const ra = (a.current?.scrollWidth ?? 340) / 100, rb = (b.current?.scrollWidth ?? 175) / 100;
-      const phone = W < 900, margin = phone ? 14 : 64, ny = H * (phone ? 0.5 : 0.54);
-      let S = Math.max(W, H), em = 0, nx = W / 2, gap = 0;
-      for (let k = 0; k < 4; k++) {
-        gap = 2 * (split.half + 0.008) * S;
-        em = Math.min((W - 2 * margin - gap) / (ra + rb), phone ? 150 : 0.15 * S, 260);
-        const start = (W - ((ra + rb) * em + gap)) / 2;
-        nx = start + ra * em + gap / 2;
-        S = Math.max(W, H, nx / split.x, (W - nx) / (1 - split.x), ny / split.y, (H - ny) / (1 - split.y));
-      }
-      setLay({ S, x: nx - split.x * S, y: ny - split.y * S, nx, ny, gap, em });
+      // phones: two lines (LAZY clear above his hand, JO behind his head); bigger screens: one line across the top of his head
+      const phone = W < 700, r = (probe.current?.scrollWidth ?? 590) / 100, r1 = (probe1.current?.scrollWidth ?? 340) / 100;
+      const em = phone ? Math.min((W - 28) / r1, 150) : Math.min((W - 96) / r, 300);
+      const S = Math.max(W, H) * (phone ? 1.08 : 1);
+      const x = Math.min(0, Math.max(W - S, W / 2 - t.fx * S));
+      const y = Math.min(0, Math.max(H - S, H * (phone ? 0.34 : 0.27) - t.ny * S));
+      setLay({ S, x, y, ty: phone ? y + (t.ny - 0.205) * S : y + t.ny * S, em, stack: phone });
     };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(el);
     document.fonts?.ready.then(fit).catch(() => {});
     return () => ro.disconnect();
   }, [world.id]);
-  const v = lay ? { ["--S" as string]: `${lay.S}px`, ["--px" as string]: `${lay.x}px`, ["--py" as string]: `${lay.y}px`, ["--nx" as string]: `${lay.nx}px`,
-    ["--ny" as string]: `${lay.ny}px`, ["--gap" as string]: `${lay.gap}px`, ["--em" as string]: `${lay.em}px` } : {};
+  const v = lay ? { ["--S" as string]: `${lay.S}px`, ["--px" as string]: `${lay.x}px`, ["--py" as string]: `${lay.y}px`,
+    ["--ty" as string]: `${lay.ty}px`, ["--em" as string]: `${lay.em}px` } : {};
   return (
-    <section ref={box} className={`mr-hero has-photo${lay ? " is-laid" : ""}`} aria-labelledby="mr-h1" style={v}>
-      <div className="mr-poster-photo"><img src={photo.src} srcSet={`${photo.small} 700w, ${photo.src} 1333w`} sizes="(min-width: 900px) 110vw, 180vw" alt={photo.alt} /></div>
+    <section ref={box} className={`mr-hero has-photo${lay ? " is-laid" : ""}${lay?.stack ? " is-stack" : ""}`} aria-labelledby="mr-h1" style={v}>
+      <div className="mr-poster-photo"><img src={photo.src} srcSet={`${photo.small} 700w, ${photo.src} 1333w`} sizes="(min-width: 900px) 100vw, 200vw" alt={photo.alt} /></div>
+      <span className="mr-mega mr-measure" ref={probe} aria-hidden="true">{world.word}</span>
+      <span className="mr-mega mr-measure" ref={probe1} aria-hidden="true">{world.word.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), "")}</span>
+      <h1 id="mr-h1" className="mr-poster-name"><span className="mr-mega">{world.word}</span></h1>
+      {photo.cut && <div className="mr-poster-photo is-cut" aria-hidden="true"><img src={photo.cut.src} srcSet={`${photo.cut.small} 700w, ${photo.cut.src} 1333w`} sizes="(min-width: 900px) 100vw, 200vw" alt="" /></div>}
       <div className="mr-hero-shade" aria-hidden="true" />
-      <span className="mr-mega mr-measure" ref={a} aria-hidden="true">{left}</span><span className="mr-mega mr-measure" ref={b} aria-hidden="true">{right}</span>
-      <h1 id="mr-h1" className="mr-poster-name" aria-label={world.word}>
-        <span className="mr-mega mr-poster-l" aria-hidden="true">{left}</span><span className="mr-mega mr-poster-r" aria-hidden="true">{right}</span>
-      </h1>
       <div className="mr-poster-foot">
         <p className="mr-hero-tag">{world.pre}</p>
         <p className="mr-lede">{world.lede}</p>

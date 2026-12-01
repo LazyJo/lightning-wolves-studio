@@ -36,7 +36,7 @@ sc.render.resolution_x = int(os.environ.get("W", "1280")); sc.render.resolution_
 sc.render.resolution_percentage = 100
 sc.render.film_transparent = False
 sc.view_settings.view_transform = "AgX"
-for look in ("AgX - Punchy", "Punchy", "AgX - Medium High Contrast", "Medium High Contrast"):
+for look in ("AgX - Medium High Contrast", "Medium High Contrast", "AgX - Punchy", "Punchy"):
     try: sc.view_settings.look = look; break
     except Exception: pass
 sc.render.use_persistent_data = True
@@ -432,6 +432,27 @@ for f in range(fr(tA), NF + 1, 3):
     be.inputs["Strength"].default_value = 2.2 * k; be.inputs["Strength"].keyframe_insert("default_value", frame=f)
     spot.data.energy = 2.5e6 * k; spot.data.keyframe_insert("energy", frame=f)
 
+# ---- atmosphere (lighting skill: volumetrics for mood, motivated lights, colour temperature)
+wnt = sc.world.node_tree
+vs = wnt.nodes.new("ShaderNodeVolumeScatter"); vs.inputs["Density"].default_value = float(os.environ.get("HAZE", "0.0042")); vs.inputs["Anisotropy"].default_value = 0.55
+vs.inputs["Color"].default_value = (0.75, 0.8, 1.0, 1)
+wnt.links.new(vs.outputs[0], wnt.nodes["World Output"].inputs["Volume"])
+cy.volume_bounces = 0
+try: cy.volume_step_rate = 4.0
+except Exception: pass
+# moonlight: a cool, faint rim on the tower edges from behind (~8000 K)
+bpy.ops.object.light_add(type="SUN", location=(0, 0, 400)); moon = bpy.context.object; moon.name = "LGT_Rim_Moon"
+moon.data.color = (0.62, 0.72, 1.0); moon.data.energy = 0.12; moon.data.angle = 0.02; moon.rotation_euler = (math.radians(-62), 0, math.radians(25))
+# depth of field (camera skill: focus on the subject; deeper in the avenue, shallower round the screen tower)
+cam_d.dof.use_dof = True
+for f in range(1, NF + 1, 6):
+    t = (f - 1) / FPS
+    if t < tSquare:
+        cam_d.dof.focus_distance = 60.0; cam_d.dof.aperture_fstop = 8.0
+    else:
+        p_, _, _ = cam_raw(t); cam_d.dof.focus_distance = max(8.0, (p_ - Vector((0, SQ, 20))).length - 6); cam_d.dof.aperture_fstop = 2.8
+    cam_d.dof.keyframe_insert("focus_distance", frame=f); cam_d.dof.keyframe_insert("aperture_fstop", frame=f)
+
 # ---- light: bloom in the compositor, AgX
 ng = bpy.data.node_groups.new("Compositor", "CompositorNodeTree")
 ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
@@ -440,7 +461,29 @@ gl.inputs["Type"].default_value = "Bloom"
 for k_, v_ in (("Threshold", 1.2), ("Strength", 0.45), ("Size", 0.6), ("Quality", "High")):
     try: gl.inputs[k_].default_value = v_
     except Exception as e: print("glare", k_, e)
-ng.links.new(rl.outputs["Image"], gl.inputs["Image"]); ng.links.new(gl.outputs["Image"], go.inputs[0])
+ng.links.new(rl.outputs["Image"], gl.inputs["Image"])
+last = gl.outputs["Image"]
+try:  # compositing skill: subtle lens distortion + chromatic fringe, subtle vignette
+    ld = ng.nodes.new("CompositorNodeLensdist")
+    for k_, v_ in (("Distortion", -0.012), ("Dispersion", 0.004), ("Fit", True)):
+        try: ld.inputs[k_].default_value = v_
+        except Exception: pass
+    ng.links.new(last, ld.inputs["Image"]); last = ld.outputs["Image"]
+except Exception as e: print("lensdist", e)
+try:
+    em_ = ng.nodes.new("CompositorNodeEllipseMask")
+    for k_, v_ in (("Size", (0.98, 0.98)),):
+        try: em_.inputs[k_].default_value = v_
+        except Exception as e: print("ellipse", k_, e)
+    bl = ng.nodes.new("CompositorNodeBlur")
+    for k_, v_ in (("Size", (260, 260)),):
+        try: bl.inputs[k_].default_value = v_
+        except Exception as e: print("blur", k_, e)
+    ng.links.new(em_.outputs[0], bl.inputs[0])
+    mx = ng.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 0.35
+    ng.links.new(last, mx.inputs["A"]); ng.links.new(bl.outputs[0], mx.inputs["B"]); last = mx.outputs["Result"]
+except Exception as e: print("vignette", e)
+ng.links.new(last, go.inputs[0])
 sc.compositing_node_group = ng
 for attr, val in (("compositor_device", "CPU"), ("compositor_precision", "AUTO")):
     if hasattr(sc.render, attr):

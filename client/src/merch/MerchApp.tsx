@@ -21,6 +21,58 @@ const FILTERS: [Filter, string][] = [["all", "All"], ["hoodie", "Hoodies"], ["te
 const seenKey = (w: Brand) => (w === "lazy-jo" ? SEEN : `${SEEN}-${w}`);
 const byId = (id: string) => PRODUCTS.find((p) => p.id === id);
 // the giant word fills the width without ever being cut: Syncopate's capitals run ~0.92em wide
+/* The photo poster (Lazy Jo, Jo 2026-12-01): his studio shot fills the hero and the two words of the name sit either side of
+   his neck - LAZY on the left, JO on the right. Measured per screen: the words get the biggest size that fits, then the photo
+   (a square, so its coordinates are known) is scaled and moved so its `split` point lands in the gap and it still covers. */
+function PosterHero({ world, canShop, onIntro }: { world: World; canShop: boolean; onIntro?: () => void }) {
+  const photo = world.photo!, split = photo.split ?? { x: 0.5, y: 0.6, half: 0.06 };
+  const [left, right] = (() => { const w = world.word.trim().split(/\s+/); return [w.slice(0, -1).join(" ") || w[0], w.length > 1 ? w[w.length - 1] : ""]; })();
+  const box = useRef<HTMLElement>(null), a = useRef<HTMLSpanElement>(null), b = useRef<HTMLSpanElement>(null);
+  const [lay, setLay] = useState<null | { S: number; x: number; y: number; nx: number; ny: number; gap: number; em: number }>(null);
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const fit = () => {
+      const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+      // the words' widths per px of font (measured at 100px, so any font works)
+      const ra = (a.current?.scrollWidth ?? 340) / 100, rb = (b.current?.scrollWidth ?? 175) / 100;
+      const phone = W < 900, margin = phone ? 14 : 64, ny = H * (phone ? 0.5 : 0.54);
+      let S = Math.max(W, H), em = 0, nx = W / 2, gap = 0;
+      for (let k = 0; k < 4; k++) {
+        gap = 2 * (split.half + 0.008) * S;
+        em = Math.min((W - 2 * margin - gap) / (ra + rb), phone ? 150 : 0.15 * S, 260);
+        const start = (W - ((ra + rb) * em + gap)) / 2;
+        nx = start + ra * em + gap / 2;
+        S = Math.max(W, H, nx / split.x, (W - nx) / (1 - split.x), ny / split.y, (H - ny) / (1 - split.y));
+      }
+      setLay({ S, x: nx - split.x * S, y: ny - split.y * S, nx, ny, gap, em });
+    };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => ro.disconnect();
+  }, [world.id]);
+  const v = lay ? { ["--S" as string]: `${lay.S}px`, ["--px" as string]: `${lay.x}px`, ["--py" as string]: `${lay.y}px`, ["--nx" as string]: `${lay.nx}px`,
+    ["--ny" as string]: `${lay.ny}px`, ["--gap" as string]: `${lay.gap}px`, ["--em" as string]: `${lay.em}px` } : {};
+  return (
+    <section ref={box} className={`mr-hero has-photo${lay ? " is-laid" : ""}`} aria-labelledby="mr-h1" style={v}>
+      <div className="mr-poster-photo"><img src={photo.src} srcSet={`${photo.small} 700w, ${photo.src} 1333w`} sizes="(min-width: 900px) 110vw, 180vw" alt={photo.alt} /></div>
+      <div className="mr-hero-shade" aria-hidden="true" />
+      <span className="mr-mega mr-measure" ref={a} aria-hidden="true">{left}</span><span className="mr-mega mr-measure" ref={b} aria-hidden="true">{right}</span>
+      <h1 id="mr-h1" className="mr-poster-name" aria-label={world.word}>
+        <span className="mr-mega mr-poster-l" aria-hidden="true">{left}</span><span className="mr-mega mr-poster-r" aria-hidden="true">{right}</span>
+      </h1>
+      <div className="mr-poster-foot">
+        <p className="mr-hero-tag">{world.pre}</p>
+        <p className="mr-lede">{world.lede}</p>
+        <div className="mr-ctas">
+          {canShop && <a className="mr-primary" href="#drop">Shop the drop</a>}
+          {onIntro && <button className="mr-glass" onClick={onIntro}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the intro</button>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const mega = (word: string, cap: number) => ({ ["--mega" as string]: `min(${cap}px, ${(90 / (word.length * 0.92)).toFixed(2)}vw)` });
 const lineKey = (l: Line) => `${l.id}|${l.colour}|${l.size}`;
 
@@ -420,20 +472,7 @@ export default function MerchApp() {
       ) : (<>
         <main key={here.id} className="mr-world" style={{ ["--wolf" as string]: `rgb(${here.rgb.join(",")})`, ["--wolf-soft" as string]: `rgba(${here.rgb.join(",")},.12)` }}>
           {here.photo ? (
-          /* Lazy Jo (Jo 2026-12-01): one centred poster - his studio shot full-bleed, the drop's name, LAZY JO across the bottom */
-          <section className="mr-hero has-photo" aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
-            <img className="mr-hero-bg" src={here.photo.src} srcSet={`${here.photo.small} 700w, ${here.photo.src} 1333w`} sizes="100vw" alt={here.photo.alt} />
-            <div className="mr-hero-shade" aria-hidden="true" />
-            <div className="mr-hero-stack">
-              <p className="mr-hero-tag">{here.pre}</p>
-              <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-mega hero">{here.word}</span></h1>
-              <p className="mr-lede">{here.lede}</p>
-              <div className="mr-ctas">
-                {mine.length > 0 && <a className="mr-primary" href="#drop">Shop the drop</a>}
-                {(here.film || here.city) && <button className="mr-glass" onClick={() => { if (here.song) primeSong(here.song.src); setFilm(here); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the intro</button>}
-              </div>
-            </div>
-          </section>
+                    <PosterHero world={here} canShop={mine.length > 0} onIntro={(here.film || here.city) ? () => { if (here.song) primeSong(here.song.src); setFilm(here); } : undefined} />
           ) : (
           <section className="mr-hero" aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
             <p className="mr-eyebrow">{here.name} · Official merch</p>

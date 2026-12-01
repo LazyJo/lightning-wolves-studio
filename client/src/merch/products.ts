@@ -92,12 +92,15 @@ export interface World {
   /** the piece standing in its hero */
   hero: string;
   /** a photo standing in the hero instead of the piece (Jo 2026-12-01: his studio shot for Lazy Jo); its black melts into the night */
-  photo?: { src: string; small: string; alt: string };
+  photo?: { src: string; small: string; alt: string;
+    /** where the gap between the two words of `word` sits in the photo (fractions of the square photo): x/y = centre, half = half its width */
+    split?: { x: number; y: number; half: number } };
 }
 const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media";
 export const WORLDS: World[] = [
   { id: "lazy-jo", name: "Lazy Jo", mark: "wolf", rgb: [245, 197, 24], word: "Lazy Jo", pre: "The Stay Up drop", hero: "stay-up-varsity", titles: false,
-    photo: { src: "/merch/lazy-jo-hero.webp", small: "/merch/lazy-jo-hero-sm.webp", alt: "Lazy Jo in the studio, headphones on, shouting into the mic" },
+    photo: { src: "/merch/lazy-jo-hero.webp", small: "/merch/lazy-jo-hero-sm.webp", alt: "Lazy Jo in the studio, headphones on, shouting into the mic",
+      split: { x: 0.56, y: 0.62, half: 0.055 } }, // Jo: his neck separates LAZY (left) and JO (right)
     lede: "Straight out the booth. Printed the moment you order.",
     // Lightning Wolves City rendered in Blender on Jo's laptop (scripts/encode-merch-intro.js uploads it); until it's there - or if
     // it can't load - the live 3D city below plays instead

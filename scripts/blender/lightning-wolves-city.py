@@ -52,12 +52,12 @@ def mat_emit(name, color, strength):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     o = node(nt, "ShaderNodeOutputMaterial"); e = node(nt, "ShaderNodeEmission", Color=(*color, 1), Strength=strength)
     link(nt, e.outputs[0], o.inputs[0]); return m
-def mat_image(name, path, strength=3.0, movie=False):
+def mat_image(name, path, strength=3.0, movie=False, offset=0):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     o = node(nt, "ShaderNodeOutputMaterial"); t = node(nt, "ShaderNodeTexImage")
     img = bpy.data.images.load(path, check_existing=True)
     if movie:
-        img.source = "MOVIE"; t.image_user.frame_duration = 900; t.image_user.use_auto_refresh = True; t.image_user.use_cyclic = True
+        img.source = "MOVIE"; t.image_user.frame_duration = 890; t.image_user.use_auto_refresh = True; t.image_user.use_cyclic = True; t.image_user.frame_offset = offset
     t.image = img
     e = node(nt, "ShaderNodeEmission", Strength=strength); link(nt, t.outputs["Color"], e.inputs["Color"])
     # a little gloss on the screen glass
@@ -246,11 +246,15 @@ for y in range(80, int(SQ + PLAZA + 6), -26):
 
 # ---------------------------------------------------------------- screens
 covers = sorted(os.listdir(f"{PACK}/01-covers")) if PACK else []
+# Get What I Want and LA Vibe first (Jo), then the rest
+covers.sort(key=lambda c: (0 if "get-what" in c else 1 if "la-vibe" in c else 2, c))
 cards = sorted(f for f in os.listdir(f"{PACK}/03-neon-cards") if f.endswith("-wide.jpg")) if PACK else []
 vids = sorted(os.listdir(f"{PACK}/02-music-videos")) if PACK else []
 CM = [mat_image(f"cover{i}", f"{PACK}/01-covers/{c}", 4.0) for i, c in enumerate(covers)]
 WM = {c.replace("-wide.jpg", ""): mat_image(f"word{i}", f"{PACK}/03-neon-cards/{c}", 5.0) for i, c in enumerate(cards)}
-VM = [mat_image(f"video{i}", f"{PACK}/02-music-videos/{v}", 4.0, movie=True) for i, v in enumerate(vids[:3])]
+VM = [mat_image(f"video{i}", f"{PACK}/02-music-videos/{v}", 4.0, movie=True, offset=i * 37) for i, v in enumerate(vids)]
+LOOP = [mat_image(f"loop{k}", f"{PACK}/06-loops/lazyjo-music-videos-loop.mp4", 4.0, movie=True, offset=k * 149) for k in range(3)] if PACK else []
+PERF = mat_image("performance", f"{PACK}/06-loops/lazyjo-performance.mp4", 4.2, movie=True) if PACK else None
 MERCH = mat_image("merch", f"{PACK}/04-merch/stay-up-varsity-square.jpg", 3.5) if PACK else None
 LOGO = mat_image("logo", f"{PACK}/05-logo/lightning-wolves-wide.jpg", 3.5) if PACK else None
 ci = [0]
@@ -265,29 +269,36 @@ for i, (cx, cyy, w_, d, h, side) in enumerate(fronts):
     if h < 34 or w_ < 13 or i % 3 == 1: continue
     face = "+x" if side < 0 else "-x"; fx = cx - side * (d / 2 + 0.1)
     if i % 4 == 2 and wordlist: ww = min(w_ - 1.5, 20); screen(nxt(wordlist), ww, ww / (1920 / 1080), fx, cyy, random.uniform(18, min(h - 6, 44)), face)
-    else: s_ = min(w_ - 2, 13); screen(MERCH if (i % 7 == 3 and MERCH) else nxt(CM), s_, s_, fx, cyy, random.uniform(13, min(h - s_ / 2 - 3, 38)), face)
+    else:
+        s_ = min(w_ - 2, 13)
+        m_ = MERCH if (i % 7 == 3 and MERCH) else (VM[(i // 3) % len(VM)] if (VM and i % 5 == 0) else nxt(CM))
+        screen(m_, s_, s_, fx, cyy, random.uniform(13, min(h - s_ / 2 - 3, 38)), face)
 vi = 0
 for i, (x, y, w_, d, h, f) in enumerate(plaza):
     face = {"e": "-x", "w": "+x", "n": "+y", "s": "-y"}[f]
     fx = x - d / 2 - 0.1 if f == "e" else x + d / 2 + 0.1 if f == "w" else x
     fy = y + w_ / 2 + 0.1 if f == "n" else y - w_ / 2 - 0.1 if f == "s" else y
-    if f != "s":
-        m = VM[vi] if (vi < len(VM) and (f == "n" or i % 2 == 0)) else (MERCH if i == 3 and MERCH else nxt(CM))
-        if m in VM: vi += 1
+    if f == "n" and x < 0 and PERF:
+        screen(PERF, 26, 14.6, fx, fy, 30, face)          # the giant LED wall: Lazy Jo live
+        screen(PERF, 22, 12.4, fx, fy, 100, face)         # ...and again higher up, which the camera climbs past
+    elif f != "s":
+        m = LOOP[vi % len(LOOP)] if (LOOP and (f == "n" or i % 2 == 0)) else (MERCH if i == 3 and MERCH else VM[i % len(VM)] if VM else nxt(CM))
+        if m in LOOP: vi += 1
         screen(m, 22, 22, fx, fy, 30, face)
     screen(WM.get("lazy-jo") if i == 1 else nxt(wordlist), 24, 13.5, fx, fy, 52 if f != "s" else 24, face)
 for k, face in enumerate(("+y", "+x", "-y", "-x")):
     off = {"+y": (0, 6.1), "+x": (6.1, 0), "-y": (0, -6.1), "-x": (-6.1, 0)}[face]
-    screen(nxt(CM), 10.5, 10.5, off[0], SQ + off[1], 14, face)
+    screen(LOOP[2] if (k == 0 and LOOP) else nxt(CM), 10.5, 10.5, off[0], SQ + off[1], 14, face)
     screen(MERCH if k % 2 == 0 and MERCH else nxt(CM), 10.5, 10.5, off[0], SQ + off[1], 38, face)
     screen(WM.get("lazy-jo", DARK), 11.4, 6.4, off[0], SQ + off[1], 58, face)
 if LOGO: screen(LOGO, 60, 33.75, 0, HQY + 26.3, 312, "+y")
 
-# ================================================================ ANIMATION (the Insane hook, 37 s)
-from mathutils import Quaternion
+# ================================================================ ANIMATION v2 (the Insane hook, 37 s) - a drone film
+import bmesh
+from mathutils import Quaternion, Matrix
 FPS = 24; DUR = 37.0; NF = int(round(DUR * FPS))
 sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = NF
-BARS = [1.32, 7.55, 11.63, 13.77, 20.0, 26.23]   # presents / the world of / LAZY JO on the drop / ...
+BARS = [1.32, 7.55, 11.63, 13.77, 20.0, 26.23]
 DROP = 11.63
 fr = lambda t: int(round(t * FPS)) + 1
 ease = lambda k: 0.0 if k <= 0 else 1.0 if k >= 1 else k * k * (3 - 2 * k)
@@ -298,68 +309,246 @@ def linear(ob):
     for fc in getattr(ad.action, "fcurves", []) or []:
         for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
 
-# ---- the camera: dive out of the storm, the avenue, round the screen tower, up to the saucer
-tDive, tSquare, tUp = 7.55, 18.5, 31.5
-def cam_raw(t):
-    if t < tDive:
-        k = ease(t / tDive); return Vector((0, lerp(170, 40, k), lerp(250, 9, k))), Vector((0, lerp(HQY, -80, k), lerp(300, 9, k))), 0
-    if t < tSquare:
-        k = (t - tDive) / (tSquare - tDive); y = lerp(40, SQ + 34, k * 0.85 + ease(k) * 0.15)
-        x = math.sin(t * 0.33) * 2.2
-        return Vector((x, y, 9 + math.sin(t * 0.6) * 0.9)), Vector((x * 0.4 + math.sin(t * 0.2) * 5, y - 120, 10)), 1
-    kO = min(1.0, (t - tSquare) / (tUp - tSquare)); kU = ease((t - tUp) / (DUR - tUp))
-    ang = -kO * 2.6 - max(0.0, t - tUp) * 0.1; R = lerp(34, 31, ease(kO)) + kU * 6
-    return Vector((math.sin(ang) * R, SQ + math.cos(ang) * R, lerp(9, 13, ease(kO)) + kU * 12)), Vector((0, SQ, lerp(20, 80, kU))), 2
-cam_d = bpy.data.cameras.new("cam"); cam_d.lens = 22; cam_d.clip_end = 3000; cam_d.sensor_width = 36
-cam = bpy.data.objects.new("cam", cam_d); sc.collection.objects.link(cam); sc.camera = cam; cam.rotation_mode = "QUATERNION"
-look = None; prevq = None
+# ---------------------------------------------------------------- materials for the details
+def pbr(name, col, rough, metal=0.0, coat=0.0):
+    m = bpy.data.materials.new(name); m.use_nodes = True; p = m.node_tree.nodes["Principled BSDF"]
+    p.inputs["Base Color"].default_value = (*col, 1); p.inputs["Roughness"].default_value = rough; p.inputs["Metallic"].default_value = metal
+    if coat: p.inputs["Coat Weight"].default_value = coat; p.inputs["Coat Roughness"].default_value = 0.03
+    return m
+CONCRETE = pbr("concrete", (0.07, 0.068, 0.065), 0.8)
+STEEL = pbr("steel", (0.12, 0.12, 0.13), 0.45, 0.9)
+RUBBER = pbr("rubber", (0.015, 0.015, 0.015), 0.85)
+CARGLASS = pbr("carglass", (0.01, 0.012, 0.016), 0.04, 0.0, 1.0)
+UNIT = bpy.data.meshes.new("unit"); _bm = bmesh.new(); bmesh.ops.create_cube(_bm, size=1.0); bmesh.ops.translate(_bm, verts=_bm.verts, vec=(0, 0, 0.5)); _bm.to_mesh(UNIT); _bm.free()
+UNIT.materials.append(CONCRETE)
+def part(name, x, y, z, sx, sy, sz, mat, parent=None):
+    ob = bpy.data.objects.new(name, UNIT); sc.collection.objects.link(ob)
+    ob.location = (x, y, z); ob.scale = (sx, sy, sz)
+    ob.material_slots[0].link = "OBJECT"; ob.material_slots[0].material = mat
+    if parent: ob.parent = parent
+    return ob
+
+# ---------------------------------------------------------------- the buildings: ledges, parapets, roof clutter, sidewalks
+red_light = mat_emit("aviation", (1, 0.05, 0.03), 60)
+detail_towers = [t for t in fronts] + [(x, y, w_, d, h, 0) for (x, y, w_, d, h, f) in plaza]
+for (cx, cyy, w_, d, h, side) in detail_towers:
+    for k in range(1, int(h // 24) + 1):          # a ledge every ~24 m (every 7 floors)
+        z = k * 24.0
+        if z < h - 4: part("ledge", cx, cyy, z, d + 0.5, w_ + 0.5, 0.35, CONCRETE)
+    # parapet round the roof
+    part("parapet", cx, cyy + w_ / 2 - 0.15, h, d, 0.3, 1.1, CONCRETE); part("parapet", cx, cyy - w_ / 2 + 0.15, h, d, 0.3, 1.1, CONCRETE)
+    part("parapet", cx + d / 2 - 0.15, cyy, h, 0.3, w_, 1.1, CONCRETE); part("parapet", cx - d / 2 + 0.15, cyy, h, 0.3, w_, 1.1, CONCRETE)
+    if h > 140 and abs(cx + 28) < 1 and abs(cyy - (SQ - 62)) < 1: continue  # the sign's roof stays clear
+    for _ in range(random.randint(2, 4)):          # air-conditioning boxes
+        part("hvac", cx + random.uniform(-d / 3, d / 3), cyy + random.uniform(-w_ / 3, w_ / 3), h, random.uniform(1.5, 3.5), random.uniform(1.5, 3.5), random.uniform(1.2, 2.4), STEEL)
+    if random.random() < 0.35:                     # a water tank
+        bpy.ops.mesh.primitive_cylinder_add(radius=1.6, depth=3.2, location=(cx + random.uniform(-d / 4, d / 4), cyy + random.uniform(-w_ / 4, w_ / 4), h + 2.6))
+        bpy.context.object.data.materials.append(STEEL)
+    if h > 90 and random.random() < 0.45:          # an antenna with a blinking red light
+        ax, ay, ah = cx + random.uniform(-d / 4, d / 4), cyy + random.uniform(-w_ / 4, w_ / 4), random.uniform(6, 14)
+        part("antenna", ax, ay, h, 0.18, 0.18, ah, STEEL)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.35, location=(ax, ay, h + ah)); bpy.context.object.data.materials.append(red_light)
+for sx in (-1, 1):                                 # sidewalks + kerbs along the avenue
+    part("sidewalk", sx * 13.2, (90 + SQ + PLAZA) / 2, 0, 1.6, 90 - (SQ + PLAZA), 0.15, CONCRETE)
+
+# ---------------------------------------------------------------- THE BRAND: a giant LIGHTNING WOLVES sign on a roof over the square
+SIGN_X, SIGN_Y, ROOF = -28.0, SQ - 78.0, 150.0
+logo_path = f"{PACK}/05-logo/lightning-wolves-wide.jpg"
+logo_png = os.environ.get("LOGO_PNG", "")
+if logo_png and os.path.exists(logo_png):
+    lm = bpy.data.materials.new("LW_sign"); lm.use_nodes = True; nt = lm.node_tree; nt.nodes.clear()
+    o = node(nt, "ShaderNodeOutputMaterial"); t = node(nt, "ShaderNodeTexImage"); t.image = bpy.data.images.load(logo_png)
+    e = node(nt, "ShaderNodeEmission", Strength=7.0); link(nt, t.outputs["Color"], e.inputs["Color"])
+    tr = node(nt, "ShaderNodeBsdfTransparent"); ms = node(nt, "ShaderNodeMixShader")
+    link(nt, t.outputs["Alpha"], ms.inputs["Fac"]); link(nt, tr.outputs[0], ms.inputs[1]); link(nt, e.outputs[0], ms.inputs[2]); link(nt, ms.outputs[0], o.inputs[0])
+    lm.blend_method = "BLEND" if hasattr(lm, "blend_method") else None
+else:
+    lm = mat_image("LW_sign_fallback", logo_path, 6.0)
+SW = 26.0; SH = SW * 446 / 880
+plane("LW_sign", SW, SH, (SIGN_X, SIGN_Y, ROOF + 2.2 + SH / 2), (math.pi / 2, 0, math.pi), lm)
+for px in (-SW * 0.42, 0, SW * 0.42):              # the steel frame behind it
+    part("sign_post", SIGN_X + px, SIGN_Y - 0.6, ROOF, 0.35, 0.35, 2.2 + SH, STEEL)
+for pz in (ROOF + 2.4, ROOF + 2.2 + SH * 0.95):
+    part("sign_beam", SIGN_X, SIGN_Y - 0.6, pz, SW * 0.9, 0.3, 0.3, STEEL)
+for px in (-8, 0, 8):                              # up-lights on the roof washing the sign
+    bpy.ops.object.light_add(type="SPOT", location=(SIGN_X + px, SIGN_Y + 5, ROOF + 0.6)); L = bpy.context.object
+    L.data.energy = 6000; L.data.color = (1, 0.86, 0.62); L.data.spot_size = 0.9; L.data.spot_blend = 0.6
+    d = Vector((SIGN_X + px, SIGN_Y, ROOF + 7)) - L.location; L.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+plane("roof_wet", 27.5, 39.5, (SIGN_X, SQ - 62, ROOF + 0.03), (0, 0, 0), ROAD)   # a wet roof that mirrors the sign
+
+# ---------------------------------------------------------------- the camera: a drone (looks left, right, up and down)
+WP = [  # time, position, where it looks
+    (0.0,   (60, 260, 215),        (0, HQY, 285)),          # in the storm, HQ in the lightning
+    (3.0,   (34, 150, 140),        (0, 10, 25)),            # tilts down over the city
+    (5.6,   (8, 72, 46),           (0, 46, 0)),             # dives, looking straight down at the street
+    (7.55,  (0, 40, 8.5),          (0, -60, 9)),            # pulls up into the avenue
+    (9.6,   (-3, 2, 7.5),          (-40, -26, 24)),         # looks LEFT at the screens
+    (11.63, (2, -38, 9),           (42, -86, 30)),          # the drop: whips RIGHT
+    (13.8,  (0, -96, 14),          (0, -210, 40)),          # rising, straight ahead
+    (16.2,  (-5, -176, 32),        (0, -262, 80)),          # cranes up, looking UP at the towers
+    (18.6,  (0, SQ + 48, 22),      (0, SQ, 30)),            # into Lazy Jo Square
+    (22.0,  (32, SQ + 18, 16),     (0, SQ, 26)),            # round the screen tower
+    (25.2,  (27, SQ - 24, 42),     (0, SQ, 8)),             # looks DOWN into the square
+    (28.2,  (-8, SQ - 28, 72),     (-28, SQ - 62, 118)),    # toward the tower with the sign
+    (31.0,  (-25, SQ - 35, 128),   (-28, SQ - 64, 154)),    # climbs its face (past Lazy Jo live)
+    (32.4,  (-25.5, SQ - 38.5, 153.8), (-28, SQ - 66, 158)), # rises clear of the roof edge
+    (33.6,  (-26, SQ - 45, 157),   (-28, SQ - 72, 161)),    # crests the roof
+    (37.1,  (-27.5, SQ - 53, 153.4), (-28, SQ - 80, 166)),  # on the roof: LIGHTNING WOLVES, the saucer above
+]
+TS = [w[0] for w in WP]
+def hermite(i, s, key):
+    P = [Vector(w[key]) for w in WP]
+    def tan(j):
+        if j == 0 or j == len(WP) - 1: return Vector((0, 0, 0))
+        return (P[j + 1] - P[j - 1]) / (TS[j + 1] - TS[j - 1])
+    dt = TS[i + 1] - TS[i]; m0, m1 = tan(i) * dt, tan(i + 1) * dt
+    h00 = 2 * s ** 3 - 3 * s ** 2 + 1; h10 = s ** 3 - 2 * s ** 2 + s; h01 = -2 * s ** 3 + 3 * s ** 2; h11 = s ** 3 - s ** 2
+    return P[i] * h00 + m0 * h10 + P[i + 1] * h01 + m1 * h11
+def path(t):
+    t = min(max(t, 0.0), TS[-1] - 1e-4); i = max(j for j in range(len(TS) - 1) if TS[j] <= t)
+    s = (t - TS[i]) / (TS[i + 1] - TS[i])
+    return hermite(i, s, 1), hermite(i, s, 2)
+cam_d = bpy.data.cameras.new("CAM_Drone"); cam_d.lens = 20; cam_d.clip_end = 3000; cam_d.sensor_width = 36
+cam = bpy.data.objects.new("CAM_Drone", cam_d); sc.collection.objects.link(cam); sc.camera = cam; cam.rotation_mode = "QUATERNION"
+cam_d.dof.use_dof = True; cam_d.dof.aperture_fstop = 4.0
+prevq = None; prev_head = None; roll = 0.0
 for f in range(1, NF + 1):
-    t = (f - 1) / FPS; pos, tgt, ph = cam_raw(t)
-    if look is None: look = tgt.copy()
-    elif ph == 0: look = tgt.copy()
-    else:  # glide the gaze like the live version (quick at first in the square, then slow)
-        rate = 0.001 if ph == 1 else (0.02 if t - tSquare < 2 else 0.0005)
-        look = look.lerp(tgt, 1 - rate ** (1 / FPS))
-    q = (look - pos).to_track_quat("-Z", "Y")
-    roll = Quaternion((0, 0, 1), math.sin(t * 0.5) * 0.01) if t > tDive else Quaternion()
-    q = q @ roll
+    t = (f - 1) / FPS; pos, tgt = path(t)
+    if t > 7.55:  # a drone is never perfectly still
+        pos = pos + Vector((math.sin(t * 1.7) * 0.12, math.cos(t * 1.3) * 0.12, math.sin(t * 2.1) * 0.08))
+    d = tgt - pos; head = math.atan2(d.y, d.x)
+    if prev_head is not None:  # bank into turns like a drone
+        dh = (head - prev_head + math.pi) % (2 * math.pi) - math.pi
+        roll = lerp(roll, max(-0.16, min(0.16, -dh * FPS * 0.09)), 0.12)
+    prev_head = head
+    q = d.to_track_quat("-Z", "Y") @ Quaternion((0, 0, 1), roll)
     if prevq is not None and prevq.dot(q) < 0: q.negate()
     prevq = q
     cam.location = pos; cam.rotation_quaternion = q
     cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_quaternion", frame=f)
-# a small zoom punch on the drop and on the big bars
-for t, k in [(DROP, 3.5), (13.77, 2.0), (20.0, 1.5), (26.23, 1.5)]:
+    if f % 4 == 1:
+        cam_d.dof.focus_distance = max(5.0, d.length); cam_d.dof.keyframe_insert("focus_distance", frame=f)
+for t, k in [(DROP, 3.0), (13.77, 1.6), (20.0, 1.4), (26.23, 1.4)]:  # zoom punches on the drop and big bars
     f0 = fr(t)
-    cam_d.lens = 22; cam_d.keyframe_insert("lens", frame=f0 - 1)
-    cam_d.lens = 22 - k; cam_d.keyframe_insert("lens", frame=f0)
-    cam_d.lens = 22; cam_d.keyframe_insert("lens", frame=f0 + 8)
+    cam_d.lens = 20; cam_d.keyframe_insert("lens", frame=f0 - 1)
+    cam_d.lens = 20 - k; cam_d.keyframe_insert("lens", frame=f0)
+    cam_d.lens = 20; cam_d.keyframe_insert("lens", frame=f0 + 8)
+# safety: the camera never flies through a building
+hits = 0
+for f in range(1, NF + 1, 2):
+    p, _ = path((f - 1) / FPS)
+    for (cx, cyy, w_, d, h, side) in detail_towers:
+        if abs(p.x - cx) < d / 2 + 0.8 and abs(p.y - cyy) < w_ / 2 + 0.8 and p.z < h + 1.0: hits += 1; print("CAMERA INSIDE A TOWER at frame", f, tuple(round(v, 1) for v in p)); break
+print("camera collision checks:", hits)
 
-# ---- cars: white headlights coming, red tail lights going (motion blur turns them into streaks)
-body_m = bpy.data.materials.new("carbody"); body_m.use_nodes = True
-bp = body_m.node_tree.nodes["Principled BSDF"]; bp.inputs["Base Color"].default_value = (0.02, 0.02, 0.025, 1); bp.inputs["Roughness"].default_value = 0.15; bp.inputs["Metallic"].default_value = 0.7
-head_m = mat_emit("headlight", (1, 0.93, 0.8), 60); tail_m = mat_emit("taillight", (1, 0.05, 0.03), 40)
+# ---------------------------------------------------------------- cars: real shapes, glossy paint, head and tail lights
+def make_car(name, paint):
+    col = bpy.data.collections.new(name)
+    def add(ob): col.objects.link(ob); return ob
+    me = bpy.data.meshes.new(name + "_body"); bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.LocRotScale(Vector((0, 0, 0.72)), None, Vector((1.86, 4.5, 0.62))))
+    bm.to_mesh(me); bm.free()
+    body = add(bpy.data.objects.new(name + "_body", me)); me.materials.append(paint)
+    bv = body.modifiers.new("bevel", "BEVEL"); bv.width = 0.16; bv.segments = 4
+    me2 = bpy.data.meshes.new(name + "_cabin"); bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.LocRotScale(Vector((0, -0.25, 1.24)), None, Vector((1.6, 2.3, 0.52))))
+    for v in bm.verts:  # slope the windscreens
+        if v.co.z > 1.3: v.co.y *= 0.72
+    bm.to_mesh(me2); bm.free()
+    cab = add(bpy.data.objects.new(name + "_cabin", me2)); me2.materials.append(CARGLASS)
+    cbv = cab.modifiers.new("bevel", "BEVEL"); cbv.width = 0.1; cbv.segments = 3
+    for wx in (-0.86, 0.86):
+        for wy in (-1.45, 1.45):
+            bpy.ops.mesh.primitive_cylinder_add(radius=0.36, depth=0.26, location=(wx, wy, 0.36), rotation=(0, math.pi / 2, 0))
+            w = bpy.context.object; sc.collection.objects.unlink(w); add(w); w.data.materials.append(RUBBER)
+    for sx in (-0.62, 0.62):
+        for nm, yy, zz, mt in ((name + "_head", 2.24, 0.78, head_m), (name + "_tail", -2.24, 0.82, tail_m)):
+            ob = part(nm, sx, yy, zz, 0.42, 0.06, 0.13, mt); sc.collection.objects.unlink(ob); add(ob)
+    return col
+head_m = mat_emit("headlight", (1, 0.94, 0.82), 70); tail_m = mat_emit("taillight", (1, 0.04, 0.02), 45)
+PAINTS = [pbr("paint_black", (0.01, 0.01, 0.012), 0.25, 0.6, 1.0), pbr("paint_white", (0.75, 0.75, 0.74), 0.3, 0.2, 1.0),
+          pbr("paint_silver", (0.45, 0.46, 0.48), 0.28, 0.9, 1.0), pbr("paint_red", (0.35, 0.01, 0.01), 0.25, 0.5, 1.0),
+          pbr("paint_blue", (0.01, 0.04, 0.16), 0.25, 0.6, 1.0), pbr("paint_yellow_cab", (0.7, 0.45, 0.02), 0.3, 0.3, 1.0)]
+CARS = [make_car(f"car{i}", p) for i, p in enumerate(PAINTS)]
 low, high = SQ + PLAZA + 12, 88.0
-for i in range(38):
-    d = 1 if i % 2 == 0 else -1; v = random.uniform(5, 8.5); travel = v * DUR
-    x = -5.5 if d > 0 else 5.5
+for i in range(36):
+    d = 1 if i % 2 == 0 else -1; v = random.uniform(6, 11); travel = v * DUR
+    x = (-5.6 if i % 4 == 0 else -2.2) if d > 0 else (5.6 if i % 4 == 1 else 2.2)
+    if travel > high - low - 10: v = (high - low - 10) / DUR; travel = v * DUR
     y0 = random.uniform(low, high - travel) if d > 0 else random.uniform(low + travel, high)
-    car = bpy.data.objects.new("car", None); sc.collection.objects.link(car)
-    b, _ = box("carbody", 0, -2.1, 0.3, 1.8, 4.2, 1.2, body_m, None); b.parent = car
-    for sx in (-0.6, 0.6):
-        l, _ = box("carlight", sx, 0.0, 0.7, 0.35, 0.12, 0.18, head_m if d > 0 else tail_m, None); l.parent = car
-    car.location = (x, y0, 0); car.keyframe_insert("location", frame=1)
-    car.location = (x, y0 + d * travel, 0); car.keyframe_insert("location", frame=NF); linear(car)
+    inst = bpy.data.objects.new("car", None); sc.collection.objects.link(inst)
+    inst.instance_type = "COLLECTION"; inst.instance_collection = random.choice(CARS)
+    inst.rotation_euler = (0, 0, 0 if d > 0 else math.pi)
+    inst.location = (x, y0, 0); inst.keyframe_insert("location", frame=1)
+    inst.location = (x, y0 + d * travel, 0); inst.keyframe_insert("location", frame=NF); linear(inst)
 sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5
+
+# ---------------------------------------------------------------- the saucer: a real metal craft (lathe hull, panel lines,
+# a gold light strip, a ring of lights underneath, a glass dome); it comes in from HQ and hovers over the sign, beam on the roof
+ufo = bpy.data.objects.new("UFO", None); sc.collection.objects.link(ufo)
+hull_m = bpy.data.materials.new("ufo_hull"); hull_m.use_nodes = True; nt = hull_m.node_tree; hp = nt.nodes["Principled BSDF"]
+hp.inputs["Base Color"].default_value = (0.42, 0.44, 0.48, 1); hp.inputs["Metallic"].default_value = 1.0; hp.inputs["Roughness"].default_value = 0.2
+try: hp.inputs["Anisotropic"].default_value = 0.5
+except Exception: pass
+br = node(nt, "ShaderNodeTexBrick"); br.inputs["Scale"].default_value = 3.0; br.inputs["Mortar Size"].default_value = 0.012
+tc = node(nt, "ShaderNodeTexCoord"); link(nt, tc.outputs["Object"], br.inputs["Vector"])
+bmp = node(nt, "ShaderNodeBump"); bmp.inputs["Strength"].default_value = 0.35; link(nt, br.outputs["Fac"], bmp.inputs["Height"]); link(nt, bmp.outputs[0], hp.inputs["Normal"])
+nz = node(nt, "ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 12; link(nt, tc.outputs["Object"], nz.inputs["Vector"])
+mr = node(nt, "ShaderNodeMapRange"); mr.inputs["To Min"].default_value = 0.12; mr.inputs["To Max"].default_value = 0.32; link(nt, nz.outputs["Fac"], mr.inputs["Value"]); link(nt, mr.outputs["Result"], hp.inputs["Roughness"])
+prof = [(0.0, 1.05), (1.4, 1.0), (2.4, 0.8), (3.6, 0.42), (5.4, 0.12), (6.3, 0.0), (6.35, -0.08), (6.0, -0.2), (4.6, -0.5), (2.6, -0.72), (0.0, -0.78)]
+me = bpy.data.meshes.new("ufo_hull"); bm = bmesh.new()
+vs = [bm.verts.new((r, 0, z)) for r, z in prof]
+for a, b_ in zip(vs, vs[1:]): bm.edges.new((a, b_))
+bmesh.ops.spin(bm, geom=bm.verts[:] + bm.edges[:], cent=(0, 0, 0), axis=(0, 0, 1), angle=math.radians(360), steps=72)
+bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.001)
+bm.to_mesh(me); bm.free()
+for poly in me.polygons: poly.use_smooth = True
+hull = bpy.data.objects.new("UFO_hull", me); sc.collection.objects.link(hull); me.materials.append(hull_m); hull.parent = ufo
+hull.modifiers.new("smooth", "SUBSURF").levels = 1
+strip_m = mat_emit("ufo_strip", (1, 0.72, 0.12), 28)
+bpy.ops.mesh.primitive_torus_add(major_radius=6.32, minor_radius=0.07, major_segments=96); s_ = bpy.context.object; s_.data.materials.append(strip_m); s_.parent = ufo
+ring_w = mat_emit("ufo_ring_white", (0.85, 0.92, 1.0), 35); ring_g = mat_emit("ufo_ring_gold", (1, 0.7, 0.12), 35)
+for i in range(18):
+    a = i / 18 * 6.283; bpy.ops.mesh.primitive_uv_sphere_add(radius=0.22, location=(math.cos(a) * 4.1, math.sin(a) * 4.1, -0.55))
+    o_ = bpy.context.object; o_.data.materials.append(ring_g if i % 2 else ring_w); o_.parent = ufo
+glass = bpy.data.materials.new("ufo_dome"); glass.use_nodes = True; gp = glass.node_tree.nodes["Principled BSDF"]
+gp.inputs["Base Color"].default_value = (0.7, 0.8, 1.0, 1); gp.inputs["Roughness"].default_value = 0.03; gp.inputs["Transmission Weight"].default_value = 1.0
+bpy.ops.mesh.primitive_uv_sphere_add(radius=1.9, segments=48, ring_count=24, location=(0, 0, 0.95)); dm = bpy.context.object; dm.scale = (1, 1, 0.7); dm.data.materials.append(glass); dm.parent = ufo
+bpy.ops.object.shade_smooth()
+bpy.ops.object.light_add(type="POINT", location=(0, 0, 1.1)); il = bpy.context.object; il.data.energy = 300; il.data.color = (0.55, 0.75, 1.0); il.parent = ufo
+beam_m = bpy.data.materials.new("beam"); beam_m.use_nodes = True; nt = beam_m.node_tree; nt.nodes.clear()
+o = node(nt, "ShaderNodeOutputMaterial"); ms = node(nt, "ShaderNodeMixShader"); tr = node(nt, "ShaderNodeBsdfTransparent"); be = node(nt, "ShaderNodeEmission", Color=(1, 0.72, 0.18, 1), Strength=0.0)
+tc = node(nt, "ShaderNodeTexCoord"); sx_ = node(nt, "ShaderNodeSeparateXYZ"); link(nt, tc.outputs["Generated"], sx_.inputs[0])
+fade = node(nt, "ShaderNodeMath"); fade.operation = "MULTIPLY"; link(nt, sx_.outputs["Z"], fade.inputs[0]); fade.inputs[1].default_value = 0.3
+link(nt, fade.outputs[0], ms.inputs["Fac"]); link(nt, tr.outputs[0], ms.inputs[1]); link(nt, be.outputs[0], ms.inputs[2]); link(nt, ms.outputs[0], o.inputs[0])
+HOVER = Vector((SIGN_X, SIGN_Y - 14, ROOF + 27))
+bpy.ops.mesh.primitive_cone_add(radius1=8, radius2=1.3, depth=27, end_fill_type="NOTHING", location=(0, 0, -14)); bm_ = bpy.context.object; bm_.data.materials.append(beam_m); bm_.parent = ufo
+bpy.ops.object.light_add(type="SPOT", location=(0, 0, -1.2)); spot = bpy.context.object; spot.data.color = (1, 0.74, 0.25); spot.data.spot_size = 0.7; spot.data.energy = 0; spot.parent = ufo
+def ufo_vis(f, vis):
+    for o_ in [ufo] + list(ufo.children_recursive):
+        o_.hide_render = not vis; o_.keyframe_insert("hide_render", frame=f)
+ufo_vis(1, False)
+tA, tB = 26.5, 33.6
+ufo_vis(fr(tA), True)
+START = Vector((40, HQY + 60, 300))
+for f in range(fr(tA), NF + 1, 2):
+    t = (f - 1) / FPS; k = ease((t - tA) / (tB - tA))
+    p = START.lerp(HOVER, k); p.z += math.sin(k * math.pi) * 25 + (math.sin(t * 2.2) * 0.35 if k >= 1 else 0)
+    ufo.location = p; ufo.rotation_euler = (math.sin(t * 1.1) * 0.04 * (1 - k) + 0.02 * math.sin(t * 1.7), -0.12 * (1 - k), t * 0.9)
+    ufo.keyframe_insert("location", frame=f); ufo.keyframe_insert("rotation_euler", frame=f)
+    kb = ease((t - tB) / 2.0)
+    be.inputs["Strength"].default_value = 2.4 * kb; be.inputs["Strength"].keyframe_insert("default_value", frame=f)
+    spot.data.energy = 9e5 * kb; spot.data.keyframe_insert("energy", frame=f)
 
 # ---- storm: clouds over HQ, lightning on the first beat and every two bars, the sky flashing with it
 cloud_m = bpy.data.materials.new("cloud"); cloud_m.use_nodes = True; nt = cloud_m.node_tree; nt.nodes.clear()
 o = node(nt, "ShaderNodeOutputMaterial"); mixs = node(nt, "ShaderNodeMixShader"); tr = node(nt, "ShaderNodeBsdfTransparent")
-em = node(nt, "ShaderNodeEmission", Color=(0.32, 0.36, 0.55, 1), Strength=0.25)
+em = node(nt, "ShaderNodeEmission", Color=(0.32, 0.36, 0.55, 1), Strength=0.12)
 nz = node(nt, "ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 8
 tc = node(nt, "ShaderNodeTexCoord"); link(nt, tc.outputs["Generated"], nz.inputs["Vector"])
 gr = node(nt, "ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"; link(nt, tc.outputs["Generated"], gr.inputs["Vector"])
 mul = node(nt, "ShaderNodeMath"); mul.operation = "MULTIPLY"; link(nt, nz.outputs["Fac"], mul.inputs[0]); link(nt, gr.outputs["Fac"], mul.inputs[1])
-rmp = node(nt, "ShaderNodeValToRGB"); link(nt, mul.outputs[0], rmp.inputs[0]); rmp.color_ramp.elements[0].position = 0.12; rmp.color_ramp.elements[1].position = 0.45
+rmp = node(nt, "ShaderNodeValToRGB"); link(nt, mul.outputs[0], rmp.inputs[0]); rmp.color_ramp.elements[0].position = 0.3; rmp.color_ramp.elements[1].position = 0.75
 link(nt, rmp.outputs["Color"], mixs.inputs["Fac"]); link(nt, tr.outputs[0], mixs.inputs[1]); link(nt, em.outputs[0], mixs.inputs[2]); link(nt, mixs.outputs[0], o.inputs[0])
 for i in range(16):
     plane("cloud", random.uniform(220, 380), random.uniform(120, 200), (random.uniform(-260, 260), HQY + random.uniform(-200, 200), random.uniform(260, 340)), (0, 0, random.uniform(0, 6.28)), cloud_m)
@@ -391,47 +580,6 @@ spire_tip = mat_emit("beacon", (1, 0.1, 0.08), 80)
 bpy.ops.mesh.primitive_uv_sphere_add(radius=0.9, location=(0, HQY, 396)); bpy.context.object.data.materials.append(spire_tip)
 box("spire", 0, HQY, 334, 0.8, 0.8, 60, DARK, None)
 
-# ---- the saucer: crosses high over the avenue, then comes down over the square and beams gold
-ufo = bpy.data.objects.new("ufo", None); sc.collection.objects.link(ufo)
-metal = bpy.data.materials.new("ufo_metal"); metal.use_nodes = True; mp = metal.node_tree.nodes["Principled BSDF"]
-mp.inputs["Base Color"].default_value = (0.25, 0.27, 0.32, 1); mp.inputs["Metallic"].default_value = 1.0; mp.inputs["Roughness"].default_value = 0.22
-bpy.ops.mesh.primitive_uv_sphere_add(radius=6, segments=48, ring_count=16); d_ = bpy.context.object; d_.scale = (1, 1, 0.26); d_.data.materials.append(metal); d_.parent = ufo
-bpy.ops.object.shade_smooth()
-bpy.ops.mesh.primitive_torus_add(major_radius=5.9, minor_radius=0.3); r_ = bpy.context.object; r_.data.materials.append(metal); r_.parent = ufo
-glass = bpy.data.materials.new("dome"); glass.use_nodes = True; gp = glass.node_tree.nodes["Principled BSDF"]; gp.inputs["Base Color"].default_value = (0.6, 0.7, 0.9, 1); gp.inputs["Roughness"].default_value = 0.05; gp.inputs["Transmission Weight"].default_value = 0.9
-bpy.ops.mesh.primitive_uv_sphere_add(radius=2.3, location=(0, 0, 1.0)); dm = bpy.context.object; dm.scale = (1, 1, 0.8); dm.data.materials.append(glass); dm.parent = ufo
-gold_l = mat_emit("ufo_lights", (1, 0.72, 0.1), 40)
-for i in range(14):
-    a = i / 14 * 6.283; bpy.ops.mesh.primitive_uv_sphere_add(radius=0.34, location=(math.cos(a) * 5.5, math.sin(a) * 5.5, -0.4)); s_ = bpy.context.object; s_.data.materials.append(gold_l); s_.parent = ufo
-beam_m = bpy.data.materials.new("beam"); beam_m.use_nodes = True; nt = beam_m.node_tree; nt.nodes.clear()
-o = node(nt, "ShaderNodeOutputMaterial"); ms = node(nt, "ShaderNodeMixShader"); tr = node(nt, "ShaderNodeBsdfTransparent"); be = node(nt, "ShaderNodeEmission", Color=(1, 0.7, 0.15, 1), Strength=0.0)
-tc = node(nt, "ShaderNodeTexCoord"); sx = node(nt, "ShaderNodeSeparateXYZ"); link(nt, tc.outputs["Generated"], sx.inputs[0])
-fade = node(nt, "ShaderNodeMath"); fade.operation = "MULTIPLY"; link(nt, sx.outputs["Z"], fade.inputs[0]); fade.inputs[1].default_value = 0.3
-link(nt, fade.outputs[0], ms.inputs["Fac"]); link(nt, tr.outputs[0], ms.inputs[1]); link(nt, be.outputs[0], ms.inputs[2]); link(nt, ms.outputs[0], o.inputs[0])
-bpy.ops.mesh.primitive_cone_add(radius1=13, radius2=1.4, depth=96, end_fill_type="NOTHING", location=(0, 0, -49)); bm = bpy.context.object; bm.data.materials.append(beam_m); bm.parent = ufo
-bpy.ops.object.light_add(type="SPOT", location=(0, 0, -2)); spot = bpy.context.object; spot.data.color = (1, 0.72, 0.2); spot.data.spot_size = 0.5; spot.data.energy = 0; spot.parent = ufo
-ufo.hide_render = True; ufo.keyframe_insert("hide_render", frame=1)
-for c in ufo.children: c.hide_render = True; c.keyframe_insert("hide_render", frame=1)
-def ufo_vis(f, vis):
-    ufo.hide_render = not vis; ufo.keyframe_insert("hide_render", frame=f)
-    for c in ufo.children: c.hide_render = not vis; c.keyframe_insert("hide_render", frame=f)
-c0 = DUR * 0.3
-avenueY = lambda t: lerp(40, SQ + 34, min(1, max(0, (t - tDive) / (tSquare - tDive))))
-ufo_vis(fr(c0), True); bm.hide_render = True; bm.keyframe_insert("hide_render", frame=fr(c0))
-for f in range(fr(c0), fr(c0 + 5) + 1, 3):
-    k = ((f - 1) / FPS - c0) / 5
-    ufo.location = (lerp(-170, 170, k), avenueY((f - 1) / FPS) - 160, 75 + math.sin(k * math.pi) * 12); ufo.rotation_euler = (0.1, -0.18, (f - 1) / FPS * 0.8)
-    ufo.keyframe_insert("location", frame=f); ufo.keyframe_insert("rotation_euler", frame=f)
-ufo_vis(fr(c0 + 5) + 1, False)
-tA = tUp - 1.5
-ufo_vis(fr(tA), True); bm.hide_render = False; bm.keyframe_insert("hide_render", frame=fr(tA))
-for f in range(fr(tA), NF + 1, 3):
-    t = (f - 1) / FPS; k = ease((t - tA) / 3.5)
-    ufo.location = (0, SQ, lerp(170, 98, k)); ufo.rotation_euler = (0, 0, t * 0.9)
-    ufo.keyframe_insert("location", frame=f); ufo.keyframe_insert("rotation_euler", frame=f)
-    be.inputs["Strength"].default_value = 2.2 * k; be.inputs["Strength"].keyframe_insert("default_value", frame=f)
-    spot.data.energy = 2.5e6 * k; spot.data.keyframe_insert("energy", frame=f)
-
 # ---- atmosphere (lighting skill: volumetrics for mood, motivated lights, colour temperature)
 wnt = sc.world.node_tree
 vs = wnt.nodes.new("ShaderNodeVolumeScatter"); vs.inputs["Density"].default_value = float(os.environ.get("HAZE", "0.0042")); vs.inputs["Anisotropy"].default_value = 0.55
@@ -443,16 +591,6 @@ except Exception: pass
 # moonlight: a cool, faint rim on the tower edges from behind (~8000 K)
 bpy.ops.object.light_add(type="SUN", location=(0, 0, 400)); moon = bpy.context.object; moon.name = "LGT_Rim_Moon"
 moon.data.color = (0.62, 0.72, 1.0); moon.data.energy = 0.12; moon.data.angle = 0.02; moon.rotation_euler = (math.radians(-62), 0, math.radians(25))
-# depth of field (camera skill: focus on the subject; deeper in the avenue, shallower round the screen tower)
-cam_d.dof.use_dof = True
-for f in range(1, NF + 1, 6):
-    t = (f - 1) / FPS
-    if t < tSquare:
-        cam_d.dof.focus_distance = 60.0; cam_d.dof.aperture_fstop = 8.0
-    else:
-        p_, _, _ = cam_raw(t); cam_d.dof.focus_distance = max(8.0, (p_ - Vector((0, SQ, 20))).length - 6); cam_d.dof.aperture_fstop = 2.8
-    cam_d.dof.keyframe_insert("focus_distance", frame=f); cam_d.dof.keyframe_insert("aperture_fstop", frame=f)
-
 # ---- light: bloom in the compositor, AgX
 ng = bpy.data.node_groups.new("Compositor", "CompositorNodeTree")
 ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")

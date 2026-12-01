@@ -337,7 +337,8 @@ const YT_SOURCES = {
   async feed() { return ytFeed(await ytGet('https://www.youtube.com/feeds/videos.xml?channel_id=' + YT_CHANNEL, false)); },
   async list() {
     if (!supabase) return [];
-    const { data } = await supabase.from('javeda_settings').select('videos').eq('id', true).maybeSingle();
+    const { data, error } = await supabase.from('javeda_settings').select('videos').eq('id', true).maybeSingle();
+    if (error) throw new Error(error.message || 'javeda_settings unreadable');   // the database didn't answer: not the same as "no pick"
     const items = (data && Array.isArray(data.videos) ? data.videos : []).map(x => String(x || '').trim()).filter(Boolean).slice(0, 8);
     return (await Promise.all(items.map(x => {
       const [ref, label] = x.split('|').map(t => t.trim()), title = label ? label.slice(0, 140) : null;
@@ -358,12 +359,16 @@ const YT_SOURCES = {
 app.get('/api/javeda/videos', async (req, res) => {
   if ((!ytVideos.list || Date.now() - ytVideos.at > 30 * 60e3) && Date.now() - ytTried > 5 * 60e3) {
     ytTried = Date.now();   // nothing answered: not again for 5 minutes
+    let pickFailed = false;
     for (const from of ['list', 'api', 'feed']) {
-      try { const list = (await YT_SOURCES[from]()).filter(v => from === 'list' || musicVideo(v)).slice(0, 8); if (list.length) { ytVideos = { at: Date.now(), list, from }; ytTried = 0; break; } }
-      catch (e) { console.warn('[javeda videos]', from, e.message); }
+      try { const list = (await YT_SOURCES[from]()).filter(v => from === 'list' || musicVideo(v)).slice(0, 8); if (list.length) {
+        // Jo's own pick couldn't be read (database down): use the fallback, but only for a minute, so his pick comes back on its own
+        ytVideos = { at: pickFailed ? Date.now() - 29 * 60e3 : Date.now(), list, from, stopgap: pickFailed }; ytTried = 0; break; } }
+      catch (e) { if (from === 'list') pickFailed = true; console.warn('[javeda videos]', from, e.message); }
     }
   }
-  res.set('Cache-Control', ytVideos.list ? 'public, max-age=600, s-maxage=1800, stale-while-revalidate=86400' : 'no-store');
+  res.set('Cache-Control', !ytVideos.list ? 'no-store' : ytVideos.stopgap ? 'public, max-age=60, s-maxage=60'
+    : 'public, max-age=600, s-maxage=1800, stale-while-revalidate=86400');
   res.json({ videos: ytVideos.list || [], from: ytVideos.from });
 });
 app.ytFeed = ytFeed; app.ytSources = YT_SOURCES; app.ytMusic = musicVideo;   // for the test

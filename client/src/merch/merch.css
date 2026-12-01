@@ -190,11 +190,20 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-hero-piece.is-mark { display: grid; place-items: center; min-height: 34svh; }
 .mr-hero-piece.is-mark img { width: min(70vw, 420px); filter: drop-shadow(0 0 40px rgba(130,165,255,.35)); animation: mr-glow 4s ease-in-out infinite alternate; }
 @keyframes mr-glow { to { filter: drop-shadow(0 0 70px rgba(130,165,255,.55)); } }
-/* a photo in the hero: black backdrop blends away (lighten), edges fade into the night, the word reads through its dark top */
-.mr-hero-piece.is-photo { width: calc(100% + 40px); max-width: 620px; margin-inline: -20px; margin-top: calc(var(--mega) * -.62); mix-blend-mode: lighten; }
-.mr-hero-piece.is-photo img { display: block; width: 100%; aspect-ratio: 1 / .94; object-fit: cover; object-position: 50% 0;
-  -webkit-mask-image: radial-gradient(ellipse 52% 52% at 50% 48%, #000 28%, rgba(0,0,0,.55) 66%, transparent 100%); mask-image: radial-gradient(ellipse 52% 52% at 50% 48%, #000 28%, rgba(0,0,0,.55) 66%, transparent 100%); }
-@media (max-width: 899px) { .mr-hero-piece.is-photo img { aspect-ratio: 1 / 1.12; } }
+/* the photo poster (Lazy Jo): full-bleed shot, night shade from the bottom, everything centred on one axis */
+.mr-hero.has-photo { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; padding: 0 20px max(36px, env(safe-area-inset-bottom)); isolation: isolate; }
+.mr-hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 42%; z-index: -2; animation: mr-zoom 2.4s cubic-bezier(.16,1,.3,1) both; }
+@keyframes mr-zoom { from { transform: scale(1.08); opacity: 0; } }
+.mr-hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(10,10,12,.55) 0, transparent 18%, transparent 42%, rgba(10,10,12,.82) 70%, var(--night) 96%),
+    radial-gradient(120% 80% at 50% 40%, transparent 45%, rgba(10,10,12,.6) 100%); }
+.mr-hero-stack { display: grid; justify-items: center; gap: 14px; width: 100%; max-width: 1200px; }
+.mr-hero-tag { margin: 0; font-family: Syncopate, sans-serif; font-weight: 700; font-size: clamp(11px, 1.3vw, 14px); letter-spacing: .45em; margin-right: -.45em; text-transform: uppercase; color: var(--wolf, #f5c518); animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .5s both; }
+.has-photo .mr-hero-h1 { margin: 0; }
+.has-photo .mr-mega.hero { margin-top: 0; line-height: .86; animation-delay: .6s; }
+.has-photo .mr-lede { color: #c9c9d6; max-width: 26rem; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .75s both; }
+.has-photo .mr-ctas { justify-content: center; margin-top: 6px; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .85s both; }
+@media (min-width: 900px) { .mr-hero.has-photo { padding: 0 64px 56px; } .mr-hero-bg { object-position: 50% 62%; } }
 .mr-hero-piece .mr-garment { filter: drop-shadow(-18px 24px 30px rgba(0,0,0,.55)); }
 .mr-hero-foot { display: grid; justify-items: center; gap: 18px; margin-top: 8px; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .65s both; }
 .mr-lede { color: #b8b8ca; font-size: 15.5px; max-width: 30rem; margin: 0; }
@@ -208,7 +217,6 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
   .mr-eyebrow { justify-self: start; }
   .mr-hero-h1 { justify-self: center; }
   .mr-hero-piece { justify-self: center; width: min(36vw, 520px); }
-  .mr-hero-piece.is-photo { width: min(50vw, 800px); margin-inline: 0; }
   .mr-hero-foot { position: absolute; left: 64px; right: 64px; bottom: 56px; grid-template-columns: 1fr auto; align-items: end; justify-items: start; z-index: 3; }
   .mr-lede { max-width: 22rem; }
 }
@@ -316,7 +324,7 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 
 @media (prefers-reduced-motion: reduce) {
   .mr-hero-piece.is-mark img, .mr-home-cap, .mr-doors-ask, .mr-door, .mr-doors-soon, .mr-doors-note, .mr-soon.is-nudged, .mr-locked, .mr-band, .mr-door.mr-locked,
-  .mr-drawer, .mr-pp, .mr-dock, .mr-card, .mr-eyebrow, .mr-hero-pre, .mr-mega, .mr-hero-piece, .mr-hero-foot, .mr-pp-piece, .mr-pp-info, .mr-sizes.is-asking { animation: none !important; }
+  .mr-drawer, .mr-pp, .mr-dock, .mr-card, .mr-eyebrow, .mr-hero-pre, .mr-mega, .mr-hero-piece, .mr-hero-bg, .mr-hero-tag, .has-photo .mr-lede, .has-photo .mr-ctas, .mr-hero-foot, .mr-pp-piece, .mr-pp-info, .mr-sizes.is-asking { animation: none !important; }
   .mr-card-pic .mr-garment { transition: none; }
   .mr-card, .mr-primary, .mr-toast, .mr-intro { transition: none; }
 }

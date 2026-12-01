@@ -419,11 +419,26 @@ export default function MerchApp() {
         <main><MerchHome instant={beenHome} onEnter={(w) => go(w, true)} /></main>
       ) : (<>
         <main key={here.id} className="mr-world" style={{ ["--wolf" as string]: `rgb(${here.rgb.join(",")})`, ["--wolf-soft" as string]: `rgba(${here.rgb.join(",")},.12)` }}>
+          {here.photo ? (
+          /* Lazy Jo (Jo 2026-12-01): one centred poster - his studio shot full-bleed, the drop's name, LAZY JO across the bottom */
+          <section className="mr-hero has-photo" aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
+            <img className="mr-hero-bg" src={here.photo.src} srcSet={`${here.photo.small} 700w, ${here.photo.src} 1333w`} sizes="100vw" alt={here.photo.alt} />
+            <div className="mr-hero-shade" aria-hidden="true" />
+            <div className="mr-hero-stack">
+              <p className="mr-hero-tag">{here.pre}</p>
+              <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-mega hero">{here.word}</span></h1>
+              <p className="mr-lede">{here.lede}</p>
+              <div className="mr-ctas">
+                {mine.length > 0 && <a className="mr-primary" href="#drop">Shop the drop</a>}
+                {(here.film || here.city) && <button className="mr-glass" onClick={() => { if (here.song) primeSong(here.song.src); setFilm(here); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the intro</button>}
+              </div>
+            </div>
+          </section>
+          ) : (
           <section className="mr-hero" aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
             <p className="mr-eyebrow">{here.name} · Official merch</p>
             <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-hero-pre">{here.pre}</span><span className="mr-mega hero">{here.word}</span></h1>
-            {here.photo ? <div className="mr-hero-piece is-photo"><img src={here.photo.src} srcSet={`${here.photo.small} 700w, ${here.photo.src} 1200w`} sizes="(min-width: 900px) 46vw, 96vw" alt={here.photo.alt} /></div>
-              : heroPiece ? <div className="mr-hero-piece"><Piece p={heroPiece} colour={heroPiece.colours[0].hex} id="hero" /></div>
+            {heroPiece ? <div className="mr-hero-piece"><Piece p={heroPiece} colour={heroPiece.colours[0].hex} id="hero" /></div>
               : <div className="mr-hero-piece is-mark">{here.mark === "logo" ? <img src="/merch/logo-wide.png" alt="" /> : <span className="mr-wolf" aria-hidden="true" />}</div>}
             <div className="mr-hero-foot">
               <p className="mr-lede">{here.lede}</p>
@@ -435,6 +450,7 @@ export default function MerchApp() {
               </div>
             </div>
           </section>
+          )}
 
           {mine.length > 0 && <section id="drop" className="mr-shop" aria-labelledby="mr-drop">
             <div className="mr-shop-head">

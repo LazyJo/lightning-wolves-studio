@@ -393,6 +393,11 @@ order emails; then `MERCH_ON = true` / merch links back everywhere (see the Univ
 - Workflow: brand rules before code; test as its own step —
   Playwright screenshots at 1440 and 375, check links/menus/forms/keyboard, *then* fix.
 
+## Future games
+
+`GAME-TOOLS.md`: tools Jo flagged for new games/levels (Jolt Physics, Recast Navigation, meshoptimizer, FastNoise2, Material Maker, …)
+with which ones run in the browser (JAVEDA = three.js). Vet a repo before using it.
+
 ## What I (Claude) tend to forget across sessions
 
 - Jo defaults to **testing on prod, not localhost** — push fast, tell him the preview URL.

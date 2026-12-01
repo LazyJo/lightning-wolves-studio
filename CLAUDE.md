@@ -341,9 +341,9 @@ lamps, car light trails, covers + neon word billboards) to **Lazy Jo Square** (p
 clips `media/lazyjo/videos/*.mp4` as VideoTextures (2 on phones; a cover until a clip plays), covers, the Stay Up tee, hook lines),
 circle the centre tower (screens + scrolling gold ticker), end looking up at the saucer beaming down; the wet street mirrors the near
 city (a flipped copy under a see-through road); bloom drops itself on slow devices; building/sky shaders convert to linear light
-(the bloom chain), keep that or colours wash out. `city` in `WORLDS` (covers, words, ticker, videos, merch, logo) cut to **Insane** - for now the public 30 s preview; **the full hook** comes
-from `node scripts/cut-intro-song.js --start m:ss --end m:ss` (Jo's PC: cuts it from the private My Room copy `stream/insane.mp3` or
-`--file`, → public `media/merch/insane-hook.mp3`), then point `song.src` at it and re-time `bars`/`kicks`/`length` from that file; titles on its bars, flashes on its kicks, `song` in
+(the bloom chain), keep that or colours wash out. `city` in `WORLDS` (covers, words, ticker, videos, merch, logo) cut to **the Insane hook** (0:00-0:37, `media/merch/insane-hook.mp3`, cut by Jo 2026-12-01 with `scripts/cut-intro-song.js`;
+quiet until the drop at 11.63 s: LAZY JO + the gold screen wash land on the drop (`bars[2]`), dive over the quiet part, square from
+~18.5 s, saucer in the last 5.5 s; `bars`/`kicks`/`length` in `WORLDS.song` were measured from that file - re-measure if it's re-cut); titles on its bars, flashes on its kicks, `song` in
 `WORLDS`; `introSong.ts` starts the song from the door tap so phones allow sound; always through the door, once per device by link), hero, its own products, "Also in the pack" + "All wolves". A new wolf's drop = a `WORLDS` entry (brand, mark, colour, film) and
 products with that brand. Reduced motion = logo shown, no flashes. Private previews (built from the real code with esbuild, assets inlined):
 the whole shop claude.ai/artifact/SErzNnJB8ZUxq9HKBKczpR, the storm alone claude.ai/artifact/Jf7SGGFqb9TP86D58xGzNN. **First real pieces (2026-12-01):** Stay Up Varsity Tee + Stay Up Photo Tee (white, 100% polyester, Jo's Printify mockups) in

@@ -77,10 +77,13 @@ export const WORLDS: World[] = [
       merch: { image: "/merch/products/stay-up-varsity/front.webp", title: "Stay Up Tee" },
       logo: "/merch/logo-wide.png",
     },
-    // Insane (Jo 2026-11-30): its public 30 s preview, the same file the Universe plays - nothing new uploaded. ~77 BPM, a bar every 3.12 s.
-    song: { src: `${MEDIA}/lazyjo/previews/insane.mp3`, title: "Insane", length: 19.5,
-      bars: [0.56, 3.69, 6.8, 9.91, 13.03, 16.16],
-      kicks: [0.56, 1.74, 1.93, 2.14, 3.11, 3.69, 4.85, 6.22, 6.66, 6.8, 7.96, 8.17, 9.33, 9.8, 9.91, 10.59, 11.1, 12.45, 13.03, 13.77, 14.21, 14.4, 15.58, 16.16, 17.32] } },
+    // The Insane hook (0:00-0:37, cut by Jo with scripts/cut-intro-song.js → public media/merch/insane-hook.mp3). ~77 BPM, a bar
+    // every 3.12 s; quiet until the drop at 11.63 s. bars = the titles' moments: presents, "the world of", LAZY JO on the drop,
+    // name out, then the credit window. kicks = the flashes (the drop's fill thinned out so it never strobes).
+    song: { src: `${MEDIA}/merch/insane-hook.mp3`, title: "Insane", length: 37.0,
+      bars: [1.32, 7.55, 11.63, 13.77, 20.0, 26.23],
+      kicks: [1.32, 3.83, 4.55, 6.15, 6.92, 7.55, 8.48, 11.63, 12.26, 13.77, 14.35, 15.51, 16.88, 17.46, 18.62, 18.83, 19.99, 20.57, 21.73, 23.1, 23.71,
+        24.87, 25.08, 26.24, 26.82, 27.98, 29.35, 29.93, 31.09, 31.3, 32.46, 33.04, 34.2, 35.57] } },
   { id: "lightning-wolves", name: "Lightning Wolves", mark: "logo", rgb: [130, 165, 255], word: "Pack", pre: "Wear the", hero: "",
     lede: "The Lightning Wolves mark, for everyone who runs with the pack. The first pack drop is on its way." },
 ];

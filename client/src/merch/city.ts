@@ -417,7 +417,7 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
 
   // ---- the camera through the song ----
   const D = o.dur, b = o.bars, tDive = b[1] ?? 3.7, tSquare = Math.max(tDive + 4, D * 0.5), tUp = Math.max(tSquare + 4, D - 5.5);
-  const zStart = 40, zEnd = SQ + 34, R0 = 34, tName = b[3] ?? 9.9;
+  const zStart = 40, zEnd = SQ + 34, R0 = 34, tName = b[2] ?? 6.8; // the name lands on bars[2] (the titles' LAZY JO)
   const avenueZ = (t: number) => { const k = Math.min(1, Math.max(0, (t - tDive) / (tSquare - tDive))); return lerp(zStart, zEnd, k * 0.85 + ease(k) * 0.15); };
   const look = new THREE.Vector3(), lookTo = new THREE.Vector3();
   let fovKick = 0, flash = 0, last = -1, nextStrike = -1;

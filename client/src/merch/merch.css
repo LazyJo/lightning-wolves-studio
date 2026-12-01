@@ -203,7 +203,19 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .has-photo .mr-mega.hero { margin-top: 0; line-height: .86; animation-delay: .6s; }
 .has-photo .mr-lede { color: #c9c9d6; max-width: 26rem; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .75s both; }
 .has-photo .mr-ctas { justify-content: center; margin-top: 6px; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .85s both; }
-@media (min-width: 900px) { .mr-hero.has-photo { padding: 0 64px 56px; } .mr-hero-bg { object-position: 50% 62%; } }
+/* PC (Jo 2026-12-01): photo on the right, the name stacked big on the left - the name and the face don't fight in the middle */
+@media (min-width: 900px) {
+  .mr-hero.has-photo { align-items: flex-start; justify-content: center; text-align: left; padding: 0 64px 64px; }
+  .mr-hero-bg { left: auto; right: 0; width: 72%; object-position: 50% 38%; }
+  .mr-hero-shade { background: linear-gradient(to right, var(--night) 28%, rgba(10,10,12,.7) 40%, rgba(10,10,12,.15) 58%, transparent 72%),
+    linear-gradient(to bottom, rgba(10,10,12,.5) 0, transparent 16%, transparent 72%, var(--night) 100%); }
+  .mr-hero-stack { justify-items: start; gap: 18px; max-width: none; margin-top: 4svh; }
+  .has-photo .mr-hero-tag { margin-right: 0; }
+  .has-photo .mr-hero-h1 { justify-self: start; justify-items: start; }
+  .has-photo .mr-mega.hero { font-size: clamp(110px, 12.6vw, 220px); white-space: normal; width: min-content; line-height: .84; }
+  .has-photo .mr-lede { max-width: 30rem; font-size: 17px; text-wrap: balance; }
+  .has-photo .mr-ctas { justify-content: flex-start; }
+}
 .mr-hero-piece .mr-garment { filter: drop-shadow(-18px 24px 30px rgba(0,0,0,.55)); }
 .mr-hero-foot { display: grid; justify-items: center; gap: 18px; margin-top: 8px; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .65s both; }
 .mr-lede { color: #b8b8ca; font-size: 15.5px; max-width: 30rem; margin: 0; }

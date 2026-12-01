@@ -338,7 +338,10 @@ wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro (Lazy Jo = the ci
 the public 30 s preview `media/lazyjo/previews/insane.mp3`, nothing new uploaded; titles on its bars, flashes on its kicks, `song` in
 `WORLDS`; `introSong.ts` starts the song from the door tap so phones allow sound; always through the door, once per device by link), hero, its own products, "Also in the pack" + "All wolves". A new wolf's drop = a `WORLDS` entry (brand, mark, colour, film) and
 products with that brand. Reduced motion = logo shown, no flashes. Private previews (built from the real code with esbuild, assets inlined):
-the whole shop claude.ai/artifact/SErzNnJB8ZUxq9HKBKczpR, the storm alone claude.ai/artifact/Jf7SGGFqb9TP86D58xGzNN. **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
+the whole shop claude.ai/artifact/SErzNnJB8ZUxq9HKBKczpR, the storm alone claude.ai/artifact/Jf7SGGFqb9TP86D58xGzNN. **First real pieces (2026-12-01):** Stay Up Varsity Tee + Stay Up Photo Tee (white, 100% polyester, Jo's Printify mockups) in
+Lazy Jo's world: `photos` in products.ts = front/back cut out of the white background (cut in the scratchpad: pure-white flood fill,
+closed + rounded outline) as `public/merch/products/<id>/front|back.webp`, + 6 model shots for the gallery (tap = zoom). Prices are
+placeholders until Printify feeds them. The old Lazy Jo layout pieces are tagged "Sample". **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
 "Preview" bar), flat SVG mockups (`Garment.tsx`) with real artwork (covers, album art, the LW logo); filter chips, product sheet (`?p=id`,
 colours, sizes + guide, qty), cart drawer saved in localStorage `lw-merch-cart`, Checkout shows "opens soon". **Intro:** Jo's 18 s city film
 (`media/merch/intro.mp4`, 4.5 MB, + `intro-poster.jpg`; staged in `media-uploads/merch/`, Jo uploads with upload-media.js) = Lazy Jo's

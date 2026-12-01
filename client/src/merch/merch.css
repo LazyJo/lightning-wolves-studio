@@ -133,6 +133,28 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-home.is-instant .mr-home-cap, .mr-home.is-instant .mr-doors-ask, .mr-home.is-instant .mr-door, .mr-home.is-instant .mr-doors-soon, .mr-home.is-instant .mr-doors-note { animation-delay: 0s; animation-duration: .5s; }
 @media (max-height: 640px) { .mr-door { padding: 10px 10px 9px; } .mr-door .mr-wolf, .mr-door img { height: 48px; } .mr-door .mr-wolf { width: 36px; } }
 
+/* ---------- real photos: the cut-out piece (front / back), the gallery, the zoom ---------- */
+.mr-photo { position: relative; display: block; width: 100%; aspect-ratio: 400 / 440; }
+.mr-photo img { position: absolute; inset: 4% 6% 6%; width: 88%; height: 90%; object-fit: contain; filter: drop-shadow(-14px 22px 26px rgba(0,0,0,.5)); transition: opacity .45s ease, transform .6s cubic-bezier(.22,1,.36,1); }
+.mr-photo-back { opacity: 0; transform: rotateY(12deg) scale(.98); }
+.mr-photo.is-back .mr-photo-front { opacity: 0; transform: rotateY(-12deg) scale(.98); }
+.mr-photo.is-back .mr-photo-back { opacity: 1; transform: none; }
+@media (hover: hover) { .mr-card-pic:hover .mr-photo .mr-photo-back { opacity: 1; transform: none; } .mr-card-pic:hover .mr-photo:has(.mr-photo-back) .mr-photo-front { opacity: 0; } }
+.mr-sides { position: relative; z-index: 2; display: inline-flex; gap: 4px; margin-top: 10px; padding: 4px; border-radius: 999px; background: rgba(17,17,21,.6); border: 1px solid rgba(240,240,244,.12); backdrop-filter: blur(12px); }
+.mr-sides button { border: 0; background: none; color: var(--dusk); font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 999px; }
+.mr-sides button.is-on { background: var(--moon); color: var(--night); }
+.mr-gallery { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 18px -20px 4px; padding: 0 20px 6px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mr-gallery::-webkit-scrollbar { display: none; }
+.mr-shot { flex: 0 0 auto; width: 132px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #fff; scroll-snap-align: start; cursor: zoom-in; }
+.mr-shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s cubic-bezier(.22,1,.36,1); }
+@media (hover: hover) { .mr-shot:hover img { transform: scale(1.05); } }
+.mr-zoom { position: fixed; inset: 0; z-index: 80; background: rgba(6,6,9,.94); display: grid; place-items: center; padding: 56px 12px; animation: mr-rise .3s ease both; cursor: zoom-out; }
+.mr-zoom img { max-width: min(100%, 900px); max-height: 100%; border-radius: 14px; background: #fff; }
+.mr-zoom-x { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(240,240,244,.16); background: rgba(17,17,21,.7); color: var(--moon); font-size: 24px; line-height: 1; }
+.mr-zoom-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(240,240,244,.16); background: rgba(17,17,21,.7); color: var(--moon); font-size: 26px; line-height: 1; }
+.mr-zoom-nav.prev { left: 10px; } .mr-zoom-nav.next { right: 10px; }
+.mr-zoom-n { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 13px; color: var(--dusk); }
+
 /* ---------- inside a world ---------- */
 .mr-back { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px 0 10px; border-radius: 999px; border: 1px solid rgba(240,240,244,.14);
   background: rgba(17,17,21,.55); color: var(--moon); font-size: 14px; font-weight: 500; }

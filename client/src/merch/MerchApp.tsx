@@ -86,6 +86,18 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
   );
 }
 
+/* ---------------- the piece itself: Jo's real photo (cut out, front or back) or the flat stand-in mockup ---------------- */
+function Piece({ p, colour, id, back = false }: { p: Product; colour: string; id: string; back?: boolean }) {
+  if (!p.photos) return <Garment kind={p.garment} colour={colour} print={p.print} logo={p.printIsLogo} id={id} />;
+  const f = p.photos;
+  return (
+    <span className={"mr-photo" + (back && f.back ? " is-back" : "")}>
+      <img src={f.front} alt="" className="mr-photo-front" loading="lazy" decoding="async" />
+      {f.back && <img src={f.back} alt="" className="mr-photo-back" loading="lazy" decoding="async" />}
+    </span>
+  );
+}
+
 /* ---------------- a product card: the piece floating in its own colour, lit from the top left ---------------- */
 function Card({ p, open, i }: { p: Product; open: (id: string) => void; i: number }) {
   const [c, setC] = useState(0);
@@ -93,7 +105,7 @@ function Card({ p, open, i }: { p: Product; open: (id: string) => void; i: numbe
     <article className="mr-card" style={{ ["--tone" as string]: p.tone, animationDelay: `${0.06 * i}s` }}>
       <button className="mr-card-pic" onClick={() => open(p.id)} aria-label={`${p.title}, ${euro(p.priceCents)}`}>
         <span className="mr-card-word" aria-hidden="true">{p.word}</span>
-        <Garment kind={p.garment} colour={p.colours[c].hex} print={p.print} logo={p.printIsLogo} id={`card-${p.id}`} />
+        <Piece p={p} colour={p.colours[c].hex} id={`card-${p.id}`} />
         {p.tag && <span className="mr-tag">{p.tag}</span>}
       </button>
       <div className="mr-card-body">
@@ -117,7 +129,15 @@ function Card({ p, open, i }: { p: Product; open: (id: string) => void; i: numbe
 /* ---------------- the product page: the piece over its giant word, in its own colour, one glass dock ---------------- */
 function ProductView({ p, close, add, count, openCart }: { p: Product; close: () => void; add: (l: Line) => void; count: number; openCart: () => void }) {
   const [c, setC] = useState(0), [size, setSize] = useState(p.sizes.length === 1 ? p.sizes[0] : ""), [need, setNeed] = useState(0), [guide, setGuide] = useState(false);
-  useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && close(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [close]);
+  const [side, setSide] = useState(false), [zoom, setZoom] = useState(-1);
+  const shots = p.photos?.gallery || [];
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (zoom >= 0) { if (e.key === "Escape") setZoom(-1); if (e.key === "ArrowRight") setZoom((z) => (z + 1) % shots.length); if (e.key === "ArrowLeft") setZoom((z) => (z - 1 + shots.length) % shots.length); return; }
+      if (e.key === "Escape") close();
+    };
+    addEventListener("keydown", k); return () => removeEventListener("keydown", k);
+  }, [close, zoom, shots.length]);
   const buy = () => { if (!size){ setNeed((n) => n + 1); return; } add({ id: p.id, colour: p.colours[c].name, size, qty: 1 }); };
   const one = p.sizes.length === 1;
   return (
@@ -131,12 +151,27 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
       </div>
       <div className="mr-pp-stage" style={mega(p.word, 300)}>
         <span className="mr-mega" aria-hidden="true">{p.word}</span>
-        <div className="mr-pp-piece" key={c}><Garment kind={p.garment} colour={p.colours[c].hex} print={p.print} logo={p.printIsLogo} id={`pv-${p.id}`} /></div>
+        <div className="mr-pp-piece" key={c}><Piece p={p} colour={p.colours[c].hex} id={`pv-${p.id}`} back={side} /></div>
+        {p.photos?.back && (
+          <div className="mr-sides" role="group" aria-label="Show">
+            <button className={!side ? "is-on" : ""} aria-pressed={!side} onClick={() => setSide(false)}>Front</button>
+            <button className={side ? "is-on" : ""} aria-pressed={side} onClick={() => setSide(true)}>Back</button>
+          </div>
+        )}
       </div>
       <div className="mr-pp-info">
         <h2 className="mr-pp-title">{p.title}</h2>
         <p className="mr-pp-price">{euro(p.priceCents)}{p.tag && <span className="mr-pp-tag">{p.tag}</span>}</p>
         <p className="mr-pp-blurb">{p.blurb}</p>
+        {p.photos?.gallery.length ? (
+          <div className="mr-gallery" role="list" aria-label="Photos">
+            {p.photos.gallery.map((g, i) => (
+              <button key={g} role="listitem" className="mr-shot" onClick={() => setZoom(i)} aria-label={`Photo ${i + 1} of ${p.photos!.gallery.length}`}>
+                <img src={g} alt="" loading="lazy" decoding="async" />
+              </button>
+            ))}
+          </div>
+        ) : null}
         <dl className="mr-facts">
           {p.details.map((d, i) => <div key={d}><dt>{["Made", "Print", "Care"][i] || "·"}</dt><dd>{d}</dd></div>)}
           <div><dt>Ships</dt><dd>From Europe, usually 3–7 working days</dd></div>
@@ -165,6 +200,17 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
         </div>
         <button className="mr-primary" onClick={buy}>{!size && need ? "Pick your size" : `Add to cart · ${euro(p.priceCents)}`}</button>
       </div>
+      {zoom >= 0 && shots[zoom] && (
+        <div className="mr-zoom" role="dialog" aria-modal="true" aria-label={`Photo ${zoom + 1} of ${shots.length}`} onClick={() => setZoom(-1)}>
+          <img src={shots[zoom]} alt="" />
+          <button className="mr-zoom-x" aria-label="Close" onClick={() => setZoom(-1)}>×</button>
+          {shots.length > 1 && (<>
+            <button className="mr-zoom-nav prev" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); setZoom((zoom - 1 + shots.length) % shots.length); }}>‹</button>
+            <button className="mr-zoom-nav next" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); setZoom((zoom + 1) % shots.length); }}>›</button>
+          </>)}
+          <span className="mr-zoom-n">{zoom + 1} / {shots.length}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -184,7 +230,7 @@ function Cart({ lines, setLines, close }: { lines: Line[]; setLines: (l: Line[])
             {lines.map((l) => { const p = byId(l.id); if (!p) return null; const col = p.colours.find((c) => c.name === l.colour) || p.colours[0];
               return (
                 <li key={lineKey(l)} className="mr-line">
-                  <div className="mr-line-pic"><Garment kind={p.garment} colour={col.hex} print={p.print} logo={p.printIsLogo} id={`ln-${lineKey(l)}`} /></div>
+                  <div className="mr-line-pic"><Piece p={p} colour={col.hex} id={`ln-${lineKey(l)}`} /></div>
                   <div className="mr-line-info">
                     <p className="mr-line-title">{p.title}</p>
                     <p className="mr-line-meta">{l.colour}{l.size !== "One size" ? ` · ${l.size}` : ""}</p>
@@ -280,7 +326,7 @@ export default function MerchApp() {
           <section className="mr-hero" aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
             <p className="mr-eyebrow">{here.name} · Official merch</p>
             <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-hero-pre">{here.pre}</span><span className="mr-mega hero">{here.word}</span></h1>
-            {heroPiece && <div className="mr-hero-piece"><Garment kind={heroPiece.garment} colour={heroPiece.colours[0].hex} print={heroPiece.print} logo={heroPiece.printIsLogo} id="hero" /></div>}
+            {heroPiece && <div className="mr-hero-piece"><Piece p={heroPiece} colour={heroPiece.colours[0].hex} id="hero" /></div>}
             <div className="mr-hero-foot">
               <p className="mr-lede">{here.lede}</p>
               <div className="mr-ctas">

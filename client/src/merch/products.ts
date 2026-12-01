@@ -29,6 +29,8 @@ export interface Product {
   tone: string;
   blurb: string;
   details: string[];
+  /** real photos (Jo's Printify mockups): front/back cut out so the piece floats on the page; gallery = the model shots */
+  photos?: { front: string; back?: string; gallery: string[] };
 }
 
 export const BRANDS: Record<Brand, { name: string; accent: string }> = {
@@ -63,7 +65,7 @@ export interface World {
 }
 const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media";
 export const WORLDS: World[] = [
-  { id: "lazy-jo", name: "Lazy Jo", mark: "wolf", rgb: [245, 197, 24], word: "Lazy Jo", pre: "The world of", hero: "lbmq-hoodie",
+  { id: "lazy-jo", name: "Lazy Jo", mark: "wolf", rgb: [245, 197, 24], word: "Lazy Jo", pre: "The world of", hero: "stay-up-varsity",
     lede: "The covers off the records, on pieces made for late nights. Printed the moment you order it.",
     film: { src: `${MEDIA}/merch/intro.mp4`, poster: `${MEDIA}/merch/intro-poster.jpg` },
     // Insane (Jo 2026-11-30): its public 30 s preview, the same file the Universe plays - nothing new uploaded. ~77 BPM, a bar every 3.12 s.
@@ -82,15 +84,32 @@ export const COMING: { rgb: [number, number, number]; name?: string }[] = [
 export const worldOf = (id: string | null | undefined) => WORLDS.find((w) => w.id === id);
 
 export const PRODUCTS: Product[] = [
+  // Jo's first real pieces (Printify, 2026-12-01). Prices are placeholders until they come from Printify.
   {
-    id: "lbmq-hoodie", word: "QUICK", tone: "#3a1606", title: "Life Be Moving Quick Hoodie", brand: "lazy-jo", garment: "hoodie", priceCents: 5500, tag: "New",
+    id: "stay-up-varsity", word: "Stay Up", tone: "#2a1452", title: "Stay Up Varsity Tee", brand: "lazy-jo", garment: "tee", priceCents: 3500, tag: "New",
+    colours: [{ name: "White", hex: "#f4f4f2" }], sizes: APPAREL, print: "/merch/products/stay-up-varsity/front.webp",
+    photos: { front: "/merch/products/stay-up-varsity/front.webp", back: "/merch/products/stay-up-varsity/back.webp", gallery: [
+      "/merch/products/stay-up-varsity/model-front.webp", "/merch/products/stay-up-varsity/model-back.webp", "/merch/products/stay-up-varsity/close.webp", "/merch/products/stay-up-varsity/side-left.webp", "/merch/products/stay-up-varsity/side-right.webp", "/merch/products/stay-up-varsity/collar.webp"] },
+    blurb: "LAZY JO · STAY UP in purple varsity letters with the saucer up front. On the back: Keep on going, can't stop.",
+    details: ["100% polyester, light sports fabric", "Printed front and back", "Printed on demand, just for you"],
+  },
+  {
+    id: "stay-up-photo", word: "Stay Up", tone: "#1a1a1e", title: "Stay Up Photo Tee", brand: "lazy-jo", garment: "tee", priceCents: 3900, tag: "New",
+    colours: [{ name: "White", hex: "#f4f4f2" }], sizes: APPAREL, print: "/merch/products/stay-up-photo/front.webp",
+    photos: { front: "/merch/products/stay-up-photo/front.webp", back: "/merch/products/stay-up-photo/back.webp", gallery: [
+      "/merch/products/stay-up-photo/model-front.webp", "/merch/products/stay-up-photo/model-back.webp", "/merch/products/stay-up-photo/close.webp", "/merch/products/stay-up-photo/side-left.webp", "/merch/products/stay-up-photo/side-right.webp", "/merch/products/stay-up-photo/collar.webp"] },
+    blurb: "Lazy Jo pointing to the sky, printed down the side. On the back: the crowd with their hands up, STAY UP.",
+    details: ["100% polyester, light sports fabric", "Photo print front and back", "Printed on demand, just for you"],
+  },
+  {
+    id: "lbmq-hoodie", word: "QUICK", tone: "#3a1606", title: "Life Be Moving Quick Hoodie", brand: "lazy-jo", garment: "hoodie", priceCents: 5500, tag: "Sample",
     colours: [{ name: "Black", hex: "#141416" }, { name: "Sand", hex: "#d9ccb2" }], sizes: APPAREL,
     print: "/lazyjo/covers/s01-life-be-moving-quick.webp",
     blurb: "The sunset over the Erasmus bridge, on a heavy hoodie made for late nights.",
     details: ["Heavyweight cotton blend", "Cover print on the chest", "Printed on demand, just for you"],
   },
   {
-    id: "javeda-tee", word: "JAVEDA", tone: "#24123e", title: "JAVEDA Album Tee", brand: "lazy-jo", garment: "tee", priceCents: 3200,
+    id: "javeda-tee", word: "JAVEDA", tone: "#24123e", title: "JAVEDA Album Tee", brand: "lazy-jo", garment: "tee", priceCents: 3200, tag: "Sample",
     colours: [{ name: "Black", hex: "#141416" }, { name: "White", hex: "#f2f1ec" }], sizes: APPAREL,
     print: "/javeda/fans/album.jpg",
     blurb: "The playable album, on a tee. Played all 28 levels? Wear it.",
@@ -104,7 +123,7 @@ export const PRODUCTS: Product[] = [
     details: ["Heavyweight cotton blend", "Logo on the chest", "Printed on demand, just for you"],
   },
   {
-    id: "insane-tee", word: "INSANE", tone: "#1c1c1c", title: "INSANE Tee", brand: "lazy-jo", garment: "tee", priceCents: 3200, tag: "2027",
+    id: "insane-tee", word: "INSANE", tone: "#1c1c1c", title: "INSANE Tee", brand: "lazy-jo", garment: "tee", priceCents: 3200, tag: "Sample",
     colours: [{ name: "White", hex: "#f2f1ec" }, { name: "Black", hex: "#141416" }], sizes: APPAREL,
     print: "/lazyjo/covers/s04-insane.webp",
     blurb: "The black-and-white cover of the 2027 single, before it drops.",

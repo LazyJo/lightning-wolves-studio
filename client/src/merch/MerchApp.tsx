@@ -36,7 +36,7 @@ function PosterHero({ world, canShop, onIntro }: { world: World; canShop: boolea
       const phone = W < 700, r = (probe.current?.scrollWidth ?? 590) / 100, r1 = (probe1.current?.scrollWidth ?? 340) / 100;
       const em = phone ? Math.min((W - 28) / r1, 150) : Math.min((W - 96) / r, 300);
       const S = Math.max(W, H) * (phone ? (named ? 1.08 : 1.35) : 1);
-      const x = Math.min(0, Math.max(W - S, W / 2 - t.fx * S));
+      const x = Math.min(0, Math.max(W - S, W / 2 - (phone && !named ? t.fx - 0.05 : t.fx) * S)); // phones: centre him with his hand, not just the face
       const y = Math.min(0, Math.max(H - S, H * (named ? (phone ? 0.34 : 0.27) : (phone ? 0.3 : 0.4)) - t.ny * S));
       setLay({ S, x, y, ty: phone ? y + (t.ny - 0.205) * S : y + t.ny * S, em, stack: phone });
     };

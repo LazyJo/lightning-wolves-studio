@@ -378,6 +378,12 @@ order emails; then `MERCH_ON = true` / merch links back everywhere (see the Univ
   scroll, a screenshot-score-fix review). Project copy is trimmed: its "Sponsored by MotionSites"
   ad instructions are removed (never add MotionSites upsells to replies), and its `examples/` +
   `media/` aren't included (their licence forbids redistribution). MIT `LICENSE` kept.
+- **Blender skills** (vetted 2026-12-01, from github.com/arjun988/blender-skills, MIT, licence in `.claude/skills/references/`):
+  `blender-director`, `lighting`, `camera-cinematography`, `realistic-style`, `rendering`, `compositing`, `qa-review`,
+  `environment-artist`, `materials`, `vehicle-artist`, `scene-assembly` + shared `references/`. Plain markdown (scan: no scripts,
+  hooks, downloads, permissions, hidden characters or injected instructions). They're written for Blender MCP; here we run Blender
+  ourselves (bpy in a venv in the scratchpad, see the merch city intro) - same advice. **Not installed:** the repo's `.mcp.json`
+  (it would download and run `blender-mcp` via uvx) and the other 83 skills (game/genre styles we don't need).
 - Not installed on purpose: `design-taste-frontend` (auto-adds a Stop hook that can block
   finishing, 40 MB, stock-photo downloads, rules aimed at generic company sites).
 - **Read `PRODUCT.md` (who it's for, voice, open decisions) and `DESIGN.md` (tokens + rules,

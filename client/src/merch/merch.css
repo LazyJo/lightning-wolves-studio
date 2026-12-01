@@ -209,6 +209,7 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-poster-foot { position: absolute; z-index: 4; left: 16px; right: 16px; bottom: max(28px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 12px; text-align: center;
   animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .7s both; }
 .mr-hero-tag { margin: 0; font-family: Syncopate, sans-serif; font-weight: 700; font-size: clamp(11px, 1.2vw, 14px); letter-spacing: .45em; margin-right: -.45em; text-transform: uppercase; color: var(--wolf, #f5c518); }
+.mr-hero-tag.is-title { font-size: clamp(18px, 2.3vw, 30px); letter-spacing: .32em; margin-right: -.32em; line-height: 1.25; }
 .has-photo .mr-lede { color: #c9c9d6; max-width: 30rem; text-wrap: balance; }
 .has-photo .mr-ctas { justify-content: center; margin-top: 4px; }
 @media (min-width: 900px) { .mr-poster-foot { bottom: 48px; } .has-photo .mr-lede { font-size: 16.5px; } }

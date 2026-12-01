@@ -96,14 +96,15 @@ export interface World {
     /** the person cut out (transparent webp, same square): drawn over the name, so the name sits behind them like a magazine title */
     cut?: { src: string; small: string };
     /** fractions of the square photo: fx = the face's x (kept centred), ny = the name's centre line */
-    title?: { fx: number; ny: number } };
+    title?: { fx: number; ny: number };
+    /** false = no name over the photo (Jo 2026-12-01: "best without my name" - the header already says it): `pre` becomes the title */
+    name?: boolean };
 }
 const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media";
 export const WORLDS: World[] = [
   { id: "lazy-jo", name: "Lazy Jo", mark: "wolf", rgb: [245, 197, 24], word: "Lazy Jo", pre: "The Stay Up drop", hero: "stay-up-varsity", titles: false,
     photo: { src: "/merch/lazy-jo-hero.webp", small: "/merch/lazy-jo-hero-sm.webp", alt: "Lazy Jo in the studio, headphones on, shouting into the mic",
-      cut: { src: "/merch/lazy-jo-hero-cut.webp", small: "/merch/lazy-jo-hero-cut-sm.webp" }, // Jo 2026-12-01: his name behind him
-      title: { fx: 0.55, ny: 0.37 } },
+      name: false, title: { fx: 0.55, ny: 0.5 } },
     lede: "Straight out the booth. Printed the moment you order.",
     // Lightning Wolves City rendered in Blender on Jo's laptop (scripts/encode-merch-intro.js uploads it); until it's there - or if
     // it can't load - the live 3D city below plays instead

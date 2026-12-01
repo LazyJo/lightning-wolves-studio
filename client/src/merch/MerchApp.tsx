@@ -25,7 +25,7 @@ const byId = (id: string) => PRODUCTS.find((p) => p.id === id);
    his cut-out (head, headphones, mic, hand) is drawn over the letters, so the name sits behind him. The photo is a square, so it
    is placed in px: covering the hero, face centred, the name's line at ~30% of the height. */
 function PosterHero({ world, canShop, onIntro }: { world: World; canShop: boolean; onIntro?: () => void }) {
-  const photo = world.photo!, t = photo.title ?? { fx: 0.5, ny: 0.35 };
+  const photo = world.photo!, t = photo.title ?? { fx: 0.5, ny: 0.35 }, named = photo.name !== false;
   const box = useRef<HTMLElement>(null), probe = useRef<HTMLSpanElement>(null), probe1 = useRef<HTMLSpanElement>(null);
   const [lay, setLay] = useState<null | { S: number; x: number; y: number; ty: number; em: number; stack: boolean }>(null);
   useEffect(() => {
@@ -35,16 +35,16 @@ function PosterHero({ world, canShop, onIntro }: { world: World; canShop: boolea
       // phones: two lines (LAZY clear above his hand, JO behind his head); bigger screens: one line across the top of his head
       const phone = W < 700, r = (probe.current?.scrollWidth ?? 590) / 100, r1 = (probe1.current?.scrollWidth ?? 340) / 100;
       const em = phone ? Math.min((W - 28) / r1, 150) : Math.min((W - 96) / r, 300);
-      const S = Math.max(W, H) * (phone ? 1.08 : 1);
+      const S = Math.max(W, H) * (phone ? (named ? 1.08 : 1.35) : 1);
       const x = Math.min(0, Math.max(W - S, W / 2 - t.fx * S));
-      const y = Math.min(0, Math.max(H - S, H * (phone ? 0.34 : 0.27) - t.ny * S));
+      const y = Math.min(0, Math.max(H - S, H * (named ? (phone ? 0.34 : 0.27) : (phone ? 0.3 : 0.4)) - t.ny * S));
       setLay({ S, x, y, ty: phone ? y + (t.ny - 0.205) * S : y + t.ny * S, em, stack: phone });
     };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(el);
     document.fonts?.ready.then(fit).catch(() => {});
     return () => ro.disconnect();
-  }, [world.id]);
+  }, [world.id, named]);
   const v = lay ? { ["--S" as string]: `${lay.S}px`, ["--px" as string]: `${lay.x}px`, ["--py" as string]: `${lay.y}px`,
     ["--ty" as string]: `${lay.ty}px`, ["--em" as string]: `${lay.em}px` } : {};
   return (
@@ -52,11 +52,12 @@ function PosterHero({ world, canShop, onIntro }: { world: World; canShop: boolea
       <div className="mr-poster-photo"><img src={photo.src} srcSet={`${photo.small} 700w, ${photo.src} 1333w`} sizes="(min-width: 900px) 100vw, 200vw" alt={photo.alt} /></div>
       <span className="mr-mega mr-measure" ref={probe} aria-hidden="true">{world.word}</span>
       <span className="mr-mega mr-measure" ref={probe1} aria-hidden="true">{world.word.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), "")}</span>
-      <h1 id="mr-h1" className="mr-poster-name"><span className="mr-mega">{world.word}</span></h1>
-      {photo.cut && <div className="mr-poster-photo is-cut" aria-hidden="true"><img src={photo.cut.src} srcSet={`${photo.cut.small} 700w, ${photo.cut.src} 1333w`} sizes="(min-width: 900px) 100vw, 200vw" alt="" /></div>}
+      {named && <h1 id="mr-h1" className="mr-poster-name"><span className="mr-mega">{world.word}</span></h1>}
+      {named && photo.cut && <div className="mr-poster-photo is-cut" aria-hidden="true"><img src={photo.cut.src} srcSet={`${photo.cut.small} 700w, ${photo.cut.src} 1333w`} sizes="(min-width: 900px) 100vw, 200vw" alt="" /></div>}
       <div className="mr-hero-shade" aria-hidden="true" />
       <div className="mr-poster-foot">
-        <p className="mr-hero-tag">{world.pre}</p>
+        {named ? <p className="mr-hero-tag">{world.pre}</p>
+          : <h1 id="mr-h1" className="mr-hero-tag is-title"><span className="mr-sr">{world.name} merch: </span>{world.pre}</h1>}
         <p className="mr-lede">{world.lede}</p>
         <div className="mr-ctas">
           {canShop && <a className="mr-primary" href="#drop">Shop the drop</a>}

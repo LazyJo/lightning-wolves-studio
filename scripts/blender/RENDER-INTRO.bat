@@ -9,7 +9,7 @@ if not defined B (
   exit /b
 )
 echo.
-echo Rendering Lightning Wolves City: 888 frames on your graphics card.
+echo Rendering Lightning Wolves City: 912 frames (38 s) on your graphics card.
 echo You can close this window any time - double-click again and it continues where it stopped.
 echo Keep the laptop plugged in.
 echo.

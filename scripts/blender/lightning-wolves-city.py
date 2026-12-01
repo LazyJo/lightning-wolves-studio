@@ -57,7 +57,7 @@ def mat_image(name, path, strength=3.0, movie=False, offset=0):
     o = node(nt, "ShaderNodeOutputMaterial"); t = node(nt, "ShaderNodeTexImage")
     img = bpy.data.images.load(path, check_existing=True)
     if movie:
-        img.source = "MOVIE"; t.image_user.frame_duration = 890; t.image_user.use_auto_refresh = True; t.image_user.use_cyclic = True; t.image_user.frame_offset = offset
+        img.source = "MOVIE"; t.image_user.frame_duration = 912; t.image_user.use_auto_refresh = True; t.image_user.use_cyclic = True; t.image_user.frame_offset = offset
     t.image = img
     e = node(nt, "ShaderNodeEmission", Strength=strength); link(nt, t.outputs["Color"], e.inputs["Color"])
     # a little gloss on the screen glass
@@ -309,7 +309,7 @@ if TITLE:
 # ================================================================ ANIMATION v2 (the Insane hook, 37 s) - a drone film
 import bmesh
 from mathutils import Quaternion, Matrix
-FPS = 24; DUR = 37.0; NF = int(round(DUR * FPS))
+FPS = 24; DUR = 38.0; NF = int(round(DUR * FPS))   # the Insane hook 0:00-0:38 (Jo)
 sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = NF
 BARS = [1.32, 7.55, 11.63, 13.77, 20.0, 26.23]
 DROP = 11.63
@@ -406,7 +406,7 @@ WP = [  # time, position, where it looks
     (31.0,  (-25, SQ - 35, 128),   (-28, SQ - 64, 154)),    # climbs its face (past Lazy Jo live)
     (32.4,  (-25.5, SQ - 38.5, 153.8), (-28, SQ - 66, 158)), # rises clear of the roof edge
     (33.6,  (-26, SQ - 45, 157),   (-28, SQ - 72, 161)),    # crests the roof
-    (37.1,  (-27.5, SQ - 53, 153.4), (-28, SQ - 80, 166)),  # on the roof: LIGHTNING WOLVES, the saucer above
+    (38.1,  (-27.5, SQ - 54, 153.4), (-28, SQ - 80, 166)),  # on the roof: LIGHTNING WOLVES, the saucer above
 ]
 TS = [w[0] for w in WP]
 def hermite(i, s, key):

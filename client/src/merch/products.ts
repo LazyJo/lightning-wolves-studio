@@ -84,7 +84,7 @@ export const WORLDS: World[] = [
     // The Insane hook (0:00-0:37, cut by Jo with scripts/cut-intro-song.js → public media/merch/insane-hook.mp3). ~77 BPM, a bar
     // every 3.12 s; quiet until the drop at 11.63 s. bars = the titles' moments: presents, "the world of", LAZY JO on the drop,
     // name out, then the credit window. kicks = the flashes (the drop's fill thinned out so it never strobes).
-    song: { src: `${MEDIA}/merch/insane-hook.mp3`, title: "Insane", length: 37.0,
+    song: { src: `${MEDIA}/merch/insane-hook.mp3`, title: "Insane", length: 38.0,
       bars: [1.32, 7.55, 11.63, 13.77, 20.0, 26.23],
       kicks: [1.32, 3.83, 4.55, 6.15, 6.92, 7.55, 8.48, 11.63, 12.26, 13.77, 14.35, 15.51, 16.88, 17.46, 18.62, 18.83, 19.99, 20.57, 21.73, 23.1, 23.71,
         24.87, 25.08, 26.24, 26.82, 27.98, 29.35, 29.93, 31.09, 31.3, 32.46, 33.04, 34.2, 35.57] } },

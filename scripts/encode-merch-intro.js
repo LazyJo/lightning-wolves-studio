@@ -17,7 +17,7 @@ const { spawnSync } = require('child_process');
 const frames = process.argv[2];
 if (!frames || !fs.existsSync(frames)) { console.error('Tell it where the frames are:  node scripts/encode-merch-intro.js "...\\blender-city\\frames"'); process.exit(1); }
 const pngs = fs.readdirSync(frames).filter((f) => /^f_\d{4}\.png$/.test(f) && fs.statSync(path.join(frames, f)).size > 0).sort();
-if (pngs.length < 880) console.log(`Only ${pngs.length} of 888 frames are done - run RENDER-INTRO.bat again to finish the rest (it continues where it stopped).`);
+if (pngs.length < 905) console.log(`Only ${pngs.length} of 912 frames are done - run RENDER-INTRO.bat again to finish the rest (it continues where it stopped).`);
 if (!pngs.length) process.exit(1);
 
 function findFfmpeg() {

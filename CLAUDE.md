@@ -334,7 +334,12 @@ open `WORLDS` entry in products.ts (Lazy Jo = the logo's wolf in gold via `publi
 `public/merch/logo-wide.png`) + 5 small coloured wolves (`COMING`): a tap swaps that wolf into the left door (Lazy Jo's) behind a "LOCKED" tape, and Lazy Jo drops into the row as a
 small gold wolf (tap = back) - Zirka and Rosakay with
 their name, blue/green/red only as their colour, no name (Jo: not officially in the team yet). A door gets a bolt in its colour, then that
-wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro (Lazy Jo = **LIGHTNING WOLVES CITY**, live 3D (`city.ts`, three.js + bloom, loaded only then; Jo 2026-12-01 picked
+wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro (Lazy Jo = **LIGHTNING WOLVES CITY rendered in Blender** (Jo 2026-12-01: "a really real version like my previous video", made by us, not Videobolt): `WORLDS` lazy-jo `film` =
+`media/merch/lazy-jo-city-v1.mp4` (+ `-v1-poster.jpg`, `fill: true` = cover-cropped on phones). Jo renders it on his laptop (ROG Strix G513IM,
+RTX 3060): render package `blender-city/` (gitignored; .blend + assets + `gpu.py` + `RENDER-INTRO.bat`, resumable PNG frames) built from the
+scene script kept in the session scratchpad (`city_anim.py`, bpy 5.3: same layout/timing as below, Cycles, Bloom compositor); the .bat then
+runs `scripts/encode-merch-intro.js` (frames → 1280x720 H.264 → upload-media; re-renders go up as `--v 2`, bump the URL - the bucket caches a
+year). Until the film exists or if it fails to load, the intro falls back to the live city:  (`city.ts`, three.js + bloom, loaded only then; Jo 2026-12-01 picked
 "our own city" over Times Square/Rotterdam/Tokyo, full colour, as realistic as live 3D gets): dive out of a storm over Lightning Wolves HQ
 (lightning on its spire, LW logo on top) into an avenue (shader windows mostly warm, neon edges in the pack's colours, shop fronts,
 lamps, car light trails, covers + neon word billboards) to **Lazy Jo Square** (plaza walled with giant screens: 3 of his music-video

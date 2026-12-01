@@ -56,7 +56,7 @@ export interface World {
   pre: string;
   lede: string;
   /** its intro: a film (Supabase `media`), or the live 3D city (city.ts) with these covers on its billboards and words on its screens */
-  film?: { src: string; poster: string };
+  film?: { src: string; poster: string; fill?: boolean; bw?: boolean };
   city?: { covers: string[]; words: string[]; ticker: string; videos: string[]; merch?: { image: string; title: string }; logo: string };
   /** the song under its intro (instead of the film's own sound): `bars` = where the titles land, `kicks` = the flashes (seconds) */
   song?: { src: string; title: string; bars: number[]; kicks: number[]; length: number };
@@ -67,6 +67,9 @@ const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public
 export const WORLDS: World[] = [
   { id: "lazy-jo", name: "Lazy Jo", mark: "wolf", rgb: [245, 197, 24], word: "Lazy Jo", pre: "The world of", hero: "stay-up-varsity",
     lede: "The covers off the records, on pieces made for late nights. Printed the moment you order it.",
+    // Lightning Wolves City rendered in Blender on Jo's laptop (scripts/encode-merch-intro.js uploads it); until it's there - or if
+    // it can't load - the live 3D city below plays instead
+    film: { src: `${MEDIA}/merch/lazy-jo-city-v1.mp4`, poster: `${MEDIA}/merch/lazy-jo-city-v1-poster.jpg`, fill: true },
     // Lightning Wolves City, live in 3D (city.ts; Jo 2026-12-01: "a similar world but better", not the old film)
     city: {
       covers: ["/lazyjo/covers/s04-insane.webp", "/lazyjo/covers/19-stay-up.webp", "/lazyjo/covers/s01-life-be-moving-quick.webp", "/lazyjo/covers/s03-back-again.webp", "/lazyjo/covers/05-feel-like-that.webp", "/lazyjo/covers/s09-get-what-i-want.webp", "/lazyjo/covers/14-la-vibe.webp", "/lazyjo/covers/16-peace-inside.webp", "/lazyjo/covers/s06-my-fault.webp", "/lazyjo/covers/23-fall-in-love-again.webp"],

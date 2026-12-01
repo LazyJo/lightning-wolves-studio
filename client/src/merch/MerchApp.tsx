@@ -30,16 +30,19 @@ const lineKey = (l: Line) => `${l.id}|${l.colour}|${l.size}`;
    the world (introSong.ts) and may be a moment ahead (under the bolt) - that head start is kept, so the titles land on its bars
    and the flashes on its kicks. Opened from a link there was no tap: it asks for one ("Tap for sound"). */
 function Intro({ world, onDone }: { world: World; onDone: () => void }) {
-  const film = world.film, song = world.song, city = world.city;
+  // the rendered film plays when it's there; if it can't load (not uploaded yet, no connection) the live 3D city takes over
+  const [useCity, setUseCity] = useState(!world.film);
+  const film = useCity ? undefined : world.film, song = world.song, city = useCity ? world.city : undefined;
   const v = useRef<HTMLVideoElement>(null), cv = useRef<HTMLCanvasElement>(null), flash = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false), [step, setStep] = useState(0), [credit, setCredit] = useState(false), [needTap, setNeedTap] = useState(false), [muted, setMuted] = useState(!song);
   const done = useCallback(() => { setLeaving(true); stopSong(1.2); window.setTimeout(onDone, 600); }, [onDone]);
+  const fallback = () => (world.city ? setUseCity(true) : done());
   useEffect(() => {
     let dead = false, raf = 0, scene: City | null = null;
     const k = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Enter") done(); };
     addEventListener("keydown", k);
     // a film that can't play (not uploaded yet, no connection) never holds the shop back
-    const t = film ? window.setTimeout(() => { if (!v.current || v.current.readyState < 2) done(); }, 5000) : 0;
+    const t = film ? window.setTimeout(() => { if (!v.current || v.current.readyState < 2) fallback(); }, 5000) : 0;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const a = song ? currentSong() ?? primeSong(song.src) : null;
     a?.play().then(() => setMuted(false)).catch(() => setNeedTap(true));
@@ -61,7 +64,7 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
         setStep((p) => (p === st ? p : st)); setCredit(c > b[4] - 0.6 && c < b[5] + 2.4);
         while (k0 < song.kicks.length && song.kicks[k0] <= c) {
           const big = b.includes(song.kicks[k0]);
-          if (!calm && c - song.kicks[k0] < 0.15) { at = (big ? 0.5 : 0.18) * (city ? 0.4 : 1); punch = big ? 1 : 0.5; scene?.pulse(big ? 1 : 0.5); }
+          if (!calm && c - song.kicks[k0] < 0.15) { at = (big ? 0.5 : 0.18) * (city || world.film?.fill ? 0.4 : 1); punch = big ? 1 : 0.5; scene?.pulse(big ? 1 : 0.5); }
           k0++;
         }
       }
@@ -87,7 +90,7 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
     const onResize = () => scene?.resize();
     addEventListener("resize", onResize);
     return () => { dead = true; removeEventListener("keydown", k); removeEventListener("resize", onResize); clearTimeout(t); cancelAnimationFrame(raf); scene?.destroy(); };
-  }, [done, song, film, city]);
+  }, [done, song, film, city]); // eslint-disable-line react-hooks/exhaustive-deps
   const sound = () => {
     if (!song) { const m = !muted; setMuted(m); if (v.current) { v.current.muted = m; v.current.play().catch(() => {}); } return; }
     const a = currentSong() ?? primeSong(song.src);
@@ -95,9 +98,9 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
     else { a.muted = !a.muted; setMuted(a.muted); }
   };
   return (
-    <div className={"mr-intro" + (song ? " is-cut" : "") + (city ? " is-city" : "") + (leaving ? " is-leaving" : "")} role="dialog" aria-label={`${world.name}: intro`}>
+    <div className={"mr-intro" + (song ? " is-cut" : "") + (city ? " is-city" : "") + (film?.fill ? " is-fill" : "") + (film?.bw ? " is-bw" : "") + (leaving ? " is-leaving" : "")} role="dialog" aria-label={`${world.name}: intro`}>
       {film && <img className="mr-intro-bg" src={film.poster} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />}
-      {film && <video ref={v} className="mr-intro-film" src={film.src} poster={film.poster} autoPlay muted={!!song || muted} playsInline onEnded={done} onError={done} />}
+      {film && <video ref={v} className="mr-intro-film" src={film.src} poster={film.poster} autoPlay muted={!!song || muted} playsInline onEnded={done} onError={fallback} />}
       {city && <canvas ref={cv} className="mr-intro-city" aria-hidden="true" />}
       {song && (<>
         <div ref={flash} className="mr-intro-flash" aria-hidden="true" />

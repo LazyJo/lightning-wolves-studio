@@ -12,3 +12,6 @@ uploads/*
 dist/
 .vercel/
 .vercel
+
+# Blender render package for the merch intro (Jo extracts it here; frames stay local)
+blender-city/

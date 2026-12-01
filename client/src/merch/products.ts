@@ -75,7 +75,7 @@ export const WORLDS: World[] = [
     // Lightning Wolves City, live in 3D (city.ts; Jo 2026-12-01: "a similar world but better", not the old film)
     city: {
       // Jo 2026-12-01: pictures only (covers - Get What I Want + LA Vibe first - and his photos), text ONCE: "LAZY JO WORLD"; no merch
-      covers: ["/lazyjo/covers/s09-get-what-i-want.webp", "/merch/city/stage-live.webp", "/lazyjo/covers/14-la-vibe.webp", "/merch/city/with-6ix9ine.webp", "/lazyjo/covers/s01-life-be-moving-quick.webp", "/merch/city/stage-red.webp", "/lazyjo/covers/s04-insane.webp", "/merch/city/spotify-100k.webp", "/lazyjo/covers/s03-back-again.webp", "/merch/city/studio.webp", "/lazyjo/covers/05-feel-like-that.webp", "/merch/city/salute.webp", "/lazyjo/covers/s06-my-fault.webp", "/lazyjo/covers/16-peace-inside.webp", "/lazyjo/covers/23-fall-in-love-again.webp", "/lazyjo/covers/04-rollercoaster.webp"],
+      covers: ["/lazyjo/covers/s09-get-what-i-want.webp", "/merch/city/stage-live.webp", "/lazyjo/covers/14-la-vibe.webp", "/merch/city/stage-crowd.webp", "/lazyjo/covers/s01-life-be-moving-quick.webp", "/merch/city/stage-red.webp", "/lazyjo/covers/s04-insane.webp", "/merch/city/spotify-100k.webp", "/lazyjo/covers/s03-back-again.webp", "/merch/city/studio.webp", "/lazyjo/covers/05-feel-like-that.webp", "/merch/city/salute.webp", "/lazyjo/covers/s06-my-fault.webp", "/lazyjo/covers/16-peace-inside.webp", "/lazyjo/covers/23-fall-in-love-again.webp", "/lazyjo/covers/04-rollercoaster.webp"],
       words: ["LAZY JO WORLD"],
       ticker: "",
       videos: ["la-vibe-mwucv7i6", "stay-up-mwubgdex", "feel-like-that-mwubfy8z"].map((f) => `${MEDIA}/lazyjo/videos/${f}.mp4`),

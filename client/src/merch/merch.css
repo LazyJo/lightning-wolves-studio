@@ -190,6 +190,11 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-hero-piece.is-mark { display: grid; place-items: center; min-height: 34svh; }
 .mr-hero-piece.is-mark img { width: min(70vw, 420px); filter: drop-shadow(0 0 40px rgba(130,165,255,.35)); animation: mr-glow 4s ease-in-out infinite alternate; }
 @keyframes mr-glow { to { filter: drop-shadow(0 0 70px rgba(130,165,255,.55)); } }
+/* a photo in the hero: black backdrop blends away (lighten), edges fade into the night, the word reads through its dark top */
+.mr-hero-piece.is-photo { width: calc(100% + 40px); max-width: 620px; margin-inline: -20px; margin-top: calc(var(--mega) * -.62); mix-blend-mode: lighten; }
+.mr-hero-piece.is-photo img { display: block; width: 100%; aspect-ratio: 1 / .94; object-fit: cover; object-position: 50% 0;
+  -webkit-mask-image: radial-gradient(ellipse 52% 52% at 50% 48%, #000 28%, rgba(0,0,0,.55) 66%, transparent 100%); mask-image: radial-gradient(ellipse 52% 52% at 50% 48%, #000 28%, rgba(0,0,0,.55) 66%, transparent 100%); }
+@media (max-width: 899px) { .mr-hero-piece.is-photo img { aspect-ratio: 1 / 1.12; } }
 .mr-hero-piece .mr-garment { filter: drop-shadow(-18px 24px 30px rgba(0,0,0,.55)); }
 .mr-hero-foot { display: grid; justify-items: center; gap: 18px; margin-top: 8px; animation: mr-rise .8s cubic-bezier(.22,1,.36,1) .65s both; }
 .mr-lede { color: #b8b8ca; font-size: 15.5px; max-width: 30rem; margin: 0; }
@@ -203,6 +208,7 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
   .mr-eyebrow { justify-self: start; }
   .mr-hero-h1 { justify-self: center; }
   .mr-hero-piece { justify-self: center; width: min(36vw, 520px); }
+  .mr-hero-piece.is-photo { width: min(50vw, 800px); margin-inline: 0; }
   .mr-hero-foot { position: absolute; left: 64px; right: 64px; bottom: 56px; grid-template-columns: 1fr auto; align-items: end; justify-items: start; z-index: 3; }
   .mr-lede { max-width: 22rem; }
 }

@@ -1653,12 +1653,11 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
    functions (see supabase-javeda-schema.sql). A guest plays the same game
    with progress in this browser, and brings it along on first log-in. */
 
-const MERCH_ON = false;           // the merch shop (see LINKS.merch)
+const MERCH_ON = true;            // the merch shop (see LINKS.merch)
 const LINKS = {
   spotify: "https://open.spotify.com/playlist/57mcBqSkldvZZwS7MccYj7",
-  merch:   "https://www.even.biz/l/lightningwolves",
-  // (Jo, 2026-11-30) the old merch shop is gone: every Merch button, card and link hides until the new shop is live.
-  // Put MERCH_ON back to true (and merch: to the new shop's address) to bring them back.
+  merch:   "https://lightningwolves.studio/merch?w=lazy-jo&src=javeda",
+  // (Jo, 2026-12-01) back on: Merch opens Lazy Jo's world in the own shop (/merch, Printify + Stripe). MERCH_ON = false hides every Merch button again.
   even:    "https://www.even.biz/l/lazyjomusic",
   universe: "/lazyjo/?src=javeda",     // True Fans -> Lazy Jo's Universe (EVEN stays only for Pass codes)
   discord: "https://discord.gg/SES7XPJvBH",

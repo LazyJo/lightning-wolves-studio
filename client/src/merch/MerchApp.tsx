@@ -422,7 +422,8 @@ export default function MerchApp() {
           <section className="mr-hero" aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
             <p className="mr-eyebrow">{here.name} · Official merch</p>
             <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-hero-pre">{here.pre}</span><span className="mr-mega hero">{here.word}</span></h1>
-            {heroPiece ? <div className="mr-hero-piece"><Piece p={heroPiece} colour={heroPiece.colours[0].hex} id="hero" /></div>
+            {here.photo ? <div className="mr-hero-piece is-photo"><img src={here.photo.src} srcSet={`${here.photo.small} 700w, ${here.photo.src} 1200w`} sizes="(min-width: 900px) 46vw, 96vw" alt={here.photo.alt} /></div>
+              : heroPiece ? <div className="mr-hero-piece"><Piece p={heroPiece} colour={heroPiece.colours[0].hex} id="hero" /></div>
               : <div className="mr-hero-piece is-mark">{here.mark === "logo" ? <img src="/merch/logo-wide.png" alt="" /> : <span className="mr-wolf" aria-hidden="true" />}</div>}
             <div className="mr-hero-foot">
               <p className="mr-lede">{here.lede}</p>

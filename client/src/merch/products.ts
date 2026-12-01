@@ -91,10 +91,13 @@ export interface World {
   song?: { src: string; title: string; bars: number[]; kicks: number[]; length: number };
   /** the piece standing in its hero */
   hero: string;
+  /** a photo standing in the hero instead of the piece (Jo 2026-12-01: his studio shot for Lazy Jo); its black melts into the night */
+  photo?: { src: string; small: string; alt: string };
 }
 const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media";
 export const WORLDS: World[] = [
   { id: "lazy-jo", name: "Lazy Jo", mark: "wolf", rgb: [245, 197, 24], word: "Lazy Jo", pre: "The world of", hero: "stay-up-varsity", titles: false,
+    photo: { src: "/merch/lazy-jo-hero.webp", small: "/merch/lazy-jo-hero-sm.webp", alt: "Lazy Jo in the studio, headphones on, shouting into the mic" },
     lede: "The covers off the records, on pieces made for late nights. Printed the moment you order it.",
     // Lightning Wolves City rendered in Blender on Jo's laptop (scripts/encode-merch-intro.js uploads it); until it's there - or if
     // it can't load - the live 3D city below plays instead

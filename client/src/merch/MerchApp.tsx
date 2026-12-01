@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Garment from "./Garment";
 import MerchHome from "./MerchHome";
+import FanSignup, { isFan } from "./FanSignup";
 import { currentSong, primeSong, stopSong } from "./introSong";
 import type { City } from "./city";
 import { BRANDS, PRODUCTS, SAMPLE, WORLDS, euro, priceFor, setLiveProducts, soldOut, worldOf, type Brand, type Garment as Kind, type Product, type World } from "./products";
@@ -360,6 +361,7 @@ const guessCountry = (list: string[]) => { const m = (navigator.language || "").
 /* ---------------- back from Stripe: the order, a thank-you ---------------- */
 function Thanks({ sessionId, close, paid }: { sessionId: string; close: () => void; paid: () => void }) {
   const [o, setO] = useState<{ paid: boolean; email: string | null; items: { name: string; qty: number }[] } | null>(null), [err, setErr] = useState(false);
+  const [fan] = useState(isFan);
   useEffect(() => {
     fetch(`/api/merch/order?session_id=${encodeURIComponent(sessionId)}`).then((r) => r.json()).then((j) => { setO(j); if (j.paid) paid(); }).catch(() => setErr(true));
   }, [sessionId, paid]);
@@ -370,9 +372,10 @@ function Thanks({ sessionId, close, paid }: { sessionId: string; close: () => vo
         {!o && !err && <p className="mr-small">Checking your order…</p>}
         {err && <p className="mr-small">Your payment went through. The confirmation email is on its way.</p>}
         {o && o.paid && (<>
-          <p className="mr-lede">Thanks for running with the pack. It’s being printed just for you and ships in about 3–7 working days.</p>
+          <p className="mr-lede">Thanks for running with the pack. It’s being printed just for you and should reach you in about 1–2 weeks.</p>
           <ul className="mr-thanks-list">{o.items.map((i, k) => <li key={k}>{i.qty} × {i.name}</li>)}</ul>
           {o.email && <p className="mr-small">A confirmation is on its way to {o.email}, and a tracking link follows when it ships.</p>}
+          {!fan && <FanSignup source="merch-thanks" email={o.email} button="Count me in" title="Get the next drop first" line="New pieces, new wolves: you hear it before anyone else." />}
         </>)}
         {o && !o.paid && <p className="mr-small">Your payment is still being confirmed. You’ll get an email as soon as it’s through.</p>}
         <button className="mr-primary wide" onClick={close}>Back to the shop</button>
@@ -393,6 +396,9 @@ export default function MerchApp() {
   const [cartOpen, setCartOpen] = useState(false);
   const [lines, setLinesRaw] = useState<Line[]>(() => { try { const v = JSON.parse(store.get(CART) || "[]"); return Array.isArray(v) ? v.filter((l) => byId(l.id)) : []; } catch { return []; } });
   const [toast, setToast] = useState("");
+  // already on the fan list on this device (Universe, a record, or here): no "next drop" form; ?joined=1 = back from the confirm email
+  const [fanHere] = useState(isFan), [joined, setJoined] = useState(() => params().get("joined") === "1");
+  useEffect(() => { if (!joined) return; const t = setTimeout(() => setJoined(false), 6000); return () => clearTimeout(t); }, [joined]);
   // Jo's Printify products (when the shop is connected); until then the built-in list stays and checkout says "opens soon"
   const [live, setLive] = useState(false), [countries, setCountries] = useState<string[]>(["BE"]), [, setVersion] = useState(0);
   const [thanks, setThanks] = useState(() => (params().get("order") === "success" && params().get("session_id")) || "");
@@ -512,6 +518,11 @@ export default function MerchApp() {
             ))}
             <button className="mr-next-home" onClick={() => go(null)}>All wolves</button>
           </section>
+
+          {!fanHere && <section className="mr-drop-signup" aria-label="Next drop">
+            <FanSignup source="merch-drop" button="Count me in" title="Be first for the next drop"
+              line="New pieces and new wolves land here first. One email when they do." />
+          </section>}
         </main>
 
         <footer className="mr-foot">
@@ -529,6 +540,7 @@ export default function MerchApp() {
       {product && <ProductView key={product.id} p={product} close={() => openP(null)} add={add} count={count} openCart={() => setCartOpen(true)} />}
       {cartOpen && <Cart lines={lines} setLines={setLines} close={() => setCartOpen(false)} live={live} countries={countries} />}
       {thanks && <Thanks sessionId={thanks} close={() => { setThanks(""); const u = new URL(location.href); u.searchParams.delete("order"); u.searchParams.delete("session_id"); history.replaceState({}, "", u); }} paid={clearCart} />}
+      <div className={"mr-toast is-note" + (joined ? " is-on" : "")} role="status">{joined ? "You’re in. You’ll hear about the next drop first." : ""}</div>
       <div className={"mr-toast" + (toast ? " is-on" : "")} role="status">{toast}<button onClick={() => { setToast(""); setCartOpen(true); }}>View cart</button></div>
     </>
   );

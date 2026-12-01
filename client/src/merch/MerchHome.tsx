@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createStorm, type Rgb, type Storm } from "./storm";
 import { COMING, WORLDS, type Brand } from "./products";
 import { primeSong } from "./introSong";
+import FanSignup from "./FanSignup";
 
 // The merch home (Jo 2026-11-30): the Lightning Wolves logo struck into a stormy night (storm.ts), in the pack's colours.
 // Once it's lit, the doors come up: Lazy Jo and the Lightning Wolves pack are open; the other wolves show only as their
@@ -71,7 +72,7 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
       <canvas ref={canvas} className="mr-home-canvas" aria-hidden="true" />
       <p className="mr-home-cap">Lightning Wolves <i>·</i> Merch</p>
       <h1 className="mr-sr">Lightning Wolves merch: pick a wolf</h1>
-      <div className="mr-doors">
+      <div className={"mr-doors" + (slot >= 0 ? " has-notify" : "")}>
         <p className="mr-doors-ask">Pick your wolf</p>
         <div className="mr-doors-open">
           {slot < 0 ? door(jo) : <Locked key={slot} wolf={COMING[slot]} />}
@@ -88,7 +89,12 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
             );
           })}
         </div>
-        <p className="mr-doors-note">More wolves coming</p>
+        {slot >= 0 ? (
+          <div className="mr-doors-notify" key={COMING[slot].id} style={{ ["--wolf" as string]: rgb(COMING[slot].rgb) }}>
+            <FanSignup compact source="merch-wolf" wolf={COMING[slot].id} button="Notify me"
+              title={COMING[slot].name ? `Tell me when ${COMING[slot].name} drops` : "Tell me when this wolf drops"} />
+          </div>
+        ) : <p className="mr-doors-note">More wolves coming</p>}
       </div>
     </section>
   );

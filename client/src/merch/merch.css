@@ -347,3 +347,41 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-err { color: #ff8a80; }
 .mr-thanks .mr-lede { margin: 6px 0 14px; }
 .mr-thanks-list { margin: 0 0 14px; padding-left: 18px; color: var(--moon); line-height: 1.7; }
+
+/* ---------- fan sign-ups (FanSignup.tsx): a locked wolf, the thank-you, the bottom of a world ---------- */
+.mr-fan { box-sizing: border-box; display: grid; gap: 10px; width: 100%; max-width: 440px; margin: 0 auto; text-align: left; --fan: var(--wolf, var(--moon)); }
+.mr-fan-title { margin: 0; font: 700 13px/1.3 Syncopate, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--fan); }
+.mr-fan-line { margin: -4px 0 0; color: #b8b8ca; font-size: 14px; }
+.mr-fan-row { display: flex; gap: 8px; }
+.mr-fan-row input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(240,240,244,.18); background: rgba(10,10,12,.55);
+  color: var(--moon); font: 400 16px Inter, sans-serif; backdrop-filter: blur(12px); }
+.mr-fan-row input:focus { outline: 2px solid color-mix(in srgb, var(--fan) 70%, transparent); outline-offset: 1px; border-color: transparent; }
+.mr-fan-row button { height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fan) 70%, transparent);
+  background: color-mix(in srgb, var(--fan) 16%, rgba(10,10,12,.6)); color: var(--moon); font: 600 15px Inter, sans-serif; white-space: nowrap; cursor: pointer; transition: background .2s; }
+.mr-fan-row button:hover { background: color-mix(in srgb, var(--fan) 30%, rgba(10,10,12,.6)); }
+.mr-fan-ok { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; line-height: 1.45; color: #a3a3b8; cursor: pointer; }
+.mr-fan-ok input { margin: 2px 0 0; width: 16px; height: 16px; flex: none; accent-color: var(--fan); }
+.mr-fan-bot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.mr-fan-err { margin: 0; color: #ff8a80; font-size: 13px; }
+.mr-fan-fine { margin: 0; font-size: 11.5px; color: var(--dusk); }
+.mr-fan-fine a { color: inherit; }
+.mr-fan.is-done { gap: 6px; }
+.mr-fan.is-compact { gap: 8px; max-width: 400px; padding: 14px 14px 12px; border-radius: 18px; background: rgba(10,10,12,.62); border: 1px solid color-mix(in srgb, var(--fan) 32%, transparent);
+  backdrop-filter: blur(16px); }
+.mr-fan.is-compact .mr-fan-title { font-size: 11.5px; }
+.mr-fan.is-compact .mr-fan-row input, .mr-fan.is-compact .mr-fan-row button { height: 42px; }
+.mr-doors-notify { pointer-events: auto; width: 100%; display: grid; justify-items: center; animation: mr-swap .45s cubic-bezier(.22,1,.36,1) both; }
+.mr-drop-signup { padding: 56px 20px 64px; border-top: 1px solid rgba(240,240,244,.08); }
+.mr-drop-signup .mr-fan { --fan: var(--wolf, var(--moon)); }
+.mr-thanks .mr-fan { margin: 6px 0 4px; padding-top: 16px; border-top: 1px solid rgba(240,240,244,.1); max-width: none; }
+.mr-toast.is-note { pointer-events: none; }
+.mr-fan *, .mr-fan *::before, .mr-fan *::after { box-sizing: border-box; }
+@media (max-width: 520px) { .mr-fan.is-compact { padding: 12px 12px 10px; gap: 7px; } .mr-fan.is-compact .mr-fan-ok { font-size: 11.5px; } .mr-fan.is-compact .mr-fan-row button { padding: 0 16px; } }
+.mr-fan { grid-template-columns: minmax(0, 1fr); }
+.mr-fan-row input { width: 100%; }
+.mr-fan-ok a { color: inherit; }
+@media (max-width: 520px) { .mr-doors.has-notify { gap: 10px; } .mr-doors.has-notify .mr-doors-ask { display: none; } }
+/* the thank-you drawer's text had no side spacing */
+.mr-thanks > *:not(.mr-drawer-head) { margin-left: 18px; margin-right: 18px; }
+.mr-thanks > .mr-primary.wide { width: auto; }
+.mr-thanks > .mr-fan { width: auto; }

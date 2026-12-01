@@ -987,7 +987,17 @@ app.get('/api/lazyjo/download', async (req, res) => {
 const LAZYJO_CONSENT_TEXT =
   'Yes, send me news from Lazy Jo: new music, drops and shows. I can unsubscribe anytime.';
 const LAZYJO_EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i;
-const LAZYJO_FAN_SOURCES = new Set(['universe', 'purchase', 'profile', 'card', 'gate']);
+const LAZYJO_FAN_SOURCES = new Set(['universe', 'purchase', 'profile', 'card', 'gate', 'merch-wolf', 'merch-thanks', 'merch-drop']);
+// the merch shop's sign-ups (client/src/merch/FanSignup.tsx: keep MERCH_CONSENT_TEXT identical there) - same list, wider wording
+const MERCH_CONSENT_TEXT =
+  'Yes, send me news from Lightning Wolves and Lazy Jo: new merch drops, music and shows. I can unsubscribe anytime.';
+const isMerchSource = (src) => /^merch-/.test(String(src || ''));
+// a locked wolf's waiting list (supabase-merch-waitlist.sql); best-effort, never blocks the sign-up itself
+async function merchWaitlist(email, wolf) {
+  if (!supabase || !/^[a-z]{2,20}$/.test(String(wolf || ''))) return;
+  const { error } = await supabase.from('merch_waitlist').upsert({ email, wolf }, { onConflict: 'email,wolf', ignoreDuplicates: true });
+  if (error) console.warn('merch waitlist (run supabase-merch-waitlist.sql?):', error.message);
+}
 const lazyjoSignupHits = new Map(); // ip -> [timestamps] (best-effort; resets per instance)
 
 // Links in emails must only ever point at our own site, so a spoofed Origin
@@ -1057,9 +1067,21 @@ const merchShop = require('./lib/merch')(app, {
   sendEmails: lazyjoSendEmails, emailHtml: lazyjoEmailHtml, esc: lazyjoEsc, baseUrl: lazyjoBaseUrl,
 });
 
-function lazyjoConfirmMessage(req, fan) {
+function lazyjoConfirmMessage(req, fan, src) {
   const base = lazyjoBaseUrl(req);
   const confirmUrl = `${base}/api/lazyjo/fans/confirm?t=${fan.token}`;
+  if (isMerchSource(src)) return {
+    to: fan.email,
+    subject: 'Confirm: be first for the next Lightning Wolves drop',
+    html: lazyjoEmailHtml({
+      heading: 'One tap and you’re in',
+      paragraphs: [
+        'Confirm your email to hear about new Lightning Wolves merch first, and new music and shows from Lazy Jo.',
+        'Didn’t sign up? Ignore this email and nothing happens.',
+      ],
+      button: { label: 'Confirm my email', url: confirmUrl },
+    }),
+  };
   return {
     to: fan.email,
     subject: 'Confirm: stay in the loop with Lazy Jo',
@@ -1086,7 +1108,7 @@ async function lazyjoRequireAdmin(req, res) {
 app.post('/api/lazyjo/fans', async (req, res) => {
   if (!supabase) return res.status(503).json({ error: 'Sign-ups aren’t set up yet' });
   try {
-    const { name, email, consent, source, website } = req.body || {};
+    const { name, email, consent, source, website, wolf } = req.body || {};
     if (website) return res.json({ status: 'ok' }); // honeypot: bots fill hidden fields
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     const now = Date.now();
@@ -1099,6 +1121,8 @@ app.post('/api/lazyjo/fans', async (req, res) => {
     if (!LAZYJO_EMAIL_RE.test(cleanEmail)) return res.status(400).json({ error: 'That email doesn’t look right.' });
     if (consent !== true) return res.status(400).json({ error: 'Tick the box so we can email you.' });
     const src = LAZYJO_FAN_SOURCES.has(source) ? source : 'universe';
+    const consentText = isMerchSource(src) ? MERCH_CONSENT_TEXT : LAZYJO_CONSENT_TEXT;
+    if (src === 'merch-wolf') await merchWaitlist(cleanEmail, wolf);
 
     const { data: existing, error: findErr } = await supabase
       .from('lazyjo_fans').select('*').eq('email', cleanEmail).maybeSingle(); // stored lowercase
@@ -1107,14 +1131,14 @@ app.post('/api/lazyjo/fans', async (req, res) => {
     let fan = existing;
     if (!existing) {
       const { data, error } = await supabase.from('lazyjo_fans')
-        .insert({ email: cleanEmail, name: cleanName, source: src, consent_text: LAZYJO_CONSENT_TEXT })
+        .insert({ email: cleanEmail, name: cleanName, source: src, consent_text: consentText })
         .select('*').single();
       if (error) throw error;
       fan = data;
     } else if (existing.unsubscribed_at || !existing.confirmed_at) {
       // coming back: fresh consent, and confirm again
       const { data, error } = await supabase.from('lazyjo_fans')
-        .update({ name: cleanName || existing.name, consent_text: LAZYJO_CONSENT_TEXT, consent_at: new Date().toISOString(), unsubscribed_at: null, confirmed_at: null })
+        .update({ name: cleanName || existing.name, consent_text: consentText, consent_at: new Date().toISOString(), unsubscribed_at: null, confirmed_at: null })
         .eq('id', existing.id).select('*').single();
       if (error) throw error;
       fan = data;
@@ -1123,7 +1147,7 @@ app.post('/api/lazyjo/fans', async (req, res) => {
       return res.json({ status: 'check-email' });
     }
 
-    const { error: mailErr } = await lazyjoSendEmails([lazyjoConfirmMessage(req, fan)]);
+    const { error: mailErr } = await lazyjoSendEmails([lazyjoConfirmMessage(req, fan, src)]);
     if (!mailErr) {
       await supabase.from('lazyjo_fans').update({ confirm_sent_at: new Date().toISOString() }).eq('id', fan.id);
       return res.json({ status: 'check-email' });
@@ -1143,7 +1167,9 @@ app.get('/api/lazyjo/fans/confirm', async (req, res) => {
   if (!supabase || !/^[0-9a-f-]{36}$/i.test(t)) return res.redirect(302, `${base}/lazyjo/?joined=invalid`);
   const { data } = await supabase.from('lazyjo_fans')
     .update({ confirmed_at: new Date().toISOString(), unsubscribed_at: null })
-    .eq('token', t).select('id').maybeSingle();
+    .eq('token', t).select('id,source').maybeSingle();
+  // merch sign-ups land back in the shop
+  if (data && isMerchSource(data.source)) return res.redirect(302, `${base}/merch?joined=1`);
   res.redirect(302, `${base}/lazyjo/?joined=${data ? '1' : 'invalid'}`);
 });
 

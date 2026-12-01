@@ -48,7 +48,16 @@ export const SAMPLE = true;
 /** Jo's Printify products replace the built-in list once /api/merch/products answers (same array, so imports stay live).
  *  LOOKS dresses a Printify product (by its Printify id) in our own cut-out photos, giant word and colour. */
 export const LOOKS: Record<string, Partial<Product>> = {};
+// Jo's two Printify jerseys (2026-12-01) wear the cut-outs, names and copy of the built-in pieces; price, sizes and stock stay Printify's
+const DRESS: Record<string, string> = { "6b0ef161d32c4af46c0ba557": "stay-up-varsity", "6b0ef161d32c4af46c0ba556": "stay-up-photo" };
+function dressFromBuiltIn() {
+  for (const [pid, sid] of Object.entries(DRESS)) {
+    const b = BUILT_IN.find((x) => x.id === sid); if (!b) continue;
+    LOOKS[pid] = { title: b.title, word: b.word, tone: b.tone, tag: b.tag, blurb: b.blurb, details: b.details, photos: b.photos, print: b.print };
+  }
+}
 export function setLiveProducts(list: Product[]) {
+  if (!Object.keys(LOOKS).length) dressFromBuiltIn();
   const dressed = list.map((p) => ({ ...p, ...(LOOKS[p.id] || {}) }));
   PRODUCTS.splice(0, PRODUCTS.length, ...dressed);
 }
@@ -136,6 +145,9 @@ export const PRODUCTS: Product[] = [
     details: ["100% polyester, light sports fabric", "Photo print front and back", "Printed on demand, just for you"],
   },
 ];
+
+/** the built-in pieces, kept for their looks once the live list replaces PRODUCTS */
+const BUILT_IN: Product[] = PRODUCTS.slice();
 
 export const euro = (cents: number) =>
   new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(cents / 100);

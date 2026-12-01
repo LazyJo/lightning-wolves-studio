@@ -209,7 +209,7 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
         ) : null}
         <dl className="mr-facts">
           {p.details.map((d, i) => <div key={d}><dt>{["Made", "Print", "Care"][i] || "·"}</dt><dd>{d}</dd></div>)}
-          <div><dt>Ships</dt><dd>From Europe, usually 3–7 working days</dd></div>
+          <div><dt>Ships</dt><dd>Printed to order, usually 1–2 weeks to arrive</dd></div>
           <div><dt>Returns</dt><dd>14 days to change your mind</dd></div>
         </dl>
         {!one && (<>
@@ -449,7 +449,7 @@ export default function MerchApp() {
             )}
             <div className="mr-grid">{shown.map((p, i) => <Card key={p.id} p={p} open={openP} i={i} />)}</div>
             {!shown.length && <p className="mr-empty">Nothing in this one yet.</p>}
-            <p className="mr-quiet">Printed when you order <i>·</i> Ships from Europe in 3–7 days <i>·</i> 14 days to return</p>
+            <p className="mr-quiet">Printed when you order <i>·</i> Arrives in about 1–2 weeks <i>·</i> 14 days to return</p>
           </section>}
 
           <section className="mr-next" aria-label="Other worlds">

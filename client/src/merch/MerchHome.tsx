@@ -49,7 +49,7 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
   const enter = (w: (typeof WORLDS)[number], el: HTMLElement) => {
     if (leaving) return;
     const [x, y] = spot(el); storm.current?.hit(x, y, w.rgb, true); setLeaving(true);
-    if (w.film && w.song) primeSong(w.song.src); // the song kicks in under the bolt (it has to start from this tap)
+    if ((w.film || w.city) && w.song) primeSong(w.song.src); // the song kicks in under the bolt (it has to start from this tap)
     window.setTimeout(() => onEnter(w.id), 650);
   };
   const jo = WORLDS[0];

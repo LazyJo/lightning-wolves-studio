@@ -334,8 +334,12 @@ open `WORLDS` entry in products.ts (Lazy Jo = the logo's wolf in gold via `publi
 `public/merch/logo-wide.png`) + 5 small coloured wolves (`COMING`): a tap swaps that wolf into the left door (Lazy Jo's) behind a "LOCKED" tape, and Lazy Jo drops into the row as a
 small gold wolf (tap = back) - Zirka and Rosakay with
 their name, blue/green/red only as their colour, no name (Jo: not officially in the team yet). A door gets a bolt in its colour, then that
-wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro (Lazy Jo = the city film in black and white cut to **Insane** -
-the public 30 s preview `media/lazyjo/previews/insane.mp3`, nothing new uploaded; titles on its bars, flashes on its kicks, `song` in
+wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro (Lazy Jo = **a live 3D night city** (`city.ts`, three.js, loaded only then; Jo 2026-12-01: "similar world but better",
+not his old film): drop out of the sky into an avenue of towers (shader windows, one draw call), rain, his covers B&W in gold frames on
+billboards, hook words on big screens, all billboards flash gold on the name, the saucer crosses, ends tilting up to it with its beam;
+`city` in `WORLDS`, the film option stays for other worlds) cut to **Insane** - for now the public 30 s preview; **the full hook** comes
+from `node scripts/cut-intro-song.js --start m:ss --end m:ss` (Jo's PC: cuts it from the private My Room copy `stream/insane.mp3` or
+`--file`, → public `media/merch/insane-hook.mp3`), then point `song.src` at it and re-time `bars`/`kicks`/`length` from that file; titles on its bars, flashes on its kicks, `song` in
 `WORLDS`; `introSong.ts` starts the song from the door tap so phones allow sound; always through the door, once per device by link), hero, its own products, "Also in the pack" + "All wolves". A new wolf's drop = a `WORLDS` entry (brand, mark, colour, film) and
 products with that brand. Reduced motion = logo shown, no flashes. Private previews (built from the real code with esbuild, assets inlined):
 the whole shop claude.ai/artifact/SErzNnJB8ZUxq9HKBKczpR, the storm alone claude.ai/artifact/Jf7SGGFqb9TP86D58xGzNN. **First real pieces (2026-12-01):** Stay Up Varsity Tee + Stay Up Photo Tee (white, 100% polyester, Jo's Printify mockups) in
@@ -345,7 +349,7 @@ placeholders until Printify feeds them. **All layout samples removed** (Jo, 2026
 shows its mark as the hero + "Shop <a world that has products>", no drop section. Intro sync: the film leads and the song follows it
 (a loading/blocked song must never freeze the film). **Layout stage:** 6 SAMPLE products (`SAMPLE = true`,
 "Preview" bar), flat SVG mockups (`Garment.tsx`) with real artwork (covers, album art, the LW logo); filter chips, product sheet (`?p=id`,
-colours, sizes + guide, qty), cart drawer saved in localStorage `lw-merch-cart`, Checkout shows "opens soon". **Intro:** Jo's 18 s city film
+colours, sizes + guide, qty), cart drawer saved in localStorage `lw-merch-cart`, Checkout shows "opens soon". **Old intro (not used now):** Jo's 18 s city film
 (`media/merch/intro.mp4`, 4.5 MB, + `intro-poster.jpg`; staged in `media-uploads/merch/`, Jo uploads with upload-media.js) = Lazy Jo's
 world intro (`lw-merch-intro`), Skip / tap for sound, "Watch the intro" replays; a film that can't load never blocks the shop (5 s). Later: a live 3D
 version of that city. **Next:** Printify "API" store + `PRINTIFY_API_TOKEN` on Vercel → `/api/merch/products` (Printify products =

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Garment from "./Garment";
 import MerchHome from "./MerchHome";
 import { currentSong, primeSong, stopSong } from "./introSong";
+import type { City } from "./city";
 import { BRANDS, PRODUCTS, SAMPLE, WORLDS, euro, worldOf, type Brand, type Garment as Kind, type Product, type World } from "./products";
 
 // Lightning Wolves Merch (/merch): the storm home with a door per wolf (MerchHome), each wolf's world (its intro film,
@@ -23,47 +24,70 @@ const byId = (id: string) => PRODUCTS.find((p) => p.id === id);
 const mega = (word: string, cap: number) => ({ ["--mega" as string]: `min(${cap}px, ${(90 / (word.length * 0.92)).toFixed(2)}vw)` });
 const lineKey = (l: Line) => `${l.id}|${l.colour}|${l.size}`;
 
-/* ---------------- a wolf's intro: its film, cut to its song (Lazy Jo: the city film in black and white, to Insane) ----------------
-   The song's clock leads: the titles land on its bars, a flash and a small zoom punch on its kicks. The song was started by the
-   tap that opened the world (introSong.ts); opened from a link there was no tap, so it asks for one ("Tap for sound"). */
+/* ---------------- a wolf's intro, cut to its song ----------------
+   Lazy Jo: the live 3D city (city.ts) to Insane. (A world can also have a film instead.) Its own clock leads and the song
+   follows it: a song that's still loading, or blocked, never freezes the picture. The song was started by the tap that opened
+   the world (introSong.ts) and may be a moment ahead (under the bolt) - that head start is kept, so the titles land on its bars
+   and the flashes on its kicks. Opened from a link there was no tap: it asks for one ("Tap for sound"). */
 function Intro({ world, onDone }: { world: World; onDone: () => void }) {
-  const film = world.film!, song = world.song;
-  const v = useRef<HTMLVideoElement>(null), flash = useRef<HTMLDivElement>(null);
+  const film = world.film, song = world.song, city = world.city;
+  const v = useRef<HTMLVideoElement>(null), cv = useRef<HTMLCanvasElement>(null), flash = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false), [step, setStep] = useState(0), [credit, setCredit] = useState(false), [needTap, setNeedTap] = useState(false), [muted, setMuted] = useState(!song);
   const done = useCallback(() => { setLeaving(true); stopSong(1.2); window.setTimeout(onDone, 600); }, [onDone]);
   useEffect(() => {
+    let dead = false, raf = 0, scene: City | null = null;
     const k = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Enter") done(); };
     addEventListener("keydown", k);
     // a film that can't play (not uploaded yet, no connection) never holds the shop back
-    const t = window.setTimeout(() => { if (!v.current || v.current.readyState < 2) done(); }, 5000);
-    if (!song) return () => { removeEventListener("keydown", k); clearTimeout(t); };
+    const t = film ? window.setTimeout(() => { if (!v.current || v.current.readyState < 2) done(); }, 5000) : 0;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const a = currentSong() ?? primeSong(song.src);
-    a.play().then(() => setMuted(false)).catch(() => setNeedTap(true));
-    // The film leads, the song follows it. (The song can still be loading, or be blocked: then its clock sits at 0:00 and
-    // must never hold the film back.) It may have started a moment before the film, under the bolt: that head start (`lead`)
-    // is kept, so the titles and flashes stay on the song's beat.
-    let lead = -1, raf = 0, k0 = 0, at = 0, punch = 0, last = performance.now();
-    const t0 = performance.now();
+    const a = song ? currentSong() ?? primeSong(song.src) : null;
+    a?.play().then(() => setMuted(false)).catch(() => setNeedTap(true));
+    const dur = song?.length ?? 19;
+    let lead = -1, k0 = 0, at = 0, punch = 0, last = performance.now(), ended = false;
+    let t0 = performance.now();
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const now = performance.now(), dt = (now - last) / 1000; last = now;
-      const vid = v.current, filmT = vid && vid.readyState >= 2 && vid.currentTime > 0 ? vid.currentTime : -1;
-      const songOn = !a.paused && a.readyState >= 3 && a.currentTime > 0.05;
-      if (lead < 0 && filmT >= 0) lead = songOn ? Math.max(0, a.currentTime - filmT) : 0;
-      // where the song should be; nudge it back in line if it drifts
-      const c = filmT >= 0 ? filmT + Math.max(0, lead) : (now - t0) / 1000;
-      if (songOn && filmT >= 0 && Math.abs(a.currentTime - c) > 0.35) a.currentTime = c;
-      const b = song.bars, st = c < b[0] + 0.3 ? 0 : c < b[1] ? 1 : c < b[2] ? 2 : c < b[3] + 0.6 ? 3 : 4;
-      setStep((p) => (p === st ? p : st)); setCredit(c > b[4] - 0.6 && c < b[5] + 2.4);
-      while (k0 < song.kicks.length && song.kicks[k0] <= c) { const big = b.includes(song.kicks[k0]); if (!calm && c - song.kicks[k0] < 0.15) { at = big ? 0.5 : 0.18; punch = big ? 1 : 0.5; } k0++; }
+      const vid = v.current;
+      // the picture's own time: the film's, or (city) the time since it started drawing
+      const own = film ? (vid && vid.readyState >= 2 && vid.currentTime > 0 ? vid.currentTime : -1) : scene ? (now - t0) / 1000 : -1;
+      const songOn = !!a && !a.paused && a.readyState >= 3 && a.currentTime > 0.05;
+      if (lead < 0 && own >= 0) lead = songOn ? Math.max(0, a!.currentTime - own) : 0;
+      const c = own >= 0 ? own + Math.max(0, lead) : 0;
+      if (a && songOn && own >= 0 && Math.abs(a.currentTime - c) > 0.35) a.currentTime = c;
+      if (song) {
+        const b = song.bars, st = c < b[0] + 0.3 ? 0 : c < b[1] ? 1 : c < b[2] ? 2 : c < b[3] + 0.6 ? 3 : 4;
+        setStep((p) => (p === st ? p : st)); setCredit(c > b[4] - 0.6 && c < b[5] + 2.4);
+        while (k0 < song.kicks.length && song.kicks[k0] <= c) {
+          const big = b.includes(song.kicks[k0]);
+          if (!calm && c - song.kicks[k0] < 0.15) { at = big ? 0.5 : 0.18; punch = big ? 1 : 0.5; scene?.pulse(big ? 1 : 0.5); }
+          k0++;
+        }
+      }
+      // the city ends on its own: a last white flash as the beam hits, then the world
+      if (city && own >= 0 && c > dur - 0.35) at = Math.max(at, Math.min(1, (c - (dur - 0.35)) / 0.35));
+      if (city && own >= 0 && c >= dur && !ended) { ended = true; done(); }
       at *= Math.pow(0.002, dt); punch *= Math.pow(0.004, dt);
       if (flash.current) flash.current.style.opacity = String(at);
       if (vid) vid.style.transform = `scale(${1.02 + punch * 0.035})`;
+      if (scene && own >= 0) scene.frame(c);
     };
+    if (city) {
+      // three.js and the city are loaded only now (they're big); if they can't load, straight to the shop
+      import("./city").then(({ createCity }) => {
+        if (dead || !cv.current) return;
+        return createCity(cv.current, { covers: city.covers, words: city.words, dur, bars: song?.bars ?? [0.5, 3.7, 6.8, 9.9, 13, 16.2], calm }).then((s) => {
+          if (dead) { s.destroy(); return; }
+          scene = s; t0 = performance.now();
+        });
+      }).catch(() => done());
+    }
     tick();
-    return () => { removeEventListener("keydown", k); clearTimeout(t); cancelAnimationFrame(raf); };
-  }, [done, song]);
+    const onResize = () => scene?.resize();
+    addEventListener("resize", onResize);
+    return () => { dead = true; removeEventListener("keydown", k); removeEventListener("resize", onResize); clearTimeout(t); cancelAnimationFrame(raf); scene?.destroy(); };
+  }, [done, song, film, city]);
   const sound = () => {
     if (!song) { const m = !muted; setMuted(m); if (v.current) { v.current.muted = m; v.current.play().catch(() => {}); } return; }
     const a = currentSong() ?? primeSong(song.src);
@@ -71,9 +95,10 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
     else { a.muted = !a.muted; setMuted(a.muted); }
   };
   return (
-    <div className={"mr-intro" + (song ? " is-cut" : "") + (leaving ? " is-leaving" : "")} role="dialog" aria-label={`${world.name}: intro`}>
-      <img className="mr-intro-bg" src={film.poster} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />
-      <video ref={v} className="mr-intro-film" src={film.src} poster={film.poster} autoPlay muted={!!song || muted} playsInline onEnded={done} onError={done} />
+    <div className={"mr-intro" + (song ? " is-cut" : "") + (city ? " is-city" : "") + (leaving ? " is-leaving" : "")} role="dialog" aria-label={`${world.name}: intro`}>
+      {film && <img className="mr-intro-bg" src={film.poster} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />}
+      {film && <video ref={v} className="mr-intro-film" src={film.src} poster={film.poster} autoPlay muted={!!song || muted} playsInline onEnded={done} onError={done} />}
+      {city && <canvas ref={cv} className="mr-intro-city" aria-hidden="true" />}
       {song && (<>
         <div ref={flash} className="mr-intro-flash" aria-hidden="true" />
         <div className="mr-intro-titles" aria-hidden="true">
@@ -262,7 +287,7 @@ const worldFromUrl = (): Brand | null => { const q = params(), w = worldOf(q.get
 
 export default function MerchApp() {
   const [world, setWorldRaw] = useState<Brand | null>(worldFromUrl);
-  const [film, setFilm] = useState<World | null>(() => { const w = worldOf(worldFromUrl()); return w?.film && !store.get(seenKey(w.id)) && !params().has("p") ? w : null; });
+  const [film, setFilm] = useState<World | null>(() => { const w = worldOf(worldFromUrl()); return (w?.film || w?.city) && !store.get(seenKey(w.id)) && !params().has("p") ? w : null; });
   const [beenHome, setBeenHome] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<string | null>(() => params().get("p"));
@@ -283,7 +308,7 @@ export default function MerchApp() {
     setWorldRaw(w); setOpen(null); setFilter("all"); scrollTo(0, 0);
     const u = new URL(location.href); u.searchParams.delete("p"); if (w) u.searchParams.set("w", w); else u.searchParams.delete("w"); history.pushState({}, "", u);
     // through its door a wolf's world always opens with its intro
-    const wd = worldOf(w); if (wd?.film && viaDoor) { if (wd.song && !currentSong()) primeSong(wd.song.src); setFilm(wd); }
+    const wd = worldOf(w); if ((wd?.film || wd?.city) && viaDoor) { if (wd.song && !currentSong()) primeSong(wd.song.src); setFilm(wd); }
   }, [world]);
   useEffect(() => {
     const f = () => { setOpen(params().get("p")); setWorldRaw((was) => { const now = worldFromUrl(); if (was !== null && now === null) setBeenHome(true); return now; }); };
@@ -312,7 +337,7 @@ export default function MerchApp() {
 
   return (
     <>
-      {film?.film && <Intro key={film.id} world={film} onDone={endFilm} />}
+      {film && (film.film || film.city) && <Intro key={film.id} world={film} onDone={endFilm} />}
       <div className="mr-grain" aria-hidden="true" />
       <header className={"mr-top" + (here ? "" : " is-home")}>
         {here ? (
@@ -339,7 +364,7 @@ export default function MerchApp() {
                 {mine.length ? <a className="mr-primary" href="#drop">Shop {here.name}</a>
                   : WORLDS.filter((w) => w.id !== here.id && PRODUCTS.some((p) => p.brand === w.id)).slice(0, 1).map((w) => (
                     <button key={w.id} className="mr-primary" onClick={() => go(w.id, true)}>Shop {w.name}</button>))}
-                {here.film && <button className="mr-glass" onClick={() => { if (here.song) primeSong(here.song.src); setFilm(here); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the intro</button>}
+                {(here.film || here.city) && <button className="mr-glass" onClick={() => { if (here.song) primeSong(here.song.src); setFilm(here); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the intro</button>}
               </div>
             </div>
           </section>

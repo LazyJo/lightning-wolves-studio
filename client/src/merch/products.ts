@@ -57,7 +57,7 @@ export interface World {
   lede: string;
   /** its intro: a film (Supabase `media`), or the live 3D city (city.ts) with these covers on its billboards and words on its screens */
   film?: { src: string; poster: string };
-  city?: { covers: string[]; words: string[] };
+  city?: { covers: string[]; words: string[]; ticker: string; videos: string[]; merch?: { image: string; title: string }; logo: string };
   /** the song under its intro (instead of the film's own sound): `bars` = where the titles land, `kicks` = the flashes (seconds) */
   song?: { src: string; title: string; bars: number[]; kicks: number[]; length: number };
   /** the piece standing in its hero */
@@ -67,10 +67,15 @@ const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public
 export const WORLDS: World[] = [
   { id: "lazy-jo", name: "Lazy Jo", mark: "wolf", rgb: [245, 197, 24], word: "Lazy Jo", pre: "The world of", hero: "stay-up-varsity",
     lede: "The covers off the records, on pieces made for late nights. Printed the moment you order it.",
-    // the live 3D city in the Insane look (Jo 2026-12-01: "a similar world but better", not the old film)
+    // Lightning Wolves City, live in 3D (city.ts; Jo 2026-12-01: "a similar world but better", not the old film)
     city: {
       covers: ["/lazyjo/covers/s04-insane.webp", "/lazyjo/covers/19-stay-up.webp", "/lazyjo/covers/s01-life-be-moving-quick.webp", "/lazyjo/covers/s03-back-again.webp", "/lazyjo/covers/05-feel-like-that.webp", "/lazyjo/covers/s09-get-what-i-want.webp", "/lazyjo/covers/14-la-vibe.webp", "/lazyjo/covers/16-peace-inside.webp", "/lazyjo/covers/s06-my-fault.webp", "/lazyjo/covers/23-fall-in-love-again.webp"],
-      words: ["LAZY JO", "I MIGHT GO INSANE", "IN MY LANE", "STAY UP", "LIGHTNING WOLVES"],
+      words: ["LAZY JO", "I MIGHT GO INSANE", "IN MY LANE", "STAY UP", "LIGHTNING WOLVES", "INSANE · 2027"],
+      ticker: "LAZY JO  ·  INSANE  ·  I MIGHT GO INSANE  ·  IN MY LANE  ·  STAY UP  ·  LIGHTNING WOLVES  ·  ",
+      // his music-video clips (the Universe's 30 s loops, public) on the big screens in Lazy Jo Square
+      videos: ["la-vibe-mwucv7i6", "stay-up-mwubgdex", "feel-like-that-mwubfy8z"].map((f) => `${MEDIA}/lazyjo/videos/${f}.mp4`),
+      merch: { image: "/merch/products/stay-up-varsity/front.webp", title: "Stay Up Tee" },
+      logo: "/merch/logo-wide.png",
     },
     // Insane (Jo 2026-11-30): its public 30 s preview, the same file the Universe plays - nothing new uploaded. ~77 BPM, a bar every 3.12 s.
     song: { src: `${MEDIA}/lazyjo/previews/insane.mp3`, title: "Insane", length: 19.5,

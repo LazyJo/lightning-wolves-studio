@@ -77,7 +77,7 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
       // three.js and the city are loaded only now (they're big); if they can't load, straight to the shop
       import("./city").then(({ createCity }) => {
         if (dead || !cv.current) return;
-        return createCity(cv.current, { covers: city.covers, words: city.words, dur, bars: song?.bars ?? [0.5, 3.7, 6.8, 9.9, 13, 16.2], calm }).then((s) => {
+        return createCity(cv.current, { ...city, dur, bars: song?.bars ?? [0.5, 3.7, 6.8, 9.9, 13, 16.2], calm }).then((s) => {
           if (dead) { s.destroy(); return; }
           scene = s; t0 = performance.now();
         });

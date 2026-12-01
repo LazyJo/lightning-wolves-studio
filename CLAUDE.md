@@ -334,11 +334,14 @@ open `WORLDS` entry in products.ts (Lazy Jo = the logo's wolf in gold via `publi
 `public/merch/logo-wide.png`) + 5 small coloured wolves (`COMING`): a tap swaps that wolf into the left door (Lazy Jo's) behind a "LOCKED" tape, and Lazy Jo drops into the row as a
 small gold wolf (tap = back) - Zirka and Rosakay with
 their name, blue/green/red only as their colour, no name (Jo: not officially in the team yet). A door gets a bolt in its colour, then that
-wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro (Lazy Jo = **a live 3D night city** (`city.ts`, three.js, loaded only then; Jo 2026-12-01: "similar world but better",
-not his old film): drop out of the sky into an avenue of towers (shader windows, one draw call), rain; **full colour** (Jo: "use all colors like
-normal", not the B&W cover look): warm/cool/coloured windows, neon edges in the pack's colours, covers in colour on billboards,
-neon word screens, a deep blue night; a gold wash over the billboards on the name, the saucer crosses, ends tilting up to it with its beam;
-`city` in `WORLDS`, the film option stays for other worlds) cut to **Insane** - for now the public 30 s preview; **the full hook** comes
+wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro (Lazy Jo = **LIGHTNING WOLVES CITY**, live 3D (`city.ts`, three.js + bloom, loaded only then; Jo 2026-12-01 picked
+"our own city" over Times Square/Rotterdam/Tokyo, full colour, as realistic as live 3D gets): dive out of a storm over Lightning Wolves HQ
+(lightning on its spire, LW logo on top) into an avenue (shader windows mostly warm, neon edges in the pack's colours, shop fronts,
+lamps, car light trails, covers + neon word billboards) to **Lazy Jo Square** (plaza walled with giant screens: 3 of his music-video
+clips `media/lazyjo/videos/*.mp4` as VideoTextures (2 on phones; a cover until a clip plays), covers, the Stay Up tee, hook lines),
+circle the centre tower (screens + scrolling gold ticker), end looking up at the saucer beaming down; the wet street mirrors the near
+city (a flipped copy under a see-through road); bloom drops itself on slow devices; building/sky shaders convert to linear light
+(the bloom chain), keep that or colours wash out. `city` in `WORLDS` (covers, words, ticker, videos, merch, logo) cut to **Insane** - for now the public 30 s preview; **the full hook** comes
 from `node scripts/cut-intro-song.js --start m:ss --end m:ss` (Jo's PC: cuts it from the private My Room copy `stream/insane.mp3` or
 `--file`, → public `media/merch/insane-hook.mp3`), then point `song.src` at it and re-time `bars`/`kicks`/`length` from that file; titles on its bars, flashes on its kicks, `song` in
 `WORLDS`; `introSong.ts` starts the song from the door tap so phones allow sound; always through the door, once per device by link), hero, its own products, "Also in the pack" + "All wolves". A new wolf's drop = a `WORLDS` entry (brand, mark, colour, film) and

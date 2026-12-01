@@ -36,3 +36,15 @@ Install only when a game needs them, after the usual scan (read every file; scri
   and describes it in words and numbers**. Useful for JAVEDA level sounds and for checking music timing (Claude can't hear).
   It's a real program (Python, ~250 files, runs on the CPU): install = `pip install` from GitHub, so it needs a proper code
   review first, ideally in a separate environment. Site with all sounds: leonxlnx.github.io/earshot-site
+
+From "5 repos to turn Claude Code into a game studio" (2026-12-01):
+
+- **Claude-Code-Game-Studios** (github.com/Donchitos/Claude-Code-Game-Studios): a whole studio of ~49 agents (creative director,
+  designers, programmers, QA testers) in one Claude Code session. Ideas worth borrowing for a big JAVEDA upgrade (director → specialists
+  → QA), but it installs many agents/hooks: full scan first, take only what we need.
+- **UnrealClaude** (Unreal Engine 5 editor plugin) and **godot-mcp** (Claude runs/debugs Godot projects, reads the errors): only if a
+  game moves to Unreal / Godot. JAVEDA stays browser three.js.
+- **ACE-Step 1.5** (github.com/ace-step/ACE-Step-1.5): open-source music generation on your own GPU (fast on an RTX card like Jo's
+  3060). Useful for **game background loops / menu music** - never to replace Jo's own songs.
+- **NVIDIA Audio2Face-3D**: makes a 3D character's face lip-sync to a voice. For talking characters in cutscenes (e.g. a 3D Lazy Jo
+  or wolf speaking); needs an NVIDIA GPU.

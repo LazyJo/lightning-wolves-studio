@@ -1575,6 +1575,7 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
       <li class="chstore">Already have every part open? Then third place gets 2,500 points instead of the keys, and second place in a Super gets 5,000 points.</li>
       <li>Prize points can be spent like any points, but they don't change your place on the Points board.</li>
       <li>Apple and Google are not sponsors of these challenges and are not involved in them in any way.</li>
+      <li>Season events (their board, prizes, picture, badge and the advent calendar) are for players who've cleared 14 of the 28 songs.</li>
       <li id="chrGoal">The Monthly starts once JAVEDA has 100 downloads and 30 accounts, the Super once it has 50 accounts.</li>
     </ul>
   </div>
@@ -2184,6 +2185,10 @@ const cleared = id => !!(progress[id] && progress[id].cleared);
 const SONGS_N = [...new Set(LEVELS.map(l => l.num))];
 // a song is cleared when all its parts are; the album when every part of every song is
 const songDone = n => LEVELS.every(l => l.num !== n || cleared(l.id));
+// season events (the event card, the advent calendar, the event board) are for players who've cleared 14 of the 28 songs
+// (Jo 2026-12-02; the server counts a run for an event only then too: supabase-javeda-events-14.sql). Creators always see them.
+const EVENT_SONGS = 14;
+const evOpen = () => creator || SONGS_N.filter(songDone).length >= EVENT_SONGS;
 const albumDone = () => LEVELS.every(l => cleared(l.id));
 // where to pick up: the first level you can play and haven't cleared, after the last one you cleared
 // (not counting a song you're only in thanks to a daily)
@@ -2342,11 +2347,11 @@ async function loadEvent(){
   evNow = data && EV[data.kind] ? data : (localStorage.getItem("javeda.season") ? evPreview() : null);
   evPrizes = [];
   if (signedIn() && !session.offline){ const p = await sb.rpc("javeda_my_prizes").then(r => r, () => ({})); evPrizes = Array.isArray(p.data) ? p.data : []; }
-  if (boardTab === "event" && (!evNow || evNow.on === false)) boardTab = "points";
+  if (boardTab === "event" && (!evNow || evNow.on === false || !evOpen())) boardTab = "points";
   renderNow(); renderTabs(); if (boardTab === "event") renderBoard();
 }
 function eventCard(){
-  if (!evNow) return "";
+  if (!evNow || !evOpen()) return "";
   const k = EV[evNow.kind], me = evNow.me || { points:0, days:0, clears:0 }, until = evDate(new Date(evNow.ends) - 1);
   const dbl = evNow.double ? '<div class="evdbl on">&#9889; Double points weekend: every run pays double</div>'
     : new Date(evNow.double_from) > Date.now() ? '<div class="evdbl">&#9889; Double points: <span data-i18n-skip>' + esc(evDate(evNow.double_from) + " - " + evDate(new Date(evNow.double_to) - 1)) + '</span></div>' : '';
@@ -2366,7 +2371,7 @@ function eventCard(){
     '<span class="btns"><button class="btn small" data-board="event">Board</button></span></div></article>';
 }
 function adventCard(){
-  const a = evNow && evNow.advent; if (!a) return "";
+  const a = evNow && evNow.advent; if (!a || !evOpen()) return "";
   const opened = new Map((a.opened || []).map(o => [o.day, o.gift])), done = opened.has(a.day);
   const icon = g => g.gift === "points" ? "&#129689;" : g.gift === "key" ? "&#128273;" : "&#127873;";
   const doors = Array.from({ length:24 }, (_, i) => i + 1).map(d => {
@@ -2380,7 +2385,7 @@ function adventCard(){
 }
 async function openDoor(d){
   if (!signedIn()){ openLogin(); return; }
-  const a = evNow && evNow.advent; if (!a || d !== a.day) return;
+  const a = evNow && evNow.advent; if (!a || d !== a.day || !evOpen()) return;
   let g = advGift(d);
   if (!evNow.preview){
     const { data, error } = await sb.rpc("javeda_advent_open").then(r => r, e => ({ error:e }));
@@ -3040,7 +3045,7 @@ function renderTabs(){
   const kind = boardKind(boardTab), pad = n => String(n).padStart(2, "0");
   if (kind === "level" || kind === "endless") lastBoard[kind] = boardTab;
   const cdot = chatDot.n && kind !== "chat" ? '<span class="cdot' + (chatDot.by ? ' gold' : '') + '" aria-label="New messages"></span>' : "";
-  $("tabs").innerHTML = [["points", "Points"], ["chat", "&#128172; Chat" + cdot], ["1v1", "Online"], ["level", "Levels"], ["endless", "Endless &#8734;", "g"], ["ult", ULT.title], ["daily", "Daily"], ["weekly", "&#127942; Weekly", "g"], ["marathon", "Marathon", "g"]].concat(evNow && evNow.on !== false ? [["event", EV[evNow.kind].e + " " + EV[evNow.kind].tab, "ev"]] : []).filter(([k]) => k !== "weekly" || !weeklyLocked()).map(([k, t, c]) =>
+  $("tabs").innerHTML = [["points", "Points"], ["chat", "&#128172; Chat" + cdot], ["1v1", "Online"], ["level", "Levels"], ["endless", "Endless &#8734;", "g"], ["ult", ULT.title], ["daily", "Daily"], ["weekly", "&#127942; Weekly", "g"], ["marathon", "Marathon", "g"]].concat(evNow && evNow.on !== false && evOpen() ? [["event", EV[evNow.kind].e + " " + EV[evNow.kind].tab, "ev"]] : []).filter(([k]) => k !== "weekly" || !weeklyLocked()).map(([k, t, c]) =>
     '<button role="tab" type="button" data-kind="' + k + '"' + (c ? ' class="' + c + '"' : '') + ' aria-selected="' + (k === kind) + '">' + t + '</button>').join("");
   requestAnimationFrame(hsAll);
   const el = $("etabs"); el.classList.toggle("gold", kind === "endless" || kind === "marathon");
@@ -3128,6 +3133,7 @@ async function renderBoard(){
   // a season event's board: the points earned during it
   if (tab === "event"){
     if (!evNow){ el.innerHTML = '<p class="empty">There\'s no event on right now.</p>'; return; }
+    if (!evOpen()){ el.innerHTML = '<p class="empty">Season events open once you\'ve cleared ' + EVENT_SONGS + ' of the ' + SONGS_N.length + ' songs.</p>'; return; }
     const { data, error } = evNow.preview ? { data:[] } : await sb.rpc("javeda_event_board", { p_event:evNow.event }).then(r => r, e => ({ error:e }));
     if (ask !== boardAsk) return;
     el.innerHTML = error ? fail() : !data.length ? none("Nobody is on the event board yet.") : boardRows(data, r => fmt(r.points));
@@ -3403,7 +3409,7 @@ const badgeCtx = c => ({ ...c, stars3:Object.entries(c.best || {}).filter(([id, 
 const badgesGot = c => { const x = badgeCtx(c); return BADGES.filter(b => b.ok(x)); };
 function badgeItems(c, all){
   const x = c ? badgeCtx(c) : null;
-  return BADGES.filter(b => (!(b.ev || b.gone) || (x && b.ok(x)) || (all && evNow && evNow.kind === b.ev)) && (all || (x && b.ok(x)))).map(b => {
+  return BADGES.filter(b => (!(b.ev || b.gone) || (x && b.ok(x)) || (all && evNow && evOpen() && evNow.kind === b.ev)) && (all || (x && b.ok(x)))).map(b => {
     const got = !!x && b.ok(x), n = x && b.n && !got ? Math.min(b.of, b.n(x) || 0) : 0;
     return '<li class="' + (got ? 'got' : '') + '"><span class="be" aria-hidden="true">' + b.e + '</span><span class="bt"><b>' + b.name + '</b><small>' + b.how + '</small>' +
       (n ? '<em>' + n + ' / ' + b.of + '</em>' : '') + '</span></li>';
@@ -3426,7 +3432,7 @@ async function loadBadges(say){
 function renderBadges(){
   const mine = signedIn() ? myBadges : null;
   $("pfBdNote").classList.toggle("hid", signedIn());
-  $("pfBdN").textContent = mine ? badgesGot(mine).length + " / " + BADGES.filter(b => !(b.ev || b.gone) || b.ok(badgeCtx(mine)) || (evNow && evNow.kind === b.ev)).length : "";
+  $("pfBdN").textContent = mine ? badgesGot(mine).length + " / " + BADGES.filter(b => !(b.ev || b.gone) || b.ok(badgeCtx(mine)) || (evNow && evOpen() && evNow.kind === b.ev)).length : "";
   $("pfBdList").innerHTML = badgeItems(mine, true);
 }
 /* ---- what you just earned, big, on the home screen: a new badge or picture pops up once you're back from the level (or

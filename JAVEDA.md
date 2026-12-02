@@ -395,3 +395,13 @@ pitch drop, the game follows the song's time, the meter drains in real time and 
 lane at a time. Both cleared by a bot at normal speed. Song: `media/javeda/lvl29.mp3`, uploaded from Jo's PC with
 `node scripts/upload-level-song.js "<wav>" 29`. **Not wired yet** (waiting for Jo's OK): hub LEVELS entries, the
 `javeda_levels` rows (lvl29/lvl29b, max scores from the bot: ~87k / ~26k), the translations, the Universe track number.
+
+## Season events: from 14 songs cleared (Jo, 2026-12-02)
+
+The season events (event card, advent calendar, event board tab, the event's picture and badge) are only for players who've
+cleared 14 of the 28 songs: `EVENT_SONGS` / `evOpen()` in `client/public/javeda/index.html` (creators always see them).
+The server agrees once `supabase-javeda-events-14.sql` has run (also appended to `supabase-javeda-schema.sql`):
+`javeda_event_run` counts a run for an event only from 14 songs (`javeda_songs_done`), `javeda_advent_open` refuses before.
+Prizes stay as they were: #1 a discount code for Lazy Jo's merch shop (Lazy Jo adds it with `javeda_event_codes`), the top 3
+a key each, 5 days played = the event's saucer picture, 5 clears = its badge, the second weekend pays double points.
+Home order (same day): today's challenge, then Continue, then Start here, then the rest (`#now` / `#nowMore`).

@@ -338,7 +338,7 @@ wolf's world (`?w=lazy-jo` / `?w=lightning-wolves`): its intro (Lazy Jo = **LIGH
 `media/merch/lazy-jo-city-v1.mp4` (+ `-v1-poster.jpg`, `fill: true` = cover-cropped on phones). Jo renders it on his laptop (ROG Strix G513IM,
 RTX 3060): render package `blender-city/` (gitignored; .blend + assets + `gpu.py` + `RENDER-INTRO.bat`, resumable PNG frames) built from the
 scene script kept in the session scratchpad (`city_anim.py`, bpy 5.3: same layout/timing as below, Cycles, Bloom compositor); the .bat then
-runs `scripts/encode-merch-intro.js` (frames → 1280x720 H.264 → upload-media; re-renders go up as `--v 2`, bump the URL - the bucket caches a
+runs `scripts/encode-merch-intro.js` (frames rendered 1920x1080 / 48 samples, 912 frames, ~2.5-3 min each on the laptop → 1920x1080 H.264 (Jo: full quality, don't drop to 720p) → upload-media; re-renders go up as `--v 2`, bump the URL - the bucket caches a
 year). Until the film exists or if it fails to load, the intro falls back to the live city:  (`city.ts`, three.js + bloom, loaded only then; Jo 2026-12-01 picked
 "our own city" over Times Square/Rotterdam/Tokyo, full colour, as realistic as live 3D gets): dive out of a storm over Lightning Wolves HQ
 (lightning on its spire, LW logo on top) into an avenue (shader windows mostly warm, neon edges in the pack's colours, shop fronts,

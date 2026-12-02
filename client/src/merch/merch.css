@@ -157,7 +157,7 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-photo.is-back .mr-photo-back { opacity: 1; transform: none; }
 @media (hover: hover) { .mr-card-pic:hover .mr-photo .mr-photo-back { opacity: 1; transform: none; } .mr-card-pic:hover .mr-photo:has(.mr-photo-back) .mr-photo-front { opacity: 0; } }
 /* "Lazy": Jo wearing it - cut out of the photo (bottom fades into the page) and floating like the shirts */
-.mr-photo img.mr-photo-worn, .mr-photo.is-studio img.mr-photo-worn { inset: auto -10% 0; width: 120%; height: 104%; object-fit: contain; object-position: 50% 100%; background: none; border-radius: 0; filter: drop-shadow(-14px 22px 30px rgba(0,0,0,.45)); animation: mr-worn-in .55s cubic-bezier(.22,1,.36,1) both; }
+.mr-photo img.mr-photo-worn, .mr-photo.is-studio img.mr-photo-worn { inset: auto 0 7%; width: 100%; max-width: none; height: 100%; object-fit: contain; object-position: 50% 100%; background: none; border-radius: 0; filter: drop-shadow(-14px 22px 30px rgba(0,0,0,.45)); animation: mr-worn-in .55s cubic-bezier(.22,1,.36,1) both; }
 .mr-photo.is-worn .mr-photo-front, .mr-photo.is-worn .mr-photo-back { opacity: 0; transform: scale(.96); }
 @keyframes mr-worn-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
 @media (prefers-reduced-motion: reduce) { .mr-photo img.mr-photo-worn { animation: none; } }

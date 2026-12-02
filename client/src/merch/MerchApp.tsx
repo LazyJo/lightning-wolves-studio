@@ -170,7 +170,7 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
 }
 
 /* ---------------- the piece itself: Jo's real photo (cut out, front or back) or the flat stand-in mockup ---------------- */
-function Piece({ p, colour, id, back = false }: { p: Product; colour: string; id: string; back?: boolean }) {
+function Piece({ p, colour, id, back = !!p.photos?.backFirst }: { p: Product; colour: string; id: string; back?: boolean }) {
   if (!p.photos) return <Garment kind={p.garment} colour={colour} print={p.print} logo={p.printIsLogo} id={id} />;
   const f = p.photos;
   return (
@@ -212,7 +212,7 @@ function Card({ p, open, i }: { p: Product; open: (id: string) => void; i: numbe
 /* ---------------- the product page: the piece over its giant word, in its own colour, one glass dock ---------------- */
 function ProductView({ p, close, add, count, openCart }: { p: Product; close: () => void; add: (l: Line) => void; count: number; openCart: () => void }) {
   const [c, setC] = useState(0), [size, setSize] = useState(p.sizes.length === 1 ? p.sizes[0] : ""), [need, setNeed] = useState(0), [guide, setGuide] = useState(false);
-  const [side, setSide] = useState(false), [zoom, setZoom] = useState(-1);
+  const [side, setSide] = useState(!!p.photos?.backFirst), [zoom, setZoom] = useState(-1);
   const shots = p.photos?.gallery || [];
   useEffect(() => {
     const k = (e: KeyboardEvent) => {

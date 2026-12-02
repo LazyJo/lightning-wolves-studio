@@ -30,7 +30,7 @@ export interface Product {
   blurb: string;
   details: string[];
   /** real photos (Jo's Printify mockups): front/back cut out so the piece floats on the page; gallery = the model shots */
-  photos?: { front: string; back?: string; gallery: string[]; studio?: boolean };
+  photos?: { front: string; back?: string; gallery: string[]; studio?: boolean; /** show the back as its picture (hoodies: the print is on the back) */ backFirst?: boolean };
   /** live from Printify: every colour × size with its own price (the server re-checks prices at checkout) */
   variants?: { id: number; colour: string; size: string; priceCents: number; available: boolean }[];
   live?: boolean;

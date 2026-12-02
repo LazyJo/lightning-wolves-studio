@@ -1065,6 +1065,7 @@ async function lazyjoSendEmails(messages) {
 const merchShop = require('./lib/merch')(app, {
   get stripe() { return stripe; }, get supabase() { return supabase; }, bucket: LAZYJO_BUCKET,
   sendEmails: lazyjoSendEmails, emailHtml: lazyjoEmailHtml, esc: lazyjoEsc, baseUrl: lazyjoBaseUrl,
+  requireAdmin: (req, res) => lazyjoRequireAdmin(req, res),
 });
 
 function lazyjoConfirmMessage(req, fan, src) {

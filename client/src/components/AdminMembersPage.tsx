@@ -18,10 +18,12 @@ import {
   RotateCcw,
   Mail,
   DoorOpen,
+  Package,
 } from "lucide-react";
 import { initSupabase } from "../lib/supabaseClient";
 import LazyJoFansTab from "./admin/LazyJoFansTab";
 import LazyJoRoomsTab from "./admin/LazyJoRoomsTab";
+import MerchOrdersTab from "./admin/MerchOrdersTab";
 import { useProfile } from "../lib/useProfile";
 import { useSession } from "../lib/useSession";
 import {
@@ -95,7 +97,7 @@ function displayNameOf(m: { display_name: string | null; email: string | null })
   return m.display_name || m.email?.split("@")[0] || "Wolf";
 }
 
-type Tab = "members" | "subscriptions" | "hub" | "studio" | "requests" | "fans" | "rooms";
+type Tab = "members" | "subscriptions" | "hub" | "studio" | "requests" | "fans" | "rooms" | "merch";
 
 interface Props {
   onBack: () => void;
@@ -323,6 +325,9 @@ export default function AdminPage({ onBack }: Props) {
           <TabBtn active={tab === "rooms"} onClick={() => setTab("rooms")}>
             <DoorOpen size={14} /> Supporter rooms
           </TabBtn>
+          <TabBtn active={tab === "merch"} onClick={() => setTab("merch")}>
+            <Package size={14} /> Merch orders
+          </TabBtn>
           <TabBtn active={tab === "requests"} onClick={() => setTab("requests")}>
             <Zap size={14} /> Requests
             {pendingRequestCount > 0 && (
@@ -436,6 +441,7 @@ export default function AdminPage({ onBack }: Props) {
             )}
             {tab === "fans" && <LazyJoFansTab accessToken={accessToken} />}
             {tab === "rooms" && <LazyJoRoomsTab accessToken={accessToken} />}
+            {tab === "merch" && <MerchOrdersTab accessToken={accessToken} />}
             {tab === "requests" && (
               <RequestsTab
                 onMembersChanged={(targetId, nextCredits) => {

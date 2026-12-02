@@ -56,9 +56,13 @@ function dressFromBuiltIn() {
     LOOKS[pid] = { title: b.title, word: b.word, tone: b.tone, tag: b.tag, blurb: b.blurb, details: b.details, photos: b.photos, print: b.print };
   }
 }
+/** the shop's order (Jo 2026-12-02), by title: these first in this order, anything else after them in Printify's order */
+const SHOP_ORDER = ["Stay Up Photo Tee", "Stay Up Varsity Tee", "Stay Up Hoodie"];
+const rank = (p: Product) => { const i = SHOP_ORDER.indexOf(p.title); return i < 0 ? SHOP_ORDER.length : i; };
 export function setLiveProducts(list: Product[]) {
   if (!Object.keys(LOOKS).length) dressFromBuiltIn();
-  const dressed = list.map((p) => ({ ...p, ...(LOOKS[p.id] || {}) }));
+  const dressed = list.map((p) => ({ ...p, ...(LOOKS[p.id] || {}) })).map((p, i) => ({ p, i }))
+    .sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p);
   PRODUCTS.splice(0, PRODUCTS.length, ...dressed);
 }
 /** the price for a colour + size (the lowest one while no size is picked) */

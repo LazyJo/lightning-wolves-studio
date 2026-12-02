@@ -59,9 +59,17 @@ function dressFromBuiltIn() {
 /** the shop's order (Jo 2026-12-02), by title: these first in this order, anything else after them in Printify's order */
 const SHOP_ORDER = ["Stay Up Photo Tee", "Stay Up Varsity Tee", "Stay Up Hoodie"];
 const rank = (p: Product) => { const i = SHOP_ORDER.indexOf(p.title); return i < 0 ? SHOP_ORDER.length : i; };
+/** our own words for a Printify product, by its shop title (Printify's own copy is generic) */
+const COPY: Record<string, Partial<Product>> = {
+  "Stay Up Hoodie": {
+    tag: "New", tone: "#1b1726",
+    blurb: "STAY UP big on the back with the saucer and LAZY JO, the same piece small on the chest. Black, heavy and warm.",
+    details: ["Soft cotton-rich fleece, kangaroo pocket", "Printed front and back", "Printed on demand, just for you"],
+  },
+};
 export function setLiveProducts(list: Product[]) {
   if (!Object.keys(LOOKS).length) dressFromBuiltIn();
-  const dressed = list.map((p) => ({ ...p, ...(LOOKS[p.id] || {}) })).map((p, i) => ({ p, i }))
+  const dressed = list.map((p) => ({ ...p, ...(COPY[p.title] || {}), ...(LOOKS[p.id] || {}) })).map((p, i) => ({ p, i }))
     .sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p);
   PRODUCTS.splice(0, PRODUCTS.length, ...dressed);
 }

@@ -544,6 +544,8 @@ html:has(body.playing), body.playing{overflow:hidden; overscroll-behavior:none}
 
 /* where you are: songs cleared and the way back in (gold once the album is done), and today's challenge beside it */
 .now{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:12px}
+.now[hidden]{display:none}
+.now.daily-first{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}   /* the challenge on the left, the Continue card keeps the wide column */
 .cont, .daily{position:relative; overflow:hidden; border-radius:14px; border:1px solid var(--line); background:var(--panel); padding:16px; display:grid; grid-template-columns:minmax(0,1fr); gap:10px; align-content:start}
 .cont::before{content:""; position:absolute; inset:0; background:var(--art); opacity:.55; pointer-events:none}
 .cont > *, .daily > *{position:relative; min-width:0}
@@ -606,7 +608,7 @@ html[data-season="summer"]{ --blue:#f08a24 } html[data-season="halloween"]{ --bl
 .daily.prize code{font:700 18px/1 var(--cond); letter-spacing:.12em; color:var(--gold); background:#0006; padding:6px 10px; border-radius:6px; user-select:all}
 .btn.hot{background:var(--magenta); border-color:var(--magenta); color:#fff}
 .btn.hot:hover{background:#ff5a9e}
-@media (max-width:760px){ .now{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .now, .now.daily-first{grid-template-columns:minmax(0,1fr)} }
 /* the challenges: the Monthly (the daily's card, in cyan) and the Super (a look of its own: the night sky, Lazy Jo's
    purple saucer, gold), their board, the halls of fame, the rules, a Super's gift, and the creator's panel */
 .daily.monthly{border-color:#67e8f966; background:radial-gradient(90% 120% at 100% 0%,#67e8f92e,transparent 60%),radial-gradient(70% 100% at 0% 100%,#2f8fe026,transparent 60%),var(--panel)}
@@ -1129,12 +1131,15 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
     <button class="switch hid" id="boardMore" type="button">Show the top 25</button>
   </section>
 
+  <!-- Jo 2026-12-02: today's challenge first, then where you are (Continue), then Start here (I'm Lost), for everybody -->
+  <section class="now" id="now" aria-label="Where you are"></section>
+
   <section aria-labelledby="hLv1">
     <h2 id="hLv1">Start here</h2>
     <div class="levels" id="levels1"></div>
   </section>
 
-  <section class="now" id="now" aria-label="Where you are"></section>
+  <section class="now" id="nowMore" aria-label="This week and events"></section>
 
   <section aria-labelledby="hLv">
     <h2 id="hLv">Levels</h2>
@@ -2275,7 +2280,12 @@ function renderNow(){
   }
   // a season event still waiting for JAVEDA's goals goes after the daily and the song of the week
   const evLock = !!evNow && evNow.on === false;
-  hsPut($("now"), html + prizeCards() + (evLock ? "" : eventCard()) + adventCard() + dailyCard() + songWeekCard() + (evLock ? eventCard() : "") + monthlyCard() + superCard());
+  const dc = dailyCard();   // today's challenge leads (Jo 2026-12-02), then the way back in
+  $("now").classList.toggle("daily-first", !!dc);
+  hsPut($("now"), dc + html);
+  // the rest (prizes, events, song of the week, monthly, the Super) comes after Start here
+  const more = prizeCards() + (evLock ? "" : eventCard()) + adventCard() + songWeekCard() + (evLock ? eventCard() : "") + monthlyCard() + superCard();
+  hsPut($("nowMore"), more); $("nowMore").hidden = !more;
 }
 // today's challenge: one song's Part 1 for everyone, a board of its own that starts empty every day
 function dailyCard(){
@@ -2652,7 +2662,7 @@ $("cpOk").onclick = async () => {
   const l = chal && chal.list, i = l ? l.findIndex(x => x.id === data.id) : -1; if (i >= 0) l[i] = data;
   closeSheet("chPick"); renderNow(); toast("Your gift is picked. Good luck!");
 };
-$("now").addEventListener("click", e => {
+for (const id of ["now", "nowMore"]) $(id).addEventListener("click", e => {
   const b = e.target.closest("[data-chboard], [data-chhall], [data-chrules], [data-chpick]"); if (!b) return;
   if (b.dataset.chboard) openChBoard(+b.dataset.chboard);
   else if (b.dataset.chhall) openChHall();
@@ -3976,7 +3986,7 @@ async function claimFriend(){
   try { localStorage.removeItem(FRIEND_KEY); } catch(e){}
   if (data === "ok") toast("Your friend's invite counts: clear your first level and you both get a &#128273; key.", 6000);
 }
-$("now").addEventListener("click", e => {
+for (const id of ["now", "nowMore"]) $(id).addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.play || b.dataset.pass !== undefined) playOrPass(e);
   else if (b.dataset.daily) play(daily.level, { daily:true });
@@ -5580,7 +5590,7 @@ function fanBoot(){ maybeFan(9000); }
 function goTo(hash){
   const m = /^#board=([a-z0-9]+)$/.exec(hash || "");
   if (hash === "#chat"){ boardTab = "chat"; renderTabs(); renderBoard(); hsBoard(); $("hBoard").scrollIntoView({ behavior:"smooth", block:"start" }); }
-  else if (hash === "#daily"){ const d = document.querySelector("#now .daily"); if (!d) return; d.scrollIntoView({ behavior:"smooth", block:"center" }); }
+  else if (hash === "#daily"){ const d = document.querySelector("#now .daily, #nowMore .daily"); if (!d) return; d.scrollIntoView({ behavior:"smooth", block:"center" }); }
   else if (hash === "#join") acnLink();
   else if (m && (m[1] === "daily" ? daily : levelById(m[1]))){ boardTab = m[1]; renderTabs(); renderBoard(); hsBoard(); $("hBoard").scrollIntoView({ behavior:"smooth", block:"start" }); }
   else return;

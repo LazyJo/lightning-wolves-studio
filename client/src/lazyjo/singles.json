@@ -144,7 +144,8 @@
       "motif": "road",
       "vinyl": true,
       "placeholder": false,
-      "suggestedCents": 500
+      "suggestedCents": 500,
+      "forSale": false
     },
     {
       "id": "myself",
@@ -163,7 +164,8 @@
       "motif": "silhouette",
       "vinyl": true,
       "placeholder": false,
-      "suggestedCents": 500
+      "suggestedCents": 500,
+      "forSale": false
     },
     {
       "id": "oublie-moi",

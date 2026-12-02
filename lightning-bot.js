@@ -23,7 +23,9 @@ const API = process.env.DISCORD_API_BASE || 'https://discord.com/api/v10';
 const GUILD = () => process.env.DISCORD_GUILD_ID || '490308164739399681';
 const SITE = 'https://lightningwolves.studio';
 const JAVEDA = SITE + '/javeda/';
-const LINKS = { spotify: 'https://open.spotify.com/playlist/57mcBqSkldvZZwS7MccYj7', merch: 'https://www.even.biz/l/lightningwolves', even: 'https://www.even.biz/l/lazyjomusic' };
+// the merch switch (client/src/data/merch-live.json): while it's off the cards have no Merch button
+const MERCH_LIVE = require('./client/src/data/merch-live.json');
+const LINKS = { spotify: 'https://open.spotify.com/playlist/57mcBqSkldvZZwS7MccYj7', merch: MERCH_LIVE.url + '?src=discord', even: 'https://www.even.biz/l/lazyjomusic' };
 // each song's Spotify track and cover (i.scdn.co/image/ab67616d0000b273 + the cover), for the song of the week: the
 // same as FAN_SONGS in client/public/javeda/index.html
 const SONGS = {
@@ -76,7 +78,7 @@ const fmt = n => Number(n || 0).toLocaleString('en-US');
 const medal = i => ['🥇', '🥈', '🥉'][i] || '`' + String(i + 1).padStart(2, ' ') + '`';
 const link = (label, url, emoji) => ({ type: 2, style: 5, label, url, ...(emoji ? { emoji: { name: emoji } } : {}) });
 const row = (...components) => ({ type: 1, components });
-const musicRow = () => row(link('Play JAVEDA', JAVEDA, '🎮'), link('Spotify', LINKS.spotify, '🎧'), link('EVEN', LINKS.even, '💜'));
+const musicRow = () => row(link('Play JAVEDA', JAVEDA, '🎮'), link('Spotify', LINKS.spotify, '🎧'), ...(MERCH_LIVE.on ? [link('Merch', LINKS.merch, '👕')] : []), link('EVEN', LINKS.even, '💜'));
 
 // ── what the bot says ──
 function javedaCard() {

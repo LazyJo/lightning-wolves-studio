@@ -1,4 +1,5 @@
 import { media } from "../lib/media";
+import MERCH_LIVE from "./merch-live.json";
 export interface Acknowledgement {
   name: string;
   quote: string;
@@ -73,7 +74,7 @@ export const wolves: Wolf[] = [
       instagram: "https://instagram.com/lazyjo_",
       youtube: "https://youtube.com/@lightningwolves",
       booking: "https://www.gigstarter.be/artists/lazy-jo",
-      // merch: the old shop is gone (2026-11-30) - put the new shop's address back here
+      ...(MERCH_LIVE.on ? { merch: MERCH_LIVE.url + "?src=wolf-profile" } : {}), // the merch switch: client/src/data/merch-live.json
       fanSupport: "/lazyjo/?join=1", // our own fan list (replaces EVEN)
       universe: "/lazyjo/",
       email: "Lazyjo.official@gmail.com",

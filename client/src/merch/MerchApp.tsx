@@ -170,13 +170,14 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
 }
 
 /* ---------------- the piece itself: Jo's real photo (cut out, front or back) or the flat stand-in mockup ---------------- */
-function Piece({ p, colour, id, back = !!p.photos?.backFirst }: { p: Product; colour: string; id: string; back?: boolean }) {
+function Piece({ p, colour, id, back = !!p.photos?.backFirst, worn = false }: { p: Product; colour: string; id: string; back?: boolean; worn?: boolean }) {
   if (!p.photos) return <Garment kind={p.garment} colour={colour} print={p.print} logo={p.printIsLogo} id={id} />;
   const f = p.photos;
   return (
-    <span className={"mr-photo" + (back && f.back ? " is-back" : "") + (f.studio ? " is-studio" : "")}>
+    <span className={"mr-photo" + (back && f.back ? " is-back" : "") + (worn && f.worn ? " is-worn" : "") + (f.studio ? " is-studio" : "")}>
       <img src={f.front} alt="" className="mr-photo-front" loading="lazy" decoding="async" />
       {f.back && <img src={f.back} alt="" className="mr-photo-back" loading="lazy" decoding="async" />}
+      {f.worn && worn && <img src={f.worn} alt={`Lazy Jo wearing the ${p.title}`} className="mr-photo-worn" decoding="async" />}
     </span>
   );
 }
@@ -212,7 +213,7 @@ function Card({ p, open, i }: { p: Product; open: (id: string) => void; i: numbe
 /* ---------------- the product page: the piece over its giant word, in its own colour, one glass dock ---------------- */
 function ProductView({ p, close, add, count, openCart }: { p: Product; close: () => void; add: (l: Line) => void; count: number; openCart: () => void }) {
   const [c, setC] = useState(0), [size, setSize] = useState(p.sizes.length === 1 ? p.sizes[0] : ""), [need, setNeed] = useState(0), [guide, setGuide] = useState(false);
-  const [side, setSide] = useState(!!p.photos?.backFirst), [zoom, setZoom] = useState(-1);
+  const [side, setSide] = useState<"front" | "back" | "worn">(p.photos?.backFirst ? "back" : "front"), [zoom, setZoom] = useState(-1);
   const shots = p.photos?.gallery || [];
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -234,11 +235,12 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
       </div>
       <div className="mr-pp-stage" style={mega(p.word, 300)}>
         <span className="mr-mega" aria-hidden="true">{p.word}</span>
-        <div className="mr-pp-piece" key={c}><Piece p={p} colour={p.colours[c].hex} id={`pv-${p.id}`} back={side} /></div>
-        {p.photos?.back && (
+        <div className="mr-pp-piece" key={c}><Piece p={p} colour={p.colours[c].hex} id={`pv-${p.id}`} back={side === "back"} worn={side === "worn"} /></div>
+        {(p.photos?.back || p.photos?.worn) && (
           <div className="mr-sides" role="group" aria-label="Show">
-            <button className={!side ? "is-on" : ""} aria-pressed={!side} onClick={() => setSide(false)}>Front</button>
-            <button className={side ? "is-on" : ""} aria-pressed={side} onClick={() => setSide(true)}>Back</button>
+            {([["front", "Front"], ...(p.photos.back ? [["back", "Back"]] : []), ...(p.photos.worn ? [["worn", "Lazy"]] : [])] as ["front" | "back" | "worn", string][]).map(([k, label]) => (
+              <button key={k} className={side === k ? "is-on" : ""} aria-pressed={side === k} onClick={() => setSide(k)}>{label}</button>
+            ))}
           </div>
         )}
       </div>

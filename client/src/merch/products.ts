@@ -30,7 +30,7 @@ export interface Product {
   blurb: string;
   details: string[];
   /** real photos (Jo's Printify mockups): front/back cut out so the piece floats on the page; gallery = the model shots */
-  photos?: { front: string; back?: string; gallery: string[]; studio?: boolean; /** show the back as its picture (hoodies: the print is on the back) */ backFirst?: boolean };
+  photos?: { front: string; back?: string; gallery: string[]; studio?: boolean; /** show the back as its picture (hoodies: the print is on the back) */ backFirst?: boolean; /** Jo wearing it (the "Lazy" switch next to Front / Back) */ worn?: string };
   /** live from Printify: every colour × size with its own price (the server re-checks prices at checkout) */
   variants?: { id: number; colour: string; size: string; priceCents: number; available: boolean }[];
   live?: boolean;
@@ -147,7 +147,8 @@ export const PRODUCTS: Product[] = [
     id: "stay-up-varsity", word: "Stay Up", tone: "#2a1452", title: "Stay Up Varsity Tee", brand: "lazy-jo", garment: "tee", priceCents: 3500, tag: "New",
     colours: [{ name: "White", hex: "#f4f4f2" }], sizes: APPAREL, print: "/merch/products/stay-up-varsity/front.webp",
     photos: { front: "/merch/products/stay-up-varsity/front.webp", back: "/merch/products/stay-up-varsity/back.webp", gallery: [
-      "/merch/products/stay-up-varsity/model-front.webp", "/merch/products/stay-up-varsity/model-back.webp", "/merch/products/stay-up-varsity/close.webp", "/merch/products/stay-up-varsity/side-left.webp", "/merch/products/stay-up-varsity/side-right.webp", "/merch/products/stay-up-varsity/collar.webp"] },
+      "/merch/products/stay-up-varsity/model-front.webp", "/merch/products/stay-up-varsity/model-back.webp", "/merch/products/stay-up-varsity/close.webp", "/merch/products/stay-up-varsity/side-left.webp", "/merch/products/stay-up-varsity/side-right.webp", "/merch/products/stay-up-varsity/collar.webp"],
+      worn: "/merch/products/stay-up-varsity/lazy.webp" },   // Jo on stage in it (2026-12-02)
     blurb: "LAZY JO · STAY UP in purple varsity letters with the saucer up front. On the back: Keep on going, can't stop.",
     details: ["100% polyester, light sports fabric", "Printed front and back", "Printed on demand, just for you"],
   },

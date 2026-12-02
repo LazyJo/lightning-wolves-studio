@@ -156,6 +156,11 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-photo.is-back .mr-photo-front { opacity: 0; transform: rotateY(-12deg) scale(.98); }
 .mr-photo.is-back .mr-photo-back { opacity: 1; transform: none; }
 @media (hover: hover) { .mr-card-pic:hover .mr-photo .mr-photo-back { opacity: 1; transform: none; } .mr-card-pic:hover .mr-photo:has(.mr-photo-back) .mr-photo-front { opacity: 0; } }
+/* "Lazy": Jo wearing it - a real photo, so a framed picture instead of a floating cut-out */
+.mr-photo img.mr-photo-worn, .mr-photo.is-studio img.mr-photo-worn { inset: 3% 4%; width: 92%; height: 94%; object-fit: cover; border-radius: 22px; filter: none; box-shadow: 0 26px 50px -14px rgba(0,0,0,.7), 0 0 0 1px rgba(240,240,244,.1); animation: mr-worn-in .55s cubic-bezier(.22,1,.36,1) both; }
+.mr-photo.is-worn .mr-photo-front, .mr-photo.is-worn .mr-photo-back { opacity: 0; transform: scale(.96); }
+@keyframes mr-worn-in { from { opacity: 0; transform: scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .mr-photo img.mr-photo-worn { animation: none; } }
 .mr-sides { position: relative; z-index: 2; display: inline-flex; gap: 4px; margin-top: 10px; padding: 4px; border-radius: 999px; background: rgba(17,17,21,.6); border: 1px solid rgba(240,240,244,.12); backdrop-filter: blur(12px); }
 .mr-sides button { border: 0; background: none; color: var(--dusk); font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 999px; }
 .mr-sides button.is-on { background: var(--moon); color: var(--night); }

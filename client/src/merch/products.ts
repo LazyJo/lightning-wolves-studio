@@ -67,9 +67,18 @@ const COPY: Record<string, Partial<Product>> = {
     details: ["Soft cotton-rich fleece, kangaroo pocket", "Printed front and back", "Printed on demand, just for you"],
   },
 };
+/** our own cut-outs of a Printify product's flat front/back (by shop title) so it floats like the tees; its gallery stays Printify's */
+const CUTOUTS: Record<string, { front: string; back: string }> = {
+  "Stay Up Hoodie": { front: "/merch/products/stay-up-hoodie/front.webp", back: "/merch/products/stay-up-hoodie/back.webp" },
+};
+function withCutout(p: Product): Product {
+  const c = CUTOUTS[p.title]; if (!c || !p.photos) return p;
+  const backFirst = p.photos.backFirst;
+  return { ...p, print: backFirst ? c.back : c.front, photos: { ...p.photos, front: c.front, back: c.back, studio: undefined } };
+}
 export function setLiveProducts(list: Product[]) {
   if (!Object.keys(LOOKS).length) dressFromBuiltIn();
-  const dressed = list.map((p) => ({ ...p, ...(COPY[p.title] || {}), ...(LOOKS[p.id] || {}) })).map((p, i) => ({ p, i }))
+  const dressed = list.map((p) => withCutout({ ...p, ...(COPY[p.title] || {}), ...(LOOKS[p.id] || {}) })).map((p, i) => ({ p, i }))
     .sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p);
   PRODUCTS.splice(0, PRODUCTS.length, ...dressed);
 }

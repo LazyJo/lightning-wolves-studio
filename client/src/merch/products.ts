@@ -148,7 +148,7 @@ export const PRODUCTS: Product[] = [
     colours: [{ name: "White", hex: "#f4f4f2" }], sizes: APPAREL, print: "/merch/products/stay-up-varsity/front.webp",
     photos: { front: "/merch/products/stay-up-varsity/front.webp", back: "/merch/products/stay-up-varsity/back.webp", gallery: [
       "/merch/products/stay-up-varsity/model-front.webp", "/merch/products/stay-up-varsity/model-back.webp", "/merch/products/stay-up-varsity/close.webp", "/merch/products/stay-up-varsity/side-left.webp", "/merch/products/stay-up-varsity/side-right.webp", "/merch/products/stay-up-varsity/collar.webp"],
-      worn: "/merch/products/stay-up-varsity/lazy.webp" },   // Jo on stage in it (2026-12-02)
+      worn: "/merch/products/stay-up-varsity/lazy.webp" },   // Jo on stage in it (2026-12-02), cut out of the photo
     blurb: "LAZY JO · STAY UP in purple varsity letters with the saucer up front. On the back: Keep on going, can't stop.",
     details: ["100% polyester, light sports fabric", "Printed front and back", "Printed on demand, just for you"],
   },

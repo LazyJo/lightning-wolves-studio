@@ -1,5 +1,5 @@
 {
   "_what": "THE merch switch (Jo 2026-12-02). on: false = no Merch buttons outside the shop. Flip to true once the first 1-2 orders arrived fine: it turns on the Merch button in Lazy Jo's Universe (Lazy Jo card), on Lazy Jo's Wolf profile and on the Discord bot's cards. Each place adds its own ?src= so the admin can see where buyers came from. JAVEDA has its own (MERCH_ON in client/public/javeda/index.html, already on).",
-  "on": false,
+  "on": true,
   "url": "https://lightningwolves.studio/merch"
 }

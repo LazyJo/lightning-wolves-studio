@@ -3,6 +3,7 @@ import { createStorm, type Rgb, type Storm } from "./storm";
 import { COMING, WORLDS, type Brand } from "./products";
 import { primeSong } from "./introSong";
 import FanSignup from "./FanSignup";
+import { setThunder, thunder, thunderOn, unlockThunder, wakeThunder } from "./thunder";
 
 // The merch home (Jo 2026-11-30): the Lightning Wolves logo struck into a stormy night (storm.ts), in the pack's colours.
 // Once it's lit, the doors come up: Lazy Jo and the Lightning Wolves pack are open; the other wolves show only as their
@@ -27,6 +28,7 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
   const canvas = useRef<HTMLCanvasElement>(null), storm = useRef<Storm | null>(null);
   const [leaving, setLeaving] = useState(false), [nudge, setNudge] = useState(-1);
   // the left door holds Lazy Jo (-1) or a coming wolf; the small row holds the rest. Tapping a small wolf swaps it with the left door.
+  const [sound, setSound] = useState(thunderOn);
   const [slot, setSlot] = useState(-1), [swapped, setSwapped] = useState(false), [row, setRow] = useState<number[]>(() => COMING.map((_, i) => i));
   useEffect(() => {
     let dead = false, rt = 0;
@@ -37,7 +39,9 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
       const img = new Image(); img.src = LOGO;
       await img.decode().catch(() => {});
       if (dead || !canvas.current || !img.naturalWidth) return;
-      storm.current = createStorm(canvas.current, img, { pack: PACK_COLOURS, instant, centreY: 0.4, calm: matchMedia("(prefers-reduced-motion: reduce)").matches });
+      wakeThunder();   // sound from the strike-in where the browser already allows it on this site
+      storm.current = createStorm(canvas.current, img, { pack: PACK_COLOURS, instant, centreY: 0.4, calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
+        onStrike: (x, power, far) => thunder({ x, power, far }) });
       addEventListener("resize", onResize); document.addEventListener("visibilitychange", onVis);
       canvas.current.addEventListener("click", onTap);
     })();
@@ -68,8 +72,14 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
   );
 
   return (
-    <section className={"mr-home" + (instant || swapped ? " is-instant" : "") + (leaving ? " is-leaving" : "")} aria-label="Lightning Wolves merch">
+    <section className={"mr-home" + (instant || swapped ? " is-instant" : "") + (leaving ? " is-leaving" : "")} aria-label="Lightning Wolves merch"
+      onPointerDownCapture={unlockThunder} onKeyDownCapture={unlockThunder}>
       <canvas ref={canvas} className="mr-home-canvas" aria-hidden="true" />
+      <button className="mr-sound" aria-pressed={sound} aria-label={sound ? "Thunder sound on: turn off" : "Thunder sound off: turn on"}
+        onClick={() => { const v = !sound; setThunder(v); setSound(v); if (v) thunder({ x: 0.85, power: 0.5 }); }}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+          {sound ? <path className="mr-sound-w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /> : <path className="mr-sound-w" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />}</svg>
+      </button>
       <p className="mr-home-cap">Lightning Wolves <i>·</i> Merch</p>
       <h1 className="mr-sr">Lightning Wolves merch: pick a wolf</h1>
       <div className={"mr-doors" + (slot >= 0 ? " has-notify" : "")}>

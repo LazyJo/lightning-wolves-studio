@@ -32,6 +32,8 @@ export interface StormOptions {
   names?: boolean;
   /** skip the strike-in: the logo is lit from the start (coming back to the page) */
   instant?: boolean;
+  /** every bolt, for its thunder (thunder.ts): x = 0 left … 1 right, power 0…1, far = a distant flash in the clouds */
+  onStrike?: (x: number, power: number, far?: boolean) => void;
 }
 export interface Storm {
   tap(x: number, y: number): void;
@@ -127,8 +129,9 @@ export function createStorm(cv: HTMLCanvasElement, img: HTMLImageElement, opt: S
   }
 
   // a strike: bolt from the sky, a flash, the spot burns in, sparks fly; in pack colours the glow takes the wolf's colour
-  function strike(px: number, py: number, o: { width?: number; branches?: number; life?: number; flash?: number; flare?: number; reveal?: boolean; radius?: number; sparks?: number; hue?: Rgb; name?: string } = {}) {
+  function strike(px: number, py: number, o: { width?: number; branches?: number; life?: number; flash?: number; flare?: number; reveal?: boolean; radius?: number; sparks?: number; hue?: Rgb; name?: string; boom?: number } = {}) {
     const hue = o.hue || BLUE;
+    opt.onStrike?.(w ? px / w : 0.5, o.boom ?? 0.6);
     bolt(px + rnd(-0.25, 0.25) * w * 0.5, -20, px, py, { width: o.width ?? 2.2, branches: o.branches ?? 4, life: o.life ?? 0.55, hue });
     if (!calm) flash = Math.max(flash, o.flash ?? 0.7);
     flare = Math.max(flare, o.flare ?? 0.8); if (o.reveal !== false) tint = [...hue];
@@ -172,11 +175,11 @@ export function createStorm(cv: HTMLCanvasElement, img: HTMLImageElement, opt: S
     const bands: [number, number][] = [[0, 0.2], [0.62, 0.82], [0.2, 0.4], [0.82, 1], [0.4, 0.62]], times = [0.55, 1.05, 1.5, 2.0, 2.45];
     script = bands.map((b, i) => ({ at: times[i], go: () => {
       const [x, y] = at(b[0], b[1]), wolf = pack ? PACK[i] : null;
-      strike(x, y, { flash: 0.55, radius: lw * 0.2, hue: wolf?.rgb, name: opt.names ? wolf?.name : undefined }); lit = Math.min(0.9, lit + 0.18);
+      strike(x, y, { flash: 0.55, radius: lw * 0.2, boom: 0.55, hue: wolf?.rgb, name: opt.names ? wolf?.name : undefined }); lit = Math.min(0.9, lit + 0.18);
     } }));
     script.push({ at: 3.25, go: () => {
       const [x, y] = at(0.12, 0.26, 0.4, 0.62);
-      strike(x, y, { width: 3.4, branches: 6, flash: 1, flare: 1.4, radius: lw * 0.4, sparks: 60, life: 0.75, hue: pack ? LAZY_JO.rgb : BLUE, name: pack && opt.names ? LAZY_JO.name : undefined }); full();
+      strike(x, y, { width: 3.4, branches: 6, flash: 1, flare: 1.4, radius: lw * 0.4, sparks: 60, life: 0.75, boom: 1, hue: pack ? LAZY_JO.rgb : BLUE, name: pack && opt.names ? LAZY_JO.name : undefined }); full();
     } });
     t0 = now(); nextArc = t0 + 4; nextStrike = t0 + rnd(9, 13); nextSheet = t0 + rnd(5, 8);
   }
@@ -197,8 +200,8 @@ export function createStorm(cv: HTMLCanvasElement, img: HTMLImageElement, opt: S
     while (script.length && t - t0 >= script[0].at) script.shift()!.go();
     if (!script.length && lit >= 1 && !calm) {
       if (t > nextArc && edges.length) { arc(); nextArc = t + rnd(0.6, 1.8); }
-      if (t > nextStrike) { const [x, y] = at(0, 1); strike(x, y, { flash: 0.45, flare: 0.7, sparks: 18, hue: anyWolf() }); nextStrike = t + rnd(9, 14); }
-      if (t > nextSheet) { flash = Math.max(flash, 0.22); const x = rnd(0.1, 0.9) * w; bolt(x, -10, x + rnd(-120, 120), h * rnd(0.12, 0.25), { width: 0.9, branches: 2, life: 0.35, hue: [150, 170, 230] }); nextSheet = t + rnd(6, 11); }
+      if (t > nextStrike) { const [x, y] = at(0, 1); strike(x, y, { flash: 0.45, flare: 0.7, sparks: 18, boom: 0.4, hue: anyWolf() }); nextStrike = t + rnd(9, 14); }
+      if (t > nextSheet) { flash = Math.max(flash, 0.22); const x = rnd(0.1, 0.9) * w; bolt(x, -10, x + rnd(-120, 120), h * rnd(0.12, 0.25), { width: 0.9, branches: 2, life: 0.35, hue: [150, 170, 230] }); opt.onStrike?.(x / w, 0.35, true); nextSheet = t + rnd(6, 11); }
     }
     // sky + rain
     const pan = calm ? -w * 0.1 : Math.sin(t * 0.05) * w * 0.08 - w * 0.1;
@@ -254,9 +257,9 @@ export function createStorm(cv: HTMLCanvasElement, img: HTMLImageElement, opt: S
     tap(x, y) {
       if (!w) return;
       const ix = Math.round(x - lx), iy = Math.round(y - ly), hit = ix >= 0 && iy >= 0 && ix < lw && iy < lh && logoC.getContext("2d")!.getImageData(ix, iy, 1, 1).data[3] > 100;
-      strike(x, y, { flash: 0.5, flare: hit ? 0.9 : 0.15, reveal: hit, radius: lw * 0.18, sparks: hit ? 30 : 22, hue: anyWolf() });
+      strike(x, y, { flash: 0.5, flare: hit ? 0.9 : 0.15, reveal: hit, radius: lw * 0.18, sparks: hit ? 30 : 22, boom: hit ? 0.8 : 0.7, hue: anyWolf() });
     },
-    hit(x, y, rgb, big) { if (w) strike(x, y, { hue: rgb, reveal: false, flash: big ? 0.8 : 0.4, flare: big ? 0.5 : 0.1, sparks: big ? 40 : 20, width: big ? 3 : 2, life: big ? 0.7 : 0.5 }); },
+    hit(x, y, rgb, big) { if (w) strike(x, y, { hue: rgb, reveal: false, flash: big ? 0.8 : 0.4, flare: big ? 0.5 : 0.1, sparks: big ? 40 : 20, width: big ? 3 : 2, life: big ? 0.7 : 0.5, boom: big ? 0.95 : 0.6 }); },
     replay() { intro(); },
     resize() { const was = !!w; sizeUp(); if (!was && w) { intro(); run(); } },
     setPack(on) { pack = on; },

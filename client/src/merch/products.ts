@@ -131,7 +131,8 @@ export const WORLDS: World[] = [
     // Lightning Wolves City rendered in Blender on Jo's laptop (scripts/encode-merch-intro.js uploads it); until it's there - or if
     // it can't load - the live 3D city below plays instead
     // v1 = 1280x720 (10 MB, phones), v2 = 1920x1080 (28 MB, big screens) - same 912 frames (2026-12-05)
-    film: { src: `${MEDIA}/merch/lazy-jo-city-v1.mp4`, hd: `${MEDIA}/merch/lazy-jo-city-v2.mp4`, poster: `${MEDIA}/merch/lazy-jo-city-v2-poster.jpg`, fill: true },
+    // OFF (Jo 2026-12-05: didn't like the Blender film; it went live without a preview - never again: show Jo first). Files stay in
+    // the bucket. To bring a film back: film: { src: `${MEDIA}/merch/lazy-jo-city-v1.mp4`, hd: `${MEDIA}/merch/lazy-jo-city-v2.mp4`, poster: `${MEDIA}/merch/lazy-jo-city-v2-poster.jpg`, fill: true },
     // Lightning Wolves City, live in 3D (city.ts; Jo 2026-12-01: "a similar world but better", not the old film)
     city: {
       // Jo 2026-12-01: pictures only (covers - Get What I Want + LA Vibe first - and his photos), text ONCE: "LAZY JO WORLD"; no merch

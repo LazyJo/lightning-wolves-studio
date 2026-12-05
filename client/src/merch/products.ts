@@ -104,7 +104,8 @@ export interface World {
   pre: string;
   lede: string;
   /** its intro: a film (Supabase `media`), or the live 3D city (city.ts) with these covers on its billboards and words on its screens */
-  film?: { src: string; poster: string; fill?: boolean; bw?: boolean };
+  /** hd = the full-HD file for big screens (laptops, tablets, TVs); phones and data-saver get `src` (lighter) */
+  film?: { src: string; hd?: string; poster: string; fill?: boolean; bw?: boolean };
   city?: { covers: string[]; words: string[]; ticker: string; videos: string[]; merch?: { image: string; title: string }; logo: string };
   /** gold titles + song credit over the intro (off for Lazy Jo: the city shows "LAZY JO WORLD" itself, once) */
   titles?: boolean;
@@ -129,7 +130,8 @@ export const WORLDS: World[] = [
     lede: "Straight out the booth. Printed the moment you order.",
     // Lightning Wolves City rendered in Blender on Jo's laptop (scripts/encode-merch-intro.js uploads it); until it's there - or if
     // it can't load - the live 3D city below plays instead
-    film: { src: `${MEDIA}/merch/lazy-jo-city-v1.mp4`, poster: `${MEDIA}/merch/lazy-jo-city-v1-poster.jpg`, fill: true },
+    // v1 = 1280x720 (10 MB, phones), v2 = 1920x1080 (28 MB, big screens) - same 912 frames (2026-12-05)
+    film: { src: `${MEDIA}/merch/lazy-jo-city-v1.mp4`, hd: `${MEDIA}/merch/lazy-jo-city-v2.mp4`, poster: `${MEDIA}/merch/lazy-jo-city-v2-poster.jpg`, fill: true },
     // Lightning Wolves City, live in 3D (city.ts; Jo 2026-12-01: "a similar world but better", not the old film)
     city: {
       // Jo 2026-12-01: pictures only (covers - Get What I Want + LA Vibe first - and his photos), text ONCE: "LAZY JO WORLD"; no merch

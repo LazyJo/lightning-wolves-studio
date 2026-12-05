@@ -77,6 +77,14 @@ const lineKey = (l: Line) => `${l.id}|${l.colour}|${l.size}`;
    follows it: a song that's still loading, or blocked, never freezes the picture. The song was started by the tap that opened
    the world (introSong.ts) and may be a moment ahead (under the bolt) - that head start is kept, so the titles land on its bars
    and the flashes on its kicks. Opened from a link there was no tap: it asks for one ("Tap for sound"). */
+/** the full-HD film only where it shows: a big screen that isn't saving data (phones get the lighter 720p file) */
+function filmSrc(f: { src: string; hd?: string }) {
+  try {
+    const save = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (f.hd && !save && matchMedia("(min-width: 900px)").matches) return f.hd;
+  } catch { /* old browsers: the light file */ }
+  return f.src;
+}
 function Intro({ world, onDone }: { world: World; onDone: () => void }) {
   // the rendered film plays when it's there; if it can't load (not uploaded yet, no connection) the live 3D city takes over
   const [useCity, setUseCity] = useState(!world.film);
@@ -148,7 +156,7 @@ function Intro({ world, onDone }: { world: World; onDone: () => void }) {
   return (
     <div className={"mr-intro" + (song ? " is-cut" : "") + (city ? " is-city" : "") + (film?.fill ? " is-fill" : "") + (film?.bw ? " is-bw" : "") + (leaving ? " is-leaving" : "")} role="dialog" aria-label={`${world.name}: intro`}>
       {film && <img className="mr-intro-bg" src={film.poster} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />}
-      {film && <video ref={v} className="mr-intro-film" src={film.src} poster={film.poster} autoPlay muted={!!song || muted} playsInline onEnded={done} onError={fallback} />}
+      {film && <video ref={v} className="mr-intro-film" src={filmSrc(film)} poster={film.poster} autoPlay muted={!!song || muted} playsInline onEnded={done} onError={fallback} />}
       {city && <canvas ref={cv} className="mr-intro-city" aria-hidden="true" />}
       {song && (<>
         <div ref={flash} className="mr-intro-flash" aria-hidden="true" />

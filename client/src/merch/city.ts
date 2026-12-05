@@ -115,7 +115,8 @@ async function coverTexture(url: string) {
   const img = await loadImg(url); if (!img) return null;
   const S = 384, [c, x] = canvas2d(S, S);
   x.fillStyle = "#0e1016"; x.fillRect(0, 0, S, S); x.strokeStyle = "rgba(255,255,255,.3)"; x.lineWidth = 3; x.strokeRect(4, 4, S - 8, S - 8);
-  x.drawImage(img, 12, 12, S - 24, S - 24);
+  const m = Math.min(img.width, img.height); // centre-crop a photo to the square screen, never stretch it
+  x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 12, 12, S - 24, S - 24);
   return tex2d(c);
 }
 // a neon word screen
@@ -308,46 +309,51 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
     return mat;
   };
   // the avenue's billboards
+  const aveVids: [number, THREE.Vector3, number][] = [];
   towers.slice(0, farStart).filter((t) => t.front && !t.base && t.h > 34 && t.w > 13 && t.z < 60).forEach((t, i) => {
     if (i % 3 === 1) return;
     const sx = t.side!, ry = sx < 0 ? Math.PI / 2 : -Math.PI / 2, word = i % 4 === 2;
     const w = Math.min(t.w - 2, 13), h = w; // Jo: text only once - every billboard is a picture
     const y = word ? rnd(18, Math.min(t.h - 5, 44)) : rnd(13, Math.min(t.h - h / 2 - 3, 38));
-    const tex = word ? nextCover() : i % 7 === 3 && merchTex ? merchTex : nextCover();
-    screen(tex, w, h, new THREE.Vector3(t.x - sx * (t.d / 2 + 0.12), y, t.z), ry);
+    const at = new THREE.Vector3(t.x - sx * (t.d / 2 + 0.12), y, t.z);
+    // every third block one of his videos, bigger and turned towards the camera coming down the avenue; the rest pictures
+    if (i % 3 === 0) { const vw = Math.min(t.w, 16), turn = 0.55; aveVids.push([vw, at.clone().setX(at.x - sx * (vw / 2) * Math.sin(turn) - sx * 0.3).setY(Math.max(y, vw / 2 + 11)), ry + sx * turn]); }
+    else screen(word ? nextCover() : i % 7 === 3 && merchTex ? merchTex : nextCover(), w, h, at, ry);
   });
-  // music videos on the big screens in the square; until a clip plays, its screen shows a cover
-  const vids: HTMLVideoElement[] = [];
+  // Jo's music videos on every big screen in the square (Jo: show my videos well): each clip is one <video> shared by
+  // every screen that shows it (6 clips, 3 on phones); until a clip plays, its screen shows a picture
+  const vids: HTMLVideoElement[] = [], vtex: THREE.VideoTexture[] = [], nVid = Math.min(o.videos.length, small ? 3 : 6);
   const videoScreen = (i: number, w: number, pos: THREE.Vector3, ry: number) => {
-    const mat = screen(nextCover(), w, w, pos, ry), url = o.videos[i % Math.max(1, o.videos.length)];
-    if (!mat || !url || i >= (small ? 2 : 3)) return;
-    let v = vids[i];
+    const mat = screen(nextCover(), w, w, pos, ry);
+    if (!mat || !nVid) return;
+    mat.color.setScalar(0.92); // the videos glow a little brighter than the pictures
+    const k = i % nVid;
+    let v = vids[k];
     if (!v) {
       v = document.createElement("video"); v.crossOrigin = "anonymous"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
-      v.setAttribute("playsinline", ""); v.src = url; vids[i] = v; v.play().catch(() => {});
+      v.setAttribute("playsinline", ""); v.src = o.videos[k]; vids[k] = v; v.play().catch(() => {});
+      vtex[k] = keep(new THREE.VideoTexture(v)); vtex[k].colorSpace = THREE.SRGBColorSpace;
     }
-    const vt = keep(new THREE.VideoTexture(v)); vt.colorSpace = THREE.SRGBColorSpace;
+    const vt = vtex[k];
     const on = () => { mat.map = vt; mat.needsUpdate = true; };
     if (!v.paused && v.readyState >= 2) on(); else v.addEventListener("playing", on, { once: true });
   };
+  aveVids.forEach(([w, at, ry], i) => videoScreen(i + 2, w, at, ry));
   // the plaza's walls: a giant screen (video or cover) + a neon line on every block, the Stay Up tee on one
-  let vi = 0;
+  let vi = 4; // the centre tower's four faces take clips 0-3
   plaza.forEach((p, i) => {
     const ry = p.face === "e" ? -Math.PI / 2 : p.face === "w" ? Math.PI / 2 : p.face === "n" ? 0 : Math.PI;
     const fx = p.face === "e" ? p.x - p.d / 2 - 0.12 : p.face === "w" ? p.x + p.d / 2 + 0.12 : p.x;
     const fz = p.face === "n" ? p.z + p.w / 2 + 0.12 : p.face === "s" ? p.z - p.w / 2 - 0.12 : p.z;
-    const big = p.face === "s" ? 0 : 22;
-    if (big) {
-      if (vi < 3 && (p.face === "n" || i % 2 === 0)) videoScreen(vi++, big, new THREE.Vector3(fx, 30, fz), ry);
-      else screen(i === 3 && merchTex ? merchTex : nextCover(), big, big, new THREE.Vector3(fx, 30, fz), ry);
-    }
+    const big = p.face === "s" ? 0 : 24;
+    if (big) videoScreen(vi++, 24, new THREE.Vector3(fx, 30, fz), ry);
     screen(nextCover(), 13, 13, new THREE.Vector3(fx, big ? 52 : 22, fz), ry);
     if (p.h > 120) screen(nextCover(), 12, 12, new THREE.Vector3(fx, 70, fz), ry);
   });
   // the centre tower: screens on every face, the gold ticker round it, LAZY JO on top
   for (let f = 0; f < 4; f++) {
     const ry = (f * Math.PI) / 2, n = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), at = (y: number) => new THREE.Vector3(0, y, SQ).addScaledVector(n, 6.15);
-    if (f === 0) videoScreen(vi++, 10.5, at(14), ry); else screen(nextCover(), 10.5, 10.5, at(14), ry);
+    videoScreen(f, 11.2, at(14), ry);
     screen(f % 2 ? nextCover() : merchTex ?? nextCover(), 10.5, 10.5, at(38), ry);
     // the one line of text in the whole city (Jo: "LAZY JO WORLD", once), on the face the camera comes in on
     if (f === 0 && wordTex[0]) screen(wordTex[0], 11.4, 2.85, at(60), ry);

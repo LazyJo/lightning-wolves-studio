@@ -305,7 +305,7 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
     const m = new THREE.Mesh(keep(new THREE.PlaneGeometry(w, h)), mat); m.position.copy(pos); m.rotation.y = ry; near.add(m);
     const f = new THREE.Mesh(keep(new THREE.PlaneGeometry(w + 0.8, h + 0.8)), keep(new THREE.MeshBasicMaterial({ color: 0x0b0c11 })));
     f.position.copy(pos).addScaledVector(new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), -0.05); f.rotation.y = ry; near.add(f);
-    screens.push(mat);
+    screens.push(mat); mat.userData.mesh = m;
     return mat;
   };
   // the avenue's billboards
@@ -321,17 +321,19 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
     else screen(word ? nextCover() : i % 7 === 3 && merchTex ? merchTex : nextCover(), w, h, at, ry);
   });
   // Jo's music videos on every big screen in the square (Jo: show my videos well): each clip is one <video> shared by
-  // every screen that shows it (8 clips, 5 on phones); until a clip plays, its screen shows a picture
+  // every screen that shows it (8 clips, 5 on phones); until a clip plays, its screen shows a picture. Only the clips the
+  // camera can see play (nearest first, PLAYING at most), the rest wait paused - 8 at once made them all stutter (Jo)
   const vids: HTMLVideoElement[] = [], vtex: THREE.VideoTexture[] = [], nVid = Math.min(o.videos.length, small ? 5 : 8);
+  const clipMeshes: THREE.Mesh[][] = [], PLAYING = small ? 3 : 5;
   const videoScreen = (i: number, w: number, pos: THREE.Vector3, ry: number) => {
     const mat = screen(nextCover(), w, w, pos, ry);
     if (!mat || !nVid) return;
-    mat.color.setScalar(0.92); // the videos glow a little brighter than the pictures
     const k = i % nVid;
+    (clipMeshes[k] ??= []).push(mat.userData.mesh);
     let v = vids[k];
     if (!v) {
-      const nv = (v = document.createElement("video")); v.crossOrigin = "anonymous"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
-      v.setAttribute("playsinline", ""); v.src = o.videos[k]; vids[k] = v; v.play().catch(() => {});
+      const nv = (v = document.createElement("video")); v.crossOrigin = "anonymous"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata";
+      v.setAttribute("playsinline", ""); v.src = o.videos[k]; vids[k] = v;
       const t = (vtex[k] = keep(new THREE.VideoTexture(v))); t.colorSpace = THREE.SRGBColorSpace;
       // a clip that isn't square (the live show is wide, the crowd video tall) is centre-cropped, never squashed
       v.addEventListener("loadedmetadata", () => {
@@ -435,7 +437,26 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
   const zStart = 40, zEnd = SQ + 34, R0 = 34, tName = b[2] ?? 6.8; // the name lands on bars[2] (the titles' LAZY JO)
   const avenueZ = (t: number) => { const k = Math.min(1, Math.max(0, (t - tDive) / (tSquare - tDive))); return lerp(zStart, zEnd, k * 0.85 + ease(k) * 0.15); };
   const look = new THREE.Vector3(), lookTo = new THREE.Vector3();
-  let fovKick = 0, flash = 0, last = -1, nextStrike = -1;
+  let fovKick = 0, flash = 0, last = -1, nextStrike = -1, lastVid = -9;
+  // which clips play: those with a screen in view, nearest first; clips the camera is coming close to start buffering early
+  const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sph = new THREE.Sphere();
+  const pickVideos = () => {
+    cam.updateMatrixWorld(); pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
+    const seen: [number, number][] = [];
+    vids.forEach((v, k) => {
+      let best = Infinity, close = Infinity;
+      for (const m of clipMeshes[k] ?? []) {
+        const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+        sph.copy(g.boundingSphere!).applyMatrix4(m.matrixWorld);
+        const d = sph.center.distanceTo(cam.position); close = Math.min(close, d);
+        if (d < 260 && frustum.intersectsSphere(sph)) best = Math.min(best, d);
+      }
+      if (close < 330 && v.preload !== "auto") v.preload = "auto";
+      if (best < Infinity) seen.push([k, best]);
+    });
+    const on = new Set(seen.sort((a, b) => a[1] - b[1]).slice(0, PLAYING).map((x) => x[0]));
+    vids.forEach((v, k) => { if (on.has(k)) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); });
+  };
 
   const resize = () => {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
@@ -499,6 +520,7 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
       } else ufo.visible = false;
       under.material.opacity = 0.6 + Math.sin(t * 6) * 0.15;
       rMat.uniforms.uTime.value = t; rMat.uniforms.uCam.value.copy(cam.position);
+      if (Math.abs(t - lastVid) > 0.3) { lastVid = t; pickVideos(); }
       // draw (and drop the bloom if this device is slow)
       const t0 = performance.now();
       if (useBloom) composer.render(); else ren.render(scene, cam);

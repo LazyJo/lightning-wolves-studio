@@ -21,6 +21,9 @@ export interface CityOptions {
   ticker: string;
   /** music-video clips for the big screens in the square */
   videos: string[];
+  /** the same clips in ONE grid video (cols x rows tiles, in `videos` order; `small` for phones): one decoder keeps every
+   *  screen moving smoothly. If it can't load, the screens fall back to the separate clips. */
+  wall?: { src: string; small: string; cols: number; rows: number };
   /** a merch piece for its own screen (cut-out image) + its name */
   merch?: { image: string; title: string };
   /** the Lightning Wolves logo for the top of HQ and the square's floor */
@@ -325,9 +328,13 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
   // camera can see play (nearest first, PLAYING at most), the rest wait paused - 8 at once made them all stutter (Jo)
   const vids: HTMLVideoElement[] = [], vtex: THREE.VideoTexture[] = [], nVid = Math.min(o.videos.length, small ? 5 : 8);
   const clipMeshes: THREE.Mesh[][] = [], PLAYING = small ? 3 : 5;
+  const vScreens: [THREE.MeshBasicMaterial, number][] = [];
   const videoScreen = (i: number, w: number, pos: THREE.Vector3, ry: number) => {
     const mat = screen(nextCover(), w, w, pos, ry);
-    if (!mat || !nVid) return;
+    if (mat) vScreens.push([mat, i]);
+  };
+  const clipScreen = (mat: THREE.MeshBasicMaterial, i: number) => {
+    if (!nVid) return;
     const k = i % nVid;
     (clipMeshes[k] ??= []).push(mat.userData.mesh);
     let v = vids[k];
@@ -370,6 +377,28 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
     }
   }
   tick.repeat.x = 0.6;
+  // start the videos: the grid video if there is one (every screen shows its own tile, all always moving), else the clips
+  let wallVid: HTMLVideoElement | null = null;
+  if (o.wall) {
+    const W = o.wall, wv = (wallVid = document.createElement("video")), n = W.cols * W.rows;
+    wv.crossOrigin = "anonymous"; wv.muted = true; wv.loop = true; wv.playsInline = true; wv.preload = "auto"; wv.setAttribute("playsinline", "");
+    let mode = 0; // 0 waiting, 1 grid, 2 clips
+    const toClips = () => { if (mode) return; mode = 2; wv.removeAttribute("src"); wv.load(); wallVid = null; vScreens.forEach(([m, i]) => clipScreen(m, i)); };
+    const timer = window.setTimeout(toClips, 9000);
+    wv.addEventListener("error", toClips, { once: true });
+    wv.addEventListener("playing", () => {
+      if (mode) return; mode = 1; clearTimeout(timer);
+      const vt = keep(new THREE.VideoTexture(wv)); vt.colorSpace = THREE.SRGBColorSpace;
+      const e = 0.002; // a hair inside each tile so the neighbours never bleed in
+      for (const [mat, i] of vScreens) {
+        const k = i % n, u0 = (k % W.cols) / W.cols, v0 = 1 - (((k / W.cols) | 0) + 1) / W.rows;
+        const uv = (mat.userData.mesh as THREE.Mesh).geometry.attributes.uv as THREE.BufferAttribute;
+        for (let j = 0; j < uv.count; j++) uv.setXY(j, u0 + e + uv.getX(j) * (1 / W.cols - 2 * e), v0 + e + uv.getY(j) * (1 / W.rows - 2 * e));
+        uv.needsUpdate = true; mat.map = vt; mat.needsUpdate = true;
+      }
+    }, { once: true });
+    wv.src = small ? W.small : W.src; wv.play().catch(() => {});
+  } else vScreens.forEach(([m, i]) => clipScreen(m, i));
   // the logo glowing on top of HQ, and the LW mark on the square's floor
   const logoImg = await loadImg(o.logo);
   if (logoImg) {
@@ -528,7 +557,7 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
     },
     resize,
     destroy() {
-      vids.forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); });
+      [...vids, wallVid].forEach((v) => { if (!v) return; v.pause(); v.removeAttribute("src"); v.load(); });
       bin.forEach((d) => d.dispose());
       [paints, nearTowers, farTowers, edges, shopMesh, poles, carMesh, carMirror].forEach((m) => m.dispose());
       composer.dispose(); ren.dispose();

@@ -106,7 +106,7 @@ export interface World {
   /** its intro: a film (Supabase `media`), or the live 3D city (city.ts) with these covers on its billboards and words on its screens */
   /** hd = the full-HD file for big screens (laptops, tablets, TVs); phones and data-saver get `src` (lighter) */
   film?: { src: string; hd?: string; poster: string; fill?: boolean; bw?: boolean };
-  city?: { covers: string[]; words: string[]; ticker: string; videos: string[]; merch?: { image: string; title: string }; logo: string };
+  city?: { covers: string[]; words: string[]; ticker: string; videos: string[]; wall?: { src: string; small: string; cols: number; rows: number }; merch?: { image: string; title: string }; logo: string };
   /** gold titles + song credit over the intro (off for Lazy Jo: the city shows "LAZY JO WORLD" itself, once) */
   titles?: boolean;
   /** the song under its intro (instead of the film's own sound): `bars` = where the titles land, `kicks` = the flashes (seconds) */
@@ -143,6 +143,9 @@ export const WORLDS: World[] = [
       // his music videos + his live show and the Brussels crowd (Jo: those have to move too); phones play the first 5
       videos: ["lazyjo/videos/la-vibe-mwucv7i6", "wolves/lazy-jo-performance", "lazyjo/videos/stay-up-mwubgdex", "lazyjo/ddg-crowd", "lazyjo/videos/feel-like-that-mwubfy8z",
         "lazyjo/videos/rollercoaster-mwubftsn", "lazyjo/videos/peace-inside-mwubg9dt", "lazyjo/videos/fall-in-love-again-mwubgg3m"].map((f) => `${MEDIA}/${f}.mp4`),
+      // all 8 in one 4x2 grid video (30 s loop, black bars cropped; live show from 0:04, Brussels from 0:36) - made in the
+      // scratchpad, staged in media-uploads/merch/city/, Jo uploads with upload-media.js; until then the separate clips play
+      wall: { src: `${MEDIA}/merch/city/videos-wall.mp4`, small: `${MEDIA}/merch/city/videos-wall-sm.mp4`, cols: 4, rows: 2 },
       logo: "/merch/logo-wide.png",
     },
     // The Insane hook (0:00-0:37, cut by Jo with scripts/cut-intro-song.js → public media/merch/insane-hook.mp3). ~77 BPM, a bar

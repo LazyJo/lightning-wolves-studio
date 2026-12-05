@@ -136,11 +136,13 @@ export const WORLDS: World[] = [
     // Lightning Wolves City, live in 3D (city.ts; Jo 2026-12-01: "a similar world but better", not the old film)
     city: {
       // Jo 2026-12-01: pictures only (covers - Get What I Want + LA Vibe first - and his photos), text ONCE: "LAZY JO WORLD"; no merch
-      // Jo 2026-12-05: only these 4 covers, the rest his photos
-      covers: ["/merch/city/stage-live.webp", "/lazyjo/covers/16-peace-inside.webp", "/merch/city/singing.webp", "/merch/city/with-6ix9ine-1.webp", "/lazyjo/covers/20-stay-up-2.webp", "/merch/city/stage-red.webp", "/merch/city/salute.webp", "/lazyjo/covers/01-im-lost.webp", "/merch/city/stage-crowd.webp", "/merch/city/spotify-100k.webp", "/lazyjo/covers/s01-life-be-moving-quick.webp", "/merch/city/studio.webp", "/merch/city/with-6ix9ine-2.webp", "/merch/city/brussels-crowd.webp"],
+      // Jo 2026-12-05: only these 3 covers (Peace Inside, Stay Up 2, I'm Lost), the rest his photos
+      covers: ["/merch/city/stage-live.webp", "/lazyjo/covers/16-peace-inside.webp", "/merch/city/singing.webp", "/merch/city/with-6ix9ine-1.webp", "/lazyjo/covers/20-stay-up-2.webp", "/merch/city/stage-red.webp", "/merch/city/salute.webp", "/lazyjo/covers/01-im-lost.webp", "/merch/city/spotify-100k.webp", "/merch/city/studio.webp", "/merch/city/with-6ix9ine-2.webp"],
       words: ["LAZY JO WORLD"],
       ticker: "",
-      videos: ["la-vibe-mwucv7i6", "stay-up-mwubgdex", "feel-like-that-mwubfy8z", "rollercoaster-mwubftsn", "peace-inside-mwubg9dt", "fall-in-love-again-mwubgg3m"].map((f) => `${MEDIA}/lazyjo/videos/${f}.mp4`),
+      // his music videos + his live show and the Brussels crowd (Jo: those have to move too); phones play the first 5
+      videos: ["lazyjo/videos/la-vibe-mwucv7i6", "wolves/lazy-jo-performance", "lazyjo/videos/stay-up-mwubgdex", "lazyjo/ddg-crowd", "lazyjo/videos/feel-like-that-mwubfy8z",
+        "lazyjo/videos/rollercoaster-mwubftsn", "lazyjo/videos/peace-inside-mwubg9dt", "lazyjo/videos/fall-in-love-again-mwubgg3m"].map((f) => `${MEDIA}/${f}.mp4`),
       logo: "/merch/logo-wide.png",
     },
     // The Insane hook (0:00-0:37, cut by Jo with scripts/cut-intro-song.js → public media/merch/insane-hook.mp3). ~77 BPM, a bar

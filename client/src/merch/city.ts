@@ -321,8 +321,8 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
     else screen(word ? nextCover() : i % 7 === 3 && merchTex ? merchTex : nextCover(), w, h, at, ry);
   });
   // Jo's music videos on every big screen in the square (Jo: show my videos well): each clip is one <video> shared by
-  // every screen that shows it (6 clips, 3 on phones); until a clip plays, its screen shows a picture
-  const vids: HTMLVideoElement[] = [], vtex: THREE.VideoTexture[] = [], nVid = Math.min(o.videos.length, small ? 3 : 6);
+  // every screen that shows it (8 clips, 5 on phones); until a clip plays, its screen shows a picture
+  const vids: HTMLVideoElement[] = [], vtex: THREE.VideoTexture[] = [], nVid = Math.min(o.videos.length, small ? 5 : 8);
   const videoScreen = (i: number, w: number, pos: THREE.Vector3, ry: number) => {
     const mat = screen(nextCover(), w, w, pos, ry);
     if (!mat || !nVid) return;
@@ -330,9 +330,14 @@ export async function createCity(canvas: HTMLCanvasElement, o: CityOptions): Pro
     const k = i % nVid;
     let v = vids[k];
     if (!v) {
-      v = document.createElement("video"); v.crossOrigin = "anonymous"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+      const nv = (v = document.createElement("video")); v.crossOrigin = "anonymous"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
       v.setAttribute("playsinline", ""); v.src = o.videos[k]; vids[k] = v; v.play().catch(() => {});
-      vtex[k] = keep(new THREE.VideoTexture(v)); vtex[k].colorSpace = THREE.SRGBColorSpace;
+      const t = (vtex[k] = keep(new THREE.VideoTexture(v))); t.colorSpace = THREE.SRGBColorSpace;
+      // a clip that isn't square (the live show is wide, the crowd video tall) is centre-cropped, never squashed
+      v.addEventListener("loadedmetadata", () => {
+        const a = nv.videoWidth / nv.videoHeight || 1;
+        if (a > 1) { t.repeat.set(1 / a, 1); t.offset.set((1 - 1 / a) / 2, 0); } else { t.repeat.set(1, a); t.offset.set(0, (1 - a) / 2); }
+      }, { once: true });
     }
     const vt = vtex[k];
     const on = () => { mat.map = vt; mat.needsUpdate = true; };

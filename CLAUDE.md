@@ -381,7 +381,7 @@ Emails (Jo: "keep track"): the welcome sheet has one unticked box "Email me news
 in server.js, keep identical) → JAVEDA news on the account (`javeda_set_news`) **and** Lazy Jo's fan list (`POST /api/lazyjo/fans`,
 source **`javeda-pack`** = "Zirka's pack (JAVEDA)" in the admin Fans tab / "Zirka's pack" in the hub's Universe fans; double opt-in,
 confirmed → back to `/javeda/`). A guest's tick is kept for the visit (sessionStorage `javeda.packNews`) and pre-ticked after log-in.
-**Pack colour = ember** (Jo: no AI purple): `--pk-a/--pk-b/--pk-ink/--pk-glow` on `:root` in javeda/index.html (badge, welcome sheet,
+**Pack colour = toxic lime** (Jo's pick; no AI purple): `--pk-a/--pk-b/--pk-ink/--pk-glow` on `:root` in javeda/index.html (badge, welcome sheet,
 `zirka` tag). Board rows: badges never get cut off (the name ellipsizes instead). The hub's
 creator **Players** list shows a purple `zirka` tag (overview field `pack` = when they used the key), a "From Zirka's pack" tile,
 and searching "zirka" lists them with their emails; scans without an account = the `poke-monde` link counter. JAVEDA hub:

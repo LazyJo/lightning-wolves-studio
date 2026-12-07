@@ -937,6 +937,7 @@ label.ck{display:flex; gap:8px; align-items:center; font-size:14px; color:var(--
 #tabs .cdot.gold{background:var(--gold); box-shadow:0 0 6px var(--gold)}
 .chatnote .err{display:block; margin-top:4px}
 .board .un .gb.sup, .chatlog .ch .gb.sup{color:#fff; background:linear-gradient(180deg,#a855f7,#5b21b6); box-shadow:0 0 10px #a855f788}
+.board .un .gb.pk, .chatlog .ch .gb.pk{color:#fff; background:linear-gradient(135deg,#22d3ee,#6d4aff 60%,#c026d3); box-shadow:0 0 10px #6d4aff88}
 .board .un .gb.tf, .chatlog .ch .gb.tf{color:#fff; background:linear-gradient(180deg,#f472b6,#be185d); box-shadow:0 0 10px #f472b688}
 .board .un .gb.own, .chatlog .ch .gb.own{color:#ffe08a; background:linear-gradient(180deg,#2a1a02,#120b01); border:1px solid #e0a41a; box-shadow:0 0 10px #e0a41a66; padding:2px 5px}
 .board .un .gb{display:inline-block; margin-left:7px; font:700 10px/1 var(--cond); letter-spacing:.1em; color:#2a1a02; background:linear-gradient(180deg,#ffe08a,#e0a41a); border-radius:999px; padding:3px 6px; vertical-align:2px}
@@ -1021,6 +1022,8 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
 .passcard .incl li::before{content:"\26A1"; margin-right:8px}
 .passcard .fine{font-size:13px; color:var(--mute)}
 .passcard .fine a{color:var(--dim)}
+.packcard .badge{color:#fff; background:linear-gradient(135deg,#22d3ee,#6d4aff 60%,#c026d3)}
+.packcard{border-color:#8b6dff80; background:radial-gradient(90% 70% at 100% 0%,#7c5cff33,transparent 60%),radial-gradient(70% 60% at 0% 100%,#22d3ee1f,transparent 60%),var(--deep)}
 .passcard .have{border:1px solid #3ddc9759; border-radius:10px; padding:10px 12px; color:var(--good); font-weight:600}
 @media (max-height:600px){ .passcard{padding:14px; gap:8px} .passcard p, .passcard .incl, .passcard .chk{font-size:13px; line-height:1.3} .passcard .incl{gap:3px} .passcard .fine{font-size:12px} .passcard h3{font-size:19px} }
 .btn.big{padding:15px 20px; font-size:17px}
@@ -1429,6 +1432,24 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
     </label>
     <p class="fine">No code? <a data-link="even" target="_blank" rel="noopener">EVEN</a><span data-merch> &middot; <a data-link="merch" target="_blank" rel="noopener">Merch</a></span></p>
     <div class="err" id="psErr"></div>
+  </div>
+</div>
+
+<!-- Zirka's pack: the key on the card (?key=) -->
+<div class="sheet hid" id="packSheet" role="dialog" aria-modal="true" aria-labelledby="pkT">
+  <div class="card passcard packcard">
+    <button class="x" type="button" data-close aria-label="Close">&times;</button>
+    <span class="badge">&#9889; Zirka's mystery pack</span>
+    <h3 id="pkT">Welcome from Zirka's pack</h3>
+    <p>The card in your pack is a key. It opens the whole album right now: all 28 songs, every part.</p>
+    <ul class="incl">
+      <li>Every part of all 28 songs, open right away</li>
+      <li>The PACK OPENER badge next to your name</li>
+    </ul>
+    <button class="btn gold big" id="pkGo" type="button">Unlock my key</button>
+    <p class="fine" id="pkHow">The key goes on your JAVEDA account: log in, or make one. It's free.</p>
+    <button class="btn" id="pkLater" type="button">Not now</button>
+    <div class="err" id="pkErr"></div>
   </div>
 </div>
 
@@ -2049,11 +2070,12 @@ let sb = null, session = null;
 // a song or owns 3+ songs, 🎤 OWNER = Lazy Jo (a creator account) — javeda_name_badges() in supabase-javeda-ranks.sql.
 // Usernames only, lower-case.
 let SUPPORTERS = new Set();       // buyers (supporter + true fan): the Super tie-break
-let NAME_BADGE = new Map();       // username -> "owner" | "truefan" | "supporter"
+let NAME_BADGE = new Map();       // username -> "owner" | "truefan" | "supporter" | "pack" (a key from Zirka's packs)
 const BADGE_HTML = {
   owner: '<span class="gb own" title="Lazy Jo himself: the artist behind JAVEDA.">&#127908; OWNER</span>',
   truefan: '<span class="gb tf" title="Lazy Jo true fan: paid the True fan price (\u20ac5+) or bought 3 or more songs in Lazy Jo\u2019s Universe. Always invited to the Super.">&#128156; TRUE FAN</span>',
   supporter: '<span class="gb sup" title="Lazy Jo supporter: bought a song in Lazy Jo\u2019s Universe. Always invited to the Super.">&#9889; SUPPORTER</span>',
+  pack: '<span class="gb pk" title="Pack opener: found the JAVEDA key in one of Zirka\u2019s mystery packs.">&#9889; PACK OPENER</span>',
 };
 const supBadge = u => BADGE_HTML[NAME_BADGE.get(String(u || "").toLowerCase())] || '';
 let player = null;          // javeda_players row when signed in and joined
@@ -3746,6 +3768,18 @@ async function flushPending(){
 addEventListener("online", () => { flushPending(); });
 
 /* ---- account ---- */
+// who wears which badge (nothing breaks if the database part isn't there yet): javeda_name_badges = owner / true fan /
+// supporter / pack opener; the older javeda_supporters until that SQL has run. Only buyers count for the Super.
+function loadNameBadges(){
+  return sb.rpc("javeda_name_badges").then(({ data, error }) => {
+    if (!error && Array.isArray(data)){
+      NAME_BADGE = new Map(data.map(r => [String(r.username).toLowerCase(), r.kind]));
+      SUPPORTERS = new Set(data.filter(r => r.kind === "truefan" || r.kind === "supporter").map(r => String(r.username).toLowerCase()));
+      return;
+    }
+    sb.rpc("javeda_supporters").then(({ data }) => { if (Array.isArray(data)){ SUPPORTERS = new Set(data.map(u => String(u).toLowerCase())); NAME_BADGE = new Map([...SUPPORTERS].map(u => [u, "supporter"])); } }, () => {});
+  }, () => {});
+}
 async function loadAccount(){
   player = null; owned = new Set(); creator = false; record = null; records = null; pass = null; news = false;
   if (!session && !navigator.onLine){
@@ -3805,6 +3839,7 @@ async function loadAccount(){
   renderAll(); showJoin();
   refreshStats(true);
   if (takePassNext()) openPass();
+  else if (packKey()) openPack();
   flushPending();
   countReports();
 }
@@ -4506,6 +4541,47 @@ $("psRedeem").onclick = async () => {
   passWelcome();
 };
 $("psCode").addEventListener("keydown", e => { if (e.key === "Enter") $("psRedeem").click(); });
+/* ---- Zirka's packs (2026-12-07): every Poké-Monde mystery pack holds Lazy Jo's French JAVEDA card. Its QR opens
+   /javeda/?src=poke-monde&key=<the shared pack code> (src = the link counter). The key is kept for the visit (it survives the
+   log-in), Zirka's welcome sheet offers it, and javeda_redeem turns it into the Pass + the PACK OPENER badge (someone who
+   already has the Pass still gets the badge: supabase-javeda-pack-opener.sql). Not in the store apps (see STORE). ---- */
+const PACK_KEY = "javeda.packKey";
+(() => {
+  try {
+    const q = new URLSearchParams(location.search), k = q.get("key");
+    if (!k) return;
+    if (!STORE && /^[A-Za-z0-9-]{6,40}$/.test(k)) sessionStorage.setItem(PACK_KEY, k);
+    q.delete("key"); const rest = q.toString();
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);   // the key isn't left in the address bar
+  } catch(e){}
+})();
+function packKey(){ if (STORE) return ""; try { return sessionStorage.getItem(PACK_KEY) || ""; } catch(e){ return ""; } }
+function packDone(){ try { sessionStorage.removeItem(PACK_KEY); } catch(e){} }
+function openPack(){
+  if (!packKey() || !$("packSheet").classList.contains("hid")) return;
+  const inn = signedIn();
+  $("pkErr").textContent = ""; $("pkGo").disabled = false;
+  $("pkGo").textContent = inn ? "Unlock my key" : "Log in and unlock";
+  $("pkHow").classList.toggle("hid", inn);
+  openSheet("packSheet");
+}
+$("pkLater").onclick = () => { packDone(); closeSheet("packSheet"); };
+$("pkGo").onclick = async () => {
+  if (!signedIn()){ closeSheet("packSheet"); toast("Log in first: the key goes on your account."); openLogin(); return; }
+  $("pkGo").disabled = true; $("pkErr").textContent = "";
+  const { data, error } = await sb.rpc("javeda_redeem", { p_code:packKey() }).then(r => r, e => ({ error:e }));
+  $("pkGo").disabled = false;
+  const msg = (data && data.error) || (error && error.message) || "";
+  if (error && netErr(error)){ $("pkErr").textContent = "No connection. Try again in a minute."; return; }
+  // already used on this account, or a Pass already here: nothing to unlock, they're in
+  const had = /already used|already have/i.test(msg);
+  if (msg && !had){ $("pkErr").textContent = msg; return; }
+  packDone(); closeSheet("packSheet");
+  if (data && data.source) pass = { source:data.source };
+  else if (!pass) await loadAccount();
+  renderAll(); loadNameBadges().then(() => renderAll());
+  toast(had || (data && data.already) ? "\u26A1 You're in: every part is already open for you." : "\u26A1 Key unlocked: every part of all 28 songs is open.", 7000);
+};
 // back from the Stripe checkout: ?pass=done&session_id=... (or ?pass=cancelled). The webhook grants the Pass too;
 // asking the server here just means not waiting for it.
 async function passReturn(){
@@ -5631,18 +5707,12 @@ if (location.hash === "#app"){ history.replaceState(null, "", location.pathname 
   sb.from("javeda_avatars").select("*").order("sort").then(({ data }) => { if (data && data.length) AVATARS = data; });
   // who wears the supporter badge (nothing breaks if the database part isn't there yet)
   // (javeda_name_badges = owner / true fan / supporter; the older javeda_supporters until that SQL has run)
-  sb.rpc("javeda_name_badges").then(({ data, error }) => {
-    if (!error && Array.isArray(data)){
-      NAME_BADGE = new Map(data.map(r => [String(r.username).toLowerCase(), r.kind]));
-      SUPPORTERS = new Set(data.filter(r => r.kind !== "owner").map(r => String(r.username).toLowerCase()));
-      return;
-    }
-    sb.rpc("javeda_supporters").then(({ data }) => { if (Array.isArray(data)){ SUPPORTERS = new Set(data.map(u => String(u).toLowerCase())); NAME_BADGE = new Map([...SUPPORTERS].map(u => [u, "supporter"])); } }, () => {});
-  }, () => {});
+  loadNameBadges();
   // is the Pass on sale?
   const passInfo = sb.from("javeda_settings").select("pass_on").maybeSingle().then(st => { passOn = !STORE && !!(st.data && st.data.pass_on); });
   const [{ data }] = await Promise.all([sb.auth.getSession(), passInfo]);
   session = data.session; await loadAccount(); loadDaily().then(() => goTo(location.hash)); passReturn();
+  if (!signedIn() && packKey()) openPack();
   if (RECOVERY && session) openNewPassword();
   onlineStart(cfg); setTimeout(chatPeek, 4000);
   acnBoot(); fanBoot(); if (STANDALONE) appSeen("open");

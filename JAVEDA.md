@@ -326,6 +326,12 @@ database), so the `javeda_levels` row did not need to change.
 
 The **True Fans** buttons (follow row, the Level 14 "Become a True Fan" card, the album card and every
 level page) now open Lazy Jo's Universe (`LINKS.universe` = `/lazyjo/?src=javeda`) instead of EVEN.
+**Zirka's packs (2026-12-07):** every Poké-Monde mystery pack holds Lazy Jo's French JAVEDA card; its QR opens
+`/javeda/?src=poke-monde&key=ZIRKA-7K3Q`. The hub keeps the key for the visit (sessionStorage `javeda.packKey`, removed from the
+address), shows Zirka's welcome sheet (`#packSheet`: log in, then `javeda_redeem`) and gives the Pass + the ⚡ PACK OPENER badge
+(`javeda_badge_codes`, `javeda_name_badges`; a player with the Pass already gets just the badge). One shared code, 500 uses
+(`UPDATE javeda_codes SET max_uses = ... WHERE code = 'ZIRKA7K3Q'` for more). SQL: `supabase-javeda-pack-opener.sql`. Not in the store apps.
+
 **EVEN stays** only where JAVEDA Pass codes are concerned ("No code? EVEN", the EVEN code kind):
 the Universe doesn't issue Pass codes. In the store apps (`?src=play` / `?src=appstore`) both
 `data-link="even"` and `data-link="universe"` links are removed (report.js + the `.vfollow` STORE

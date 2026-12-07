@@ -21,11 +21,20 @@ AS $$
   ), owners AS (
     SELECT pl.username FROM javeda_players pl JOIN javeda_creators c ON c.user_id = pl.user_id
     WHERE pl.username IS NOT NULL
+  ), packs AS (
+    -- ⚡ PACK OPENER: used the key from one of Zirka's packs (javeda_badge_codes, 2026-12-07)
+    SELECT DISTINCT pl.username FROM javeda_players pl
+    JOIN javeda_redemptions r ON r.user_id = pl.user_id
+    JOIN javeda_badge_codes b ON b.code = r.code AND b.badge = 'pack'
+    WHERE pl.username IS NOT NULL
   )
   SELECT username, 'owner' FROM owners
   UNION ALL
   SELECT b.username, CASE WHEN b.n >= 3 OR COALESCE(b.top, 0) >= 500 THEN 'truefan' ELSE 'supporter' END
-  FROM bought b WHERE b.username NOT IN (SELECT username FROM owners);
+  FROM bought b WHERE b.username NOT IN (SELECT username FROM owners)
+  UNION ALL
+  SELECT p.username, 'pack' FROM packs p
+  WHERE p.username NOT IN (SELECT username FROM owners) AND p.username NOT IN (SELECT username FROM bought);
 $$;
 REVOKE ALL ON FUNCTION public.javeda_name_badges() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.javeda_name_badges() TO anon, authenticated;

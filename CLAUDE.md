@@ -365,7 +365,7 @@ version of that city. **Printify + Stripe live code (2026-12-01, `lib/merch.js`,
 the same `Product` shape, real mockups), Stripe checkout with shipping from Printify + Stripe Tax, webhook → Printify order, Resend
 order emails; then `MERCH_ON = true` / merch links back everywhere (see the Universe notes). Not linked from anywhere yet.
 
-**Zirka's world (2026-12-07):** Zirka's door is open (`WORLDS` zirka, removed from `COMING`): his Poké-Monde Mystery Pack (€34.95)
+**Zirka's world (2026-12-07):** Zirka's world is open (`WORLDS` zirka, removed from `COMING`) but **has no big door** (Jo: the old style, "a little fun"): `swap: true` = a lit small wolf in the row that swaps into Lazy Jo's door as an open door (Enter), Lazy Jo drops into the row; the locked wolves still swap in behind the LOCKED tape. Until the first swap the row glows in a slow wave (ring + hop, every 5 s, "Tap a wolf"; `mr-beckon`/`mr-hop`, off with reduced motion). Inside: his Poké-Monde Mystery Pack (€34.95)
 floats in deep space (`space` backdrop `public/merch/zirka/space-wide|tall.webp`, our own procedural render from the scratchpad
 `zirka/space_bg.py`; pouch cut from Zirka's photo → `public/merch/products/poke-monde/front.webp`) inside a glowing orbit ring.
 **Zirka sells it on Amazon** (Jo): this is a showcase - product `shop: { name: "Amazon", url }` turns Add to cart into "Buy on Amazon"

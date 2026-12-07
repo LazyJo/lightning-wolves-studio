@@ -106,6 +106,8 @@ export const soldOut = (p: Product, colour: string, size: string) =>
 export interface World {
   id: Brand;
   name: string;
+  /** no big door of its own: a small wolf in the row that swaps into Lazy Jo's door when tapped, open (Jo 2026-12-07: "it's a little fun") */
+  swap?: boolean;
   /** its door shows the wolf from the logo in its colour, or the whole Lightning Wolves logo */
   mark: "wolf" | "logo";
   rgb: [number, number, number];
@@ -174,7 +176,7 @@ export const WORLDS: World[] = [
   // Zirka's world (Jo 2026-12-07): his Poké-Monde mystery pack floating in deep space. Zirka sells it on Amazon: this is its
   // showcase, the button links out (product `shop`), no cart/checkout here. Our own backdrop (scratchpad zirka/space_bg.py);
   // no official card-game logos or card art anywhere on the page, only Zirka's own pouch
-  { id: "zirka", name: "Zirka", mark: "wolf", rgb: [155, 109, 255], word: "Mystery", pre: "Poké-Monde", hero: "poke-monde-mystery-pack",
+  { id: "zirka", name: "Zirka", swap: true, mark: "wolf", rgb: [155, 109, 255], word: "Mystery", pre: "Poké-Monde", hero: "poke-monde-mystery-pack",
     lede: "Two sealed boosters, one guaranteed ultra-rare and a JAVEDA card from Lazy Jo in every pack.",
     space: { wide: "/merch/zirka/space-wide.webp", tall: "/merch/zirka/space-tall.webp" },
     eyebrow: "Zirka · Mystery pack",

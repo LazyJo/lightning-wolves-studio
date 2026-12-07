@@ -6,8 +6,10 @@ import FanSignup from "./FanSignup";
 import { setThunder, thunder, thunderOn, unlockThunder, wakeThunder } from "./thunder";
 
 // The merch home (Jo 2026-11-30): the Lightning Wolves logo struck into a stormy night (storm.ts), in the pack's colours.
-// Once it's lit, the doors come up: Lazy Jo and the Lightning Wolves pack are open; the other wolves show only as their
-// coloured wolves ("coming", no names yet). Picking a door sends a bolt in that wolf's colour onto it, then into that wolf's world.
+// Once it's lit, the doors come up: Lazy Jo and the Lightning Wolves pack. Under them a row of small wolves: an open world with
+// `swap` (Zirka) and the wolves still coming (COMING; Rosakay named, the rest colour only). Tapping a small wolf swaps it into Lazy
+// Jo's door (open = Enter, coming = LOCKED tape + notify) and Lazy Jo drops into the row. The row glows in a slow wave until the
+// first swap, so people see the wolves can be tapped. Picking a door sends a bolt in that wolf's colour onto it, then into its world.
 const LOGO = "/merch/logo-wide.png";
 export const PACK_COLOURS = true;
 const rgb = (c: Rgb, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -29,7 +31,9 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
   const [leaving, setLeaving] = useState(false), [nudge, setNudge] = useState(-1);
   // the left door holds Lazy Jo (-1) or a coming wolf; the small row holds the rest. Tapping a small wolf swaps it with the left door.
   const [sound, setSound] = useState(thunderOn);
-  const [slot, setSlot] = useState(-1), [swapped, setSwapped] = useState(false), [row, setRow] = useState<number[]>(() => COMING.map((_, i) => i));
+  // keys: "jo", "w:<world id>" (an open world that swaps in), "c:<index in COMING>"
+  const [slot, setSlot] = useState("jo"), [swapped, setSwapped] = useState(false),
+    [row, setRow] = useState<string[]>(() => [...WORLDS.filter((w) => w.swap).map((w) => "w:" + w.id), ...COMING.map((_, i) => "c:" + i)]);
   useEffect(() => {
     let dead = false, rt = 0;
     const onResize = () => { clearTimeout(rt); rt = window.setTimeout(() => storm.current?.resize(), 150); };
@@ -58,13 +62,17 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
     window.setTimeout(() => onEnter(w.id), 650);
   };
   const jo = WORLDS[0];
+  const who = (k: string) => k === "jo" ? { world: jo, rgb: jo.rgb, name: jo.name }
+    : k.startsWith("w:") ? (() => { const w = WORLDS.find((x) => "w:" + x.id === k)!; return { world: w, rgb: w.rgb, name: w.name }; })()
+    : { world: null, rgb: COMING[+k.slice(2)].rgb, name: COMING[+k.slice(2)].name, coming: COMING[+k.slice(2)] };
   const swap = (pos: number, el: HTMLElement) => {
-    const id = row[pos], [x, y] = spot(el); storm.current?.hit(x, y, id < 0 ? jo.rgb : COMING[id].rgb);
-    setRow((r) => r.map((v, k) => (k === pos ? slot : v))); setSlot(id); setSwapped(true);
+    const k = row[pos], [x, y] = spot(el); storm.current?.hit(x, y, who(k).rgb);
+    setRow((r) => r.map((v, i) => (i === pos ? slot : v))); setSlot(k); setSwapped(true);
     setNudge(-1); requestAnimationFrame(() => setNudge(pos));
   };
-  const door = (w: (typeof WORLDS)[number]) => (
-    <button key={w.id} className="mr-door" style={{ ["--wolf" as string]: rgb(w.rgb), ["--wolf-soft" as string]: rgb(w.rgb, 0.16) }} onClick={(e) => enter(w, e.currentTarget)}>
+  const left = who(slot), comingLeft = slot.startsWith("c:") ? COMING[+slot.slice(2)] : null;
+  const door = (w: (typeof WORLDS)[number], swappedIn = false) => (
+    <button key={w.id} className={"mr-door" + (swappedIn ? " mr-swapin" : "")} style={{ ["--wolf" as string]: rgb(w.rgb), ["--wolf-soft" as string]: rgb(w.rgb, 0.16) }} onClick={(e) => enter(w, e.currentTarget)}>
       {w.mark === "logo" ? <img src="/merch/logo-wide.png" alt="" /> : <span className="mr-wolf" aria-hidden="true" />}
       <span className="mr-door-name">{w.name}</span>
       <span className="mr-door-go" aria-hidden="true">Enter ›</span>
@@ -82,29 +90,30 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
       </button>
       <p className="mr-home-cap">Lightning Wolves <i>·</i> Merch</p>
       <h1 className="mr-sr">Lightning Wolves merch: pick a wolf</h1>
-      <div className={"mr-doors" + (slot >= 0 ? " has-notify" : "")}>
+      <div className={"mr-doors" + (comingLeft ? " has-notify" : "") + (swapped ? " has-swapped" : "")}>
         <p className="mr-doors-ask">Pick your wolf</p>
         <div className="mr-doors-open">
-          {slot < 0 ? door(jo) : <Locked key={slot} wolf={COMING[slot]} />}
-          {WORLDS.slice(1).map(door)}
+          {left.world ? door(left.world, slot !== "jo") : <Locked key={slot} wolf={comingLeft!} />}
+          {WORLDS.slice(1).filter((w) => !w.swap).map((w) => door(w))}
         </div>
         <div className="mr-doors-soon" role="group" aria-label="More wolves">
-          {row.map((id, pos) => {
-            const c = id < 0 ? { rgb: jo.rgb, name: jo.name } : COMING[id];
+          {row.map((k, pos) => {
+            const c = who(k), open = !!c.world;
             return (
-              <button key={id} className={"mr-soon" + (nudge === pos ? " is-nudged" : "") + (id < 0 ? " is-jo" : "")} style={{ ["--wolf" as string]: rgb(c.rgb) }}
-                aria-label={id < 0 ? "Back to Lazy Jo" : c.name ? `${c.name}, locked` : "A wolf, locked"} onClick={(e) => swap(pos, e.currentTarget)}>
+              <button key={k} className={"mr-soon" + (nudge === pos ? " is-nudged" : "") + (k === "jo" ? " is-jo" : open ? " is-open" : "")}
+                style={{ ["--wolf" as string]: rgb(c.rgb), ["--i" as string]: pos }}
+                aria-label={k === "jo" ? "Back to Lazy Jo" : open ? `${c.name}: open` : c.name ? `${c.name}, locked` : "A wolf, locked"} onClick={(e) => swap(pos, e.currentTarget)}>
                 <span className="mr-wolf" aria-hidden="true" />
               </button>
             );
           })}
         </div>
-        {slot >= 0 ? (
-          <div className="mr-doors-notify" key={COMING[slot].id} style={{ ["--wolf" as string]: rgb(COMING[slot].rgb) }}>
-            <FanSignup compact source="merch-wolf" wolf={COMING[slot].id} button="Notify me"
-              title={COMING[slot].name ? `Tell me when ${COMING[slot].name} drops` : "Tell me when this wolf drops"} />
+        {comingLeft ? (
+          <div className="mr-doors-notify" key={comingLeft.id} style={{ ["--wolf" as string]: rgb(comingLeft.rgb) }}>
+            <FanSignup compact source="merch-wolf" wolf={comingLeft.id} button="Notify me"
+              title={comingLeft.name ? `Tell me when ${comingLeft.name} drops` : "Tell me when this wolf drops"} />
           </div>
-        ) : <p className="mr-doors-note">More wolves coming</p>}
+        ) : <p className="mr-doors-note">{swapped ? "More wolves coming" : "Tap a wolf"}</p>}
       </div>
     </section>
   );

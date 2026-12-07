@@ -115,3 +115,64 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION public.javeda_name_badges() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.javeda_name_badges() TO anon, authenticated;
+
+-- the hub's Players list (creators): a 'Zirka's pack' tag + count = who used the key, with their email
+-- The creator's overview: every player with an account (newest first) with their email and whether they want
+-- news, and the app downloads: by device, and by where they came from (home screen, Google Play, App Store).
+CREATE OR REPLACE FUNCTION public.javeda_creator_overview()
+RETURNS JSON
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public
+AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM javeda_creators WHERE user_id = auth.uid()) THEN
+    RAISE EXCEPTION 'creators only' USING ERRCODE = '42501';
+  END IF;
+  RETURN json_build_object(
+    'downloads', (SELECT json_build_object(
+        'total',    count(*),
+        'ios',      count(*) FILTER (WHERE platform = 'ios'),
+        'android',  count(*) FILTER (WHERE platform = 'android'),
+        'desktop',  count(*) FILTER (WHERE platform = 'desktop'),
+        'web',      count(*) FILTER (WHERE source = 'web'),
+        'play',     count(*) FILTER (WHERE source = 'play'),
+        'appstore', count(*) FILTER (WHERE source = 'appstore'),
+        'stores_week', count(*) FILTER (WHERE source <> 'web' AND first_at > now() - interval '7 days'),
+        'week',     count(*) FILTER (WHERE first_at > now() - interval '7 days'),
+        'active',   count(*) FILTER (WHERE opened_at > now() - interval '7 days'))
+      FROM javeda_app_devices),
+    'players', (SELECT COALESCE(json_agg(x ORDER BY x.joined DESC), '[]'::json) FROM (
+        SELECT p.username AS name, u.email, p.avatar, p.points, p.created_at AS joined, p.last_run_at AS played,
+               (SELECT count(*) FROM javeda_progress g JOIN javeda_levels l ON l.id = g.level
+                 WHERE g.user_id = p.user_id AND g.cleared AND NOT l.endless)::INT AS parts,
+               EXISTS (SELECT 1 FROM javeda_app_devices d WHERE d.user_id = p.user_id) AS app,
+               EXISTS (SELECT 1 FROM javeda_news n WHERE n.user_id = p.user_id) AS news,
+               EXISTS (SELECT 1 FROM javeda_creators c WHERE c.user_id = p.user_id) AS creator,
+               -- used the key from Zirka's packs (javeda_badge_codes 'pack'): when
+               (SELECT min(r.redeemed_at) FROM javeda_redemptions r JOIN javeda_badge_codes b ON b.code = r.code AND b.badge = 'pack'
+                 WHERE r.user_id = p.user_id) AS pack
+        FROM javeda_players p LEFT JOIN auth.users u ON u.id = p.user_id) x),
+    -- getting guests to make an account: the installs with none, the card, the notification
+    'guests', (SELECT json_build_object(
+        'app',         count(*) FILTER (WHERE d.user_id IS NULL),
+        'ios',         count(*) FILTER (WHERE d.user_id IS NULL AND d.platform = 'ios'),
+        'android',     count(*) FILTER (WHERE d.user_id IS NULL AND d.platform = 'android'),
+        'desktop',     count(*) FILTER (WHERE d.user_id IS NULL AND d.platform = 'desktop'),
+        'week',        count(*) FILTER (WHERE d.user_id IS NULL AND d.first_at > now() - interval '7 days'),
+        'card_seen',   count(*) FILTER (WHERE d.card_shown > 0),
+        'card_create', count(*) FILTER (WHERE d.card_create > 0),
+        'card_joined', count(*) FILTER (WHERE d.card_shown > 0 AND d.user_id IS NOT NULL),
+        'push_guests', (SELECT count(*) FROM javeda_push s WHERE s.user_id IS NULL),
+        'push_sent',   (SELECT count(*) FROM javeda_push s WHERE s.acct_sent IS NOT NULL),
+        'push_joined', (SELECT count(*) FROM javeda_push s WHERE s.acct_sent IS NOT NULL AND s.user_id IS NOT NULL),
+        'push_wait',   (SELECT count(*) FROM javeda_push s WHERE s.user_id IS NULL AND s.daily AND s.acct_sent IS NULL),
+        'push_last',   (SELECT max(s.acct_sent) FROM javeda_push s),
+        'push_on',     (SELECT st.acct_push_at FROM javeda_settings st WHERE st.id),
+        'since',       (SELECT st.acct_card_since FROM javeda_settings st WHERE st.id),
+        'joined_since', (SELECT count(*) FROM javeda_players p WHERE p.created_at >= (SELECT st.acct_card_since FROM javeda_settings st WHERE st.id)
+                           AND NOT EXISTS (SELECT 1 FROM javeda_creators c WHERE c.user_id = p.user_id)))
+      FROM javeda_app_devices d)
+  );
+END;
+$$;
+REVOKE ALL ON FUNCTION public.javeda_creator_overview() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.javeda_creator_overview() TO authenticated;

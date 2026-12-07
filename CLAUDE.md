@@ -376,7 +376,11 @@ replaces `PRODUCTS`. Put the Amazon link in products.ts when Zirka has it. **No 
 **Not the whole album** (Jo: "not all 28"): it gives **5 song keys** (`javeda_badge_codes.keys = 5` → `javeda_players.level_keys`, the
 invite keys: tap 🔑 on any locked song, `javeda_use_key` opens its Part 1, Parts 2-3 by playing) + the ⚡ PACK OPENER badge
 (`javeda_name_badges`, after owner/true fan/supporter; not a Super tie-break); a Pass holder gets only the badge, without spending a
-use. Card pill "SCANNE & OUVRE 5 SONS"; another number = `UPDATE javeda_badge_codes SET keys = N` (+ reprint the pill). JAVEDA hub:
+use. Card pill "SCANNE & OUVRE 5 SONS"; another number = `UPDATE javeda_badge_codes SET keys = N` (+ reprint the pill).
+Emails (Jo: "keep track"): the welcome sheet has an unticked **"Email me JAVEDA news"** box = JAVEDA's own news list
+(`javeda_set_news`; a guest's tick waits as `newsWish` until they log in), not the Universe fan list (keeps them separate). The hub's
+creator **Players** list shows a purple `zirka` tag (overview field `pack` = when they used the key), a "From Zirka's pack" tile,
+and searching "zirka" lists them with their emails; scans without an account = the `poke-monde` link counter. JAVEDA hub:
 `?key=` is kept for the visit (sessionStorage `javeda.packKey`, taken out of the address bar), Zirka's welcome sheet `#packSheet`
 (log in → unlock), not in the store apps. SQL: `supabase-javeda-pack-opener.sql` (Jo runs it once in the SQL Editor; same pieces in
 the schema + ranks files). Card files: scratchpad `card/` variant `ZK`.

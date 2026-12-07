@@ -1086,6 +1086,9 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
 .plbar{display:flex; gap:8px; flex-wrap:wrap}
 .plbar .in{flex:1 1 200px; min-width:0}
 .st.pll .tg.news{color:var(--good); border-color:#3ddc9759}
+.st.pll .tg.zk{color:#c9a8ff; border-color:#9b6dff66}
+.packcard .chk{font:inherit; font-size:14px; line-height:1.4; letter-spacing:0; text-transform:none; color:var(--dim)}
+.packcard .chk input{accent-color:#9b6dff}
 @media (max-width:560px){ .st.pll li{grid-template-columns:36px minmax(0,1fr)} .st.pll .num{grid-column:2; text-align:left; white-space:normal} .st.pll li.hd span:last-child{display:none} }
 .st.ufl .nm{white-space:normal} .st.ufl .nm b{overflow-wrap:anywhere; margin-right:2px}
 @media (max-width:560px){ .st.ufl li{grid-template-columns:minmax(0,1fr)} .st.ufl .num{grid-column:1; text-align:left} }
@@ -1446,6 +1449,7 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
       <li>5 &#128273; keys: tap one on any locked song to open it</li>
       <li>The PACK OPENER badge next to your name</li>
     </ul>
+    <label class="chk" id="pkNewsRow"><input type="checkbox" id="pkNews"><span>Email me JAVEDA news: new levels and new songs. You can switch it off in your profile any time.</span></label>
     <button class="btn gold big" id="pkGo" type="button">Unlock my key</button>
     <p class="fine" id="pkHow">The key goes on your JAVEDA account: log in, or make one. It's free.</p>
     <button class="btn" id="pkLater" type="button">Not now</button>
@@ -4563,11 +4567,14 @@ function openPack(){
   $("pkErr").textContent = ""; $("pkGo").disabled = false;
   $("pkGo").textContent = inn ? "Unlock my key" : "Log in and unlock";
   $("pkHow").classList.toggle("hid", inn);
+  // JAVEDA news by email: unticked, and not asked again of a player who already said yes
+  $("pkNewsRow").classList.toggle("hid", inn && news); if (!$("pkNews").checked || (inn && news)) $("pkNews").checked = false;
   openSheet("packSheet");
 }
 $("pkLater").onclick = () => { packDone(); closeSheet("packSheet"); };
 $("pkGo").onclick = async () => {
-  if (!signedIn()){ closeSheet("packSheet"); toast("Log in first: the key goes on your account."); openLogin(); return; }
+  // not logged in yet: a tick is kept as a wish (newsWish), said yes to once the player exists (applyNewsWish)
+  if (!signedIn()){ if ($("pkNews").checked) newsWish(true); closeSheet("packSheet"); toast("Log in first: the key goes on your account."); openLogin(); return; }
   $("pkGo").disabled = true; $("pkErr").textContent = "";
   const { data, error } = await sb.rpc("javeda_redeem", { p_code:packKey() }).then(r => r, e => ({ error:e }));
   $("pkGo").disabled = false;
@@ -4577,6 +4584,10 @@ $("pkGo").onclick = async () => {
   const had = /already used|already have/i.test(msg);
   if (msg && !had){ $("pkErr").textContent = msg; return; }
   packDone(); closeSheet("packSheet");
+  if ($("pkNews").checked && !news){
+    const nw = await sb.rpc("javeda_set_news", { p_on:true }).then(r => r, e => ({ error:e }));
+    if (!nw.error){ news = true; newsWish(false); }
+  }
   if (data && data.keys){ player.level_keys = data.total; saveSnap(); }
   else if (data && data.source) pass = { source:data.source };
   else await loadAccount();
@@ -4744,6 +4755,7 @@ async function openPlayers(){
     tile(plRows.length, "Accounts", "+" + fmt(plRows.filter(p => recent(p.joined)).length) + " this week") +
     tile(plRows.filter(p => recent(p.played)).length, "Played this week") +
     tile(plRows.filter(p => p.news).length, "Want news by email") +
+    (plRows.some(p => p.pack) ? tile(plRows.filter(p => p.pack).length, "From Zirka's pack", fmt(plRows.filter(p => p.pack && p.news).length) + " want news<br>search &quot;zirka&quot; for the list") : "") +
     tile(d.total, "App downloads", "+" + fmt(d.week) + " this week<br>" + fmt(d.ios) + " iPhone &middot; " + fmt(d.android) + " Android &middot; " + fmt(d.desktop) + " computer") +
     (d.play != null ? tile(d.play + d.appstore, "From the stores", "+" + fmt(d.stores_week) + " this week<br>" + fmt(d.play) + " Google Play &middot; " + fmt(d.appstore) + " App Store<br>" + fmt(d.web) + " from the home screen") : "") +
     tile(d.active, "Opened the app this week");
@@ -4774,12 +4786,13 @@ async function openPlayers(){
 }
 function listPlayers(){
   const q = $("plFind").value.trim().toLowerCase();
-  const rows = q ? plRows.filter(p => (p.name || "").toLowerCase().includes(q) || (p.email || "").toLowerCase().includes(q)) : plRows;
+  const rows = q ? plRows.filter(p => (p.name || "").toLowerCase().includes(q) || (p.email || "").toLowerCase().includes(q) || (p.pack && "zirka's pack".includes(q))) : plRows;
   const day = t => new Date(t).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
   const ago = t => { if (!t) return "never played"; const n = Math.floor((Date.now() - new Date(t).getTime()) / 864e5); return n < 1 ? "played today" : n < 2 ? "played yesterday" : "played " + n + " days ago"; };
   $("plList").innerHTML = '<li class="hd"><span></span><span>' + (q ? fmt(rows.length) + " of " + fmt(plRows.length) : "Player") + '</span><span>Joined</span></li>' + (rows.length ? rows.map(p =>
     '<li><img src="' + pic(p.avatar) + '" alt=""><span class="nm"><b>' + esc(p.name) + '</b>' + (p.creator ? '<span class="tg">creator</span>' : '') +
-      (p.app ? '<span class="tg" title="Has the app">app</span>' : '') + (p.news ? '<span class="tg news" title="Wants JAVEDA news by email">news</span>' : '') + '<small class="em">' + esc(p.email || "") + '</small></span>' +
+      (p.app ? '<span class="tg" title="Has the app">app</span>' : '') + (p.news ? '<span class="tg news" title="Wants JAVEDA news by email">news</span>' : '') +
+      (p.pack ? '<span class="tg zk" title="Used the key from Zirka\u2019s pack on ' + day(p.pack) + '">zirka</span>' : '') + '<small class="em">' + esc(p.email || "") + '</small></span>' +
     '<span class="num">' + day(p.joined) + ' &middot; ' + ago(p.played) + '<br>' + fmt(p.points) + ' points &middot; ' + fmt(p.parts) + (p.parts === 1 ? ' part' : ' parts') + ' cleared</span></li>').join("")
     : '<li><span></span><span>' + (q ? "Nobody matches." : "No players yet.") + '</span></li>');
 }

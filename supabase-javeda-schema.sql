@@ -1530,7 +1530,10 @@ BEGIN
                  WHERE g.user_id = p.user_id AND g.cleared AND NOT l.endless)::INT AS parts,
                EXISTS (SELECT 1 FROM javeda_app_devices d WHERE d.user_id = p.user_id) AS app,
                EXISTS (SELECT 1 FROM javeda_news n WHERE n.user_id = p.user_id) AS news,
-               EXISTS (SELECT 1 FROM javeda_creators c WHERE c.user_id = p.user_id) AS creator
+               EXISTS (SELECT 1 FROM javeda_creators c WHERE c.user_id = p.user_id) AS creator,
+               -- used the key from Zirka's packs (javeda_badge_codes 'pack'): when
+               (SELECT min(r.redeemed_at) FROM javeda_redemptions r JOIN javeda_badge_codes b ON b.code = r.code AND b.badge = 'pack'
+                 WHERE r.user_id = p.user_id) AS pack
         FROM javeda_players p LEFT JOIN auth.users u ON u.id = p.user_id) x),
     -- getting guests to make an account: the installs with none, the card, the notification
     'guests', (SELECT json_build_object(

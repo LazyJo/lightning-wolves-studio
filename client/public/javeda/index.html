@@ -1441,9 +1441,9 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
     <button class="x" type="button" data-close aria-label="Close">&times;</button>
     <span class="badge">&#9889; Zirka's mystery pack</span>
     <h3 id="pkT">Welcome from Zirka's pack</h3>
-    <p>The card in your pack is a key. It opens the whole album right now: all 28 songs, every part.</p>
+    <p>The card in your pack is a key. It gives you 5 song keys: pick any 5 locked songs and open them right now.</p>
     <ul class="incl">
-      <li>Every part of all 28 songs, open right away</li>
+      <li>5 &#128273; keys: tap one on any locked song to open it</li>
       <li>The PACK OPENER badge next to your name</li>
     </ul>
     <button class="btn gold big" id="pkGo" type="button">Unlock my key</button>
@@ -4543,8 +4543,8 @@ $("psRedeem").onclick = async () => {
 $("psCode").addEventListener("keydown", e => { if (e.key === "Enter") $("psRedeem").click(); });
 /* ---- Zirka's packs (2026-12-07): every Poké-Monde mystery pack holds Lazy Jo's French JAVEDA card. Its QR opens
    /javeda/?src=poke-monde&key=<the shared pack code> (src = the link counter). The key is kept for the visit (it survives the
-   log-in), Zirka's welcome sheet offers it, and javeda_redeem turns it into the Pass + the PACK OPENER badge (someone who
-   already has the Pass still gets the badge: supabase-javeda-pack-opener.sql). Not in the store apps (see STORE). ---- */
+   log-in), Zirka's welcome sheet offers it, and javeda_redeem turns it into 5 song keys (not the Pass: Jo, "not all 28")
+   + the PACK OPENER badge (someone who already has the Pass gets the badge only: supabase-javeda-pack-opener.sql). Not in the store apps (see STORE). ---- */
 const PACK_KEY = "javeda.packKey";
 (() => {
   try {
@@ -4577,10 +4577,14 @@ $("pkGo").onclick = async () => {
   const had = /already used|already have/i.test(msg);
   if (msg && !had){ $("pkErr").textContent = msg; return; }
   packDone(); closeSheet("packSheet");
-  if (data && data.source) pass = { source:data.source };
-  else if (!pass) await loadAccount();
+  if (data && data.keys){ player.level_keys = data.total; saveSnap(); }
+  else if (data && data.source) pass = { source:data.source };
+  else await loadAccount();
   renderAll(); loadNameBadges().then(() => renderAll());
-  toast(had || (data && data.already) ? "\u26A1 You're in: every part is already open for you." : "\u26A1 Key unlocked: every part of all 28 songs is open.", 7000);
+  if (data && data.keys){
+    toast("\u26A1 " + data.keys + " keys are yours. Tap \uD83D\uDD11 on any locked song to open it.", 8000);
+    const k = document.querySelector("[data-key]"); if (k) k.scrollIntoView({ behavior:"smooth", block:"center" });
+  } else toast(had ? "\u26A1 This key is already on your account." : "\u26A1 PACK OPENER is yours. You have the Pass, so every song is already open.", 7000);
 };
 // back from the Stripe checkout: ?pass=done&session_id=... (or ?pass=cancelled). The webhook grants the Pass too;
 // asking the server here just means not waiting for it.

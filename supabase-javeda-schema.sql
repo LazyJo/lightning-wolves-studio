@@ -1616,6 +1616,8 @@ CREATE TABLE IF NOT EXISTS javeda_badge_codes (
   code  TEXT PRIMARY KEY REFERENCES javeda_codes(code) ON DELETE CASCADE,
   badge TEXT NOT NULL CHECK (badge IN ('pack'))
 );
+-- keys > 0: the code gives that many song keys (javeda_use_key) instead of the Pass (Zirka's packs: 5)
+ALTER TABLE javeda_badge_codes ADD COLUMN IF NOT EXISTS keys INT NOT NULL DEFAULT 0;
 ALTER TABLE javeda_badge_codes ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON javeda_badge_codes FROM anon, authenticated;
 ALTER TABLE javeda_settings    ENABLE ROW LEVEL SECURITY;
@@ -1648,8 +1650,10 @@ END;
 $$;
 
 -- an EVEN or merch code. A code that doesn't work comes back as { error } rather than an exception, so the try
--- it cost still counts. A badge code (javeda_badge_codes: the key in Zirka's packs) also gives its badge, and someone
--- who already has the Pass still gets that badge (without spending a use).
+-- it cost still counts. A badge code (javeda_badge_codes: the key in Zirka's packs) also gives its badge. A badge code
+-- with keys (2026-12-07, Jo: "not all 28") gives that many song keys instead of the Pass: each key opens one locked
+-- song of the player's choice, like an invite key (javeda_use_key). Someone with the Pass already has every song open,
+-- so they only get the badge (without spending a use).
 CREATE OR REPLACE FUNCTION public.javeda_redeem(p_code TEXT)
 RETURNS JSON
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
@@ -1660,6 +1664,8 @@ DECLARE
   c javeda_codes;
   row javeda_passes;
   bdg TEXT;
+  nk INT;
+  total INT;
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'not signed in' USING ERRCODE = '28000'; END IF;
   DELETE FROM javeda_code_tries WHERE tried_at < now() - INTERVAL '1 day';
@@ -1674,7 +1680,8 @@ BEGIN
   IF EXISTS (SELECT 1 FROM javeda_redemptions WHERE code = c.code AND user_id = uid) THEN
     RETURN json_build_object('error', 'You already used that code.');
   END IF;
-  SELECT badge INTO bdg FROM javeda_badge_codes WHERE code = c.code;
+  SELECT b.badge, b.keys INTO bdg, nk FROM javeda_badge_codes b WHERE b.code = c.code;
+  nk := COALESCE(nk, 0);
   -- a code someone else could use isn't spent on a player it gives nothing new (a badge code still gives its badge)
   IF EXISTS (SELECT 1 FROM javeda_passes WHERE user_id = uid) THEN
     IF bdg IS NULL THEN RETURN json_build_object('error', 'You already have the JAVEDA Pass.'); END IF;
@@ -1682,6 +1689,14 @@ BEGIN
     RETURN json_build_object('source', (SELECT source FROM javeda_passes WHERE user_id = uid), 'kind', c.kind, 'badge', bdg, 'already', true);
   END IF;
   IF c.max_uses IS NOT NULL AND c.uses >= c.max_uses THEN RETURN json_build_object('error', 'That code is used up.'); END IF;
+  IF nk > 0 THEN
+    -- song keys, not the Pass
+    UPDATE javeda_players SET level_keys = level_keys + nk, updated_at = now() WHERE user_id = uid RETURNING level_keys INTO total;
+    IF total IS NULL THEN RETURN json_build_object('error', 'Pick your player name first, then try again.'); END IF;
+    INSERT INTO javeda_redemptions (code, user_id) VALUES (c.code, uid);
+    UPDATE javeda_codes SET uses = uses + 1 WHERE code = c.code;
+    RETURN json_build_object('kind', c.kind, 'badge', bdg, 'keys', nk, 'total', total);
+  END IF;
   INSERT INTO javeda_redemptions (code, user_id) VALUES (c.code, uid);
   UPDATE javeda_codes SET uses = uses + 1 WHERE code = c.code;
   INSERT INTO javeda_passes AS x (user_id, source, merch, ref) VALUES (uid, c.kind, c.kind = 'merch', c.code)

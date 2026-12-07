@@ -372,9 +372,11 @@ floats in deep space (`space` backdrop `public/merch/zirka/space-wide|tall.webp`
 (new tab); `url: null` = "Soon on Amazon" + a notify form (Zirka's waiting list). `maker: true` keeps it when the Printify list
 replaces `PRODUCTS`. Put the Amazon link in products.ts when Zirka has it. **No official card-game logos or card art on the site.**
 **JAVEDA key in every pack (Jo 2026-12-07):** the French front-only JAVEDA card (500 printed, Jo sends them to Zirka) has a QR to
-`/javeda/?src=poke-monde&key=ZIRKA-7K3Q` (src = the link counter) + the key printed. One **shared** code `ZIRKA7K3Q` (kind merch = the
-Pass, 500 uses), marked as a badge code in `javeda_badge_codes` → the ⚡ PACK OPENER badge (`javeda_name_badges`, after owner/true
-fan/supporter; not a Super tie-break) - someone who already has the Pass still gets the badge without spending a use. JAVEDA hub:
+`/javeda/?src=poke-monde&key=ZIRKA-7K3Q` (src = the link counter) + the key printed. One **shared** code `ZIRKA7K3Q` (500 uses).
+**Not the whole album** (Jo: "not all 28"): it gives **5 song keys** (`javeda_badge_codes.keys = 5` → `javeda_players.level_keys`, the
+invite keys: tap 🔑 on any locked song, `javeda_use_key` opens its Part 1, Parts 2-3 by playing) + the ⚡ PACK OPENER badge
+(`javeda_name_badges`, after owner/true fan/supporter; not a Super tie-break); a Pass holder gets only the badge, without spending a
+use. Card pill "SCANNE & OUVRE 5 SONS"; another number = `UPDATE javeda_badge_codes SET keys = N` (+ reprint the pill). JAVEDA hub:
 `?key=` is kept for the visit (sessionStorage `javeda.packKey`, taken out of the address bar), Zirka's welcome sheet `#packSheet`
 (log in → unlock), not in the store apps. SQL: `supabase-javeda-pack-opener.sql` (Jo runs it once in the SQL Editor; same pieces in
 the schema + ranks files). Card files: scratchpad `card/` variant `ZK`.

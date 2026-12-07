@@ -384,6 +384,10 @@ h2{margin:0 0 10px; font:700 13px/1 var(--cond); letter-spacing:.3em; text-trans
 .board li:nth-child(1) .rk{color:var(--gold)} .board li:nth-child(2) .rk{color:#d6e4f5} .board li:nth-child(3) .rk{color:#e3a36b}
 .board img{width:36px; height:36px; border-radius:50%; display:block}
 .board .un{font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+/* a long name gives way, its badges stay whole (on a phone a PACK OPENER after a long name used to be cut off) */
+.board li > .un{display:flex; align-items:center; min-width:0}
+.board li > .un > span:first-child{min-width:2.5em; overflow:hidden; text-overflow:ellipsis}
+.board li > .un > .gb{flex:none}
 .board .val{font:700 17px/1 var(--cond); font-variant-numeric:tabular-nums; color:var(--ink)}
 .board .empty{padding:18px 14px; color:var(--dim); margin:0}
 .board.short li:nth-child(n+6){display:none}
@@ -937,7 +941,9 @@ label.ck{display:flex; gap:8px; align-items:center; font-size:14px; color:var(--
 #tabs .cdot.gold{background:var(--gold); box-shadow:0 0 6px var(--gold)}
 .chatnote .err{display:block; margin-top:4px}
 .board .un .gb.sup, .chatlog .ch .gb.sup{color:#fff; background:linear-gradient(180deg,#a855f7,#5b21b6); box-shadow:0 0 10px #a855f788}
-.board .un .gb.pk, .chatlog .ch .gb.pk{color:#fff; background:linear-gradient(135deg,#22d3ee,#6d4aff 60%,#c026d3); box-shadow:0 0 10px #6d4aff88}
+/* Zirka's pack colour (2026-12-07, Jo: not the purple everyone uses): ember. One place: --pk-a/--pk-b (gradient), --pk-ink (text), --pk-glow */
+:root{--pk-a:#ff8a2b; --pk-b:#d8321b; --pk-ink:#fff; --pk-glow:#ff5a2a}
+.board .un .gb.pk, .chatlog .ch .gb.pk{color:var(--pk-ink); background:linear-gradient(180deg,var(--pk-a),var(--pk-b)); box-shadow:0 0 10px color-mix(in srgb,var(--pk-glow) 55%,transparent)}
 .board .un .gb.tf, .chatlog .ch .gb.tf{color:#fff; background:linear-gradient(180deg,#f472b6,#be185d); box-shadow:0 0 10px #f472b688}
 .board .un .gb.own, .chatlog .ch .gb.own{color:#ffe08a; background:linear-gradient(180deg,#2a1a02,#120b01); border:1px solid #e0a41a; box-shadow:0 0 10px #e0a41a66; padding:2px 5px}
 .board .un .gb{display:inline-block; margin-left:7px; font:700 10px/1 var(--cond); letter-spacing:.1em; color:#2a1a02; background:linear-gradient(180deg,#ffe08a,#e0a41a); border-radius:999px; padding:3px 6px; vertical-align:2px}
@@ -1022,8 +1028,8 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
 .passcard .incl li::before{content:"\26A1"; margin-right:8px}
 .passcard .fine{font-size:13px; color:var(--mute)}
 .passcard .fine a{color:var(--dim)}
-.packcard .badge{color:#fff; background:linear-gradient(135deg,#22d3ee,#6d4aff 60%,#c026d3)}
-.packcard{border-color:#8b6dff80; background:radial-gradient(90% 70% at 100% 0%,#7c5cff33,transparent 60%),radial-gradient(70% 60% at 0% 100%,#22d3ee1f,transparent 60%),var(--deep)}
+.packcard .badge{color:var(--pk-ink); background:linear-gradient(180deg,var(--pk-a),var(--pk-b))}
+.packcard{border-color:color-mix(in srgb,var(--pk-glow) 50%,transparent); background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--pk-glow) 22%,transparent),transparent 60%),var(--deep)}
 .passcard .have{border:1px solid #3ddc9759; border-radius:10px; padding:10px 12px; color:var(--good); font-weight:600}
 @media (max-height:600px){ .passcard{padding:14px; gap:8px} .passcard p, .passcard .incl, .passcard .chk{font-size:13px; line-height:1.3} .passcard .incl{gap:3px} .passcard .fine{font-size:12px} .passcard h3{font-size:19px} }
 .btn.big{padding:15px 20px; font-size:17px}
@@ -1086,9 +1092,9 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
 .plbar{display:flex; gap:8px; flex-wrap:wrap}
 .plbar .in{flex:1 1 200px; min-width:0}
 .st.pll .tg.news{color:var(--good); border-color:#3ddc9759}
-.st.pll .tg.zk{color:#c9a8ff; border-color:#9b6dff66}
+.st.pll .tg.zk{color:var(--pk-a); border-color:color-mix(in srgb,var(--pk-a) 45%,transparent)}
 .packcard .chk{font:inherit; font-size:14px; line-height:1.4; letter-spacing:0; text-transform:none; color:var(--dim)}
-.packcard .chk input{accent-color:#9b6dff}
+.packcard .chk input{accent-color:var(--pk-b)}
 @media (max-width:560px){ .st.pll li{grid-template-columns:36px minmax(0,1fr)} .st.pll .num{grid-column:2; text-align:left; white-space:normal} .st.pll li.hd span:last-child{display:none} }
 .st.ufl .nm{white-space:normal} .st.ufl .nm b{overflow-wrap:anywhere; margin-right:2px}
 @media (max-width:560px){ .st.ufl li{grid-template-columns:minmax(0,1fr)} .st.ufl .num{grid-column:1; text-align:left} }
@@ -1449,7 +1455,7 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
       <li>5 &#128273; keys: tap one on any locked song to open it</li>
       <li>The PACK OPENER badge next to your name</li>
     </ul>
-    <label class="chk" id="pkNewsRow"><input type="checkbox" id="pkNews"><span>Email me JAVEDA news: new levels and new songs. You can switch it off in your profile any time.</span></label>
+    <label class="chk" id="pkNewsRow"><input type="checkbox" id="pkNews"><span>Email me news from Lazy Jo and JAVEDA: new songs, new levels and shows. I can unsubscribe anytime.</span></label>
     <button class="btn gold big" id="pkGo" type="button">Unlock my key</button>
     <p class="fine" id="pkHow">The key goes on your JAVEDA account: log in, or make one. It's free.</p>
     <button class="btn" id="pkLater" type="button">Not now</button>
@@ -4561,20 +4567,43 @@ const PACK_KEY = "javeda.packKey";
 })();
 function packKey(){ if (STORE) return ""; try { return sessionStorage.getItem(PACK_KEY) || ""; } catch(e){ return ""; } }
 function packDone(){ try { sessionStorage.removeItem(PACK_KEY); } catch(e){} }
+// the news box. One yes = JAVEDA news on the account (javeda_news) + Lazy Jo's fan list (POST /api/lazyjo/fans, source
+// 'javeda-pack' = came from Zirka's packs, double opt-in: a confirmation email; keep the box's text identical to
+// PACK_CONSENT_TEXT in server.js). lj-fan / lj-fan-email = the same device flags the Universe and the shop use.
+const PACK_NEWS = "javeda.packNews";
+function packNewsTick(on){
+  try { if (on === undefined) return sessionStorage.getItem(PACK_NEWS) === "1"; on ? sessionStorage.setItem(PACK_NEWS, "1") : sessionStorage.removeItem(PACK_NEWS); } catch(e){}
+  return false;
+}
+const ljFan = () => { try { return localStorage.getItem("lj-fan") === "1"; } catch(e){ return false; } };
+async function packNews(){
+  if (!news){
+    const nw = await sb.rpc("javeda_set_news", { p_on:true }).then(r => r, e => ({ error:e }));
+    if (!nw.error){ news = true; newsWish(false); }
+  }
+  const em = session && session.user && session.user.email;
+  if (!em || ljFan()) return;
+  fetch("/api/lazyjo/fans", { method:"POST", headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ email:em, name:player && player.username, consent:true, source:"javeda-pack" }) })
+    .then(r => { if (r.ok) try { localStorage.setItem("lj-fan", "1"); localStorage.setItem("lj-fan-email", em.trim().toLowerCase()); } catch(e){} }, () => {});
+}
 function openPack(){
   if (!packKey() || !$("packSheet").classList.contains("hid")) return;
   const inn = signedIn();
   $("pkErr").textContent = ""; $("pkGo").disabled = false;
   $("pkGo").textContent = inn ? "Unlock my key" : "Log in and unlock";
   $("pkHow").classList.toggle("hid", inn);
-  // JAVEDA news by email: unticked, and not asked again of a player who already said yes
-  $("pkNewsRow").classList.toggle("hid", inn && news); if (!$("pkNews").checked || (inn && news)) $("pkNews").checked = false;
+  // news by email: unticked (a tick made before logging in is kept for the visit); not asked again of a player
+  // who already gets JAVEDA news and is on Lazy Jo's fan list on this device
+  const done = inn && news && ljFan();
+  $("pkNewsRow").classList.toggle("hid", done);
+  $("pkNews").checked = !done && packNewsTick();
   openSheet("packSheet");
 }
 $("pkLater").onclick = () => { packDone(); closeSheet("packSheet"); };
 $("pkGo").onclick = async () => {
   // not logged in yet: a tick is kept as a wish (newsWish), said yes to once the player exists (applyNewsWish)
-  if (!signedIn()){ if ($("pkNews").checked) newsWish(true); closeSheet("packSheet"); toast("Log in first: the key goes on your account."); openLogin(); return; }
+  if (!signedIn()){ packNewsTick($("pkNews").checked); closeSheet("packSheet"); toast("Log in first: the key goes on your account."); openLogin(); return; }
   $("pkGo").disabled = true; $("pkErr").textContent = "";
   const { data, error } = await sb.rpc("javeda_redeem", { p_code:packKey() }).then(r => r, e => ({ error:e }));
   $("pkGo").disabled = false;
@@ -4584,10 +4613,8 @@ $("pkGo").onclick = async () => {
   const had = /already used|already have/i.test(msg);
   if (msg && !had){ $("pkErr").textContent = msg; return; }
   packDone(); closeSheet("packSheet");
-  if ($("pkNews").checked && !news){
-    const nw = await sb.rpc("javeda_set_news", { p_on:true }).then(r => r, e => ({ error:e }));
-    if (!nw.error){ news = true; newsWish(false); }
-  }
+  if ($("pkNews").checked) packNews();
+  packNewsTick(false);
   if (data && data.keys){ player.level_keys = data.total; saveSnap(); }
   else if (data && data.source) pass = { source:data.source };
   else await loadAccount();
@@ -4807,7 +4834,7 @@ $("plCopy").onclick = async () => {
 
 /* ---- Lazy Jo's Universe fans (creators): the emails from the Universe, read-only (supabase-javeda-universe-fans.sql) ---- */
 let ufRows = [];
-const UF_SRC = { gate:"entered", universe:"Universe", purchase:"bought", profile:"Lazy Jo card", card:"Lazy Jo card", "even-import":"from EVEN" };
+const UF_SRC = { gate:"entered", universe:"Universe", purchase:"bought", profile:"Lazy Jo card", card:"Lazy Jo card", "even-import":"from EVEN", "javeda-pack":"Zirka's pack" };
 const ufState = f => f.unsubscribed_at ? "off" : f.confirmed_at ? "ok" : "wait";
 async function openUFans(){
   openSheet("ufans"); $("ufFind").blur(); $("ufErr").textContent = ""; $("ufFind").value = ""; $("ufTiles").innerHTML = "";

@@ -23,6 +23,8 @@ interface Data {
 }
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—");
+/** where a sign-up came from, in words (the raw source stays in the CSV) */
+const SOURCE_NAME: Record<string, string> = { "javeda-pack": "Zirka's pack (JAVEDA)", gate: "Universe gate", "merch-wolf": "Merch: wolf", "merch-thanks": "Merch: order", "merch-drop": "Merch: next drop" };
 const status = (f: Fan) => (f.unsubscribed_at ? "Unsubscribed" : f.confirmed_at ? "Confirmed" : "Waiting");
 
 function toCsv(fans: Fan[]) {
@@ -200,7 +202,7 @@ export default function LazyJoFansTab({ accessToken }: { accessToken: string | n
                     <td className="p-3">
                       <span className={`rounded-full px-2 py-0.5 text-xs ${status(f) === "Confirmed" ? "bg-[#69f0ae]/15 text-[#69f0ae]" : status(f) === "Waiting" ? "bg-white/10 text-wolf-muted" : "bg-red-500/10 text-red-300"}`}>{status(f)}</span>
                     </td>
-                    <td className="hidden p-3 text-wolf-muted sm:table-cell">{f.source}</td>
+                    <td className="hidden p-3 text-wolf-muted sm:table-cell">{SOURCE_NAME[f.source] || f.source}</td>
                     <td className="hidden p-3 text-wolf-muted sm:table-cell">{fmt(f.created_at)}</td>
                   </tr>
                 ))}

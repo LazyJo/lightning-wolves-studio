@@ -377,8 +377,12 @@ replaces `PRODUCTS`. Put the Amazon link in products.ts when Zirka has it. **No 
 invite keys: tap 🔑 on any locked song, `javeda_use_key` opens its Part 1, Parts 2-3 by playing) + the ⚡ PACK OPENER badge
 (`javeda_name_badges`, after owner/true fan/supporter; not a Super tie-break); a Pass holder gets only the badge, without spending a
 use. Card pill "SCANNE & OUVRE 5 SONS"; another number = `UPDATE javeda_badge_codes SET keys = N` (+ reprint the pill).
-Emails (Jo: "keep track"): the welcome sheet has an unticked **"Email me JAVEDA news"** box = JAVEDA's own news list
-(`javeda_set_news`; a guest's tick waits as `newsWish` until they log in), not the Universe fan list (keeps them separate). The hub's
+Emails (Jo: "keep track"): the welcome sheet has one unticked box "Email me news from Lazy Jo and JAVEDA…" (= `PACK_CONSENT_TEXT`
+in server.js, keep identical) → JAVEDA news on the account (`javeda_set_news`) **and** Lazy Jo's fan list (`POST /api/lazyjo/fans`,
+source **`javeda-pack`** = "Zirka's pack (JAVEDA)" in the admin Fans tab / "Zirka's pack" in the hub's Universe fans; double opt-in,
+confirmed → back to `/javeda/`). A guest's tick is kept for the visit (sessionStorage `javeda.packNews`) and pre-ticked after log-in.
+**Pack colour = ember** (Jo: no AI purple): `--pk-a/--pk-b/--pk-ink/--pk-glow` on `:root` in javeda/index.html (badge, welcome sheet,
+`zirka` tag). Board rows: badges never get cut off (the name ellipsizes instead). The hub's
 creator **Players** list shows a purple `zirka` tag (overview field `pack` = when they used the key), a "From Zirka's pack" tile,
 and searching "zirka" lists them with their emails; scans without an account = the `poke-monde` link counter. JAVEDA hub:
 `?key=` is kept for the visit (sessionStorage `javeda.packKey`, taken out of the address bar), Zirka's welcome sheet `#packSheet`

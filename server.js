@@ -987,7 +987,11 @@ app.get('/api/lazyjo/download', async (req, res) => {
 const LAZYJO_CONSENT_TEXT =
   'Yes, send me news from Lazy Jo: new music, drops and shows. I can unsubscribe anytime.';
 const LAZYJO_EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i;
-const LAZYJO_FAN_SOURCES = new Set(['universe', 'purchase', 'profile', 'card', 'gate', 'merch-wolf', 'merch-thanks', 'merch-drop']);
+const LAZYJO_FAN_SOURCES = new Set(['universe', 'purchase', 'profile', 'card', 'gate', 'merch-wolf', 'merch-thanks', 'merch-drop', 'javeda-pack']);
+// JAVEDA's welcome for the key in Zirka's mystery packs (client/public/javeda/index.html #pkNews: keep PACK_CONSENT_TEXT identical
+// there). One box = JAVEDA news on the account + this list, source 'javeda-pack' (= came from Zirka's packs).
+const PACK_CONSENT_TEXT =
+  'Email me news from Lazy Jo and JAVEDA: new songs, new levels and shows. I can unsubscribe anytime.';
 // the merch shop's sign-ups (client/src/merch/FanSignup.tsx: keep MERCH_CONSENT_TEXT identical there) - same list, wider wording
 const MERCH_CONSENT_TEXT =
   'Yes, send me news from Lightning Wolves and Lazy Jo: new merch drops, music and shows. I can unsubscribe anytime.';
@@ -1122,7 +1126,7 @@ app.post('/api/lazyjo/fans', async (req, res) => {
     if (!LAZYJO_EMAIL_RE.test(cleanEmail)) return res.status(400).json({ error: 'That email doesn’t look right.' });
     if (consent !== true) return res.status(400).json({ error: 'Tick the box so we can email you.' });
     const src = LAZYJO_FAN_SOURCES.has(source) ? source : 'universe';
-    const consentText = isMerchSource(src) ? MERCH_CONSENT_TEXT : LAZYJO_CONSENT_TEXT;
+    const consentText = src === 'javeda-pack' ? PACK_CONSENT_TEXT : isMerchSource(src) ? MERCH_CONSENT_TEXT : LAZYJO_CONSENT_TEXT;
     if (src === 'merch-wolf') await merchWaitlist(cleanEmail, wolf);
 
     const { data: existing, error: findErr } = await supabase
@@ -1171,6 +1175,8 @@ app.get('/api/lazyjo/fans/confirm', async (req, res) => {
     .eq('token', t).select('id,source').maybeSingle();
   // merch sign-ups land back in the shop
   if (data && isMerchSource(data.source)) return res.redirect(302, `${base}/merch?joined=1`);
+  // Zirka's pack fans signed up inside JAVEDA: back to the game
+  if (data && data.source === 'javeda-pack') return res.redirect(302, `${base}/javeda/`);
   res.redirect(302, `${base}/lazyjo/?joined=${data ? '1' : 'invalid'}`);
 });
 

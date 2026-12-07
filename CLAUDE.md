@@ -383,7 +383,7 @@ source **`javeda-pack`** = "Zirka's pack (JAVEDA)" in the admin Fans tab / "Zirk
 confirmed → back to `/javeda/`). A guest's tick is kept for the visit (sessionStorage `javeda.packNews`) and pre-ticked after log-in.
 **Pack colour = toxic lime** (Jo's pick; no AI purple): `--pk-a/--pk-b/--pk-ink/--pk-glow` on `:root` in javeda/index.html (badge, welcome sheet,
 `zirka` tag). Board rows: badges never get cut off (the name ellipsizes instead). The hub's
-creator **Players** list shows a purple `zirka` tag (overview field `pack` = when they used the key), a "From Zirka's pack" tile,
+creator **Players** list shows a lime `zirka` tag (overview field `pack` = when they used the key), a "From Zirka's pack" tile,
 and searching "zirka" lists them with their emails; scans without an account = the `poke-monde` link counter. JAVEDA hub:
 `?key=` is kept for the visit (sessionStorage `javeda.packKey`, taken out of the address bar), Zirka's welcome sheet `#packSheet`
 (log in → unlock), not in the store apps. SQL: `supabase-javeda-pack-opener.sql` (Jo runs it once in the SQL Editor; same pieces in

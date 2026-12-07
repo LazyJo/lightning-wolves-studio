@@ -4584,7 +4584,7 @@ async function packNews(){
   const em = session && session.user && session.user.email;
   if (!em || ljFan()) return;
   fetch("/api/lazyjo/fans", { method:"POST", headers:{ "Content-Type":"application/json" },
-    body:JSON.stringify({ email:em, name:player && player.username, consent:true, source:"javeda-pack" }) })
+    body:JSON.stringify({ email:em, name:player && player.username, consent:true, source:"javeda-pack", lang:window.JAVEDA_LANG || "en" }) })
     .then(r => { if (r.ok) try { localStorage.setItem("lj-fan", "1"); localStorage.setItem("lj-fan-email", em.trim().toLowerCase()); } catch(e){} }, () => {});
 }
 function openPack(){

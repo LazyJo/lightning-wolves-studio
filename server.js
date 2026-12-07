@@ -1014,7 +1014,7 @@ function lazyjoBaseUrl(req) {
 }
 const lazyjoEsc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function lazyjoEmailHtml({ heading, paragraphs, button, footerUrl }) {
+function lazyjoEmailHtml({ heading, paragraphs, button, footerUrl, eyebrow }) {
   const ps = paragraphs
     .map((p) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:#d6e4ff">${p}</p>`)
     .join('');
@@ -1027,7 +1027,7 @@ function lazyjoEmailHtml({ heading, paragraphs, button, footerUrl }) {
   return `<!doctype html><html><body style="margin:0;background:#030712;font-family:Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#030712"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:560px;background:#0a1124;border:1px solid #1d2a4d;border-radius:18px"><tr><td style="padding:32px 28px">
-<p style="margin:0 0 6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#7b8cff">Lazy Jo's Universe</p>
+<p style="margin:0 0 6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#7b8cff">${lazyjoEsc(eyebrow || "Lazy Jo's Universe")}</p>
 <h1 style="margin:0 0 18px;font-size:26px;line-height:1.2;color:#ffffff">${lazyjoEsc(heading)}</h1>
 ${ps}${btn}${foot}
 </td></tr></table></td></tr></table></body></html>`;
@@ -1072,9 +1072,29 @@ const merchShop = require('./lib/merch')(app, {
   requireAdmin: (req, res) => lazyjoRequireAdmin(req, res),
 });
 
-function lazyjoConfirmMessage(req, fan, src) {
+function lazyjoConfirmMessage(req, fan, src, lang) {
   const base = lazyjoBaseUrl(req);
   const confirmUrl = `${base}/api/lazyjo/fans/confirm?t=${fan.token}`;
+  // Zirka's pack fans (inside JAVEDA): French unless the game was in another language (the cards are French)
+  if (src === 'javeda-pack') {
+    const fr = !lang || lang === 'fr';
+    return {
+      to: fan.email,
+      subject: fr ? 'Confirme : les nouvelles de Lazy Jo et JAVEDA' : 'Confirm: news from Lazy Jo and JAVEDA',
+      html: lazyjoEmailHtml({
+        eyebrow: 'JAVEDA · Lazy Jo',
+        heading: fr ? (fan.name ? `Un clic, ${fan.name}` : 'Un clic et c’est bon') : (fan.name ? `One tap, ${fan.name}` : 'One tap and you’re in'),
+        paragraphs: fr ? [
+          'Confirme ton e-mail pour recevoir en premier les nouveaux morceaux de Lazy Jo, les nouveaux niveaux de JAVEDA et ses concerts.',
+          'Ce n’est pas toi ? Ignore cet e-mail, il ne se passera rien.',
+        ] : [
+          'Confirm your email to get Lazy Jo’s new songs, new JAVEDA levels and shows first.',
+          'Didn’t sign up? Ignore this email and nothing happens.',
+        ],
+        button: { label: fr ? 'Confirmer mon e-mail' : 'Confirm my email', url: confirmUrl },
+      }),
+    };
+  }
   if (isMerchSource(src)) return {
     to: fan.email,
     subject: 'Confirm: be first for the next Lightning Wolves drop',
@@ -1113,7 +1133,7 @@ async function lazyjoRequireAdmin(req, res) {
 app.post('/api/lazyjo/fans', async (req, res) => {
   if (!supabase) return res.status(503).json({ error: 'Sign-ups aren’t set up yet' });
   try {
-    const { name, email, consent, source, website, wolf } = req.body || {};
+    const { name, email, consent, source, website, wolf, lang } = req.body || {};
     if (website) return res.json({ status: 'ok' }); // honeypot: bots fill hidden fields
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     const now = Date.now();
@@ -1152,7 +1172,7 @@ app.post('/api/lazyjo/fans', async (req, res) => {
       return res.json({ status: 'check-email' });
     }
 
-    const { error: mailErr } = await lazyjoSendEmails([lazyjoConfirmMessage(req, fan, src)]);
+    const { error: mailErr } = await lazyjoSendEmails([lazyjoConfirmMessage(req, fan, src, /^[a-z]{2}$/.test(String(lang || '')) ? lang : '')]);
     if (!mailErr) {
       await supabase.from('lazyjo_fans').update({ confirm_sent_at: new Date().toISOString() }).eq('id', fan.id);
       return res.json({ status: 'check-email' });
@@ -1226,7 +1246,7 @@ app.post('/api/lazyjo/admin/fans/send-confirmations', async (req, res) => {
       .select('*').is('confirmed_at', null).is('unsubscribed_at', null).is('confirm_sent_at', null).limit(1000);
     if (error) throw error;
     if (!pending.length) return res.json({ sent: 0 });
-    const { sent, error: mailErr } = await lazyjoSendEmails(pending.map((f) => lazyjoConfirmMessage(req, f)));
+    const { sent, error: mailErr } = await lazyjoSendEmails(pending.map((f) => lazyjoConfirmMessage(req, f, f.source)));
     if (sent) {
       await supabase.from('lazyjo_fans').update({ confirm_sent_at: new Date().toISOString() })
         .in('id', pending.slice(0, sent).map((f) => f.id));

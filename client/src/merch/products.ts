@@ -39,6 +39,8 @@ export interface Product {
   maker?: boolean;
   /** its own "Ships" line on its page (default: printed to order) */
   ships?: string;
+  /** sold elsewhere (Zirka's pack: Amazon, Jo 2026-12-07): the page links out instead of adding to the cart; url null = not listed yet */
+  shop?: { name: string; url: string | null };
   /** the labels of its `details` rows (default Made / Print / Care) */
   labels?: string[];
 }
@@ -133,6 +135,8 @@ export interface World {
   space?: { wide: string; tall: string };
   /** the quiet line under its shop */
   ships?: string;
+  /** the small line at the top of its hero (default "<name> · Official merch") */
+  eyebrow?: string;
 }
 const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media";
 export const WORLDS: World[] = [
@@ -167,12 +171,14 @@ export const WORLDS: World[] = [
       bars: [1.32, 7.55, 11.63, 13.77, 20.0, 26.23],
       kicks: [1.32, 3.83, 4.55, 6.15, 6.92, 7.55, 8.48, 11.63, 12.26, 13.77, 14.35, 15.51, 16.88, 17.46, 18.62, 18.83, 19.99, 20.57, 21.73, 23.1, 23.71,
         24.87, 25.08, 26.24, 26.82, 27.98, 29.35, 29.93, 31.09, 31.3, 32.46, 33.04, 34.2, 35.57] } },
-  // Zirka's world (Jo 2026-12-07): his Poké-Monde mystery pack floating in deep space. Our own backdrop (scratchpad zirka/space_bg.py);
+  // Zirka's world (Jo 2026-12-07): his Poké-Monde mystery pack floating in deep space. Zirka sells it on Amazon: this is its
+  // showcase, the button links out (product `shop`), no cart/checkout here. Our own backdrop (scratchpad zirka/space_bg.py);
   // no official card-game logos or card art anywhere on the page, only Zirka's own pouch
   { id: "zirka", name: "Zirka", mark: "wolf", rgb: [155, 109, 255], word: "Mystery", pre: "Poké-Monde", hero: "poke-monde-mystery-pack",
     lede: "Two sealed boosters, one guaranteed ultra-rare and a JAVEDA card from Lazy Jo in every pack.",
     space: { wide: "/merch/zirka/space-wide.webp", tall: "/merch/zirka/space-tall.webp" },
-    ships: "Packed by Zirka <i>·</i> Sealed and tracked <i>·</i> 14 days to return unopened" },
+    eyebrow: "Zirka · Mystery pack",
+    ships: "Sold on Amazon <i>·</i> Shipped by Zirka" },
   { id: "lightning-wolves", name: "Lightning Wolves", mark: "logo", rgb: [130, 165, 255], word: "Pack", pre: "Wear the", hero: "",
     lede: "The Lightning Wolves mark, for everyone who runs with the pack. The first pack drop is on its way." },
 ];
@@ -206,12 +212,12 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "poke-monde-mystery-pack", word: "Mystery", tone: "#2a1670", title: "Poké-Monde Mystery Pack", brand: "zirka", garment: "pack", priceCents: 3495, tag: "New",
-    maker: true, colours: [{ name: "Default", hex: "#5b3fd1" }], sizes: ["One size"], print: "/merch/products/poke-monde/front.webp",
+    maker: true, shop: { name: "Amazon", url: null }, colours: [{ name: "Default", hex: "#5b3fd1" }], sizes: ["One size"], print: "/merch/products/poke-monde/front.webp",
     photos: { front: "/merch/products/poke-monde/front.webp", gallery: [] },
     blurb: "Zirka’s mystery pack: two sealed boosters of 10 cards each and one ultra-rare card, guaranteed. Every pack also hides a JAVEDA card from Lazy Jo.",
     labels: ["Inside", "Rare", "Bonus"],
     details: ["2 sealed boosters, 10 cards each", "1 ultra-rare card, guaranteed in every pack", "A JAVEDA card from Lazy Jo (in French)"],
-    ships: "Packed and sent by Zirka, tracked",
+    ships: "Sold on Amazon, sent by Zirka",
   },
 ];
 

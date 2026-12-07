@@ -283,8 +283,10 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
         <dl className="mr-facts">
           {p.details.map((d, i) => <div key={d}><dt>{(p.labels || ["Made", "Print", "Care"])[i] || "·"}</dt><dd>{d}</dd></div>)}
           <div><dt>Ships</dt><dd>{p.ships || "Printed to order, usually 1–2 weeks to arrive"}</dd></div>
-          <div><dt>Returns</dt><dd>{p.maker ? "14 days to send it back unopened" : "14 days to change your mind"}</dd></div>
+          <div><dt>Returns</dt><dd>{p.shop ? `Through ${p.shop.name}` : "14 days to change your mind"}</dd></div>
         </dl>
+        {p.shop && !p.shop.url && !isFan() && <div className="mr-pp-notify"><FanSignup compact source="merch-wolf" wolf={p.brand} button="Notify me"
+          title={`Tell me when it's on ${p.shop.name}`} /></div>}
         {!one && (<>
           <button className="mr-link" onClick={() => setGuide(!guide)} aria-expanded={guide}>{guide ? "Hide the size guide" : "Size guide"}</button>
           {guide && (
@@ -306,8 +308,11 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
             </span>
           )}
         </div>}
-        <button className="mr-primary" onClick={buy} disabled={!!size && soldOut(p, p.colours[c].name, size)}>
-          {!size && need ? "Pick your size" : size && soldOut(p, p.colours[c].name, size) ? "Sold out in this size" : `Add to cart · ${euro(priceFor(p, p.colours[c].name, size || null))}`}</button>
+        {p.shop ? (p.shop.url
+          ? <a className="mr-primary" href={p.shop.url} target="_blank" rel="noopener noreferrer">Buy on {p.shop.name} · {euro(p.priceCents)}<span className="mr-sr"> (opens {p.shop.name})</span></a>
+          : <button className="mr-primary" disabled>Soon on {p.shop.name} · {euro(p.priceCents)}</button>)
+        : <button className="mr-primary" onClick={buy} disabled={!!size && soldOut(p, p.colours[c].name, size)}>
+          {!size && need ? "Pick your size" : size && soldOut(p, p.colours[c].name, size) ? "Sold out in this size" : `Add to cart · ${euro(priceFor(p, p.colours[c].name, size || null))}`}</button>}
       </div>
       {zoom >= 0 && shots[zoom] && (
         <div className="mr-zoom" role="dialog" aria-modal="true" aria-label={`Photo ${zoom + 1} of ${shots.length}`} onClick={() => setZoom(-1)}>
@@ -502,7 +507,7 @@ export default function MerchApp() {
           ) : (
           <section className={"mr-hero" + (here.space ? " is-space" : "")} aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
             {here.space && <Space s={here.space} />}
-            <p className="mr-eyebrow">{here.name} · Official merch</p>
+            <p className="mr-eyebrow">{here.eyebrow || `${here.name} · Official merch`}</p>
             <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-hero-pre">{here.pre}</span><span className="mr-mega hero">{here.word}</span></h1>
             {heroPiece ? <div className="mr-hero-piece">{here.space && <Orbit />}<Piece p={heroPiece} colour={heroPiece.colours[0].hex} id="hero" />{here.space && <Orbit front />}</div>
               : <div className="mr-hero-piece is-mark">{here.mark === "logo" ? <img src="/merch/logo-wide.png" alt="" /> : <span className="mr-wolf" aria-hidden="true" />}</div>}

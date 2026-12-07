@@ -445,3 +445,5 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-dock-name { margin: 0 4px; display: grid; font-weight: 600; font-size: 14.5px; line-height: 1.3; }
 .mr-dock-name small { font-size: 10.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #a99ad8; }
 @media (max-width: 899px) { .mr-dock-name { display: none; } }
+.mr-pp-notify { margin: 8px 0 20px; }
+.mr-dock a.mr-primary { text-decoration: none; }

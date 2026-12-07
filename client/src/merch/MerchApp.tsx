@@ -190,12 +190,26 @@ function Piece({ p, colour, id, back = !!p.photos?.backFirst, worn = false }: { 
   );
 }
 
+/* ---------------- a world's deep-space backdrop (Zirka): a wide picture for screens, a tall one for phones, live twinkles ---------------- */
+const TWINKLES = [[8, 14, 0], [22, 31, 1.6], [37, 9, 0.7], [63, 17, 2.4], [78, 28, 1.1], [91, 12, 3.0], [14, 58, 2.1], [86, 55, 0.4], [70, 70, 1.8], [30, 74, 2.8]];
+function Space({ s }: { s: { wide: string; tall: string } }) {
+  return (
+    <div className="mr-space" aria-hidden="true">
+      <picture><source media="(orientation: portrait)" srcSet={s.tall} /><img src={s.wide} alt="" decoding="async" /></picture>
+      {TWINKLES.map(([x, y, d], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
+    </div>
+  );
+}
+/** the ring that orbits a floating piece: its back half behind it, its front half over it */
+const Orbit = ({ front }: { front?: boolean }) => <span className={"mr-orbit" + (front ? " is-front" : "")} aria-hidden="true"><i /></span>;
+
 /* ---------------- a product card: the piece floating in its own colour, lit from the top left ---------------- */
 function Card({ p, open, i }: { p: Product; open: (id: string) => void; i: number }) {
-  const [c, setC] = useState(0);
+  const [c, setC] = useState(0), space = worldOf(p.brand)?.space;
   return (
     <article className="mr-card" style={{ ["--tone" as string]: p.tone, animationDelay: `${0.06 * i}s` }}>
-      <button className="mr-card-pic" onClick={() => open(p.id)} aria-label={`${p.title}, ${euro(p.priceCents)}`}>
+      <button className={"mr-card-pic" + (space ? " is-space" : "")} onClick={() => open(p.id)} aria-label={`${p.title}, ${euro(p.priceCents)}`}
+        style={space ? { backgroundImage: `url(${space.tall})` } : undefined}>
         <span className="mr-card-word" aria-hidden="true">{p.word}</span>
         <Piece p={p} colour={p.colours[c].hex} id={`card-${p.id}`} />
         {p.tag && <span className="mr-tag">{p.tag}</span>}
@@ -207,11 +221,11 @@ function Card({ p, open, i }: { p: Product; open: (id: string) => void; i: numbe
         </div>
         <div className="mr-card-row">
           <span className="mr-price">{euro(p.priceCents)}</span>
-          <span className="mr-dots" role="group" aria-label="Colours">
+          {p.colours[0].name !== "Default" && <span className="mr-dots" role="group" aria-label="Colours">
             {p.colours.map((col, j) => (
               <button key={col.name} className={"mr-dot" + (j === c ? " is-on" : "")} style={{ background: col.hex }} aria-label={col.name} aria-pressed={j === c} onClick={() => setC(j)} />
             ))}
-          </span>
+          </span>}
         </div>
       </div>
     </article>
@@ -231,9 +245,10 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
     addEventListener("keydown", k); return () => removeEventListener("keydown", k);
   }, [close, zoom, shots.length]);
   const buy = () => { if (!size){ setNeed((n) => n + 1); return; } add({ id: p.id, colour: p.colours[c].name, size, qty: 1 }); };
-  const one = p.sizes.length === 1;
+  const one = p.sizes.length === 1, space = worldOf(p.brand)?.space;
   return (
-    <div className="mr-pp" role="dialog" aria-modal="true" aria-label={p.title} style={{ ["--tone" as string]: p.tone }}>
+    <div className={"mr-pp" + (space ? " is-space" : "")} role="dialog" aria-modal="true" aria-label={p.title} style={{ ["--tone" as string]: p.tone }}>
+      {space && <Space s={space} />}
       <div className="mr-pp-bar">
         <button className="mr-round" onClick={close} aria-label="Back to the shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
         <span className="mr-pp-brand">{BRANDS[p.brand].name}</span>
@@ -266,9 +281,9 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
           </div>
         ) : null}
         <dl className="mr-facts">
-          {p.details.map((d, i) => <div key={d}><dt>{["Made", "Print", "Care"][i] || "·"}</dt><dd>{d}</dd></div>)}
-          <div><dt>Ships</dt><dd>Printed to order, usually 1–2 weeks to arrive</dd></div>
-          <div><dt>Returns</dt><dd>14 days to change your mind</dd></div>
+          {p.details.map((d, i) => <div key={d}><dt>{(p.labels || ["Made", "Print", "Care"])[i] || "·"}</dt><dd>{d}</dd></div>)}
+          <div><dt>Ships</dt><dd>{p.ships || "Printed to order, usually 1–2 weeks to arrive"}</dd></div>
+          <div><dt>Returns</dt><dd>{p.maker ? "14 days to send it back unopened" : "14 days to change your mind"}</dd></div>
         </dl>
         {!one && (<>
           <button className="mr-link" onClick={() => setGuide(!guide)} aria-expanded={guide}>{guide ? "Hide the size guide" : "Size guide"}</button>
@@ -279,18 +294,18 @@ function ProductView({ p, close, add, count, openCart }: { p: Product; close: ()
         </>)}
       </div>
       <div className="mr-dock" role="group" aria-label="Choose and add to cart">
-        <div className="mr-dock-row">
-          <span className="mr-dots big" role="group" aria-label={`Colour: ${p.colours[c].name}`}>
+        {p.colours[0].name === "Default" && one ? <p className="mr-dock-name">{p.title}<small>{BRANDS[p.brand].name}</small></p> : <div className="mr-dock-row">
+          {p.colours[0].name !== "Default" && <span className="mr-dots big" role="group" aria-label={`Colour: ${p.colours[c].name}`}>
             {p.colours.map((col, i) => (
               <button key={col.name} className={"mr-dot" + (i === c ? " is-on" : "")} style={{ background: col.hex }} aria-label={col.name} aria-pressed={i === c} onClick={() => setC(i)} />
             ))}
-          </span>
+          </span>}
           {!one && (
             <span key={need} className={"mr-sizes" + (need ? " is-asking" : "")} role="group" aria-label="Size">
               {p.sizes.map((s2) => <button key={s2} className={"mr-size" + (s2 === size ? " is-on" : "")} onClick={() => setSize(s2)} aria-pressed={s2 === size}>{s2}</button>)}
             </span>
           )}
-        </div>
+        </div>}
         <button className="mr-primary" onClick={buy} disabled={!!size && soldOut(p, p.colours[c].name, size)}>
           {!size && need ? "Pick your size" : size && soldOut(p, p.colours[c].name, size) ? "Sold out in this size" : `Add to cart · ${euro(priceFor(p, p.colours[c].name, size || null))}`}</button>
       </div>
@@ -354,7 +369,7 @@ function Cart({ lines, setLines, close, live, countries }: { lines: Line[]; setL
             <select value={country} onChange={(e) => setCountry(e.target.value)}>
               {countries.map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
             </select></label>}
-          <p className="mr-small">{live ? "VAT included. Shipping is added at checkout, printed just for you, ships in 3–7 working days." : "Shipping and VAT are worked out at checkout."}</p>
+          <p className="mr-small">{live ? (lines.some((l) => byId(l.id)?.maker) ? "VAT included. Shipping is added at checkout." : "VAT included. Shipping is added at checkout, printed just for you, ships in 3–7 working days.") : "Shipping and VAT are worked out at checkout."}</p>
           <button className="mr-primary wide" disabled={!lines.length || busy} onClick={checkout}>{busy ? "Opening checkout…" : "Checkout"}</button>
           {err && <p className="mr-small mr-err" role="alert">{err}</p>}
           {tried && <p className="mr-small" role="status">Checkout opens soon, the shop is still being set up. Your cart stays saved on this device.</p>}
@@ -485,15 +500,17 @@ export default function MerchApp() {
           {here.photo ? (
                     <PosterHero world={here} canShop={mine.length > 0} onIntro={(here.film || here.city) ? () => { if (here.song) primeSong(here.song.src); setFilm(here); } : undefined} />
           ) : (
-          <section className="mr-hero" aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
+          <section className={"mr-hero" + (here.space ? " is-space" : "")} aria-labelledby="mr-h1" style={mega(here.word.toUpperCase(), 340)}>
+            {here.space && <Space s={here.space} />}
             <p className="mr-eyebrow">{here.name} · Official merch</p>
             <h1 id="mr-h1" className="mr-hero-h1"><span className="mr-hero-pre">{here.pre}</span><span className="mr-mega hero">{here.word}</span></h1>
-            {heroPiece ? <div className="mr-hero-piece"><Piece p={heroPiece} colour={heroPiece.colours[0].hex} id="hero" /></div>
+            {heroPiece ? <div className="mr-hero-piece">{here.space && <Orbit />}<Piece p={heroPiece} colour={heroPiece.colours[0].hex} id="hero" />{here.space && <Orbit front />}</div>
               : <div className="mr-hero-piece is-mark">{here.mark === "logo" ? <img src="/merch/logo-wide.png" alt="" /> : <span className="mr-wolf" aria-hidden="true" />}</div>}
             <div className="mr-hero-foot">
               <p className="mr-lede">{here.lede}</p>
               <div className="mr-ctas">
-                {mine.length ? <a className="mr-primary" href="#drop">Shop {here.name}</a>
+                {mine.length === 1 && here.space ? <button className="mr-primary" onClick={() => openP(mine[0].id)}>Get the pack · {euro(mine[0].priceCents)}</button>
+                  : mine.length ? <a className="mr-primary" href="#drop">Shop {here.name}</a>
                   : WORLDS.filter((w) => w.id !== here.id && PRODUCTS.some((p) => p.brand === w.id)).slice(0, 1).map((w) => (
                     <button key={w.id} className="mr-primary" onClick={() => go(w.id, true)}>Shop {w.name}</button>))}
                 {(here.film || here.city) && <button className="mr-glass" onClick={() => { if (here.song) primeSong(here.song.src); setFilm(here); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>Watch the intro</button>}
@@ -516,7 +533,8 @@ export default function MerchApp() {
             )}
             <div className="mr-grid">{shown.map((p, i) => <Card key={p.id} p={p} open={openP} i={i} />)}</div>
             {!shown.length && <p className="mr-empty">Nothing in this one yet.</p>}
-            <p className="mr-quiet">Printed when you order <i>·</i> Arrives in about 1–2 weeks <i>·</i> 14 days to return</p>
+            {here.ships ? <p className="mr-quiet" dangerouslySetInnerHTML={{ __html: here.ships }} />
+              : <p className="mr-quiet">Printed when you order <i>·</i> Arrives in about 1–2 weeks <i>·</i> 14 days to return</p>}
           </section>}
 
           <section className="mr-next" aria-label="Other worlds">

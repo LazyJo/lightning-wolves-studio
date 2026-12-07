@@ -365,6 +365,14 @@ version of that city. **Printify + Stripe live code (2026-12-01, `lib/merch.js`,
 the same `Product` shape, real mockups), Stripe checkout with shipping from Printify + Stripe Tax, webhook → Printify order, Resend
 order emails; then `MERCH_ON = true` / merch links back everywhere (see the Universe notes). Not linked from anywhere yet.
 
+**Zirka's world (2026-12-07, preview only, not on the live branch yet):** Zirka's door is open (`WORLDS` zirka, removed from `COMING`):
+his Poké-Monde Mystery Pack (€34.95, `maker: true` = packed and shipped by Zirka, not Printify; kept when the Printify list replaces
+`PRODUCTS`) floats in deep space (`space` backdrop `public/merch/zirka/space-wide|tall.webp`, our own procedural render from the
+scratchpad `zirka/space_bg.py`; pouch cut from Zirka's photo → `public/merch/products/poke-monde/front.webp`) inside a glowing orbit
+ring. **No official card-game logos or card art on the site** (only Zirka's own pouch). **Checkout for maker products isn't wired yet:**
+`lib/merch.js` only knows Printify; it needs Zirka's shipping price/countries, how orders reach him, stock, and how Jo pays him.
+Don't push this to `claude/amazing-mccarthy-pvr6xv` before that (a live cart would fail at checkout).
+
 ## Design skills (`.claude/skills/`, vetted 2026-11-23)
 
 - **Emil Kowalski** (motion/interaction craft, plain markdown): `animate`, `choreograph`,

@@ -119,6 +119,7 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); cursor: pointer; transition: transform .2s cubic-bezier(.22,1,.36,1), border-color .2s, box-shadow .2s;
   animation: mr-rise .8s cubic-bezier(.22,1,.36,1) 3.95s both; }
 .mr-door:nth-child(2) { animation-delay: 4.05s; }
+.mr-door:nth-child(3) { animation-delay: 4.15s; }
 .mr-wolf { display: block; background: var(--wolf); -webkit-mask: url("/merch/wolf-mark.png") center / contain no-repeat; mask: url("/merch/wolf-mark.png") center / contain no-repeat; }
 .mr-door .mr-wolf { width: 52px; height: 72px; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--wolf) 60%, transparent)); }
 .mr-door img { width: min(100%, 150px); height: 72px; object-fit: contain; filter: drop-shadow(0 0 12px rgba(130,165,255,.35)); }
@@ -401,3 +402,46 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-thanks > .mr-primary.wide { width: auto; }
 .mr-thanks > .mr-fan { width: auto; }
 .mr-back img { height: 32px; width: auto; display: block; }
+
+/* ---------- Zirka's world: deep space, the pack floating in an orbit (Jo 2026-12-07) ---------- */
+.mr-space { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.mr-space img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; animation: mr-fade 1.2s ease both; }
+.mr-space i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px rgba(210,190,255,.8);
+  animation: mr-twinkle 3.6s ease-in-out infinite; }
+@keyframes mr-twinkle { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.4); } }
+.mr-world .mr-hero.is-space { background: #0b0820; }
+.mr-hero.is-space .mr-eyebrow { position: relative; z-index: 1; color: #c9b6ff; }
+.mr-hero.is-space .mr-hero-pre { color: #e4dcff; }
+.mr-hero.is-space .mr-mega.hero { opacity: .9; }
+.mr-hero.is-space .mr-lede { color: #d6d0ec; }
+.mr-hero.is-space .mr-hero-piece { width: min(74vw, 380px); }
+@media (min-width: 900px) { .mr-hero.is-space .mr-hero-piece { width: min(27vw, 400px); } }
+/* the pack floats: a slow bob, a violet glow under it */
+.is-space .mr-photo { animation: mr-float 6s ease-in-out infinite alternate; }
+.is-space .mr-photo img { inset: 3% 8% 5%; width: 84%; height: 92%; filter: drop-shadow(0 0 34px rgba(155,109,255,.55)) drop-shadow(0 30px 40px rgba(0,0,0,.55)); }
+@keyframes mr-float { from { transform: translateY(6px) rotate(-1.2deg); } to { transform: translateY(-12px) rotate(1deg); } }
+/* the orbit: one glowing ring; its back half sits behind the pack, its front half crosses over it; a light runs round it */
+@property --orb { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.mr-orbit { position: absolute; left: -24%; right: -24%; top: 47%; height: 36%; z-index: 0; transform: translateY(-50%) rotate(-11deg); pointer-events: none; }
+.mr-orbit.is-front { z-index: 3; clip-path: inset(50% -10% -40% -10%); }
+.mr-orbit i { position: absolute; inset: 0; border-radius: 50%; --orb: 0deg;
+  background: conic-gradient(from var(--orb), rgba(255,106,213,.12), #ff6ad5 8%, #fff 12%, #b68cff 18%, rgba(79,209,255,.55) 40%, rgba(155,109,255,.25) 65%, rgba(255,106,213,.12));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+  filter: drop-shadow(0 0 6px rgba(214,150,255,.9)) drop-shadow(0 0 16px rgba(155,109,255,.6)); animation: mr-orb 7s linear infinite; }
+@keyframes mr-orb { to { --orb: 360deg; } }
+.mr-hero-piece > .mr-photo { position: relative; z-index: 1; }
+/* its product page: the same sky at the top, melting into the night */
+.mr-pp.is-space { background: #0a0a0c; }
+.mr-pp.is-space .mr-space { bottom: auto; height: min(100svh, 980px); -webkit-mask: linear-gradient(#000 50%, transparent 82%); mask: linear-gradient(#000 50%, transparent 82%); }
+.mr-pp.is-space .mr-pp-info { position: relative; z-index: 1; }
+.mr-pp.is-space .mr-pp-piece { width: min(70vw, 400px); }
+.mr-pp.is-space .mr-mega { opacity: .9; }
+.mr-card-pic.is-space { background-size: cover; background-position: 50% 100%; }
+.mr-card-pic.is-space .mr-photo { animation: none; }
+@media (prefers-reduced-motion: reduce) { .is-space .mr-photo, .mr-orbit i, .mr-space i { animation: none !important; } }
+.mr-grid:has(> .mr-card:only-child) { grid-template-columns: minmax(0, 420px); justify-content: center; }
+.mr-door { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 420px) { .mr-doors-open { gap: 8px; } .mr-door { padding-left: 6px; padding-right: 6px; } .mr-door img { width: 100%; } }
+.mr-dock-name { margin: 0 4px; display: grid; font-weight: 600; font-size: 14.5px; line-height: 1.3; }
+.mr-dock-name small { font-size: 10.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #a99ad8; }
+@media (max-width: 899px) { .mr-dock-name { display: none; } }

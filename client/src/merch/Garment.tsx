@@ -7,6 +7,8 @@ const SHAPES: Record<Kind, { body: string; extra?: string; print: [number, numbe
     extra: "M162 66 Q200 98 238 66",
     print: [200, 172, 112],
   },
+  // a stand-up pouch (Zirka's pack always has its photo; this is only the fallback shape)
+  pack: { body: "M90 40 L310 40 Q322 40 322 52 L330 380 Q330 396 314 396 L86 396 Q70 396 70 380 L78 52 Q78 40 90 40 Z", print: [200, 210, 180] },
   hoodie: {
     body: "M136 74 Q150 26 200 22 Q250 26 264 74 L340 104 L376 300 L328 312 L304 180 L304 396 Q200 408 96 396 L96 180 L72 312 L24 300 L60 104 Z",
     extra: "M150 80 Q200 136 250 80 M184 112 L180 170 M216 112 L220 170 M128 296 L272 296 L256 360 L144 360 Z",

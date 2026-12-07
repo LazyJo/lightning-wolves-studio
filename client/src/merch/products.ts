@@ -2,8 +2,8 @@
 // For now SAMPLE products (the layout, Jo 2026-11-30). Later they come from Printify (an "API" store): the same shape,
 // filled by /api/merch/products from Printify's products (title, variants = colour × size, prices, mockup images).
 
-export type Garment = "hoodie" | "tee" | "cap" | "tote";
-export type Brand = "lazy-jo" | "lightning-wolves";
+export type Garment = "hoodie" | "tee" | "cap" | "tote" | "pack";
+export type Brand = "lazy-jo" | "lightning-wolves" | "zirka";
 
 export interface Colour {
   name: string;
@@ -34,11 +34,19 @@ export interface Product {
   /** live from Printify: every colour × size with its own price (the server re-checks prices at checkout) */
   variants?: { id: number; colour: string; size: string; priceCents: number; available: boolean }[];
   live?: boolean;
+  /** made and shipped by the wolf himself (Zirka's mystery pack), not printed by Printify: it stays in the shop when the
+   *  Printify list arrives, and its page says how it ships */
+  maker?: boolean;
+  /** its own "Ships" line on its page (default: printed to order) */
+  ships?: string;
+  /** the labels of its `details` rows (default Made / Print / Care) */
+  labels?: string[];
 }
 
 export const BRANDS: Record<Brand, { name: string; accent: string }> = {
   "lazy-jo": { name: "Lazy Jo", accent: "#f5c518" },
   "lightning-wolves": { name: "Lightning Wolves", accent: "#f0f0f4" },
+  zirka: { name: "Zirka", accent: "#9b6dff" },
 };
 
 const APPAREL = ["S", "M", "L", "XL", "XXL"];
@@ -80,7 +88,7 @@ export function setLiveProducts(list: Product[]) {
   if (!Object.keys(LOOKS).length) dressFromBuiltIn();
   const dressed = list.map((p) => withCutout({ ...p, ...(COPY[p.title] || {}), ...(LOOKS[p.id] || {}) })).map((p, i) => ({ p, i }))
     .sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p);
-  PRODUCTS.splice(0, PRODUCTS.length, ...dressed);
+  PRODUCTS.splice(0, PRODUCTS.length, ...dressed, ...BUILT_IN.filter((p) => p.maker));
 }
 /** the price for a colour + size (the lowest one while no size is picked) */
 export function priceFor(p: Product, colour?: string, size?: string | null) {
@@ -121,6 +129,10 @@ export interface World {
     title?: { fx: number; ny: number };
     /** false = no name over the photo (Jo 2026-12-01: "best without my name" - the header already says it): `pre` becomes the title */
     name?: boolean };
+  /** a deep-space backdrop behind its hero and product pages (Zirka): wide = screens, tall = phones */
+  space?: { wide: string; tall: string };
+  /** the quiet line under its shop */
+  ships?: string;
 }
 const MEDIA = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media";
 export const WORLDS: World[] = [
@@ -155,6 +167,12 @@ export const WORLDS: World[] = [
       bars: [1.32, 7.55, 11.63, 13.77, 20.0, 26.23],
       kicks: [1.32, 3.83, 4.55, 6.15, 6.92, 7.55, 8.48, 11.63, 12.26, 13.77, 14.35, 15.51, 16.88, 17.46, 18.62, 18.83, 19.99, 20.57, 21.73, 23.1, 23.71,
         24.87, 25.08, 26.24, 26.82, 27.98, 29.35, 29.93, 31.09, 31.3, 32.46, 33.04, 34.2, 35.57] } },
+  // Zirka's world (Jo 2026-12-07): his Poké-Monde mystery pack floating in deep space. Our own backdrop (scratchpad zirka/space_bg.py);
+  // no official card-game logos or card art anywhere on the page, only Zirka's own pouch
+  { id: "zirka", name: "Zirka", mark: "wolf", rgb: [155, 109, 255], word: "Mystery", pre: "Poké-Monde", hero: "poke-monde-mystery-pack",
+    lede: "Two sealed boosters, one guaranteed ultra-rare and a JAVEDA card from Lazy Jo in every pack.",
+    space: { wide: "/merch/zirka/space-wide.webp", tall: "/merch/zirka/space-tall.webp" },
+    ships: "Packed by Zirka <i>·</i> Sealed and tracked <i>·</i> 14 days to return unopened" },
   { id: "lightning-wolves", name: "Lightning Wolves", mark: "logo", rgb: [130, 165, 255], word: "Pack", pre: "Wear the", hero: "",
     lede: "The Lightning Wolves mark, for everyone who runs with the pack. The first pack drop is on its way." },
 ];
@@ -162,7 +180,7 @@ export const WORLDS: World[] = [
  *  only as their colour, no name (Jo 2026-11-30: not officially in the team yet). Same colours as src/data/wolves.ts. */
 /** `id` = its waiting list (merch_waitlist.wolf) - colour names for the wolves that aren't announced yet */
 export const COMING: { id: string; rgb: [number, number, number]; name?: string }[] = [
-  { id: "zirka", rgb: [155, 109, 255], name: "Zirka" }, { id: "rosakay", rgb: [255, 149, 0], name: "Rosakay" },
+  { id: "rosakay", rgb: [255, 149, 0], name: "Rosakay" },
   { id: "blue", rgb: [130, 177, 255] }, { id: "green", rgb: [105, 240, 174] }, { id: "red", rgb: [229, 57, 53] },
 ];
 export const worldOf = (id: string | null | undefined) => WORLDS.find((w) => w.id === id);
@@ -185,6 +203,15 @@ export const PRODUCTS: Product[] = [
       "/merch/products/stay-up-photo/model-front.webp", "/merch/products/stay-up-photo/model-back.webp", "/merch/products/stay-up-photo/close.webp", "/merch/products/stay-up-photo/side-left.webp", "/merch/products/stay-up-photo/side-right.webp", "/merch/products/stay-up-photo/collar.webp"] },
     blurb: "Lazy Jo pointing to the sky, printed down the side. On the back: the crowd with their hands up, STAY UP.",
     details: ["100% polyester, light sports fabric", "Photo print front and back", "Printed on demand, just for you"],
+  },
+  {
+    id: "poke-monde-mystery-pack", word: "Mystery", tone: "#2a1670", title: "Poké-Monde Mystery Pack", brand: "zirka", garment: "pack", priceCents: 3495, tag: "New",
+    maker: true, colours: [{ name: "Default", hex: "#5b3fd1" }], sizes: ["One size"], print: "/merch/products/poke-monde/front.webp",
+    photos: { front: "/merch/products/poke-monde/front.webp", gallery: [] },
+    blurb: "Zirka’s mystery pack: two sealed boosters of 10 cards each and one ultra-rare card, guaranteed. Every pack also hides a JAVEDA card from Lazy Jo.",
+    labels: ["Inside", "Rare", "Bonus"],
+    details: ["2 sealed boosters, 10 cards each", "1 ultra-rare card, guaranteed in every pack", "A JAVEDA card from Lazy Jo (in French)"],
+    ships: "Packed and sent by Zirka, tracked",
   },
 ];
 

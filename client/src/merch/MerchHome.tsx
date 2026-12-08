@@ -3,6 +3,7 @@ import { createStorm, type Rgb, type Storm } from "./storm";
 import { COMING, WORLDS, type Brand } from "./products";
 import { primeSong } from "./introSong";
 import FanSignup from "./FanSignup";
+import { t } from "./i18n";
 import { setThunder, thunder, thunderOn, unlockThunder, wakeThunder } from "./thunder";
 
 // The merch home (Jo 2026-11-30): the Lightning Wolves logo struck into a stormy night (storm.ts), in the pack's colours.
@@ -20,8 +21,8 @@ function Locked({ wolf }: { wolf: (typeof COMING)[number] }) {
     <div className="mr-door mr-locked" role="status" style={{ ["--wolf" as string]: rgb(wolf.rgb), ["--wolf-soft" as string]: rgb(wolf.rgb, 0.16) }}>
       <span className="mr-wolf" aria-hidden="true" />
       {wolf.name ? <span className="mr-door-name">{wolf.name}</span> : <span className="mr-door-name" aria-hidden="true">&nbsp;</span>}
-      <span className="mr-band" aria-hidden="true"><span>Locked · Locked · Locked · Locked · Locked · Locked</span></span>
-      <span className="mr-sr">{wolf.name ? `${wolf.name}: locked for now.` : "A new wolf: locked for now."}</span>
+      <span className="mr-band" aria-hidden="true"><span>{Array(6).fill(t("Locked")).join(" · ")}</span></span>
+      <span className="mr-sr">{wolf.name ? t("{name}: locked for now.", { name: wolf.name }) : t("A new wolf: locked for now.")}</span>
     </div>
   );
 }
@@ -75,34 +76,34 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
     <button key={w.id} className={"mr-door" + (swappedIn ? " mr-swapin" : "")} style={{ ["--wolf" as string]: rgb(w.rgb), ["--wolf-soft" as string]: rgb(w.rgb, 0.16) }} onClick={(e) => enter(w, e.currentTarget)}>
       {w.mark === "logo" ? <img src="/merch/logo-wide.png" alt="" /> : <span className="mr-wolf" aria-hidden="true" />}
       <span className="mr-door-name">{w.name}</span>
-      <span className="mr-door-go" aria-hidden="true">Enter ›</span>
+      <span className="mr-door-go" aria-hidden="true">{t("Enter ›")}</span>
     </button>
   );
 
   return (
-    <section className={"mr-home" + (instant || swapped ? " is-instant" : "") + (leaving ? " is-leaving" : "")} aria-label="Lightning Wolves merch"
+    <section className={"mr-home" + (instant || swapped ? " is-instant" : "") + (leaving ? " is-leaving" : "")} aria-label={t("Lightning Wolves merch")}
       onPointerDownCapture={unlockThunder} onKeyDownCapture={unlockThunder}>
       <canvas ref={canvas} className="mr-home-canvas" aria-hidden="true" />
-      <button className="mr-sound" aria-pressed={sound} aria-label={sound ? "Thunder sound on: turn off" : "Thunder sound off: turn on"}
+      <button className="mr-sound" aria-pressed={sound} aria-label={sound ? t("Thunder sound on: turn off") : t("Thunder sound off: turn on")}
         onClick={() => { const v = !sound; setThunder(v); setSound(v); if (v) thunder({ x: 0.85, power: 0.5 }); }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
           {sound ? <path className="mr-sound-w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /> : <path className="mr-sound-w" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />}</svg>
       </button>
       <p className="mr-home-cap">Lightning Wolves <i>·</i> Merch</p>
-      <h1 className="mr-sr">Lightning Wolves merch: pick a wolf</h1>
+      <h1 className="mr-sr">{t("Lightning Wolves merch: pick a wolf")}</h1>
       <div className={"mr-doors" + (comingLeft ? " has-notify" : "") + (swapped ? " has-swapped" : "")}>
-        <p className="mr-doors-ask">Pick your wolf</p>
+        <p className="mr-doors-ask">{t("Pick your wolf")}</p>
         <div className="mr-doors-open">
           {left.world ? door(left.world, slot !== "jo") : <Locked key={slot} wolf={comingLeft!} />}
           {WORLDS.slice(1).filter((w) => !w.swap).map((w) => door(w))}
         </div>
-        <div className="mr-doors-soon" role="group" aria-label="More wolves">
+        <div className="mr-doors-soon" role="group" aria-label={t("More wolves")}>
           {row.map((k, pos) => {
             const c = who(k), open = !!c.world;
             return (
               <button key={k} className={"mr-soon" + (nudge === pos ? " is-nudged" : "") + (k === "jo" ? " is-jo" : open ? " is-open" : "")}
                 style={{ ["--wolf" as string]: rgb(c.rgb), ["--i" as string]: pos }}
-                aria-label={k === "jo" ? "Back to Lazy Jo" : open ? `${c.name}: open` : c.name ? `${c.name}, locked` : "A wolf, locked"} onClick={(e) => swap(pos, e.currentTarget)}>
+                aria-label={k === "jo" ? t("Back to Lazy Jo") : open ? t("{name}: open", { name: c.name! }) : c.name ? t("{name}, locked", { name: c.name }) : t("A wolf, locked")} onClick={(e) => swap(pos, e.currentTarget)}>
                 <span className="mr-wolf" aria-hidden="true" />
               </button>
             );
@@ -110,10 +111,10 @@ export default function MerchHome({ instant, onEnter }: { instant: boolean; onEn
         </div>
         {comingLeft ? (
           <div className="mr-doors-notify" key={comingLeft.id} style={{ ["--wolf" as string]: rgb(comingLeft.rgb) }}>
-            <FanSignup compact source="merch-wolf" wolf={comingLeft.id} button="Notify me"
-              title={comingLeft.name ? `Tell me when ${comingLeft.name} drops` : "Tell me when this wolf drops"} />
+            <FanSignup compact source="merch-wolf" wolf={comingLeft.id} button={t("Notify me")}
+              title={comingLeft.name ? t("Tell me when {name} drops", { name: comingLeft.name }) : t("Tell me when this wolf drops")} />
           </div>
-        ) : <p className="mr-doors-note">{swapped ? "More wolves coming" : "Tap a wolf"}</p>}
+        ) : <p className="mr-doors-note">{swapped ? t("More wolves coming") : t("Tap a wolf")}</p>}
       </div>
     </section>
   );

@@ -2,6 +2,8 @@
 // For now SAMPLE products (the layout, Jo 2026-11-30). Later they come from Printify (an "API" store): the same shape,
 // filled by /api/merch/products from Printify's products (title, variants = colour × size, prices, mockup images).
 
+import { locale } from "./i18n";
+
 export type Garment = "hoodie" | "tee" | "cap" | "tote" | "pack";
 export type Brand = "lazy-jo" | "lightning-wolves" | "zirka";
 
@@ -213,7 +215,7 @@ export const PRODUCTS: Product[] = [
     details: ["100% polyester, light sports fabric", "Photo print front and back", "Printed on demand, just for you"],
   },
   {
-    id: "poke-monde-mystery-pack", word: "Mystery", tone: "#2a1670", title: "Poké-Monde Mystery Pack", brand: "zirka", garment: "pack", priceCents: 3495, tag: "New · FR",
+    id: "poke-monde-mystery-pack", word: "Mystery", tone: "#2a1670", title: "Poké-Monde Mystery Pack (FR)", brand: "zirka", garment: "pack", priceCents: 3495, tag: "New · FR",
     maker: true, shop: { name: "Amazon", url: null }, colours: [{ name: "Default", hex: "#5b3fd1" }], sizes: ["One size"], print: "/merch/products/poke-monde/front.webp",
     photos: { front: "/merch/products/poke-monde/front.webp", gallery: [] },
     blurb: "Zirka’s mystery pack: two sealed French boosters of 10 cards each and one ultra-rare card, guaranteed. Every pack also hides a JAVEDA card from Lazy Jo. Only in French for now.",
@@ -227,4 +229,4 @@ export const PRODUCTS: Product[] = [
 const BUILT_IN: Product[] = PRODUCTS.slice();
 
 export const euro = (cents: number) =>
-  new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(cents / 100);
+  new Intl.NumberFormat(locale(), { style: "currency", currency: "EUR" }).format(cents / 100);

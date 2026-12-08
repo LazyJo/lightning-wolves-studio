@@ -308,8 +308,8 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 .mr-pp-tag { font: 600 10.5px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; border: 1px solid rgba(240,240,244,.25); border-radius: 999px; padding: 5px 10px; }
 .mr-pp-blurb { color: #d0d0dc; margin: 0 0 22px; max-width: 34rem; }
 .mr-facts { margin: 0 0 14px; display: grid; gap: 0; border-top: 1px solid rgba(240,240,244,.1); }
-.mr-facts div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(240,240,244,.1); font-size: 14px; }
-.mr-facts dt { color: var(--dusk); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; padding-top: 2px; }
+.mr-facts div { display: grid; grid-template-columns: 108px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(240,240,244,.1); font-size: 14px; }
+.mr-facts dt { color: var(--dusk); font-size: 11px; font-weight: 600; letter-spacing: .1em; overflow-wrap: anywhere; hyphens: auto; text-transform: uppercase; padding-top: 2px; }
 .mr-facts dd { margin: 0; color: #e4e4ec; }
 .mr-guide { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; color: #c8c8d8; }
 .mr-guide th, .mr-guide td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(240,240,244,.1); }
@@ -460,3 +460,18 @@ h1, h2, h3 { font-family: Syncopate, sans-serif; font-weight: 700; text-transfor
 @media (max-width: 899px) { .mr-dock-name { display: none; } }
 .mr-pp-notify { margin: 8px 0 20px; }
 .mr-dock a.mr-primary { text-decoration: none; }
+
+/* the language picker (Jo 2026-12-08, like JAVEDA's): globe + language, the native list lies over it (16px: no zoom on iPhone) */
+.mr-lang { position: relative; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 26px 0 11px; border: 1px solid rgba(240,240,244,.14);
+  border-radius: 999px; background: rgba(17,17,21,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #c8c8d8;
+  font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: .06em; white-space: nowrap; cursor: pointer; }
+.mr-lang svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.mr-lang::after { content: ""; position: absolute; right: 11px; top: 50%; width: 5px; height: 5px; margin-top: -4px; border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); pointer-events: none; }
+.mr-lang select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; border: 0; cursor: pointer; font-size: 16px; appearance: none; -webkit-appearance: none; }
+.mr-lang option { color: #0a0a0c; background: #fff; }
+.mr-lang:hover { color: var(--moon); border-color: rgba(240,240,244,.28); }
+.mr-lang:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+.mr-lang-l { display: none; }
+@media (min-width: 700px) { .mr-lang-l { display: inline; } .mr-lang-s { display: none; } }
+.mr-nav .mr-lang + .mr-round { margin-left: -4px; }

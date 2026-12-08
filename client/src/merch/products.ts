@@ -177,9 +177,9 @@ export const WORLDS: World[] = [
   // showcase, the button links out (product `shop`), no cart/checkout here. Our own backdrop (scratchpad zirka/space_bg.py);
   // no official card-game logos or card art anywhere on the page, only Zirka's own pouch
   { id: "zirka", name: "Zirka", swap: true, mark: "wolf", rgb: [155, 109, 255], word: "Mystery", pre: "Poké-Monde", hero: "poke-monde-mystery-pack",
-    lede: "Two sealed boosters, one guaranteed ultra-rare and a JAVEDA card from Lazy Jo in every pack.",
+    lede: "Two sealed French boosters, one guaranteed ultra-rare and a JAVEDA card from Lazy Jo in every pack. French edition only, for now.",
     space: { wide: "/merch/zirka/space-wide.webp", tall: "/merch/zirka/space-tall.webp" },
-    eyebrow: "Zirka · Mystery pack",
+    eyebrow: "Zirka · Mystery pack · Français",
     ships: "Sold on Amazon <i>·</i> Shipped by Zirka" },
   { id: "lightning-wolves", name: "Lightning Wolves", mark: "logo", rgb: [130, 165, 255], word: "Pack", pre: "Wear the", hero: "",
     lede: "The Lightning Wolves mark, for everyone who runs with the pack. The first pack drop is on its way." },
@@ -213,12 +213,12 @@ export const PRODUCTS: Product[] = [
     details: ["100% polyester, light sports fabric", "Photo print front and back", "Printed on demand, just for you"],
   },
   {
-    id: "poke-monde-mystery-pack", word: "Mystery", tone: "#2a1670", title: "Poké-Monde Mystery Pack", brand: "zirka", garment: "pack", priceCents: 3495, tag: "New",
+    id: "poke-monde-mystery-pack", word: "Mystery", tone: "#2a1670", title: "Poké-Monde Mystery Pack", brand: "zirka", garment: "pack", priceCents: 3495, tag: "New · FR",
     maker: true, shop: { name: "Amazon", url: null }, colours: [{ name: "Default", hex: "#5b3fd1" }], sizes: ["One size"], print: "/merch/products/poke-monde/front.webp",
     photos: { front: "/merch/products/poke-monde/front.webp", gallery: [] },
-    blurb: "Zirka’s mystery pack: two sealed boosters of 10 cards each and one ultra-rare card, guaranteed. Every pack also hides a JAVEDA card from Lazy Jo.",
-    labels: ["Inside", "Rare", "Bonus"],
-    details: ["2 sealed boosters, 10 cards each", "1 ultra-rare card, guaranteed in every pack", "A JAVEDA card from Lazy Jo (in French)"],
+    blurb: "Zirka’s mystery pack: two sealed French boosters of 10 cards each and one ultra-rare card, guaranteed. Every pack also hides a JAVEDA card from Lazy Jo. Only in French for now.",
+    labels: ["Language", "Inside", "Rare", "Bonus"],
+    details: ["French edition only (for now)", "2 sealed French boosters, 10 cards each", "1 ultra-rare card, guaranteed in every pack", "A JAVEDA card from Lazy Jo (in French)"],
     ships: "Sold on Amazon, sent by Zirka",
   },
 ];

@@ -14,7 +14,11 @@ const LANGS = [["en", "English"], ["nl", "Nederlands"], ["fr", "Français"], ["e
 const fromPhone = () => { for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"])){
     const x = String(l).toLowerCase(); if (x.startsWith("zh")) return /hant|tw|hk|mo/.test(x) ? "tw" : "zh";
     const n = x.slice(0, 2); if (LANGS.some(k => k[0] === n)) return n; } return "en"; };
-const pick = () => { try { const s = localStorage.getItem("javeda.lang"); if (LANGS.some(l => l[0] === s)) return s; } catch(e){} return fromPhone(); };
+// Zirka's Poké-Monde pack is French only (for now): someone who comes in from its card reads French until they pick a language
+// (for the whole visit: the key leaves the address bar and the log-in comes back without it)
+const fromPack = () => { try { if (/[?&]src=poke-monde/.test(location.search) || sessionStorage.getItem("javeda.packKey")) sessionStorage.setItem("javeda.packFr", "1");
+    return sessionStorage.getItem("javeda.packFr") === "1"; } catch(e){ return /[?&]src=poke-monde/.test(location.search); } };
+const pick = () => { try { const s = localStorage.getItem("javeda.lang"); if (LANGS.some(l => l[0] === s)) return s; } catch(e){} return fromPack() ? "fr" : fromPhone(); };
 const LANG = pick(), I = { nl:0, fr:1, es:2 }[LANG], PACKED = ["de", "it", "tr", "ja", "zh", "tw"].includes(LANG);
 window.JAVEDA_LANG = LANG;
 // for dates and numbers in the language picked

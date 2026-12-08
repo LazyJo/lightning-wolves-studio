@@ -370,7 +370,7 @@ floats in deep space (`space` backdrop `public/merch/zirka/space-wide|tall.webp`
 `zirka/space_bg.py`; pouch cut from Zirka's photo → `public/merch/products/poke-monde/front.webp`) inside a glowing orbit ring.
 **Zirka sells it on Amazon** (Jo): this is a showcase - product `shop: { name: "Amazon", url }` turns Add to cart into "Buy on Amazon"
 (new tab); `url: null` = "Soon on Amazon" + a notify form (Zirka's waiting list). `maker: true` keeps it when the Printify list
-replaces `PRODUCTS`. Put the Amazon link in products.ts when Zirka has it. **No official card-game logos or card art on the site.**
+replaces `PRODUCTS`. Put the Amazon link in products.ts when Zirka has it. **French only for now** (Jo 2026-12-08): the pack copy says French edition (tag "New · FR", a Language row), and JAVEDA opens in French for anyone who came in from the card (`src=poke-monde` or the pack key, kept for the visit: sessionStorage `javeda.packFr`) unless they already picked a language (`fromPack()` in javeda/i18n.js). **No official card-game logos or card art on the site.**
 **JAVEDA key in every pack (Jo 2026-12-07):** the French front-only JAVEDA card (500 printed, Jo sends them to Zirka) has a QR to
 `/javeda/?src=poke-monde&key=ZIRKA-7K3Q` (src = the link counter) + the key printed. One **shared** code `ZIRKA7K3Q` (500 uses).
 **Not the whole album** (Jo: "not all 28"): it gives **5 song keys** (`javeda_badge_codes.keys = 5` → `javeda_players.level_keys`, the

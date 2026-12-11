@@ -71,8 +71,12 @@ Built and **not on sale** yet: until it is, the hub offers it to nobody (a code 
    **Bank statement:** Stripe > Settings > Business: shortened descriptor `LAZY JO`. The Pass adds its own suffix, so
    it reads `LAZY JO* JAVEDA PASS`. Without that field Stripe cuts the long descriptor to 10 letters, which makes it
    23 of the 22 allowed.
-3. **Price / VAT (optional).** `JAVEDA_PASS_CENTS` (default `499` = EUR 4.99, VAT included). With Stripe Tax set
-   up in the Stripe dashboard, `JAVEDA_STRIPE_TAX=1` turns on automatic tax for the Pass checkout.
+3. **Price / VAT (optional).** `JAVEDA_PASS_CENTS` (default `999` = EUR 9.99, VAT included), `JAVEDA_HOUR_CENTS`
+   (default `99`), `JAVEDA_DAY_CENTS` (default `299`). **If Vercel still has `JAVEDA_PASS_CENTS=499`, remove it** (it
+   would override the new default). With Stripe Tax set up in the Stripe dashboard, `JAVEDA_STRIPE_TAX=1` turns on
+   automatic tax for all three checkouts.
+   **Hour and Day need `supabase-javeda-time-pass.sql`** (run once in the SQL Editor; safe to re-run). Until it has
+   run, the hub only offers the Pass (it can't read `javeda_open`) and the server refuses Hour/Day checkouts.
 4. **Codes.** On the hub, as a creator: Continue card > **Pass codes**: make EVEN and merch codes (they already
    work before it's on sale). **See it free** shows the hub as a player without the Pass would see it.
 5. **Put it on sale:** in Supabase > SQL Editor `UPDATE javeda_settings SET pass_on = true;` (`false` takes it
@@ -180,10 +184,25 @@ Built and **not on sale** yet: until it is, the hub offers it to nobody (a code 
   - Its Parts 2-3 (and its endless) then open as usual. **The next song does not**: it waits until you get to the
     kept song the normal way (`early()` in the hub; a locked card says "Get to Level N the normal way first").
     When you do, your earlier clear counts straight away.
-- **The JAVEDA Pass: it skips the wait, it never locks anything.** The whole game is free if you can finish it:
-  clearing a part opens the next one, for everyone. The Pass opens every part, endless and remix, HYPERDRIVE and the
-  marathon straight away. `javeda_settings.pass_on` only says it's on sale in the hub; a Pass works either way.
-  - **Two ways in.** EUR 4.99 once through Stripe Checkout (`/api/javeda/pass/checkout`; back on the hub with
+- **JAVEDA Hour / JAVEDA Day / JAVEDA Pass (Jo, 2026-12-11): they skip the wait, they never lock anything.** The whole
+  game is free if you can finish it: clearing a part opens the next one, for everyone. All three open every part,
+  endless and remix, HYPERDRIVE and the marathon straight away: the **Hour** (EUR 0.99) for 1 hour, the **Day**
+  (EUR 2.99) for 24 hours, the **Pass** (EUR 9.99) for good. `javeda_settings.pass_on` = all three on sale in the hub.
+  - **Hour and Day** (`supabase-javeda-time-pass.sql`, also in the schema): `javeda_open(user_id, until)` +
+    `javeda_time_buys` (one row per checkout: plan, minutes, `refunded_at`). `javeda_grant_time(user, plan, ref)`
+    (service role; the webhook or the return from Stripe, idempotent per checkout) adds the time on top of what's left.
+    **A part cleared while the time runs stays open for good**: `javeda_submit_run` puts it in `javeda_unlocks` via
+    `'time'` (only when it was locked the normal way; a run that started in time may end up to 15 minutes after it).
+    After the time everything else locks again; the song after a kept part waits until you get there (`early()`, like
+    the daily-challenge unlocks). `javeda_all_open(uid)` = forever Pass or time running, used by `javeda_start_run`,
+    `javeda_submit_run`, `javeda_reached`. A full refund (`javeda_revoke_time`) takes that checkout's minutes off;
+    parts already kept stay. Stripe metadata `kind: javeda_time`, `plan: hour|day`; statement suffix `JAVEDA HOUR` /
+    `JAVEDA DAY`; the Pay button says it starts right away (no 14-day cancel). Buying while the forever Pass is on the
+    account is refused (409). Hub: three choices in the sheet (Day picked), a countdown row on the Continue card
+    ("More time"), a toast 10 minutes before the end and one at the end ("Everything you cleared stays yours").
+  - **Prizes and codes give the forever Pass**, never time: EVEN/merch codes, weekly/Super prizes, and the prize
+    checks (`has_pass`) and `javeda_use_key` only look at `javeda_passes`.
+  - **The Pass: two ways in.** EUR 9.99 once through Stripe Checkout (`/api/javeda/pass/checkout`; back on the hub with
     `?pass=done&session_id=...`, which calls `/api/javeda/pass/confirm`; the webhook grants it too, whichever is
     first, via `javeda_grant_pass`, service role only) - or a code (`javeda_redeem`) from **EVEN** or **merch**: the
     same Pass. Codes (`javeda_codes`) can be shared (`max_uses`, none = no limit), expire (`expires_at`) and be

@@ -770,12 +770,12 @@ BEGIN
   IF lv.requires IS NOT NULL AND NOT EXISTS (
        SELECT 1 FROM javeda_progress WHERE user_id = uid AND level = lv.requires AND cleared
                                        AND best_score >= lv.requires_score)
-     AND NOT EXISTS (SELECT 1 FROM javeda_passes WHERE user_id = uid)
+     AND NOT javeda_all_open(uid)            -- the Pass, or an Hour or a Day still running
      AND NOT EXISTS (SELECT 1 FROM javeda_creators WHERE user_id = uid) THEN
     RAISE EXCEPTION 'level locked' USING ERRCODE = '42501';
   END IF;
   IF lv.id = 'marathon' AND NOT EXISTS (SELECT 1 FROM javeda_players WHERE user_id = uid AND album_completed_at IS NOT NULL)
-     AND NOT EXISTS (SELECT 1 FROM javeda_passes WHERE user_id = uid)
+     AND NOT javeda_all_open(uid)            -- the Pass, or an Hour or a Day still running
      AND NOT EXISTS (SELECT 1 FROM javeda_creators WHERE user_id = uid) THEN
     RAISE EXCEPTION 'finish the album to open the marathon' USING ERRCODE = '42501';
   END IF;
@@ -809,6 +809,7 @@ DECLARE
   x INT := javeda_points_x();
   ev JSON;
   ch JSON := NULL;
+  by_time BOOLEAN := false;
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'not signed in' USING ERRCODE = '28000'; END IF;
   SELECT * INTO lv FROM javeda_levels WHERE id = p_level;
@@ -821,7 +822,9 @@ BEGIN
      AND NOT EXISTS (SELECT 1 FROM javeda_unlocks WHERE user_id = uid AND level = p_level)
      AND NOT EXISTS (SELECT 1 FROM javeda_passes WHERE user_id = uid)
      AND NOT EXISTS (SELECT 1 FROM javeda_creators WHERE user_id = uid) THEN
-    RAISE EXCEPTION 'level locked' USING ERRCODE = '42501';
+    -- open only thanks to an Hour or a Day (a run that started in time may end up to 15 minutes after it)
+    IF NOT javeda_time_open(uid, INTERVAL '15 minutes') THEN RAISE EXCEPTION 'level locked' USING ERRCODE = '42501'; END IF;
+    by_time := true;
   END IF;
   IF me.last_run_at IS NOT NULL AND me.last_run_at > now() - INTERVAL '10 seconds' THEN
     RAISE EXCEPTION 'slow down' USING ERRCODE = '53400';
@@ -858,6 +861,10 @@ BEGIN
     first_cleared_at = COALESCE(g.first_cleared_at, EXCLUDED.first_cleared_at),
     updated_at       = now()
   RETURNING * INTO prog;
+  -- cleared on an Hour or a Day: it stays open when the time is up (an unlock, like a key)
+  IF by_time AND p_cleared AND NOT lv.endless THEN
+    INSERT INTO javeda_unlocks (user_id, level, via) VALUES (uid, p_level, 'time') ON CONFLICT DO NOTHING;
+  END IF;
   IF first_clear THEN album := javeda_album_check(uid); END IF;
 
   UPDATE javeda_players SET points = points + earned, last_run_at = now(), updated_at = now()
@@ -1651,6 +1658,88 @@ BEGIN
   RETURN row_to_json(row);
 END;
 $$;
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- JAVEDA Hour and JAVEDA Day (Jo, 2026-12-11): everything open for 1 hour or 24 hours, bought through Stripe (EUR 0.99
+-- and EUR 2.99). What you clear while your time runs stays yours (an unlock, via 'time', the same as a key: its Parts 2-3
+-- then open by playing, the next song the normal way); the rest locks again when the time is up. The JAVEDA Pass
+-- (javeda_passes) is the forever one (EUR 9.99, codes and prizes). Buying more time while some is left adds it on.
+-- javeda_open = until when a player has everything open; javeda_time_buys = each payment, so a refund takes its time
+-- back and a webhook retry never adds it twice. Written by the server only (service role).
+CREATE TABLE IF NOT EXISTS javeda_open (
+  user_id    UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  until      TIMESTAMPTZ NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS javeda_time_buys (
+  ref        TEXT PRIMARY KEY,                 -- the Stripe checkout session
+  user_id    UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  plan       TEXT NOT NULL CHECK (plan IN ('hour', 'day')),
+  minutes    INT NOT NULL CHECK (minutes > 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- a refunded payment stays here (refunded_at), so a late webhook retry for it never adds its time back
+ALTER TABLE javeda_time_buys ADD COLUMN IF NOT EXISTS refunded_at TIMESTAMPTZ;
+ALTER TABLE javeda_open      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE javeda_time_buys ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS javeda_open_read ON javeda_open;
+CREATE POLICY javeda_open_read ON javeda_open FOR SELECT USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS javeda_time_buys_read ON javeda_time_buys;
+CREATE POLICY javeda_time_buys_read ON javeda_time_buys FOR SELECT USING (auth.uid() = user_id);
+REVOKE ALL ON javeda_open, javeda_time_buys FROM anon, authenticated;
+GRANT SELECT ON javeda_open, javeda_time_buys TO authenticated;
+
+-- the server, once Stripe says an Hour or a Day is paid (webhook or the return from the checkout, whichever is first):
+-- adds the time on top of what's left; the same checkout twice changes nothing
+CREATE OR REPLACE FUNCTION public.javeda_grant_time(p_user UUID, p_plan TEXT, p_ref TEXT)
+RETURNS JSON
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE
+  mins INT := CASE p_plan WHEN 'hour' THEN 60 WHEN 'day' THEN 1440 END;
+  t TIMESTAMPTZ;
+BEGIN
+  IF mins IS NULL THEN RAISE EXCEPTION 'no such plan'; END IF;
+  INSERT INTO javeda_time_buys (ref, user_id, plan, minutes) VALUES (p_ref, p_user, p_plan, mins) ON CONFLICT (ref) DO NOTHING;
+  IF FOUND THEN
+    INSERT INTO javeda_open AS o (user_id, until) VALUES (p_user, now() + make_interval(mins => mins))
+    ON CONFLICT (user_id) DO UPDATE SET until = GREATEST(o.until, now()) + make_interval(mins => mins), updated_at = now();
+  END IF;
+  SELECT until INTO t FROM javeda_open WHERE user_id = p_user;
+  RETURN json_build_object('plan', p_plan, 'until', t);
+END;
+$$;
+
+-- a payment refunded in full: its time comes off (if that's all of it, everything locks again now)
+CREATE OR REPLACE FUNCTION public.javeda_revoke_time(p_ref TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE b javeda_time_buys;
+BEGIN
+  UPDATE javeda_time_buys SET refunded_at = now() WHERE ref = p_ref AND refunded_at IS NULL RETURNING * INTO b;
+  IF b.ref IS NULL THEN RETURN false; END IF;
+  UPDATE javeda_open SET until = until - make_interval(mins => b.minutes), updated_at = now() WHERE user_id = b.user_id;
+  RETURN true;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.javeda_grant_time(UUID, TEXT, TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.javeda_revoke_time(TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.javeda_grant_time(UUID, TEXT, TEXT) TO service_role;
+GRANT EXECUTE ON FUNCTION public.javeda_revoke_time(TEXT) TO service_role;
+
+-- an Hour or a Day still running (p_grace: a run that started in time and ends a bit after still counts)
+CREATE OR REPLACE FUNCTION public.javeda_time_open(p_uid UUID, p_grace INTERVAL DEFAULT INTERVAL '0 minutes')
+RETURNS BOOLEAN
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $$ SELECT EXISTS (SELECT 1 FROM javeda_open WHERE user_id = p_uid AND until > now() - p_grace); $$;
+-- everything open: the forever Pass, or an Hour or a Day still running
+CREATE OR REPLACE FUNCTION public.javeda_all_open(p_uid UUID, p_grace INTERVAL DEFAULT INTERVAL '0 minutes')
+RETURNS BOOLEAN
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $$ SELECT EXISTS (SELECT 1 FROM javeda_passes WHERE user_id = p_uid) OR javeda_time_open(p_uid, p_grace); $$;
+REVOKE ALL ON FUNCTION public.javeda_time_open(UUID, INTERVAL) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.javeda_all_open(UUID, INTERVAL) FROM PUBLIC, anon, authenticated;
 
 -- an EVEN or merch code. A code that doesn't work comes back as { error } rather than an exception, so the try
 -- it cost still counts. A badge code (javeda_badge_codes: the key in Zirka's packs) also gives its badge. A badge code
@@ -3241,7 +3330,7 @@ AS $$
            l.requires IS NULL
         OR EXISTS (SELECT 1 FROM javeda_progress g WHERE g.user_id = p_uid AND g.level = l.requires AND g.cleared AND g.best_score >= l.requires_score)
         OR EXISTS (SELECT 1 FROM javeda_unlocks u WHERE u.user_id = p_uid AND u.level = l.id)
-        OR EXISTS (SELECT 1 FROM javeda_passes  s WHERE s.user_id = p_uid)
+        OR javeda_all_open(p_uid)
         OR EXISTS (SELECT 1 FROM javeda_creators c WHERE c.user_id = p_uid)));
 $$;
 REVOKE ALL ON FUNCTION public.javeda_reached(UUID, TEXT) FROM PUBLIC, anon, authenticated;
@@ -3961,6 +4050,7 @@ DECLARE
   x INT := javeda_points_x();
   ev JSON;
   ch JSON := NULL;
+  by_time BOOLEAN := false;
   sw BOOLEAN := false;
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'not signed in' USING ERRCODE = '28000'; END IF;
@@ -3976,7 +4066,9 @@ BEGIN
      AND NOT EXISTS (SELECT 1 FROM javeda_unlocks WHERE user_id = uid AND level = p_level)
      AND NOT EXISTS (SELECT 1 FROM javeda_passes WHERE user_id = uid)
      AND NOT EXISTS (SELECT 1 FROM javeda_creators WHERE user_id = uid) THEN
-    RAISE EXCEPTION 'level locked' USING ERRCODE = '42501';
+    -- open only thanks to an Hour or a Day (a run that started in time may end up to 15 minutes after it)
+    IF NOT javeda_time_open(uid, INTERVAL '15 minutes') THEN RAISE EXCEPTION 'level locked' USING ERRCODE = '42501'; END IF;
+    by_time := true;
   END IF;
   IF me.last_run_at IS NOT NULL AND me.last_run_at > now() - INTERVAL '10 seconds' THEN
     RAISE EXCEPTION 'slow down' USING ERRCODE = '53400';
@@ -4013,6 +4105,10 @@ BEGIN
     first_cleared_at = COALESCE(g.first_cleared_at, EXCLUDED.first_cleared_at),
     updated_at       = now()
   RETURNING * INTO prog;
+  -- cleared on an Hour or a Day: it stays open when the time is up (an unlock, like a key)
+  IF by_time AND p_cleared AND NOT lv.endless THEN
+    INSERT INTO javeda_unlocks (user_id, level, via) VALUES (uid, p_level, 'time') ON CONFLICT DO NOTHING;
+  END IF;
   IF first_clear THEN album := javeda_album_check(uid); END IF;
 
   UPDATE javeda_players SET points = points + earned, last_run_at = now(), updated_at = now()

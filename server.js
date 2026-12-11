@@ -95,7 +95,15 @@ const TIER_CREDITS = {
 // from the webhook and from /api/javeda/pass/confirm when the player comes back, whichever is first. A full refund
 // takes it away again (revokeJavedaPass), and a refunded payment never grants it twice. What a level
 // opens is the database's business (supabase-javeda-schema.sql), not this file's.
-const JAVEDA_PASS_CENTS = parseInt(process.env.JAVEDA_PASS_CENTS || '499', 10);
+const JAVEDA_PASS_CENTS = parseInt(process.env.JAVEDA_PASS_CENTS || '999', 10);
+// JAVEDA Hour and JAVEDA Day (Jo, 2026-12-11): everything open for 1 h / 24 h, what you clear in that time stays yours
+// (javeda_grant_time; supabase-javeda-time-pass.sql). The Pass above is the forever one.
+const JAVEDA_PLANS = {
+  hour: { cents: parseInt(process.env.JAVEDA_HOUR_CENTS || '99', 10), name: 'JAVEDA Hour', suffix: 'JAVEDA HOUR',
+    description: 'Every part, endless and remix of JAVEDA by Lazy Jo, open for 1 hour from now. What you clear in that hour stays yours.' },
+  day: { cents: parseInt(process.env.JAVEDA_DAY_CENTS || '299', 10), name: 'JAVEDA Day', suffix: 'JAVEDA DAY',
+    description: 'Every part, endless and remix of JAVEDA by Lazy Jo, open for 24 hours from now. What you clear in those 24 hours stays yours.' },
+};
 // where a checkout may send the player back to: the site, its previews, local dev
 const JAVEDA_ORIGINS = /^https:\/\/((www\.)?lightningwolves\.studio|lightning-wolves-studio-[a-z0-9-]+-lazyjos-projects\.vercel\.app)$|^http:\/\/localhost(:\d+)?$/;
 
@@ -109,8 +117,16 @@ async function javedaPaymentRefunded(session) {
 
 async function grantJavedaPass(session) {
   const userId = session.client_reference_id || session.metadata?.userId;
-  if (!userId || session.metadata?.kind !== 'javeda_pass' || session.payment_status !== 'paid') return { pass: false };
+  const kind = session.metadata?.kind;
+  if (!userId || (kind !== 'javeda_pass' && kind !== 'javeda_time') || session.payment_status !== 'paid') return { pass: false };
   if (await javedaPaymentRefunded(session)) return { pass: false, refunded: true };
+  if (kind === 'javeda_time') {
+    const plan = session.metadata?.plan;
+    if (!JAVEDA_PLANS[plan]) return { pass: false };
+    const { data, error } = await supabase.rpc('javeda_grant_time', { p_user: userId, p_plan: plan, p_ref: session.id });
+    if (error) throw new Error(`javeda_grant_time: ${error.message}`);
+    return { time: true, plan, until: data?.until || null };
+  }
   const { error } = await supabase.rpc('javeda_grant_pass', { p_user: userId, p_source: 'stripe', p_ref: session.id });
   if (error) throw new Error(`javeda_grant_pass: ${error.message}`);
   return { pass: true };
@@ -121,6 +137,11 @@ async function grantJavedaPass(session) {
 async function revokeJavedaPass(paymentIntent) {
   const { data } = await stripe.checkout.sessions.list({ payment_intent: paymentIntent, limit: 1 });
   const session = data[0];
+  if (session?.metadata?.kind === 'javeda_time') {
+    const { error } = await supabase.rpc('javeda_revoke_time', { p_ref: session.id });
+    if (error) throw new Error(`javeda_revoke_time: ${error.message}`);
+    return true;
+  }
   if (session?.metadata?.kind !== 'javeda_pass') return false;
   const { error } = await supabase.from('javeda_passes').delete().eq('source', 'stripe').eq('ref', session.id);
   if (error) throw new Error(`javeda_passes: ${error.message}`);
@@ -152,7 +173,7 @@ app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async
     switch (event.type) {
       case 'checkout.session.completed': {
         const session = event.data.object;
-        if (session.metadata?.kind === 'javeda_pass') { await grantJavedaPass(session); break; }
+        if (session.metadata?.kind === 'javeda_pass' || session.metadata?.kind === 'javeda_time') { await grantJavedaPass(session); break; }
         if (session.metadata?.kind === 'lazyjo-single') { await recordLazyjoPurchase(session); break; }
         if (session.metadata?.kind === 'merch') { await merchShop.onPaid(session); break; }
         const userId = session.client_reference_id || session.metadata?.userId;
@@ -304,6 +325,7 @@ app.get('/api/config', (req, res) => {
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || null,
     stripeConfigured: !!stripe,
     javedaPassCents: stripe ? JAVEDA_PASS_CENTS : null,
+    javedaPlanCents: stripe ? { hour: JAVEDA_PLANS.hour.cents, day: JAVEDA_PLANS.day.cents } : null,
   });
 });
 
@@ -423,17 +445,25 @@ app.post('/api/create-checkout-session', async (req, res) => {
   }
 });
 
-// The JAVEDA Pass: a one-time Checkout for a signed-in player who hasn't got it yet.
+// The JAVEDA Pass (forever), or a JAVEDA Hour / Day (plan 'hour' | 'day'): a one-time Checkout for a signed-in
+// player who hasn't got the Pass. Time can be bought again while some is left: it adds on.
 app.post('/api/javeda/pass/checkout', async (req, res) => {
   if (!stripe || !supabase) return res.status(503).json({ error: "Payments aren't set up yet" });
   try {
-    const { token } = req.body || {};
+    const { token, plan: planIn } = req.body || {};
+    const plan = planIn === 'hour' || planIn === 'day' ? planIn : 'pass';
+    const tp = JAVEDA_PLANS[plan];
     const user = await getUserFromToken({ headers: { authorization: token ? `Bearer ${token}` : '' } });
     if (!user) return res.status(401).json({ error: 'Sign in first' });
     // no Pass table yet (the schema isn't run): no payment either, there'd be nowhere to put the Pass
     const { data: has, error: passErr } = await supabase.from('javeda_passes').select('user_id').eq('user_id', user.id).maybeSingle();
     if (passErr) return res.status(503).json({ error: "Payments aren't set up yet" });
     if (has) return res.status(409).json({ error: 'You already have the JAVEDA Pass' });
+    // time needs its tables (supabase-javeda-time-pass.sql): no payment before there's somewhere to put it
+    if (tp) {
+      const { error: tErr } = await supabase.from('javeda_open').select('user_id').eq('user_id', user.id).maybeSingle();
+      if (tErr) return res.status(503).json({ error: "Payments aren't set up yet" });
+    }
     const origin = JAVEDA_ORIGINS.test(req.headers.origin || '')
       ? req.headers.origin
       : (process.env.PUBLIC_APP_URL || 'https://lightningwolves.studio').replace(/\/$/, '');
@@ -443,9 +473,9 @@ app.post('/api/javeda/pass/checkout', async (req, res) => {
         quantity: 1,
         price_data: {
           currency: 'eur',
-          unit_amount: JAVEDA_PASS_CENTS,
+          unit_amount: tp ? tp.cents : JAVEDA_PASS_CENTS,
           tax_behavior: 'inclusive',
-          product_data: {
+          product_data: tp ? { name: tp.name, description: tp.description } : {
             name: 'JAVEDA Pass',
             description: 'Every part, endless and remix of JAVEDA by Lazy Jo, open right away. One payment, yours for good.',
           },
@@ -453,13 +483,15 @@ app.post('/api/javeda/pass/checkout', async (req, res) => {
       }],
       customer_email: user.email,
       client_reference_id: user.id,
-      metadata: { kind: 'javeda_pass', userId: user.id },
+      metadata: { kind: tp ? 'javeda_time' : 'javeda_pass', plan, userId: user.id },
       // on the bank statement: the account's shortened descriptor, then this. "LAZY JO* JAVEDA PASS" is 20 of the 22 allowed
-      payment_intent_data: { metadata: { kind: 'javeda_pass', userId: user.id }, statement_descriptor_suffix: 'JAVEDA PASS' },
+      payment_intent_data: { metadata: { kind: tp ? 'javeda_time' : 'javeda_pass', plan, userId: user.id }, statement_descriptor_suffix: tp ? tp.suffix : 'JAVEDA PASS' },
       ...(process.env.JAVEDA_STRIPE_TAX === '1' ? { automatic_tax: { enabled: true } } : {}),
       // the hub's tick box already asked; the Pay button says it once more: yours forever, no refunds
-      custom_text: { submit: { message: 'The JAVEDA Pass is yours forever. It starts right away, so by paying you agree to that and give up your 14-day right to cancel: no refunds.' } },
-      success_url: `${origin}/javeda/?pass=done&session_id={CHECKOUT_SESSION_ID}`,
+      custom_text: { submit: { message: tp
+        ? `Your ${tp.name} starts the moment you pay and runs for ${plan === 'hour' ? '1 hour' : '24 hours'}. By paying you agree it starts right away and give up your 14-day right to cancel: no refunds.`
+        : 'The JAVEDA Pass is yours forever. It starts right away, so by paying you agree to that and give up your 14-day right to cancel: no refunds.' } },
+      success_url: `${origin}/javeda/?pass=done&plan=${plan}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url:  `${origin}/javeda/?pass=cancelled`,
     });
     res.json({ url: session.url });
@@ -485,6 +517,7 @@ app.post('/api/javeda/pass/confirm', async (req, res) => {
     }
     const got = await grantJavedaPass(session);
     if (got.pass) return res.json({ pass: true });
+    if (got.time) return res.json({ time: true, plan: got.plan, until: got.until });
     res.json({ ...got, status: session.payment_status });
   } catch (err) {
     console.error('JAVEDA Pass confirm error:', err);

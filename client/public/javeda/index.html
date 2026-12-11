@@ -1030,6 +1030,19 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
 .passcard .fine a{color:var(--dim)}
 .packcard .badge{color:var(--pk-ink); background:linear-gradient(180deg,var(--pk-a),var(--pk-b))}
 .packcard{border-color:color-mix(in srgb,var(--pk-glow) 50%,transparent); background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--pk-glow) 22%,transparent),transparent 60%),var(--deep)}
+.plans{display:grid; gap:8px}
+.plan{position:relative; display:flex; align-items:center; gap:12px; padding:11px 14px; border:1px solid var(--line,#ffffff26); border-radius:12px; background:#050c1e99; cursor:pointer; transition:border-color .15s, background-color .15s}
+.plan input{position:absolute; opacity:0; pointer-events:none}
+.plan .pn{display:grid; gap:2px; flex:1; min-width:0}
+.plan .pn b{font:700 15px/1.15 var(--cond); letter-spacing:.06em; text-transform:uppercase; color:var(--text,#fff)}
+.plan .pn span{font-size:13px; color:var(--mute)}
+.plan em{font-style:normal; font-weight:700; font-size:16px; color:var(--dim); white-space:nowrap}
+.plan:has(input:checked){border-color:var(--gold); background:linear-gradient(100deg,#ffd60a24,#050c1e99 75%)}
+.plan:has(input:checked) em, .plan:has(input:checked) .pn b{color:var(--gold)}
+.plan:has(input:focus-visible){outline:2px solid var(--gold); outline-offset:2px}
+@media (hover:hover){ .plan:hover{border-color:#ffd60a80} }
+.passcard .chk{font:inherit; font-size:14px; line-height:1.4; letter-spacing:0; text-transform:none; color:var(--dim)}
+.passcard .have small{display:block; margin-top:3px; font-size:13px; font-weight:400; color:var(--mute)}
 .passcard .have{border:1px solid #3ddc9759; border-radius:10px; padding:10px 12px; color:var(--good); font-weight:600}
 @media (max-height:600px){ .passcard{padding:14px; gap:8px} .passcard p, .passcard .incl, .passcard .chk{font-size:13px; line-height:1.3} .passcard .incl{gap:3px} .passcard .fine{font-size:12px} .passcard h3{font-size:19px} }
 .btn.big{padding:15px 20px; font-size:17px}
@@ -1422,18 +1435,23 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
 <div class="sheet hid" id="pass" role="dialog" aria-modal="true" aria-labelledby="psT">
   <div class="card passcard">
     <button class="x" type="button" data-close aria-label="Close">&times;</button>
-    <span class="badge">&#9889; JAVEDA Pass</span>
+    <span class="badge">&#9889; Open everything</span>
     <h3 id="psT">The whole album, right now</h3>
     <p id="psWhy"></p>
     <ul class="incl">
-      <li>Every part of all 28 songs, open right away</li>
-      <li>Every endless and remix, and a place on their scoreboards</li>
+      <li>Every part of all 28 songs, every endless and remix</li>
       <li>JAVEDA: HYPERDRIVE and the album marathon</li>
-      <li>One payment, no subscription. Yours for good.</li>
+      <li>What you clear in your Hour or Day stays open for good</li>
+      <li>One payment, no subscription</li>
     </ul>
-    <p class="fine">The whole game stays free if you play for it: finish a part and the next one opens. The Pass is for when you don't want to wait.</p>
     <div class="have hid" id="psHave"></div>
-    <label class="chk hid" id="psOkRow"><input type="checkbox" id="psOk"><span>Start my Pass right away. I understand I then lose my 14-day right to cancel.</span></label>
+    <div class="plans" id="psPlans" role="radiogroup" aria-label="Pick how long">
+      <label class="plan" data-plan="hour"><input type="radio" name="psPlan" value="hour"><span class="pn"><b>JAVEDA Hour</b><span>Everything open for 1 hour</span></span><em data-price="hour"></em></label>
+      <label class="plan" data-plan="day"><input type="radio" name="psPlan" value="day" checked><span class="pn"><b>JAVEDA Day</b><span>Everything open for 24 hours</span></span><em data-price="day"></em></label>
+      <label class="plan" data-plan="pass"><input type="radio" name="psPlan" value="pass"><span class="pn"><b>JAVEDA Pass</b><span>Everything open, for good</span></span><em data-price="pass"></em></label>
+    </div>
+    <p class="fine">The whole game stays free if you play for it: finish a part and the next one opens. This is for when you don't want to wait.</p>
+    <label class="chk hid" id="psOkRow"><input type="checkbox" id="psOk"><span>Start it right away. I understand I then lose my 14-day right to cancel.</span></label>
     <button class="btn gold big" id="psBuy" type="button">Get the Pass</button>
     <div class="or">OR</div>
     <label class="f">A code from EVEN or your merch
@@ -2113,6 +2131,9 @@ let unlocks = new Set();    // Part 1s kept open by a daily challenge cleared be
 let passOn = false;         // the JAVEDA Pass is on sale (javeda_settings). A Pass or a code works either way
 let pass = null;            // your Pass (javeda_passes): every part opens straight away
 let passCents = null;       // its price from /api/config; null: payments aren't set up (a code still works)
+let planCents = null;       // JAVEDA Hour and JAVEDA Day: { hour, day } from /api/config (null: not sold)
+let openUntil = 0;          // an Hour or a Day running: everything open until then (ms; javeda_open). What's cleared in it stays
+let timeOk = true;          // javeda_open answers (supabase-javeda-time-pass.sql has run): an Hour or a Day can be sold
 let freeView = false;       // a creator seeing the hub as a player without the Pass would (here only, nothing saved)
 // the Google Play and App Store apps open the game at /javeda/?src=play and ?src=appstore; it's kept for the visit
 // (a level comes back to the hub without it). There the Pass isn't sold and no code is taken, since the stores want
@@ -2179,7 +2200,10 @@ const linkCarry = () => LINK && LINK.first ? "?src=" + LINK.first + "&cont=1" : 
 if (STORE){ const f = document.querySelector(".vfollow"); if (f){ f.classList.add("store"); f.querySelectorAll('a[data-link="even"], a[data-link="universe"]').forEach(a => a.remove()); } }
 
 const signedIn = () => !!(session && player);
-const hasPass = () => !freeView && (creator || !!pass);
+// everything open: a creator, the forever Pass, or an Hour or a Day still running
+const forever = () => !freeView && (creator || !!pass);
+const timeLeft = () => freeView ? 0 : Math.max(0, openUntil - Date.now());
+const hasPass = () => forever() || timeLeft() > 0;
 const gateOpen = lv => { const p = progress[lv.requires]; return !!(p && p.cleared && (p.best || 0) >= (lv.needScore || 0)); };
 // a song you're only in thanks to a daily challenge: its Part 1 is kept open (unlocks) but you haven't got to it the
 // normal way. Its Parts 2-3 open from it as usual; the song after it waits until you get there.
@@ -2288,9 +2312,12 @@ function renderNow(){
     '<button class="btn small" data-codes="1">Pass codes</button><button class="btn small" data-chadmin="1">Challenges</button><button class="btn small" data-swarm="1">Swarmfall (test)</button><button class="btn small' + (freeView ? ' gold' : '') + '" data-freeview="1" aria-pressed="' + freeView + '">' +
     (freeView ? 'Free view: on' : 'See it free') + '</button></div></div>' : '';
   // the Pass, for anyone who hasn't got it, once it's on sale; who has it gets the marathon from here too (nothing else leads there before the album's done)
+  const cheapest = Math.min(...[passCents, sellTime() ? planCents.hour : null].filter(Boolean));
   const passrow = !STORE && (passOn || freeView) && !hasPass() ? '<div class="passrow"><span><b>&#9889; JAVEDA Pass</b> &middot; every part open right away' +
-    (passCents ? ' &middot; ' + euro(passCents) + ' once' : '') + '</span><button class="btn gold small" data-pass="">Get it</button></div>'
-    : pass && !creator ? '<div class="passrow"><span><b>&#9889; JAVEDA Pass</b> &middot; every part open</span><button class="btn gold small" data-marathon="1">Album marathon</button></div>' : '';
+    (isFinite(cheapest) ? ' &middot; from ' + euro(cheapest) : '') + '</span><button class="btn gold small" data-pass="">Get it</button></div>'
+    : pass && !creator ? '<div class="passrow"><span><b>&#9889; JAVEDA Pass</b> &middot; every part open</span><button class="btn gold small" data-marathon="1">Album marathon</button></div>'
+    : !forever() && timeLeft() > 0 ? '<div class="passrow"><span><b>&#9889; Everything&#39;s open</b> &middot; <span data-left>' + leftText() + '</span></span>' +
+      (STORE ? '' : '<button class="btn gold small" data-pass="">More time</button>') + '</div>' : '';
   // invite friends: a key each (not for a creator or a Pass: everything's open there)
   const keys = signedIn() ? player.level_keys || 0 : 0;
   const invrow = hasPass() ? '' : '<div class="passrow invrow"><span><b>&#127873; Invite a friend</b> &middot; you both get a &#128273; key to open a song of your choice' +
@@ -3741,10 +3768,10 @@ const ACCT_KEY = "javeda.acct.v1", PEND_KEY = "javeda.pending.v1";
 const netErr = e => !!e && (!navigator.onLine || /fetch|network|load failed|timed? ?out|offline/i.test(e.message || String(e)));
 function saveSnap(){
   if (!session || !player || session.offline) return;
-  try { localStorage.setItem(ACCT_KEY, JSON.stringify({ uid:session.user.id, player, progress, owned:[...owned], unlocks:[...unlocks], pass, creator, record, records, stats })); } catch(e){}
+  try { localStorage.setItem(ACCT_KEY, JSON.stringify({ uid:session.user.id, player, progress, owned:[...owned], unlocks:[...unlocks], pass, openUntil, creator, record, records, stats })); } catch(e){}
 }
 function loadSnap(uid){ try { const x = JSON.parse(localStorage.getItem(ACCT_KEY)); if (x && x.player && (!uid || x.uid === uid)) return x; } catch(e){} return null; }
-function useSnap(x){ player = x.player; progress = x.progress || {}; owned = new Set(x.owned || []); unlocks = new Set(x.unlocks || []); pass = x.pass || null; creator = !!x.creator; record = x.record || null; records = x.records || null; stats = x.stats || null; }
+function useSnap(x){ player = x.player; progress = x.progress || {}; owned = new Set(x.owned || []); unlocks = new Set(x.unlocks || []); pass = x.pass || null; openUntil = x.openUntil || 0; creator = !!x.creator; record = x.record || null; records = x.records || null; stats = x.stats || null; }
 const pending = () => { try { const a = JSON.parse(localStorage.getItem(PEND_KEY)); return Array.isArray(a) ? a : []; } catch(e){ return []; } };
 const setPending = a => { try { a.length ? localStorage.setItem(PEND_KEY, JSON.stringify(a)) : localStorage.removeItem(PEND_KEY); } catch(e){} };
 // the runs still waiting count for this phone's view of the account
@@ -3791,7 +3818,7 @@ function loadNameBadges(){
   }, () => {});
 }
 async function loadAccount(){
-  player = null; owned = new Set(); creator = false; record = null; records = null; pass = null; news = false;
+  player = null; owned = new Set(); creator = false; record = null; records = null; pass = null; news = false; openUntil = 0;
   if (!session && !navigator.onLine){
     // offline, an expired log-in can't be renewed: keep playing as the account kept on this phone
     const x = loadSnap();
@@ -3800,7 +3827,7 @@ async function loadAccount(){
   if (!session){ stats = null; progress = { ...guest.progress }; unlocks = new Set(guest.unlocks || []); renderAll(); showJoin(); return; }
   const uid = session.user.id;
   if (!stats){ const x = loadSnap(uid); stats = x && x.stats || null; }
-  const [p, g, o, c, v, u, ps, nw] = await Promise.all([
+  const [p, g, o, c, v, u, ps, nw, op] = await Promise.all([
     sb.from("javeda_players").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("javeda_progress").select("level, cleared, best_score, best_metres, runs").eq("user_id", uid),
     sb.from("javeda_owned").select("avatar").eq("user_id", uid),
@@ -3808,7 +3835,8 @@ async function loadAccount(){
     sb.from("javeda_1v1").select("wins, losses, draws").eq("user_id", uid).maybeSingle(),
     sb.from("javeda_unlocks").select("level").eq("user_id", uid),
     sb.from("javeda_passes").select("source").eq("user_id", uid).maybeSingle(),
-    sb.from("javeda_news").select("user_id").eq("user_id", uid).maybeSingle()
+    sb.from("javeda_news").select("user_id").eq("user_id", uid).maybeSingle(),
+    sb.from("javeda_open").select("until").eq("user_id", uid).maybeSingle()
   ]);
   // no internet: the account as this phone last saw it
   if ([p, g].some(r => r.error && netErr(r.error))){
@@ -3818,6 +3846,8 @@ async function loadAccount(){
   }
   unlocks = new Set((u.data || []).map(r => r.level));
   pass = ps.data || null;
+  timeOk = !op.error;
+  openUntil = op.data ? Date.parse(op.data.until) || 0 : 0;
   record = v.data || null;
   { const x = loadSnap(uid); records = x && x.records || null; }      // as this phone last saw them, until loadRecords answers
   player = p.data || null;
@@ -4192,6 +4222,7 @@ async function saveRun(r, quiet){
   if (res.error){ toast("That run didn't save: " + esc(res.error.message)); return; }
   const d = res.data;
   player = d.player;
+  if (r.cleared && openUntil && !pass && !creator) keepTimeUnlocks();
   progress[lv.id] = { cleared:d.progress.cleared, best:d.progress.best_score, metres:d.progress.best_metres, runs:d.progress.runs };
   renderMe(); renderNow(); renderBoard();
   saveSnap();
@@ -4502,36 +4533,91 @@ async function statsRuns(){
 const PASS_KEY = "javeda.passNext";
 const euro = c => (c / 100).toLocaleString("en-IE", { style:"currency", currency:"EUR" });
 function takePassNext(){ try { const v = sessionStorage.getItem(PASS_KEY); sessionStorage.removeItem(PASS_KEY); return !!v; } catch(e){ return false; } }
+// JAVEDA Hour / JAVEDA Day (2026-12-11): everything open for 1 h / 24 h; a part cleared in that time stays open for good
+// (javeda_submit_run keeps it in javeda_unlocks via 'time'), the rest locks again when the time's up. Bought again, it adds on.
+// The Pass (forever) is the third choice; codes and prizes still give the Pass.
+const sellTime = () => !!(planCents && planCents.hour && planCents.day && (timeOk || !signedIn()));
+const priceOf = plan => plan === "pass" ? passCents : planCents && planCents[plan];
+function leftText(){
+  const m = Math.max(1, Math.ceil(timeLeft() / 60000)), h = Math.floor(m / 60);
+  return h ? h + " h " + (m % 60) + " min left" : m + " min left";
+}
 function openPass(lv){
   if (STORE) return;          // not in the store apps (see STORE)
   $("psErr").textContent = "";
-  $("psWhy").innerHTML = lv ? "<b>" + esc(lv === ULT ? "JAVEDA: HYPERDRIVE" : lvName(lv)) + "</b> is still locked. The Pass opens it right now, and the rest of the album with it." : "";
-  $("psHave").classList.toggle("hid", !pass);
-  $("psHave").innerHTML = pass ? "&#10003; You have the JAVEDA Pass. Every part is open." : "";
+  $("psWhy").innerHTML = lv ? "<b>" + esc(lv === ULT ? "JAVEDA: HYPERDRIVE" : lvName(lv)) + "</b> is still locked. Open it right now, with the rest of the album." : "";
+  const time = !forever() && timeLeft() > 0;
+  $("psHave").classList.toggle("hid", !pass && !time);
+  $("psHave").innerHTML = pass ? "&#10003; You have the JAVEDA Pass. Every part is open."
+    : time ? "<b>&#10003; Everything's open</b> &middot; <span data-left>" + leftText() + "</span><small>More time adds on to what's left.</small>" : "";
+  // the choices: Hour and Day only where they're sold (and their table is there), the Pass when it has a price
+  const sell = sellTime();
+  document.querySelectorAll("#psPlans .plan").forEach(el => {
+    const plan = el.dataset.plan, c = priceOf(plan);
+    el.classList.toggle("hid", !c || (plan !== "pass" && !sell));
+    el.querySelector("em").textContent = c ? euro(c) : "";
+  });
+  const pick = document.querySelector('#psPlans input[value="' + (sell ? "day" : "pass") + '"]'); if (pick) pick.checked = true;
+  $("psPlans").classList.toggle("hid", !!pass || !passCents);
   $("psBuy").classList.toggle("hid", !!pass);
   // the tick is for buying, so only once you're logged in: a guest goes to the log-in first and comes back here
   $("psOk").checked = false;
   $("psOkRow").classList.toggle("hid", !!pass || !passCents || !signedIn());
   $("psBuy").disabled = !passCents || signedIn();
-  $("psBuy").textContent = passCents ? "Get the Pass \u00b7 " + euro(passCents) : "Payments open soon \u00b7 a code works now";
+  buyLabel();
   openSheet("pass");
+  // the focus on the picked choice (openSheet takes the first field: the Hour, even when the Day is picked)
+  const on = document.querySelector("#psPlans input:checked"); if (on && on.offsetParent) on.focus({ preventScroll:true });
 }
+const planPicked = () => { const r = document.querySelector('#psPlans input:checked'); return r ? r.value : "pass"; };
+function buyLabel(){
+  const plan = planPicked();
+  $("psBuy").textContent = !passCents ? "Payments open soon \u00b7 a code works now"
+    : ({ hour:"Get JAVEDA Hour", day:"Get JAVEDA Day", pass:"Get the Pass" })[plan] + " \u00b7 " + euro(priceOf(plan));
+}
+$("psPlans").addEventListener("change", buyLabel);
 // both need an account: log in, then the sheet comes back (after a Google log-in too)
 function passLogin(){
   try { sessionStorage.setItem(PASS_KEY, "1"); } catch(e){}
-  closeSheet("pass"); toast("Log in first: the Pass goes on your account."); openLogin();
+  closeSheet("pass"); toast("Log in first: it goes on your account."); openLogin();
 }
 function passWelcome(){
   closeSheet("pass"); $("psCode").value = "";
   renderAll();
   toast("<b>&#9889; The JAVEDA Pass is yours.</b> Every part is open.", 7000);
 }
+function timeWelcome(plan){
+  closeSheet("pass"); armTime(); renderAll();
+  toast("<b>&#9889; Everything is open for " + (plan === "hour" ? "1 hour" : "24 hours") + ".</b> What you clear stays yours.", 8000);
+}
+// the parts an Hour or a Day kept open (the server adds them to javeda_unlocks when they're cleared in time)
+function keepTimeUnlocks(){
+  if (!signedIn() || session.offline) return;
+  sb.from("javeda_unlocks").select("level").eq("user_id", session.user.id).then(({ data, error }) => {
+    if (error || !data) return; unlocks = new Set(data.map(r => r.level)); saveSnap();
+  }, () => {});
+}
+// the clock: the countdowns on screen, a warning 10 minutes before the end, and the end itself (everything not cleared locks)
+let timeWarned = 0, timeEnded = 0;
+function armTime(){ timeWarned = timeEnded = 0; }
+setInterval(() => {
+  if (!openUntil || freeView || forever()) return;
+  const left = openUntil - Date.now();
+  document.querySelectorAll("[data-left]").forEach(el => { if (left > 0) el.textContent = leftText(); });
+  if (left > 60000 && left <= 600000 && timeWarned !== openUntil){ timeWarned = openUntil;
+    toast(Math.ceil(left / 60000) + " minutes left with everything open. What you clear now stays yours.", 7000); }
+  if (left <= 0 && timeEnded !== openUntil){ timeEnded = openUntil;
+    toast("<b>Your time is up.</b> Everything you cleared stays yours.", 8000);
+    if (signedIn() && !session.offline) loadAccount(); else renderAll();
+  }
+}, 15000);
 $("psOk").onchange = () => { $("psBuy").disabled = !$("psOk").checked; };
 $("psBuy").onclick = async () => {
   if (!signedIn()) return passLogin();
+  const plan = planPicked();
   $("psBuy").disabled = true; $("psErr").textContent = "";
   try {
-    const r = await fetch("/api/javeda/pass/checkout", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ token:session.access_token }) });
+    const r = await fetch("/api/javeda/pass/checkout", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ token:session.access_token, plan }) });
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.url){ location.href = d.url; return; }
     if (r.status === 409){ await loadAccount(); return passWelcome(); }
@@ -4627,23 +4713,26 @@ $("pkGo").onclick = async () => {
 // back from the Stripe checkout: ?pass=done&session_id=... (or ?pass=cancelled). The webhook grants the Pass too;
 // asking the server here just means not waiting for it.
 async function passReturn(){
-  const q = new URLSearchParams(location.search), how = q.get("pass"), sid = q.get("session_id");
+  const q = new URLSearchParams(location.search), how = q.get("pass"), sid = q.get("session_id"), plan = q.get("plan");
   if (!how) return;
   history.replaceState(null, "", location.pathname + location.hash);
-  if (how !== "done"){ toast("No payment made. The Pass is here whenever you want it."); return; }
-  if (!signedIn()){ toast("Log in with the account you paid with: the Pass is on it."); return; }
-  if (pass) return passWelcome();
+  if (how !== "done"){ toast("No payment made. It's here whenever you want it."); return; }
+  if (!signedIn()){ toast("Log in with the account you paid with: it's on it."); return; }
+  const timed = plan === "hour" || plan === "day";
+  if (pass && !timed) return passWelcome();
   for (let i = 0; i < 6; i++){
     try {
       const r = await fetch("/api/javeda/pass/confirm", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ token:session.access_token, session_id:sid }) });
       const d = await r.json().catch(() => ({}));
       if (d.pass){ await loadAccount(); return passWelcome(); }
-      if (d.refunded){ toast("That payment was refunded, so there's no Pass on it."); return; }
+      if (d.time){ openUntil = Date.parse(d.until) || openUntil; saveSnap(); return timeWelcome(d.plan); }
+      if (d.refunded){ toast("That payment was refunded, so there's nothing on it."); return; }
       if (!r.ok && r.status !== 500) break;
     } catch(e){}
     await new Promise(ok => setTimeout(ok, 2500));
   }
-  toast("Your payment is going through. The Pass shows up as soon as it's done: refresh in a minute.", 8000);
+  toast(timed ? "Your payment is going through. Everything opens as soon as it's done: refresh in a minute."
+    : "Your payment is going through. The Pass shows up as soon as it's done: refresh in a minute.", 8000);
 }
 
 /* ---- players and app downloads (creators): everyone with an account, newest first, and the app installs ---- */
@@ -5744,6 +5833,7 @@ if (location.hash === "#app"){ history.replaceState(null, "", location.pathname 
     if (sb) fetch(cfg.supabaseUrl + "/auth/v1/settings", { headers:{ apikey:cfg.supabaseAnonKey } }).then(r => r.json())
       .then(st => { const on = !!(st && st.external && st.external.google); $("lgGoogle").classList.toggle("hid", !on); $("lgOr").classList.toggle("hid", !on); }).catch(() => {});
     passCents = cfg.javedaPassCents || null;
+    planCents = cfg.javedaPlanCents || null;
   } catch(e){}
   if (!sb){ progress = { ...guest.progress }; unlocks = new Set(guest.unlocks || []); renderAll(); return; }
   window.JAVEDA_REPORT(); flushReports(); flushRunLog();

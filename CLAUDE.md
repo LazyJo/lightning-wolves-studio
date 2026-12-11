@@ -388,8 +388,9 @@ confirmed → back to `/javeda/`; its confirmation email is **French** unless th
 creator **Players** list shows a lime `zirka` tag (overview field `pack` = when they used the key), a "From Zirka's pack" tile,
 and searching "zirka" lists them with their emails; scans without an account = the `poke-monde` link counter. JAVEDA hub:
 `?key=` is kept for the visit (sessionStorage `javeda.packKey`, taken out of the address bar), Zirka's welcome sheet `#packSheet`
-(log in → unlock), not in the store apps. SQL: `supabase-javeda-pack-opener.sql` (Jo runs it once in the SQL Editor; same pieces in
-the schema + ranks files). Card files: scratchpad `card/` variant `ZK`.
+(log in → unlock), not in the store apps. SQL: `supabase-javeda-pack-opener.sql` (**ran in prod on 2026-12-11**, verified: ZIRKA7K3Q active, 0/500 uses, badge `pack`, 5 keys,
+new `javeda_redeem` + `javeda_name_badges` - don't ask Jo to run it again; same pieces in the schema + ranks files). Undo a test
+redemption: the query in the 2026-12-11 session (by test email: unlocks via 'key' after the redemption, unspent keys, the use, the redemption, a `javeda-pack` fan row). Card files: scratchpad `card/` variant `ZK`.
 
 ## Design skills (`.claude/skills/`, vetted 2026-11-23)
 

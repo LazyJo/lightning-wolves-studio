@@ -331,7 +331,7 @@ level page) now open Lazy Jo's Universe (`LINKS.universe` = `/lazyjo/?src=javeda
 address), shows Zirka's welcome sheet (`#packSheet`: log in, then `javeda_redeem`) and gives **5 song keys** (not the Pass: Jo
 didn't want all 28 open; `javeda_badge_codes.keys`, added to `level_keys` like invite keys, spent with 🔑 on any locked song) + the
 ⚡ PACK OPENER badge (`javeda_badge_codes`, `javeda_name_badges`; a player with the Pass already gets just the badge). One shared code, 500 uses
-(`UPDATE javeda_codes SET max_uses = ... WHERE code = 'ZIRKA7K3Q'` for more). SQL: `supabase-javeda-pack-opener.sql`. Not in the store apps. The pack is French only for now: someone who came in from the card plays in French for the whole visit (`fromPack()` in i18n.js, sessionStorage `javeda.packFr`) unless they already picked a language.
+(`UPDATE javeda_codes SET max_uses = ... WHERE code = 'ZIRKA7K3Q'` for more). SQL: `supabase-javeda-pack-opener.sql` (**ran in prod 2026-12-11**). Not in the store apps. The pack is French only for now: someone who came in from the card plays in French for the whole visit (`fromPack()` in i18n.js, sessionStorage `javeda.packFr`) unless they already picked a language.
 The sheet has one unticked news box: JAVEDA news (`javeda_set_news`) + Lazy Jo's fan list (`/api/lazyjo/fans`, source `javeda-pack`;
 a guest's tick is kept in sessionStorage `javeda.packNews` until they log in). Pack colour: toxic lime (Jo's pick), the `--pk-*` variables on `:root`. In the creator
 Players list a player who used the key has a `zirka` tag (`javeda_creator_overview` → `pack`), a "From Zirka's pack" tile, and

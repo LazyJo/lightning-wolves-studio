@@ -189,6 +189,7 @@ scoreboard shows as offline.
   game is free if you can finish it: clearing a part opens the next one, for everyone. All three open every part,
   endless and remix, HYPERDRIVE and the marathon straight away: the **Hour** (EUR 0.99) for 1 hour, the **Day**
   (EUR 2.99) for 24 hours, the **Pass** (EUR 9.99) for good. `javeda_settings.pass_on` = all three on sale in the hub.
+  **Live since 2026-12-12** (promoted by Jo).
   - **Hour and Day** (`supabase-javeda-time-pass.sql`, also in the schema): `javeda_open(user_id, until)` +
     `javeda_time_buys` (one row per checkout: plan, minutes, `refunded_at`). `javeda_grant_time(user, plan, ref)`
     (service role; the webhook or the return from Stripe, idempotent per checkout) adds the time on top of what's left.

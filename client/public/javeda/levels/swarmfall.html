@@ -152,7 +152,7 @@ body.hub #boss{top:116px}
   <p id="intro">Cute. Deadly. Endless. The swarm is falling on Javeda: keep it away from the <b>Planetary Core</b> for <b>30 waves</b>.</p>
   <p id="how"><b>Drag a defender</b> onto the map and let go. Tap one you placed to upgrade it: three paths each. <b>Lazy Jo</b> and <b>Zirka</b> can both join, and grow with every alien you stop.</p>
   <button id="go" type="button">Start</button>
-  <nav id="maps" class="hid" aria-label="Map"><span>Map</span><a href="?map=plateau" data-map="plateau">Crystal Planet</a><a href="?map=falls" data-map="falls">Crystal Falls</a></nav>
+  <nav id="maps" class="hid" aria-label="Map"><span>Map</span><a href="?map=plateau" data-map="plateau">Crystal Planet</a><a href="?map=falls" data-map="falls">Fracture Falls</a></nav>
   <a id="home" class="hid" href="/javeda/">&#8962; Home</a>
   <small id="snd">the album plays as you defend</small>
   <i class="sp"></i>
@@ -190,17 +190,18 @@ const SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/um
 // real 3D models (2026-12-12): made in Blender after Jo's roster art (SWARMFALL.md), kept in Supabase media like the songs.
 // Until one has loaded (or if it can't), the simple shapes in towerMesh stand in for it.
 const MODEL_BASE = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media/javeda/swarmfall/";
-const MODEL_FILES = { scout:"scout-saucer.glb" };
+const MODEL_FILES = { scout:"scout-saucer.glb", skitter:"skitter.glb" };
 const GLTF_JS = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js", GLTF_SRI = "sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E";
 const MODELS = {};
 let S = { started:false, t:0, done:false, fail:false, end:-1, why:"" };     // what report.js reads of a run
 
 /* ---------------- the map: one road from the portal to the Planetary Core ---------------- */
-// Two maps while we test the look: Crystal Planet, the Bible's prototype map (build anywhere off the road) and Crystal Falls after Jo's
-// battlefield map (2026-12-12, SWARMFALL.md): islands over water, the road spirals into the Core, defenders stand on pads.
+// Two maps while we test the look: Crystal Planet, the Bible's prototype map (build anywhere off the road) and Fracture Falls
+// (the Bible's name, Crystal Shardlands) after Jo's battlefield map (2026-12-12, SWARMFALL.md): islands over water, the road
+// spirals into the Core, defenders stand on pads, and from wave 6 a second portal sends every 3rd alien down a side road.
 const MAPS = {
   plateau:{ name:"Crystal Planet", path:[[-6,-19],[-6,-11],[5,-11],[5,-4.5],[-5,-4.5],[-5,2.5],[6,2.5],[6,9.5],[-2,9.5],[-2,15.5]] },
-  falls:{ name:"Crystal Falls", path:[[-6.5,-19],[-6.5,12],[6.5,12],[6.5,-8],[-2.5,-8],[-2.5,1],[0,1]],
+  falls:{ name:"Fracture Falls", branch:{ path:[[0,19.5],[0,12]], open:6, every:3 }, path:[[-6.5,-19],[-6.5,12],[6.5,12],[6.5,-8],[-2.5,-8],[-2.5,1],[0,1]],
     pads:[[-4.5,-12],[-3.5,-15],[-1,-11],[1.5,-11],[5,-10.5], [-4.5,-4.5],[-4.5,3.5],[-4.5,8], [0,-4.5],[3.5,-4.5],[3.8,1.5],[3.5,7.5],[-.5,7], [-3,15],[3,15]] }
 };
 const MAP_ID = /[?&]map=falls\b/.test(location.search) ? "falls" : "plateau", MAP = MAPS[MAP_ID];
@@ -210,9 +211,19 @@ const ROAD = .95;                             // half the road's width
 const SEG = []; let PLEN = 0;
 for (let i = 0; i < PATH.length - 1; i++){ const [ax, az] = PATH[i], [bx, bz] = PATH[i + 1], len = Math.hypot(bx - ax, bz - az);
   SEG.push({ ax, az, bx, bz, len, at:PLEN, dx:(bx - ax)/len, dz:(bz - az)/len }); PLEN += len; }
+// the side road (Fracture Falls): its own segments, joining the main road at s = BR.sj; an alien on it keeps an s on the main
+// road's scale (BR.sj - what's left of the side road), so "first" and the leak check need nothing new. Riding/ramming skip it.
+const BR = (() => { const b = MAP.branch; if (!b) return null; const seg = []; let len = 0;
+  for (let i = 0; i < b.path.length - 1; i++){ const [ax, az] = b.path[i], [bx, bz] = b.path[i + 1], l = Math.hypot(bx - ax, bz - az); seg.push({ ax, az, bx, bz, len:l, at:len, dx:(bx - ax)/l, dz:(bz - az)/l }); len += l; }
+  const [jx, jz] = b.path[b.path.length - 1]; let sj = 0;
+  for (const g of SEG){ const u = (jx - g.ax)*g.dx + (jz - g.az)*g.dz; if (u >= -.01 && u <= g.len + .01 && Math.hypot(g.ax + g.dx*u - jx, g.az + g.dz*u - jz) < .01){ sj = g.at + u; break; } }
+  return { seg, len, sj, open:b.open, every:b.every, path:b.path }; })();
+function ePos(e){ if (!e.br) return posAt(e.s, e); const u = clamp(e.s - (BR.sj - BR.len), 0, BR.len); let i = 0; while (i < BR.seg.length - 1 && u > BR.seg[i].at + BR.seg[i].len) i++;
+  const g = BR.seg[i], v = u - g.at; e.x = g.ax + g.dx*v; e.z = g.az + g.dz*v; e.dx = g.dx; e.dz = g.dz; return e; }
 function posAt(s, o){ s = clamp(s, 0, PLEN); let i = 0; while (i < SEG.length - 1 && s > SEG[i].at + SEG[i].len) i++;
   const g = SEG[i], u = s - g.at; o.x = g.ax + g.dx*u; o.z = g.az + g.dz*u; o.dx = g.dx; o.dz = g.dz; return o; }
-function pathDist(x, z){ let best = 1e9; for (const g of SEG){ const u = clamp((x - g.ax)*g.dx + (z - g.az)*g.dz, 0, g.len); best = Math.min(best, Math.hypot(x - g.ax - g.dx*u, z - g.az - g.dz*u)); } return best; }
+function pathDist(x, z){ let best = 1e9; for (const g of SEG){ const u = clamp((x - g.ax)*g.dx + (z - g.az)*g.dz, 0, g.len); best = Math.min(best, Math.hypot(x - g.ax - g.dx*u, z - g.az - g.dz*u)); }
+  if (BR) for (const g of BR.seg){ const u = clamp((x - g.ax)*g.dx + (z - g.az)*g.dz, 0, g.len); best = Math.min(best, Math.hypot(x - g.ax - g.dx*u, z - g.az - g.dz*u)); } return best; }
 
 /* ---------------- the swarm ---------------- */
 // hp, sp (m/s), pay (credits), leak (what it costs the Core), r (size); the first five are the Bible's, the Brute,
@@ -320,13 +331,13 @@ const NO = {}, PIERCE = { pierce:true }, P = { x:0, z:0, dx:0, dz:1 };
 function newGame(){
   seed = 20261112;
   G = { t:0, credits:START_CREDITS, hp:CORE, wave:0, phase:"build", queue:[], qt:0, enemies:[], towers:[], heroes:{}, choose:null,
-    kills:0, leaked:0, speed:1, auto:false, autoT:0, sel:null, placing:null, ultT:0, rush:null, anyDead:false, spent:0, events:[] };
+    kills:0, leaked:0, nside:0, speed:1, auto:false, autoT:0, sel:null, placing:null, ultT:0, rush:null, anyDead:false, spent:0, events:[] };
   S = { started:true, t:0, done:false, fail:false, end:-1, why:"" };
 }
-function spawn(k, s, w){ const T = ET[k], hp = T.hp*hpMul(w, T.boss)*(T.boss ? BOSS_HP : 1);
+function spawn(k, s, w, br){ const T = ET[k], hp = T.hp*hpMul(w, T.boss)*(T.boss ? BOSS_HP : 1);
   const e = { k, T, hp, max:hp, s:s || 0, x:0, z:0, dx:0, dz:1, wave:w, armor:T.armor || 0, slow:0, slowT:0, stun:0, burn:0, burnT:0, vuln:0, vulnT:0, seen:0, alive:true, flash:0, ph:rand()*6.28,
-    t1:T.spawn ? T.spawn[2] : 0, t2:T.spawn2 ? T.spawn2[2] : 0, zh:-9, rush:0 };
-  posAt(e.s, e); G.enemies.push(e); return e; }
+    t1:T.spawn ? T.spawn[2] : 0, t2:T.spawn2 ? T.spawn2[2] : 0, zh:-9, rush:0, br:!!(br && BR && s < BR.sj) };
+  ePos(e); G.enemies.push(e); return e; }
 function startWave(){
   if (!G || G.phase !== "build" || G.wave >= LAST || G.choose) return false;
   G.wave++; G.queue = []; G.qt = 0; G.phase = "wave";
@@ -345,7 +356,7 @@ function hit(e, dmg, o){
 function kill(e){
   e.alive = false; G.anyDead = true; G.kills++;
   G.credits += e.T.pay; giveXp(e.T.xp);
-  if (e.T.split) for (let i = 0; i < e.T.split[1]; i++) spawn(e.T.split[0], Math.max(0, e.s - i*.5), e.wave);
+  if (e.T.split) for (let i = 0; i < e.T.split[1]; i++) spawn(e.T.split[0], e.br ? e.s - i*.5 : Math.max(0, e.s - i*.5), e.wave, e.br);
   G.events.push(["pop", e.x, e.z, e.T.fly ? 1.9 : e.T.r, e.T.r]);
 }
 function slowDown(e, f, t){ if (e.T.boss) f *= .4; if (f >= e.slow){ e.slow = f; e.slowT = Math.max(e.slowT, t); } }
@@ -357,12 +368,12 @@ function stepEnemies(dt){
     if (e.slowT > 0){ e.slowT -= dt; if (e.slowT <= 0) e.slow = 0; }
     if (e.vulnT > 0){ e.vulnT -= dt; if (e.vulnT <= 0) e.vuln = 0; }
     if (e.burnT > 0){ e.burnT -= dt; e.hp -= e.burn*dt; if (e.hp <= 0){ kill(e); continue; } }
-    if (e.T.spawn){ e.t1 -= dt; if (e.t1 <= 0){ e.t1 = e.T.spawn[2]; for (let j = 0; j < e.T.spawn[1]; j++) spawn(e.T.spawn[0], Math.max(0, e.s - .6 - j*.45), e.wave); } }
-    if (e.T.spawn2){ e.t2 -= dt; if (e.t2 <= 0){ e.t2 = e.T.spawn2[2]; for (let j = 0; j < e.T.spawn2[1]; j++) spawn(e.T.spawn2[0], Math.max(0, e.s - 1 - j*.6), e.wave); } }
+    if (e.T.spawn){ e.t1 -= dt; if (e.t1 <= 0){ e.t1 = e.T.spawn[2]; for (let j = 0; j < e.T.spawn[1]; j++) spawn(e.T.spawn[0], e.br ? e.s - .6 - j*.45 : Math.max(0, e.s - .6 - j*.45), e.wave, e.br); } }
+    if (e.T.spawn2){ e.t2 -= dt; if (e.t2 <= 0){ e.t2 = e.T.spawn2[2]; for (let j = 0; j < e.T.spawn2[1]; j++) spawn(e.T.spawn2[0], e.br ? e.s - 1 - j*.6 : Math.max(0, e.s - 1 - j*.6), e.wave, e.br); } }
     if (e.stun > 0){ e.stun -= dt; continue; }
-    e.s += e.T.sp*(1 - e.slow)*dt;
+    e.s += e.T.sp*(1 - e.slow)*dt; if (e.br && e.s >= BR.sj) e.br = false;
     if (e.s >= PLEN){ e.alive = false; G.anyDead = true; G.hp -= e.T.leak; G.leaked++; G.events.push("leak"); continue; }
-    posAt(e.s, e);
+    ePos(e);
   }
 }
 // who a defender shoots: the first on the road (or the strongest, or the last) that it can see and reach
@@ -442,10 +453,10 @@ function droneStep(t, s, dt, n, r){
 // Zirka, or one of his holographic riders, on a stretch of the road: to the front alien on it, through whatever walks there
 function ride(r, s, mul, dt){
   let goal = (r.s0 + r.s1)/2, front = -1; const lz = G.heroes.jo ? LAZY_LIGHTNING : 1;
-  for (const e of G.enemies) if (e.alive && !e.T.fly && e.s >= r.s0 - 1 && e.s <= r.s1 + 1 && e.s > front) front = e.s;
+  for (const e of G.enemies) if (e.alive && !e.T.fly && !e.br && e.s >= r.s0 - 1 && e.s <= r.s1 + 1 && e.s > front) front = e.s;
   if (front >= 0) goal = clamp(front, r.s0, r.s1);
   const d = goal - r.zs; if (Math.abs(d) > .02) r.zdir = d > 0 ? 1 : -1; r.zs += clamp(d, -s.speed*dt, s.speed*dt);
-  for (const e of G.enemies) if (e.alive && !e.T.fly && Math.abs(e.s - r.zs) < 1.2 && G.t - e.zh > .45){ e.zh = G.t; hit(e, s.dmg*mul*(e.T.boss ? 2 : 1)*(e.slow > 0 ? lz : 1), s); G.events.push(["ram", e.x, e.z]); }
+  for (const e of G.enemies) if (e.alive && !e.T.fly && !e.br && Math.abs(e.s - r.zs) < 1.2 && G.t - e.zh > .45){ e.zh = G.t; hit(e, s.dmg*mul*(e.T.boss ? 2 : 1)*(e.slow > 0 ? lz : 1), s); G.events.push(["ram", e.x, e.z]); }
 }
 function stepTowers(dt){
   for (const t of G.towers){ const s = t.st, R = reach(t);
@@ -480,7 +491,7 @@ function stepTowers(dt){
       for (const e of G.enemies) if (e.alive && Math.hypot(e.x - t.x, e.z - t.z) <= R){ slowDown(e, s.aura, .3); e.seen = .4; } }
     else if (t.k === "zirka"){
       ride(t, s, 1, dt); for (const r of t.riders) ride(r, s, .7, dt);
-      if (s.trail){ const lz = G.heroes.jo ? LAZY_LIGHTNING : 1; for (const e of G.enemies) if (e.alive && !e.T.fly && e.s >= t.s0 && e.s <= t.s1){ e.hp -= s.trail*(e.slow > 0 ? lz : 1)*dt; if (e.hp <= 0) kill(e); } }
+      if (s.trail){ const lz = G.heroes.jo ? LAZY_LIGHTNING : 1; for (const e of G.enemies) if (e.alive && !e.T.fly && !e.br && e.s >= t.s0 && e.s <= t.s1){ e.hp -= s.trail*(e.slow > 0 ? lz : 1)*dt; if (e.hp <= 0) kill(e); } }
       t.cd -= dt; if (t.cd <= 0){ posAt(t.zs, P); const bx = P.x, bz = P.z, e = pick(t, s.shotR, bx, bz); if (e){ t.cd = 1/s.shotRate; G.events.push(["shot", bx, bz, e.x, e.z, 0xd9a0ff, e.T.fly]); hit(e, s.shot, s); } else t.cd = 0; }
     }
   }
@@ -494,7 +505,7 @@ function heroStep(dt){
     if (h.ultCd > 0) h.ultCd -= dt; }
   if (G.ultT > 0){ G.ultT -= dt; if (G.ultT <= 0) rebuff(); }
   if (G.rush){ const r = G.rush; r.s -= r.v*dt;
-    for (const e of G.enemies) if (e.alive && e.rush !== r.id && e.s >= r.s){ e.rush = r.id; G.events.push(["ram", e.x, e.z]); hit(e, r.d*(e.T.boss ? 3 : 1), PIERCE); if (e.alive){ e.burn = Math.max(e.burn, r.d*.12); e.burnT = 3; } }
+    for (const e of G.enemies) if (e.alive && e.rush !== r.id && !e.br && e.s >= r.s){ e.rush = r.id; G.events.push(["ram", e.x, e.z]); hit(e, r.d*(e.T.boss ? 3 : 1), PIERCE); if (e.alive){ e.burn = Math.max(e.burn, r.d*.12); e.burnT = 3; } }
     if (r.s <= 0) G.rush = null; }
 }
 function chooseBranch(h, br){ if (!h || h.br || (br !== "A" && br !== "B")) return false; h.br = br; if (G.choose === h) G.choose = null; stats(h); h.dirty = true; rebuff(); G.events.push(["branch", h.k, br]); return true; }
@@ -508,7 +519,7 @@ function ultimate(k){
 function tick(dt){
   if (!G || G.phase === "won" || G.phase === "lost" || G.choose) return;
   G.t += dt; S.t = G.t;
-  if (G.phase === "wave"){ G.qt += dt; while (G.queue.length && G.queue[0].t <= G.qt) spawn(G.queue.shift().k, 0, G.wave); }
+  if (G.phase === "wave"){ G.qt += dt; while (G.queue.length && G.queue[0].t <= G.qt){ const side = BR && G.wave >= BR.open && ++G.nside % BR.every === 0; spawn(G.queue.shift().k, side ? BR.sj - BR.len : 0, G.wave, side); } }
   stepEnemies(dt);
   if (G.hp <= 0){ G.hp = 0; G.phase = "lost"; S.done = true; S.fail = true; S.why = "THE CORE FELL"; G.events.push("lost"); return; }
   stepTowers(dt); heroStep(dt);
@@ -584,7 +595,8 @@ function isLand(x, z, g){ g = g || 0; if (pathDist(x, z) < FALL.land + g) return
   const e = PATH[PATH.length - 1]; if (Math.hypot(x - e[0], z - e[1]) < FALL.core + g) return true;
   for (const b of fallsBlobs()) if (Math.hypot(x - b[0], z - b[1]) < b[2] + g) return true; return false; }
 function landShape(x, px, pz, K, g){   // the land's outline, grown by g metres, filled and stroked in the current colours
-  x.lineJoin = "round"; x.lineCap = "round"; x.lineWidth = Math.max(1, (FALL.land + g)*2*K); x.beginPath(); PATH.forEach(([a, b], i) => i ? x.lineTo(px(a), pz(b)) : x.moveTo(px(a), pz(b))); x.stroke();
+  x.lineJoin = "round"; x.lineCap = "round"; x.lineWidth = Math.max(1, (FALL.land + g)*2*K);
+  for (const pa of BR ? [PATH, BR.path] : [PATH]){ x.beginPath(); pa.forEach(([a, b], i) => i ? x.lineTo(px(a), pz(b)) : x.moveTo(px(a), pz(b))); x.stroke(); }
   const dot = (a, b, r) => { if (r <= 0) return; x.beginPath(); x.arc(px(a), pz(b), r*K, 0, 6.3); x.fill(); };
   for (const p of PADS) dot(p.x, p.z, FALL.pad + g); const e = PATH[PATH.length - 1]; dot(e[0], e[1], FALL.core + g); for (const b of fallsBlobs()) dot(b[0], b[1], b[2] + g); }
 function fallsWorld(){
@@ -599,7 +611,7 @@ function fallsWorld(){
     for (let i = 0; i < 320; i++){ const cx = r2()*cv.width, cy = r2()*cv.height, rr = 12 + r2()*44; x.fillStyle = r2() < .45 ? "#a8e05022" : r2() < .5 ? "#0e3a2428" : "#6fd0a018"; x.beginPath(); x.ellipse(cx, cy, rr, rr*.6, r2()*3, 0, 6.3); x.fill(); }
     for (let i = 0; i < 700; i++){ x.fillStyle = r2() < .25 ? "#ff7ad877" : r2() < .5 ? "#7af0ff55" : "#d8ff8a44"; x.fillRect(r2()*cv.width, r2()*cv.height, 3, 3); }
     x.globalCompositeOperation = "source-over";
-    const road = () => { x.beginPath(); PATH.forEach(([a, b], i) => i ? x.lineTo(px(a), pz(b)) : x.moveTo(px(a), pz(b))); };
+    const road = () => { x.beginPath(); for (const pa of BR ? [PATH, BR.path] : [PATH]) pa.forEach(([a, b], i) => i ? x.lineTo(px(a), pz(b)) : x.moveTo(px(a), pz(b))); };
     x.lineJoin = "round"; x.lineCap = "round";
     x.shadowColor = "#FF4FA8"; x.shadowBlur = 30; x.strokeStyle = "#ff86c8"; x.lineWidth = ROAD*2*K + 12; road(); x.stroke(); x.shadowBlur = 0;
     x.strokeStyle = "#4a1238"; x.lineWidth = ROAD*2*K; road(); x.stroke();
@@ -663,6 +675,9 @@ function buildWorld(){
   const rift = new THREE.Group(); rift.position.set(PATH[0][0], 0, PATH[0][1] + .3);
   world.riftRing = part(rift, GEO.tor, LIT(0xB04DFF, 1), 0, 1.6, 0, 1.7); part(rift, GEO.disc, GLOW(0xFF4FA8, .3), 0, 1.6, 0, 1.6); part(rift, GEO.disc, GLOW(0xB04DFF, .35), 0, 1.6, .02, 1.1);
   for (const sx of [-1, 1]) part(rift, GEO.cyl, MESH(DARK_M), sx*1.75, .5, 0, .28, 1, .28); scene.add(rift);
+  if (BR){ const r2 = new THREE.Group(); r2.position.set(BR.path[0][0], 0, BR.path[0][1] - .3);   // the side portal: asleep until its wave
+    world.rift2Ring = part(r2, GEO.tor, LIT(0xB04DFF, 1), 0, 1.6, 0, 1.7); world.rift2Glow = [part(r2, GEO.disc, GLOW(0xFF4FA8, .3), 0, 1.6, 0, 1.6), part(r2, GEO.disc, GLOW(0xB04DFF, .35), 0, 1.6, -.02, 1.1)];
+    for (const sx of [-1, 1]) part(r2, GEO.cyl, MESH(DARK_M), sx*1.75, .5, 0, .28, 1, .28); scene.add(r2); }
   const core = new THREE.Group(), end = PATH[PATH.length - 1]; core.position.set(end[0], 0, end[1]);
   part(core, GEO.cyl, MESH(WHITE_M), 0, .2, 0, 1.9, .4, 1.9); part(core, GEO.cyl, MESH(DARK_M), 0, .45, 0, 1.5, .12, 1.5);
   part(core, GEO.sph, MESH(0x3FD8FF, { emissive:0x3FD8FF, emissiveIntensity:.85, transparent:true, opacity:.92 }), 0, 1.25, 0, 1.05);
@@ -675,7 +690,7 @@ function buildWorld(){
     else { const h = .35 + r2()*.5; part(scene, GEO.cyl, stem, x, h/2, z, .09, h, .09); part(scene, GEO.dome, cm[(i + 1) % 3], x, h, z, .3 + r2()*.2, .22); } }
   // the swarm: one instanced mesh a kind, and all their eyes, spikes, shells and wings in one each
   const body = k => new THREE.MeshStandardMaterial({ color:0xffffff, roughness:.5, metalness:0, transparent:!!ET[k].cloak, opacity:ET[k].cloak ? .62 : 1, emissive:0x6a2ab0, emissiveIntensity:.75 });
-  for (const k in ET){ const m = new THREE.InstancedMesh(GEO.sph, body(k), CAP); m.count = 0; m.frustumCulled = false; m.setColorAt(0, new THREE.Color(ET[k].col)); scene.add(m); world.im[k] = m; }
+  for (const k in ET){ const m = new THREE.InstancedMesh(GEO.sph, body(k), CAP); m.count = 0; m.frustumCulled = false; m.instanceColor = colAttr(); scene.add(m); world.im[k] = m; }
   const inst = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; scene.add(m); return m; };
   world.eyes = inst(GEO.sph, new THREE.MeshBasicMaterial({ color:0xff9a2a }), CAP*3);
   world.spikes = inst(GEO.cone, LIT(0xFF4FA8, .6), CAP*4);
@@ -692,7 +707,7 @@ function buildWorld(){
   world.ghost = part(scene, GEO.cyl, GLOW(0x3FD8FF, .5), 0, .5, 0, .8, 1, .8); world.ghost.visible = false;
 }
 const CAP = 280;
-const world = { falls:false, water:null, fallTex:null, pads:[], im:{}, eyes:null, spikes:null, shells:null, wings:null, shade:null, D:null, lines:[], rings:[], trail:[], li:0, ri:0, reach:null, ghost:null, riftRing:null, coreGlow:null, coreRing:null, bikes:[], drones:[], deco:0 };
+const world = { sm:{}, falls:false, water:null, fallTex:null, pads:[], im:{}, eyes:null, spikes:null, shells:null, wings:null, shade:null, D:null, lines:[], rings:[], trail:[], li:0, ri:0, reach:null, ghost:null, riftRing:null, coreGlow:null, coreRing:null, bikes:[], drones:[], deco:0 };
 // Zirka and his bike: st = the look (0..4), ghost = a holographic rider
 function bikeMesh(st, ghost){ const g = new THREE.Group(), pur = ghost ? GLOW(0xB04DFF, .45) : MESH(0x8a3de0, { emissive:0xB04DFF, emissiveIntensity:.6 }), neon = ghost ? GLOW(0xd9a0ff, .6) : LIT(0xd9a0ff, 1), blk = ghost ? GLOW(0xB04DFF, .3) : MESH(0x1a1028);
   part(g, GEO.box, pur, 0, .55, 0, .36 + st*.03, .3, 1.5 + st*.08); for (const sz of [.66, -.66]) part(g, GEO.tor, neon, 0, .34, sz, .32 + st*.02).rotation.y = Math.PI/2;
@@ -754,10 +769,21 @@ function loadModels(){
     for (const [k, f] of Object.entries(MODEL_FILES)) L.load(MODEL_BASE + f, gl => {
       gl.scene.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of ms){ if (m.color) m.color.convertLinearToSRGB(); if (m.emissive) m.emissive.convertLinearToSRGB(); } });
-      MODELS[k] = gl.scene; if (G) for (const t of G.towers) if (t.k === k) t.dirty = true;
+      MODELS[k] = gl.scene; if (ET[k]) swarmModel(k, gl.scene); if (G) for (const t of G.towers) if (t.k === k) t.dirty = true;
     }, undefined, () => {}); };
   if (THREE.GLTFLoader) return go();
   const s = document.createElement("script"); s.src = GLTF_JS; s.integrity = GLTF_SRI; s.crossOrigin = "anonymous"; s.onload = go; document.head.appendChild(s);
+}
+// a swarm kind with a model: one instanced mesh per material of it (glowing parts unlit), replacing the sphere + eyes + spikes
+const colAttr = () => new THREE.InstancedBufferAttribute(new Float32Array(CAP*3).fill(1), 3);
+function swarmModel(k, root){
+  if (!scene || world.sm[k]) return; root.updateMatrixWorld(true); const parts = [];
+  root.traverse(o => { if (!o.isMesh) return; const m = o.material, glow = /eye|spike|glow/i.test(m.name || ""), tint = /body/i.test(m.name || "");
+    const mat = glow ? new THREE.MeshBasicMaterial({ color:(m.emissive && m.emissive.getHex() ? m.emissive : m.color).clone() })
+      : tint ? new THREE.MeshStandardMaterial({ color:0xffffff, roughness:.3, metalness:.1, emissive:0x3a1060, emissiveIntensity:.35, transparent:!!ET[k].cloak, opacity:ET[k].cloak ? .62 : 1 }) : m;
+    const im = new THREE.InstancedMesh(o.geometry.clone().applyMatrix4(o.matrixWorld), mat, CAP); im.count = 0; im.frustumCulled = false; if (tint) im.instanceColor = colAttr();
+    scene.add(im); parts.push({ m:im, tint }); });
+  world.sm[k] = parts; world.im[k].visible = false;
 }
 function droneMesh(){ const g = new THREE.Group(); part(g, GEO.sph, MESH(WHITE_M), 0, 0, 0, .25, .09, .25); part(g, GEO.sph, LIT(0xffffff, .9), 0, -.03, 0, .1); return g; }
 function line(x0, y0, z0, x1, y1, z1, col, w, life){ const L = world.lines[world.li = (world.li + 1) % world.lines.length], m = L.m, dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, len = Math.hypot(dx, dy, dz) || .01;
@@ -781,7 +807,8 @@ function drain(){
     else if (k === "ram") ring(ev[1], ev[2], .2, 1.2, 0xd9a0ff, .25, .5);
     else if (k === "leak"){ sfx.leak(); const f = $("flash"); f.style.opacity = .3; setTimeout(() => { f.style.opacity = 0; }, 160); const h = $("hpS"); h.classList.remove("hit"); void h.offsetWidth; h.classList.add("hit"); }
     else if (k === "place") sfx.place(); else if (k === "up") sfx.up(); else if (k === "sell") sfx.no();
-    else if (k === "wave"){ sfx.wave(); const boss = WAVES[G.wave - 1].find(g => ET[g[0]].boss); say("WAVE " + G.wave, boss ? ET[boss[0]].name + " IS COMING" : "", boss ? 2.4 : 1, boss ? "x" : ""); }
+    else if (k === "wave"){ sfx.wave(); const boss = WAVES[G.wave - 1].find(g => ET[g[0]].boss);
+      if (BR && G.wave === BR.open && !boss){ say("A SECOND PORTAL OPENS", "every third alien takes the side road now", 2.6, "x"); } else say("WAVE " + G.wave, boss ? ET[boss[0]].name + " IS COMING" : "", boss ? 2.4 : 1, boss ? "x" : ""); }
     else if (k === "clear"){ const n = NEWS[G.wave]; if (n) say(n[0], n[1], 3.6, "g"); else if (G.wave === 1 && !G.heroes.jo && !G.heroes.zirka) say("WAVE 1 CLEARED", "Lazy Jo and Zirka can join: tap JO or ZIRKA", 3.2, "g"); }
     else if (k === "level"){ const h = HEROES[ev[1]], L = ev[2]; if (L === 3) say(h.name.toUpperCase() + " · LEVEL 3", h.ult.toUpperCase() + " IS READY: tap his button in a wave", 3, "g"); else if (L !== 10 && L % 5 === 0) say(h.name.toUpperCase() + " · LEVEL " + L, "a new form", 1.8, "g"); if (L === 3 || L % 5 === 0) sfx.up(); }
     else if (k === "choose") showChoice();
@@ -798,22 +825,24 @@ function render(dt){
   if (world.falls){ world.water.offset.x += dt*.012; world.water.offset.y += dt*.02; world.fallTex.offset.y += dt*1.1;
     const hold = !!(G && G.placing), pulse = .6 + Math.sin(now*5)*.3;
     for (const d of world.pads){ const used = !!(G && G.towers.some(t => Math.hypot(t.x - d.p.x, t.z - d.p.z) < .1)); d.ring.material.opacity = used ? .12 : hold ? pulse + .1 : .5; d.dot.material.opacity = used ? 0 : hold ? .25 : .1; } }
-  world.riftRing.rotation.z += dt*.9; world.coreRing.rotation.z += dt*.6; world.coreGlow.scale.setScalar(1.4 + Math.sin(now*3)*.08);
+  world.riftRing.rotation.z += dt*.9;
+  if (world.rift2Ring){ const on = !!(G && G.wave >= BR.open); world.rift2Ring.rotation.z += dt*(on ? .9 : .12); world.rift2Ring.material.emissiveIntensity = on ? 1 : .15; for (const m of world.rift2Glow) m.visible = on; } world.coreRing.rotation.z += dt*.6; world.coreGlow.scale.setScalar(1.4 + Math.sin(now*3)*.08);
   if (G){
     // the swarm
     const n = {}; for (const k in ET) n[k] = 0; let ne = 0, ns = 0, nsh = 0, nw = 0, nf = 0, boss = null;
-    for (const e of G.enemies){ if (!e.alive) continue; const T = e.T, im = world.im[e.k], i = n[e.k]; if (i >= CAP) continue; n[e.k]++;
+    for (const e of G.enemies){ if (!e.alive) continue; const T = e.T, im = world.im[e.k], sm = world.sm[e.k], i = n[e.k]; if (i >= CAP) continue; n[e.k]++;
       const r = T.r, bob = Math.sin(t*7 + e.ph), sq = T.soft ? .16 : .06, lift = T.fly ? FLY + Math.sin(t*3 + e.ph)*.12 : 0, y = lift + r*.92 + (T.fly ? 0 : Math.abs(bob)*.08*(e.stun > 0 ? 0 : 1)), hd = Math.atan2(e.dx, e.dz);
-      D.rotation.set(0, hd, 0); D.position.set(e.x, y, e.z); D.scale.set(r*(1 - bob*sq), r*(.9 + bob*sq), r*(1.08 - bob*sq)); D.updateMatrix(); im.setMatrixAt(i, D.matrix);
-      C1.setHex(T.col); if (e.flash > 0) C1.lerp(WHITE, .8); else if (T.cloak && e.seen <= 0) C1.lerp(DIMC, .75); else if (e.burnT > 0) C1.lerp(HOT, .35); else if (e.slow > 0 || e.stun > 0) C1.lerp(ICE, .4); im.setColorAt(i, C1);
+      D.rotation.set(0, hd, 0); D.position.set(e.x, y, e.z); D.scale.set(r*(1 - bob*sq), r*(.9 + bob*sq), r*(1.08 - bob*sq)); D.updateMatrix(); if (sm) for (const p of sm) p.m.setMatrixAt(i, D.matrix); else im.setMatrixAt(i, D.matrix);
+      C1.setHex(T.col).multiplyScalar(sm ? .32 : .3); if (e.flash > 0) C1.lerp(WHITE, .8); else if (T.cloak && e.seen <= 0) C1.lerp(DIMC, .75); else if (e.burnT > 0) C1.lerp(HOT, .35); else if (e.slow > 0 || e.stun > 0) C1.lerp(ICE, .4); if (sm){ for (const p of sm) if (p.tint) p.m.setColorAt(i, C1); } else im.setColorAt(i, C1);
       const sx = -e.dz, sz = e.dx;
-      if (ne < CAP*3 - 2) for (const sd of [-1, 1]){ D.position.set(e.x + e.dx*r*.74 + sx*sd*r*.36, y + r*.22, e.z + e.dz*r*.74 + sz*sd*r*.36); D.scale.setScalar(r*.23); D.updateMatrix(); world.eyes.setMatrixAt(ne++, D.matrix); }
-      for (let j = 0; j < (T.spikes || 0) && ns < CAP*4; j++){ const many = T.spikes > 2, a = many ? j/T.spikes*6.283 : 0, off = many ? r*.5 : 0, back = many ? 0 : -r*.15 - j*r*.3;
+      if (!sm && ne < CAP*3 - 2) for (const sd of [-1, 1]){ D.position.set(e.x + e.dx*r*.74 + sx*sd*r*.36, y + r*.22, e.z + e.dz*r*.74 + sz*sd*r*.36); D.scale.setScalar(r*.23); D.updateMatrix(); world.eyes.setMatrixAt(ne++, D.matrix); }
+      for (let j = 0; j < (sm ? 0 : T.spikes || 0) && ns < CAP*4; j++){ const many = T.spikes > 2, a = many ? j/T.spikes*6.283 : 0, off = many ? r*.5 : 0, back = many ? 0 : -r*.15 - j*r*.3;
         D.rotation.set(0, 0, 0); D.position.set(e.x + e.dx*back + Math.cos(a)*off, y + r*(many ? .85 : 1.02), e.z + e.dz*back + Math.sin(a)*off); D.scale.set(r*.2, r*.6, r*.2); D.updateMatrix(); world.spikes.setMatrixAt(ns++, D.matrix); }
       if (e.armor > 0 && nsh < CAP){ D.rotation.set(-.25, hd, 0); D.position.set(e.x - e.dx*r*.12, y + r*.05, e.z - e.dz*r*.12); D.scale.set(r*1.12, r*1.05, r*1.18); D.updateMatrix(); world.shells.setMatrixAt(nsh++, D.matrix); }
       if (T.fly){ const fl = Math.sin(now*34 + e.ph)*.6; for (const sd of [-1, 1]) if (nw < CAP*2){ D.rotation.set(0, hd, sd*fl); D.position.set(e.x + sx*sd*r*1.15, y + r*.5, e.z + sz*sd*r*1.15); D.scale.set(r*1.1, r*.07, r*.6); D.updateMatrix(); world.wings.setMatrixAt(nw++, D.matrix); }
         if (nf < CAP){ D.rotation.set(-Math.PI/2, 0, 0); D.position.set(e.x, .06, e.z); D.scale.setScalar(r*.9); D.updateMatrix(); world.shade.setMatrixAt(nf++, D.matrix); } }
       if (T.boss && (!boss || e.hp > boss.hp)) boss = e; }
+    for (const k in world.sm) for (const p of world.sm[k]){ p.m.count = n[k]; p.m.instanceMatrix.needsUpdate = true; if (p.m.instanceColor) p.m.instanceColor.needsUpdate = true; }
     for (const k in ET){ const im = world.im[k]; im.count = n[k]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
     for (const [m, c] of [[world.eyes, ne], [world.spikes, ns], [world.shells, nsh], [world.wings, nw], [world.shade, nf]]){ m.count = c; m.instanceMatrix.needsUpdate = true; }
     $("boss").classList.toggle("hid", !boss); if (boss){ $("bossN").textContent = boss.T.name; $("bossB").style.width = clamp(boss.hp/boss.max*100, 0, 100).toFixed(1) + "%"; }
@@ -850,7 +879,7 @@ function fitCam(){
   cam.aspect = w/h; cam.clearViewOffset(); cam.updateProjectionMatrix();
   const barH = $("bar").getBoundingClientRect().height || 124; document.documentElement.style.setProperty("--bar", Math.round(barH) + "px");
   const top = (($("hud").getBoundingClientRect().bottom || 62) + 4)/h, bot = barH/h, v = new THREE.Vector3(), free = 1 - (top + bot);
-  const corners = [[BOUNDS.x0 - .5, 0, BOUNDS.z0 - 1.4], [BOUNDS.x1 + .5, 0, BOUNDS.z0 - 1.4], [BOUNDS.x0 - .5, 0, BOUNDS.z1 + .7], [BOUNDS.x1 + .5, 0, BOUNDS.z1 + .7], [PATH[0][0], 3.4, PATH[0][1]]];
+  const corners = [[BOUNDS.x0 - .5, 0, BOUNDS.z0 - 1.4], [BOUNDS.x1 + .5, 0, BOUNDS.z0 - 1.4], [BOUNDS.x0 - .5, 0, BOUNDS.z1 + .7], [BOUNDS.x1 + .5, 0, BOUNDS.z1 + .7], [PATH[0][0], 3.4, PATH[0][1]]].concat(BR ? [[BR.path[0][0], 3.4, BR.path[0][1]], [BR.path[0][0] - 1.8, 0, BR.path[0][1] + .4], [BR.path[0][0] + 1.8, 0, BR.path[0][1] + .4]] : []);
   const put = d => { if (tall) cam.position.set(cx, d*Math.cos(TILT), cz + d*Math.sin(TILT)); else cam.position.set(cx - d*Math.sin(TILT), d*Math.cos(TILT), cz); cam.up.set(0, 1, 0); cam.lookAt(cx, 0, cz); cam.updateMatrixWorld(); };
   let lo = 8, hi = 260;
   for (let i = 0; i < 26; i++){ const d = (lo + hi)/2; put(d);

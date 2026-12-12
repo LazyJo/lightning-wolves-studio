@@ -62,13 +62,20 @@ x 3 tiers), Lazy Jo + Zirka as heroes (levels 1-20, a choice at 10, an ultimate 
   `media-uploads/javeda/swarmfall/scout-saucer.glb`. The level loads `MODEL_FILES` from Supabase `media/javeda/swarmfall/`
   (GLTFLoader r128 from jsdelivr, SRI pinned); until the file is there the old shapes stand in. It faces its target and grows
   a little per tier. Jo uploads it with `node scripts/upload-media.js` once he likes it.
-- **Crystal Falls** (`?map=falls`, picker on the start screen; the old map = "Crystal Planet", the Bible's prototype map): islands over turquoise water
+- **Skitter in 3D** (2026-12-12): Blender (scratchpad `skitter/skitter.py`, ~2.7k triangles = the Bible's swarm budget,
+  92 KB) staged as `media-uploads/javeda/swarmfall/skitter.glb`. In the game each material of a swarm model is one
+  InstancedMesh (`swarmModel`, `world.sm`): body tinted per alien (dark: kind colour x .32), eyes/spikes unlit; the old
+  sphere + eyes + spikes stay for the other kinds and until the file is uploaded. Fixed with it: the swarm's instance
+  colours had a zero-length buffer, so hit flashes / slow / burn tints never showed; now they do, and every kind is
+  darkened (x .3) so the swarm keeps the Bible's dark purple.
+- **Fracture Falls** (was "Crystal Falls"; `?map=falls`, picker on the start screen; the old map = "Crystal Planet", the Bible's prototype map): islands over turquoise water
   (land = road shoulders + pads + the Core's island, cliffs = the outline stacked downwards, waterfalls where the land faces
   the camera), a pink swarm path spiralling from the top-left Entry into a Core citadel in the middle, **15 build pads**:
   a defender snaps onto the nearest free pad and can stand nowhere else (pads glow while you hold one). Road 84.5 m (the
-  Crystal Planet's 74.5), not re-balanced yet. Bible: the free demo has **two maps** (the 2nd "a second biome/two-entry
-  layout"), so this is the demo's 2nd map candidate; one entry so far. Bible region Crystal Shardlands has a map called
-  **Fracture Falls** - a possible final name.
+  Crystal Planet's 74.5), not re-balanced yet. The Bible's demo 2nd map is "a second biome/two-entry layout": **a second
+  portal** at the bottom (`MAPS.falls.branch`) wakes at wave 6 ("A SECOND PORTAL OPENS") and sends every 3rd alien down a
+  7.5 m side road that joins the main road's bottom lane. A side-road alien keeps an `s` on the main road's scale
+  (`BR.sj - what's left`, `e.br`), so targeting and leaks need nothing new; Zirka's ride/trail/Neon Rush skip it.
 - **Bible checks:** Scout Saucer ~6k triangles is inside the regular-defender budget (4k-8k, 1K texture). The Bible's first
   three art tests are **Scout Saucer, Skitter, Lazy Jo** - the next two models. The engine is still UNDECIDED in the Bible
   (Three.js vs Unity): the test build is Three.js, which doesn't settle it.

@@ -120,6 +120,10 @@ body.hub #boss{top:116px}
 #go{font:400 19px/1 Bungee,sans-serif; background:linear-gradient(180deg,#ffe08a,#FFC23A 60%,#f09a10); color:#231300; border:0; border-radius:8px; padding:15px 36px; box-shadow:0 0 24px #ffc23a66}
 #veil small{color:var(--dim); letter-spacing:.14em; text-transform:uppercase; font-size:12px}
 #home{font:700 15px/1 "Barlow Condensed",sans-serif; letter-spacing:.16em; text-transform:uppercase; text-decoration:none; color:var(--cy); padding:9px 22px; border-radius:6px; border:1.5px solid #3fd8ff99; background:#3fd8ff14}
+#maps{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center}
+#maps span{color:var(--dim); letter-spacing:.14em; text-transform:uppercase; font-size:12px}
+#maps a{font:700 14px/1 "Barlow Condensed",sans-serif; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; color:#e4dcf8; padding:9px 14px; border-radius:6px; border:1.5px solid var(--line); background:#160b30}
+#maps a[aria-current]{border-color:var(--cy); color:var(--cy); background:#3fd8ff1a}
 @media (max-height:560px){ #veil{gap:8px; padding:12px} #veil h1{font-size:36px} #veil p{font-size:15px} }
 @media (prefers-reduced-motion:reduce){ #msg{transition:none} .tb.hero.ready{animation:none} }
 </style>
@@ -148,6 +152,7 @@ body.hub #boss{top:116px}
   <p id="intro">Cute. Deadly. Endless. The swarm is falling on Javeda: keep it away from the <b>Planetary Core</b> for <b>30 waves</b>.</p>
   <p id="how"><b>Drag a defender</b> onto the map and let go. Tap one you placed to upgrade it: three paths each. <b>Lazy Jo</b> and <b>Zirka</b> can both join, and grow with every alien you stop.</p>
   <button id="go" type="button">Start</button>
+  <nav id="maps" class="hid" aria-label="Map"><span>Map</span><a href="?map=plateau" data-map="plateau">The Plateau</a><a href="?map=falls" data-map="falls">Crystal Falls</a></nav>
   <a id="home" class="hid" href="/javeda/">&#8962; Home</a>
   <small id="snd">the album plays as you defend</small>
   <i class="sp"></i>
@@ -182,10 +187,24 @@ if (HUB) document.body.classList.add("hub");
 // the songs live in Supabase Storage (bucket media), like every level's on the site
 const SONGS = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media/javeda/";
 const SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+// real 3D models (2026-12-12): made in Blender after Jo's roster art (SWARMFALL.md), kept in Supabase media like the songs.
+// Until one has loaded (or if it can't), the simple shapes in towerMesh stand in for it.
+const MODEL_BASE = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media/javeda/swarmfall/";
+const MODEL_FILES = { scout:"scout-saucer.glb" };
+const GLTF_JS = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js", GLTF_SRI = "sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E";
+const MODELS = {};
 let S = { started:false, t:0, done:false, fail:false, end:-1, why:"" };     // what report.js reads of a run
 
 /* ---------------- the map: one road from the portal to the Planetary Core ---------------- */
-const PATH = [[-6,-19],[-6,-11],[5,-11],[5,-4.5],[-5,-4.5],[-5,2.5],[6,2.5],[6,9.5],[-2,9.5],[-2,15.5]];
+// Two maps while we test the look: the first plateau (build anywhere off the road) and Crystal Falls after Jo's
+// battlefield map (2026-12-12, SWARMFALL.md): islands over water, the road spirals into the Core, defenders stand on pads.
+const MAPS = {
+  plateau:{ name:"The Plateau", path:[[-6,-19],[-6,-11],[5,-11],[5,-4.5],[-5,-4.5],[-5,2.5],[6,2.5],[6,9.5],[-2,9.5],[-2,15.5]] },
+  falls:{ name:"Crystal Falls", path:[[-6.5,-19],[-6.5,12],[6.5,12],[6.5,-8],[-2.5,-8],[-2.5,1],[0,1]],
+    pads:[[-4.5,-12],[-3.5,-15],[-1,-11],[1.5,-11],[5,-10.5], [-4.5,-4.5],[-4.5,3.5],[-4.5,8], [0,-4.5],[3.5,-4.5],[3.8,1.5],[3.5,7.5],[-.5,7], [-3,15],[3,15]] }
+};
+const MAP_ID = /[?&]map=falls\b/.test(location.search) ? "falls" : "plateau", MAP = MAPS[MAP_ID];
+const PATH = MAP.path, PADS = (MAP.pads || []).map(([x, z]) => ({ x, z }));
 const BOUNDS = { x0:-9.5, x1:9.5, z0:-17.5, z1:17.2 };
 const ROAD = .95;                             // half the road's width
 const SEG = []; let PLEN = 0;
@@ -375,7 +394,10 @@ function rebuff(){
     t.bR = r; t.bRg = rg; }
 }
 const heroCost = k => Math.round(HEROES[k].cost*(HKINDS.some(h => G.heroes[h]) ? SECOND : 1));
+// Crystal Falls: the nearest free pad within reach of the finger, or null
+function padAt(x, z){ let best = null, bd = 2.2; for (const p of PADS){ const d = Math.hypot(p.x - x, p.z - z); if (d < bd && !(G && G.towers.some(t => Math.hypot(t.x - p.x, t.z - p.z) < .1))){ bd = d; best = p; } } return best; }
 function canPlace(k, x, z){
+  if (PADS.length && !PADS.some(p => Math.hypot(p.x - x, p.z - z) < .05)) return false;
   if (x < BOUNDS.x0 + .8 || x > BOUNDS.x1 - .8 || z < BOUNDS.z0 + .8 || z > BOUNDS.z1 - .8) return false;
   if (pathDist(x, z) < ROAD_GAP) return false;
   if (Math.hypot(x - PATH[PATH.length - 1][0], z - PATH[PATH.length - 1][1]) < 2.6) return false;       // the Core
@@ -553,12 +575,90 @@ function groundTex(){
   x.strokeStyle = "#ff4fa855"; x.lineWidth = 3; x.setLineDash([8, 24]); road(); x.stroke(); x.setLineDash([]);
   const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return { t, X0, Z0, W, H };
 }
+/* Crystal Falls: land = the road's shoulders, the pads and the Core's island (+ a few bumps); the rest is water a drop below */
+const FALL = { land:1.85, pad:1.4, core:3.7, drop:1.35, blobs:null };
+function fallsBlobs(){ if (FALL.blobs) return FALL.blobs; let sd = 23; const r = () => (sd = (sd*9301 + 49297) % 233280)/233280, P = {}, out = [];
+  for (let s = 2; s < PLEN - 3; s += 4.2){ posAt(s, P); const side = r() < .5 ? -1 : 1, off = 1.2 + r()*.9; out.push([P.x - P.dz*side*off, P.z + P.dx*side*off, .8 + r()*.7]); }
+  return (FALL.blobs = out); }
+function isLand(x, z, g){ g = g || 0; if (pathDist(x, z) < FALL.land + g) return true; for (const p of PADS) if (Math.hypot(x - p.x, z - p.z) < FALL.pad + g) return true;
+  const e = PATH[PATH.length - 1]; if (Math.hypot(x - e[0], z - e[1]) < FALL.core + g) return true;
+  for (const b of fallsBlobs()) if (Math.hypot(x - b[0], z - b[1]) < b[2] + g) return true; return false; }
+function landShape(x, px, pz, K, g){   // the land's outline, grown by g metres, filled and stroked in the current colours
+  x.lineJoin = "round"; x.lineCap = "round"; x.lineWidth = Math.max(1, (FALL.land + g)*2*K); x.beginPath(); PATH.forEach(([a, b], i) => i ? x.lineTo(px(a), pz(b)) : x.moveTo(px(a), pz(b))); x.stroke();
+  const dot = (a, b, r) => { if (r <= 0) return; x.beginPath(); x.arc(px(a), pz(b), r*K, 0, 6.3); x.fill(); };
+  for (const p of PADS) dot(p.x, p.z, FALL.pad + g); const e = PATH[PATH.length - 1]; dot(e[0], e[1], FALL.core + g); for (const b of fallsBlobs()) dot(b[0], b[1], b[2] + g); }
+function fallsWorld(){
+  const X0 = -14, Z0 = -22, W = 28, H = 42, flat = (tex, y, op) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial(Object.assign({ map:tex }, op || {}))); m.rotation.x = -Math.PI/2; m.position.set(X0 + W/2, y, Z0 + H/2); scene.add(m); return m; };
+  let sd = 31; const r2 = () => (sd = (sd*9301 + 49297) % 233280)/233280;
+  // the grass on top: a dark mossy rim, lighter inside, and the swarm's road glowing pink
+  { const K = 40, cv = document.createElement("canvas"); cv.width = W*K; cv.height = H*K; const x = cv.getContext("2d"), px = v => (v - X0)*K, pz = v => (v - Z0)*K;
+    x.fillStyle = x.strokeStyle = "#173d24"; landShape(x, px, pz, K, 0);
+    const g = x.createRadialGradient(cv.width/2, cv.height/2, 60, cv.width/2, cv.height/2, cv.height*.62); g.addColorStop(0, "#58b844"); g.addColorStop(.6, "#3c9a3a"); g.addColorStop(1, "#2a7a34");
+    x.fillStyle = x.strokeStyle = g; landShape(x, px, pz, K, -.16);
+    x.globalCompositeOperation = "source-atop";
+    for (let i = 0; i < 320; i++){ const cx = r2()*cv.width, cy = r2()*cv.height, rr = 12 + r2()*44; x.fillStyle = r2() < .45 ? "#a8e05022" : r2() < .5 ? "#0e3a2428" : "#6fd0a018"; x.beginPath(); x.ellipse(cx, cy, rr, rr*.6, r2()*3, 0, 6.3); x.fill(); }
+    for (let i = 0; i < 700; i++){ x.fillStyle = r2() < .25 ? "#ff7ad877" : r2() < .5 ? "#7af0ff55" : "#d8ff8a44"; x.fillRect(r2()*cv.width, r2()*cv.height, 3, 3); }
+    x.globalCompositeOperation = "source-over";
+    const road = () => { x.beginPath(); PATH.forEach(([a, b], i) => i ? x.lineTo(px(a), pz(b)) : x.moveTo(px(a), pz(b))); };
+    x.lineJoin = "round"; x.lineCap = "round";
+    x.shadowColor = "#FF4FA8"; x.shadowBlur = 30; x.strokeStyle = "#ff86c8"; x.lineWidth = ROAD*2*K + 12; road(); x.stroke(); x.shadowBlur = 0;
+    x.strokeStyle = "#4a1238"; x.lineWidth = ROAD*2*K; road(); x.stroke();
+    x.strokeStyle = "#6e1a4c"; x.lineWidth = ROAD*2*K - 24; road(); x.stroke();
+    x.strokeStyle = "#ffb0dcaa"; x.lineWidth = 4; x.setLineDash([10, 22]); road(); x.stroke(); x.setLineDash([]);
+    const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; ground = flat(t, 0, { alphaTest:.5 }); }
+  // the cliffs: the same outline, stacked downwards, narrowing, darker the deeper
+  const LAY = 10;
+  for (let i = 1; i <= LAY; i++){ const K = 12, cv = document.createElement("canvas"); cv.width = W*K; cv.height = H*K; const x = cv.getContext("2d"), px = v => (v - X0)*K, pz = v => (v - Z0)*K, u = i/LAY;
+    const c = new THREE.Color(0x76668e).lerp(new THREE.Color(0x231a36), u); x.fillStyle = x.strokeStyle = "#" + c.getHexString(); landShape(x, px, pz, K, -.04 - u*u*.55);
+    x.globalCompositeOperation = "source-atop"; for (let j = 0; j < 140; j++){ x.fillStyle = r2() < .5 ? "#00000030" : "#ffffff14"; x.fillRect(r2()*cv.width, r2()*cv.height, 4 + r2()*16, 2 + r2()*3); }
+    flat(new THREE.CanvasTexture(cv), -u*FALL.drop, { alphaTest:.5 }); }
+  // the water, a drop below, fading into the night at the edges
+  { const cv = document.createElement("canvas"); cv.width = cv.height = 256; const x = cv.getContext("2d"); x.fillStyle = "#0b8aa0"; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 60; i++){ x.strokeStyle = r2() < .5 ? "#6ff4ff40" : "#0a5a7a50"; x.lineWidth = 1 + r2()*2.5; const cx = r2()*256, cy = r2()*256, rr = 8 + r2()*26;
+      for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]){ x.beginPath(); x.ellipse(cx + ox, cy + oy, rr, rr*.45, r2()*.4, .2, 2.8); x.stroke(); } }
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 8);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(W + 6, H + 6), new THREE.MeshBasicMaterial({ map:t })); w.rotation.x = -Math.PI/2; w.position.set(0, -FALL.drop - .02, -1); scene.add(w); world.water = t;
+    const f = document.createElement("canvas"); f.width = f.height = 256; const y = f.getContext("2d"), gr = y.createRadialGradient(128, 128, 40, 128, 128, 128); gr.addColorStop(0, "#0B061800"); gr.addColorStop(.55, "#0B061800"); gr.addColorStop(1, "#0B0618"); y.fillStyle = gr; y.fillRect(0, 0, 256, 256);
+    const fm = new THREE.Mesh(new THREE.PlaneGeometry(W + 6, H + 6), new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(f), transparent:true, depthWrite:false })); fm.rotation.x = -Math.PI/2; fm.position.set(0, -FALL.drop + .01, -1); scene.add(fm); }
+  // waterfalls where the land ends towards the camera (it looks from below on a phone, from the left on a wide screen)
+  { const cv = document.createElement("canvas"); cv.width = 64; cv.height = 256; const x = cv.getContext("2d");
+    x.fillStyle = "#8eeefc99"; x.fillRect(0, 0, 64, 256);
+    for (let i = 0; i < 40; i++){ const cx = r2()*64, w = 1 + r2()*4, y0 = r2()*256, len = 80 + r2()*170; x.fillStyle = r2() < .65 ? "#ffffff" : "#3fc8e8"; x.globalAlpha = .25 + r2()*.5;
+      for (const oy of [-256, 0]) x.fillRect(cx, y0 + oy, w, len); }
+    x.globalAlpha = 1;
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; world.fallTex = t;
+    const mat = new THREE.MeshBasicMaterial({ map:t, transparent:true, opacity:.96, depthWrite:false, side:THREE.DoubleSide }), spots = [], cand = [];
+    for (let x0 = -12; x0 <= 12; x0 += .25) for (let z0 = -21; z0 <= 19; z0 += .25){ if (!isLand(x0, z0) || pathDist(x0, z0) < ROAD + .5) continue;
+      if (!isLand(x0, z0 + .3)) cand.push([x0, z0, "z"]); else if (!isLand(x0 - .3, z0)) cand.push([x0, z0, "x"]); }
+    for (let i = 0; i < 400 && spots.length < 20 && cand.length; i++){ const c = cand[Math.floor(r2()*cand.length)]; if (spots.some(s => Math.hypot(s[0] - c[0], s[1] - c[1]) < 2.6)) continue; spots.push(c); }
+    for (const [x0, z0, n] of spots){ const w = 1 + r2()*.8, m = new THREE.Mesh(new THREE.PlaneGeometry(w, FALL.drop), mat); m.position.set(x0 - (n === "x" ? .06 : 0), -FALL.drop/2, z0 + (n === "z" ? .06 : 0)); if (n === "x") m.rotation.y = -Math.PI/2; scene.add(m);
+      const fo = part(scene, GEO.disc, GLOW(0xd8fbff, .2), x0 - (n === "x" ? .25 : 0), -FALL.drop + .03, z0 + (n === "z" ? .25 : 0), w*.4, w*.4, w*.4); fo.rotation.x = -Math.PI/2; } }
+  // the build pads: round stone with a blue ring that lights up while you hold a defender
+  world.pads = PADS.map(p => { const g = new THREE.Group(); g.position.set(p.x, 0, p.z);
+    part(g, GEO.cyl, MESH(0x9aa6c0, { roughness:.85 }), 0, .04, 0, 1.02, .12, 1.02); part(g, GEO.cyl, MESH(0x56627e, { roughness:.9 }), 0, .1, 0, .78, .02, .78);
+    const ring = part(g, GEO.ring, GLOW(0x3FD8FF, .55), 0, .12, 0, .9); ring.rotation.x = -Math.PI/2; const dot = part(g, GEO.disc, GLOW(0x3FD8FF, .12), 0, .115, 0, .7); dot.rotation.x = -Math.PI/2;
+    scene.add(g); return { p, ring, dot }; });
+  // crystals on the land, big ones rising out of the water around it
+  const cm = [LIT(0xB04DFF, .6), LIT(0x3FD8FF, .55), LIT(0xFF4FA8, .5)];
+  for (let i = 0; i < 900 && world.deco < 44; i++){ const x = -11 + r2()*22, z = -20 + r2()*38;
+    if (!isLand(x, z, -.4) || pathDist(x, z) < ROAD + .55 || PADS.some(p => Math.hypot(p.x - x, p.z - z) < 1.25) || Math.hypot(x - PATH[PATH.length - 1][0], z - PATH[PATH.length - 1][1]) < 2.9) continue; world.deco++;
+    const k = cm[i % 3], h = .5 + r2()*.9; for (let j = 0; j < 3; j++){ const c = part(scene, GEO.cone, k, x + (j ? (r2() - .5)*.4 : 0), h*(j ? .3 : .5), z + (j ? (r2() - .5)*.4 : 0), j ? .1 : .17, j ? h*.6 : h); c.rotation.z = (r2() - .5)*.7; c.rotation.x = (r2() - .5)*.5; } }
+  for (const [x, z, h, c] of [[-11, -12, 5, 0], [11, -15, 4, 1], [-11.5, 6, 4.5, 1], [11.5, 3, 5.5, 0], [10.5, 16, 3.5, 2], [-10.5, 17, 4, 0], [0, -21.5, 3.5, 1], [11, -5, 3, 2], [-11, -3, 3, 2]]){
+    const k = cm[c]; part(scene, GEO.cone, k, x, -FALL.drop + h/2, z, .55, h).rotation.z = .12; part(scene, GEO.cone, k, x + .55, -FALL.drop + h*.32, z + .2, .32, h*.62).rotation.z = -.35; part(scene, GEO.cone, k, x - .45, -FALL.drop + h*.25, z - .1, .26, h*.5).rotation.z = .5; }
+  // the Core's citadel: spires around it, two of them a gate where the road comes in
+  const e = PATH[PATH.length - 1];
+  for (let i = 0; i < 6; i++){ const a = Math.PI/6 + i*Math.PI/3, x = e[0] + Math.cos(a)*2.45, z = e[1] + Math.sin(a)*2.45, h = i === 2 || i === 3 ? 2.4 : 1.8 + (i % 2)*.9;
+    part(scene, GEO.cyl, MESH(0x2a1f48, { metalness:.4, roughness:.35 }), x, h/2, z, .3, h, .3); part(scene, GEO.cone, LIT(0x3FD8FF, .9), x, h + .4, z, .3, .8); part(scene, GEO.tor, LIT(0xFFC23A, .7), x, h*.7, z, .33).rotation.x = Math.PI/2; }
+  part(scene, GEO.cyl, MESH(0x9aa6c0, { roughness:.8 }), e[0], .05, e[1], 2.9, .1, 2.9);
+  world.falls = true;
+}
 function buildWorld(){
   GEO = { cyl:new THREE.CylinderGeometry(1, 1, 1, 20), box:new THREE.BoxGeometry(1, 1, 1), sph:new THREE.SphereGeometry(1, 18, 14), cone:new THREE.ConeGeometry(1, 1, 12), oct:new THREE.OctahedronGeometry(1),
     tor:new THREE.TorusGeometry(1, .1, 8, 30), ring:new THREE.RingGeometry(.965, 1, 56), disc:new THREE.CircleGeometry(1, 40), dome:new THREE.SphereGeometry(1, 24, 12, 0, Math.PI*2, 0, Math.PI/2) };
   scene.add(new THREE.HemisphereLight(0xe8dcff, 0x2a1450, 1.05));
   const sun = new THREE.DirectionalLight(0xffffff, .75); sun.position.set(8, 30, 14); scene.add(sun);
-  const gt = groundTex(); ground = new THREE.Mesh(new THREE.PlaneGeometry(gt.W, gt.H), new THREE.MeshBasicMaterial({ map:gt.t })); ground.rotation.x = -Math.PI/2; ground.position.set(gt.X0 + gt.W/2, 0, gt.Z0 + gt.H/2); scene.add(ground);
+  if (MAP_ID === "falls") fallsWorld(); else {
+  const gt = groundTex(); ground = new THREE.Mesh(new THREE.PlaneGeometry(gt.W, gt.H), new THREE.MeshBasicMaterial({ map:gt.t })); ground.rotation.x = -Math.PI/2; ground.position.set(gt.X0 + gt.W/2, 0, gt.Z0 + gt.H/2); scene.add(ground); }
   // the portal the swarm falls from, and the Planetary Core at the end of the road
   const rift = new THREE.Group(); rift.position.set(PATH[0][0], 0, PATH[0][1] + .3);
   world.riftRing = part(rift, GEO.tor, LIT(0xB04DFF, 1), 0, 1.6, 0, 1.7); part(rift, GEO.disc, GLOW(0xFF4FA8, .3), 0, 1.6, 0, 1.6); part(rift, GEO.disc, GLOW(0xB04DFF, .35), 0, 1.6, .02, 1.1);
@@ -569,7 +669,7 @@ function buildWorld(){
   world.coreGlow = part(core, GEO.sph, GLOW(0x3FD8FF, .3), 0, 1.25, 0, 1.4); world.coreRing = part(core, GEO.tor, LIT(0xFFC23A, .8), 0, 1.25, 0, 1.55); world.coreRing.rotation.x = Math.PI/2 - .35; scene.add(core);
   // crystals and glowing mushrooms along the rim of the plateau
   let sd = 7; const r2 = () => (sd = (sd*9301 + 49297) % 233280)/233280, cm = [LIT(0xB04DFF, .55), LIT(0x3FD8FF, .5), LIT(0xFF4FA8, .5)], stem = MESH(WHITE_M);
-  for (let i = 0; i < 150 && world.deco < 46; i++){ const x = BOUNDS.x0 - PLAT + r2()*(BOUNDS.x1 - BOUNDS.x0 + PLAT*2), z = BOUNDS.z0 - PLAT + r2()*(BOUNDS.z1 - BOUNDS.z0 + PLAT*2);
+  if (MAP_ID !== "falls") for (let i = 0; i < 150 && world.deco < 46; i++){ const x = BOUNDS.x0 - PLAT + r2()*(BOUNDS.x1 - BOUNDS.x0 + PLAT*2), z = BOUNDS.z0 - PLAT + r2()*(BOUNDS.z1 - BOUNDS.z0 + PLAT*2);
     if (pathDist(x, z) < 2.2 || (x > BOUNDS.x0 - .3 && x < BOUNDS.x1 + .3 && z > BOUNDS.z0 - .3 && z < BOUNDS.z1 + .3)) continue; world.deco++;
     if (r2() < .55){ const h = .8 + r2()*1.3, c = part(scene, GEO.cone, cm[i % 3], x, h/2, z, .22 + r2()*.2, h); c.rotation.z = (r2() - .5)*.5; c.rotation.x = (r2() - .5)*.4; part(scene, GEO.cone, cm[i % 3], x + .3, h*.3, z + .15, .14, h*.6).rotation.z = -.4; }
     else { const h = .35 + r2()*.5; part(scene, GEO.cyl, stem, x, h/2, z, .09, h, .09); part(scene, GEO.dome, cm[(i + 1) % 3], x, h, z, .3 + r2()*.2, .22); } }
@@ -592,7 +692,7 @@ function buildWorld(){
   world.ghost = part(scene, GEO.cyl, GLOW(0x3FD8FF, .5), 0, .5, 0, .8, 1, .8); world.ghost.visible = false;
 }
 const CAP = 280;
-const world = { im:{}, eyes:null, spikes:null, shells:null, wings:null, shade:null, D:null, lines:[], rings:[], trail:[], li:0, ri:0, reach:null, ghost:null, riftRing:null, coreGlow:null, coreRing:null, bikes:[], drones:[], deco:0 };
+const world = { falls:false, water:null, fallTex:null, pads:[], im:{}, eyes:null, spikes:null, shells:null, wings:null, shade:null, D:null, lines:[], rings:[], trail:[], li:0, ri:0, reach:null, ghost:null, riftRing:null, coreGlow:null, coreRing:null, bikes:[], drones:[], deco:0 };
 // Zirka and his bike: st = the look (0..4), ghost = a holographic rider
 function bikeMesh(st, ghost){ const g = new THREE.Group(), pur = ghost ? GLOW(0xB04DFF, .45) : MESH(0x8a3de0, { emissive:0xB04DFF, emissiveIntensity:.6 }), neon = ghost ? GLOW(0xd9a0ff, .6) : LIT(0xd9a0ff, 1), blk = ghost ? GLOW(0xB04DFF, .3) : MESH(0x1a1028);
   part(g, GEO.box, pur, 0, .55, 0, .36 + st*.03, .3, 1.5 + st*.08); for (const sz of [.66, -.66]) part(g, GEO.tor, neon, 0, .34, sz, .32 + st*.02).rotation.y = Math.PI/2;
@@ -614,10 +714,14 @@ function towerMesh(t){
     if (t.up[0] >= 3) part(head, GEO.cyl, dk, .24, .58, .5, .13, .3, .13).rotation.x = Math.PI/2; }
   else if (t.k === "scout"){ // a saucer on its own light
     const s = new THREE.Group(); s.position.y = 1.05; head.add(s); u.float = s; u.fy = 1.05; u.turn = 1.5;
+    if (MODELS.scout){ // the Blender model: it faces what it shoots at, a little bigger with every tier
+      const m = MODELS.scout.clone(); m.scale.setScalar(.54 + tier*.035); m.position.y = -.05; s.add(m); u.turn = 0; u.face = true;
+      if (t.up[2]) part(s, GEO.tor, GLOW(0x3DFF8A, .8), 0, .85, 0, .2 + t.up[2]*.06).rotation.x = Math.PI/2;
+    } else {
     part(s, GEO.sph, wh, 0, 0, 0, .68 + tier*.04, .15, .68 + tier*.04); part(s, GEO.dome, MESH(0x3FD8FF, { emissive:0x3FD8FF, emissiveIntensity:.7, transparent:true, opacity:.85 }), 0, .08, 0, .32, .28, .32);
     part(s, GEO.tor, glow, 0, -.06, 0, .5).rotation.x = Math.PI/2;
     for (let i = 0; i < t.st.beams; i++) part(s, GEO.sph, LIT(0xFFC23A, 1), t.st.beams > 1 ? Math.sin(i*2.1)*.32 : 0, -.14, t.st.beams > 1 ? Math.cos(i*2.1)*.32 : .28, .09);
-    if (t.up[2]) part(s, GEO.tor, GLOW(0x3DFF8A, .8), 0, .3, 0, .2 + t.up[2]*.06).rotation.x = Math.PI/2;
+    if (t.up[2]) part(s, GEO.tor, GLOW(0x3DFF8A, .8), 0, .3, 0, .2 + t.up[2]*.06).rotation.x = Math.PI/2; }
     part(head, GEO.disc, GLOW(col, .16), 0, .03, 0, .6).rotation.x = -Math.PI/2; }
   else if (t.k === "laser"){ // a turret: a white body, one pink eye
     part(head, GEO.cyl, wh, 0, .22, 0, .46, .44, .46); part(head, GEO.box, wh, 0, .66, 0, .56, .42, .66);
@@ -643,6 +747,17 @@ function towerMesh(t){
   const bead = (i, c) => part(g, GEO.sph, LIT(c, 1), Math.cos(i/9*6.283)*.82, .3, Math.sin(i/9*6.283)*.82, .085);
   if (t.hero) for (let i = 0; i < tier; i++) bead(i*2, 0xFFC23A); else [0xFFC23A, 0xFF4FA8, 0x3FD8FF].forEach((c, p) => { for (let i = 0; i < t.up[p]; i++) bead(p*3 + i, c); });
   g.position.set(t.x, 0, t.z); return g;
+}
+// the glTF models: their colours are linear, this page draws hex colours as they are, so they go back to sRGB
+function loadModels(){
+  const go = () => { const L = new THREE.GLTFLoader();
+    for (const [k, f] of Object.entries(MODEL_FILES)) L.load(MODEL_BASE + f, gl => {
+      gl.scene.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of ms){ if (m.color) m.color.convertLinearToSRGB(); if (m.emissive) m.emissive.convertLinearToSRGB(); } });
+      MODELS[k] = gl.scene; if (G) for (const t of G.towers) if (t.k === k) t.dirty = true;
+    }, undefined, () => {}); };
+  if (THREE.GLTFLoader) return go();
+  const s = document.createElement("script"); s.src = GLTF_JS; s.integrity = GLTF_SRI; s.crossOrigin = "anonymous"; s.onload = go; document.head.appendChild(s);
 }
 function droneMesh(){ const g = new THREE.Group(); part(g, GEO.sph, MESH(WHITE_M), 0, 0, 0, .25, .09, .25); part(g, GEO.sph, LIT(0xffffff, .9), 0, -.03, 0, .1); return g; }
 function line(x0, y0, z0, x1, y1, z1, col, w, life){ const L = world.lines[world.li = (world.li + 1) % world.lines.length], m = L.m, dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, len = Math.hypot(dx, dy, dz) || .01;
@@ -680,6 +795,9 @@ function drain(){
 const C1 = new THREE.Color(), WHITE = new THREE.Color(0xffffff), DIMC = new THREE.Color(0x2a2244), ICE = new THREE.Color(0x9fe8ff), HOT = new THREE.Color(0xff8a2a);
 function render(dt){
   const t = G ? G.t : 0, D = world.D, now = performance.now()/1000;
+  if (world.falls){ world.water.offset.x += dt*.012; world.water.offset.y += dt*.02; world.fallTex.offset.y += dt*1.1;
+    const hold = !!(G && G.placing), pulse = .6 + Math.sin(now*5)*.3;
+    for (const d of world.pads){ const used = !!(G && G.towers.some(t => Math.hypot(t.x - d.p.x, t.z - d.p.z) < .1)); d.ring.material.opacity = used ? .12 : hold ? pulse + .1 : .5; d.dot.material.opacity = used ? 0 : hold ? .25 : .1; } }
   world.riftRing.rotation.z += dt*.9; world.coreRing.rotation.z += dt*.6; world.coreGlow.scale.setScalar(1.4 + Math.sin(now*3)*.08);
   if (G){
     // the swarm
@@ -706,7 +824,7 @@ function render(dt){
     for (const tw of G.towers){
       if (tw.dirty || !tw.mesh){ if (tw.mesh) scene.remove(tw.mesh); tw.mesh = towerMesh(tw); scene.add(tw.mesh); tw.dirty = false; }
       const u = tw.mesh.userData; if (tw.k === "trooper" || tw.k === "laser") u.head.rotation.y = tw.aim; if (u.spin) u.spin.rotation.y += dt*2; if (u.orb) u.orb.scale.setScalar(u.ob*(1 + Math.sin(now*9 + tw.x)*.14));
-      if (u.float){ u.float.position.y = u.fy + Math.sin(now*2 + tw.x)*.07; u.float.rotation.y += dt*u.turn; }
+      if (u.float){ u.float.position.y = u.fy + Math.sin(now*2 + tw.x)*.07; if (u.face) u.float.rotation.y = tw.aim + Math.PI; else u.float.rotation.y += dt*u.turn; }
       for (const d of tw.dr){ let m = world.drones[di]; if (!m){ m = world.drones[di] = droneMesh(); scene.add(m); } di++; m.visible = true; m.position.set(d.x, (d.tgt && d.tgt.T.fly ? FLY + .5 : 1.5) + Math.sin(now*5 + d.ang)*.1, d.z); m.rotation.y = now*4; m.children[1].material.color.setHex(tw.D.col); m.children[1].material.emissive.setHex(tw.D.col); }
       if (tw.k === "zirka"){ const st = stage(tw.lvl); bike(tw, st, false, !!G.rush); for (const r of tw.riders) bike(r, st, true, false);
         if (tw.st.trail) for (let s = tw.s0; s <= tw.s1 && ti < world.trail.length; s += 1.1){ const m = world.trail[ti++]; posAt(s, P); m.visible = true; m.position.set(P.x, .08, P.z); m.scale.setScalar(.75 + Math.sin(now*6 + s)*.12); m.material.opacity = .26 + Math.sin(now*9 + s*2)*.1; } }
@@ -768,7 +886,7 @@ function hud(){
       b.querySelector(".cdw").style.height = h && h.lvl >= 3 && h.ultCd > 0 ? (h.ultCd/h.st.ultCd*100).toFixed(0) + "%" : "0%"; }
     else b.classList.toggle("no", G.credits < TW[k].cost); }
   $("place").classList.toggle("hid", !G.placing || !!G.placing.drag);
-  if (G.placing){ $("placeOk").disabled = !G.placing.ok; $("placeT").textContent = G.placing.x == null ? "Tap the map: where does " + (G.placing.hero ? "he" : "it") + " go?" : G.placing.ok ? G.placing.name : G.placing.k === "zirka" && pathDist(G.placing.x, G.placing.z) > 4.5 ? "Closer to the road: he rides it" : "Not there: off the road, away from the others"; }
+  if (G.placing){ $("placeOk").disabled = !G.placing.ok; $("placeT").textContent = G.placing.x == null ? "Tap the map: where does " + (G.placing.hero ? "he" : "it") + " go?" : G.placing.ok ? G.placing.name : PADS.length ? "On a free glowing pad" : G.placing.k === "zirka" && pathDist(G.placing.x, G.placing.z) > 4.5 ? "Closer to the road: he rides it" : "Not there: off the road, away from the others"; }
   if (G.sel && !$("panel").classList.contains("hid")){ const t = G.sel;
     if (t.gone || pkey(t) !== panel.key) panel(); else { for (const u of $("panel").querySelectorAll("[data-up]")){ const c = upCost(t, +u.dataset.up); u.disabled = c == null || G.credits < c; } const ub = $("panel").querySelector("[data-ult]"); if (ub) ub.disabled = !ultReady(t.k); } }
 }
@@ -821,7 +939,9 @@ function wire(){
   // the map: a tap picks a defender, or says where the one you hold goes
   const cv = ren.domElement, floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), at = e => { const r = cv.getBoundingClientRect(); ray.setFromCamera({ x:(e.clientX - r.left)/r.width*2 - 1, y:-((e.clientY - r.top)/r.height)*2 + 1 }, cam); const hit = new THREE.Vector3(); return ray.ray.intersectPlane(floor, hit) ? hit : null; };
   let down = false;
-  const hold = e => { if (!G || !G.placing) return; const p = at(e); if (!p) return; G.placing.x = clamp(p.x, BOUNDS.x0, BOUNDS.x1); G.placing.z = clamp(p.z, BOUNDS.z0, BOUNDS.z1); G.placing.ok = canPlace(G.placing.k, G.placing.x, G.placing.z); hudKey = ""; };
+  const hold = e => { if (!G || !G.placing) return; const p = at(e); if (!p) return; G.placing.x = clamp(p.x, BOUNDS.x0, BOUNDS.x1); G.placing.z = clamp(p.z, BOUNDS.z0, BOUNDS.z1);
+    if (PADS.length){ const pd = padAt(G.placing.x, G.placing.z); if (pd){ G.placing.x = pd.x; G.placing.z = pd.z; } }   // it snaps onto a pad
+    G.placing.ok = canPlace(G.placing.k, G.placing.x, G.placing.z); hudKey = ""; };
   // carried: a finger down on a button, over the map (the defender rides a little above the finger, in sight), and
   // off the screen = it stands there. Let go over the buttons: nothing happens. Where it can't stand it waits, red,
   // to be moved. A plain tap on a button still works the slow way (tap the map, then Place).
@@ -871,7 +991,7 @@ function finish(){
     !air ? "Flying aliens went straight over your Troopers: a <b>Scout Saucer</b>, a <b>Laser Turret</b> or a <b>Drone Station</b> hits them." :
     G.wave >= 11 && !see ? "Cloaked aliens walked straight past: a <b>Drone Station</b>, a <b>hero</b> or a <b>Scanner</b> sees them." :
     "Place your defenders at the bends, where the road stays in reach longest - and <b>finish their upgrades</b>: one strong defender beats three weak ones.";
-  $("go").textContent = "Play again"; $("snd").classList.add("hid"); if (HUB) $("home").classList.remove("hid");
+  $("go").textContent = "Play again"; $("snd").classList.add("hid"); $("maps").classList.add("hid"); if (HUB) $("home").classList.remove("hid");
   $("go").onclick = () => location.reload();
   if (HUB) toHub({ type:"javeda:result", level:"swarmfall", cleared:won, score:sc });
 }
@@ -891,7 +1011,7 @@ function boot(){
   ren = new THREE.WebGLRenderer({ antialias:true }); ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.setSize(innerWidth, innerHeight); $("cab").appendChild(ren.domElement);
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x0B0618);
   cam = new THREE.PerspectiveCamera(34, innerWidth/innerHeight, .5, 600); ray = new THREE.Raycaster();
-  buildWorld(); fitCam(); wire();
+  buildWorld(); fitCam(); wire(); loadModels();
 }
 let lastT = 0, crashed = null;
 function frame(now){
@@ -905,7 +1025,10 @@ function frame(now){
 $("go").disabled = true; $("go").textContent = "…";
 boot();
 gate().then(ok => {
-  if (ok){ $("go").disabled = false; $("go").textContent = "Start"; $("go").onclick = begin; return; }
+  if (ok){ $("go").disabled = false; $("go").textContent = "Start"; $("go").onclick = begin;
+    const q = new URLSearchParams(location.search); $("maps").classList.remove("hid");   // two maps while we test the look
+    for (const a of $("maps").querySelectorAll("a")){ q.set("map", a.dataset.map); a.href = "?" + q; if (a.dataset.map === MAP_ID) a.setAttribute("aria-current", "true"); }
+    return; }
   $("by").textContent = "JAVEDA"; $("intro").innerHTML = "A new game in the JAVEDA universe. <b>Coming later.</b>"; for (const id of ["how", "go", "snd"]) $(id).classList.add("hid");
   const h = $("home"); h.classList.remove("hid"); if (HUB) h.addEventListener("click", e => { e.preventDefault(); toHub({ type:"javeda:menu" }); });
 });

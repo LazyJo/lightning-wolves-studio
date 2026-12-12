@@ -1,0 +1,74 @@
+# JAVEDA: SWARMFALL - design notes
+
+Tower defense in the JAVEDA universe, its own game next to the album (like HYPERDRIVE). The playable test is
+`client/public/javeda/levels/swarmfall.html` (creators only: Creator bar > **Swarmfall (test)**; nothing saved).
+The original "Game Bible v1.0 (12 Nov 2026)" isn't in the repo: these notes replace it, from Jo's concept art
+(2026-12-12, in `docs/swarmfall/`, not deployed).
+
+## The look (Jo's pictures)
+
+- `key-art-lazy-jo.webp` - the key art: Lazy Jo lounging in a hover-saucer chair over JAVEDA. **The planet**: floating
+  islands with waterfalls, glowing purple trees, crystals, floating cities on saucer platforms, a light beam into the sky,
+  a big purple planet. Palette: night blue/violet, neon purple + cyan, white, gold crown accents. Logo "JAVEDA / SWARMFALL".
+- `hero-lazy-jo.webp` - **Lazy Jo · SUPPORT / CONTROL** - "He lets the gadgets do the work. You just enjoy the results."
+  "Minimal effort. Maximum defense." Side list: drones, deploy, control, support, repeat. **Ultimate: ZERO EFFORT** - his
+  drones circle him and the swarm around him. Look: hover-saucer gaming chair (chrome, cyan/purple lights, crown badge, cup
+  holder with a crown cup), headphones, white/purple hoodie with crown, black cargo pants, white/purple high-tops. His
+  helpers: small round white drone robots (propellers, black visor, cyan eyes), one carries a crown crate.
+- `hero-zirka.webp` - **Zirka · SPEED / ASSAULT** - "Leave nothing but neon." "Speed creates survival." Side list: bikes,
+  speed, assault, control, deploy, repeat. **Ultimate: NEON RUSH** - a neon circle ridden through the swarm. Look: black
+  and purple neon hover-bike (hubless glowing rings), purple shades, grey-streaked hair, black/white jacket with crowns.
+- `roster-and-map.webp` - the roster, the map and the upgrades (below).
+- `style-turrets.webp` - a second style reference: outlined cartoon look, chunky turrets with glowing blue panels on
+  cracked blue-lit rock, green-lit enemy saucers, a giant alien in the clouds.
+- `name-ideas.webp` - a ChatGPT list of arcade game names (Saucer Scramble, Throttle Trouble, Boost Breakout, Hyper Havoc,
+  Mad Dash): saved, but what it's for is still open (a UFO / motorbike arcade game, not SWARMFALL?).
+
+## The map (roster picture, left)
+
+"JAVEDA Battlefield Map": a green plateau of islands with waterfalls, rivers and crystals. The swarm comes in at the
+**ENTRY** (top left), follows the glowing **SWARM PATH** around and through, and wants the **CORE** - a crystal tower in a
+blue energy orb in the middle. **BUILD PADS**: round glowing pads beside the path - defenders go on pads (Crystal Falls
+uses them; the Plateau still lets you place anywhere).
+
+## Roster: 12 defenders + 6 gadgets
+
+| UFO Defenders (aerial, versatile, high tech) | Spaceguards (ground forces, reliable) | Support Tech (area control) |
+|---|---|---|
+| Scout Saucer - basic | Trooper - all-round | Drone Hive - minis |
+| Pulse Saucer - burst | Sniper - range | Shield Relay - defense |
+| Frost Saucer - slow | Engineer - repair | Gravity Anchor - stun |
+| Bombard Saucer - splash | Captain - aura | Mine Grid - trap |
+
+Gadgets (one-off tools that turn a wave): EMP Burst (disable), Nano Patch (heal), Decoy Beacon (lure), Orbital Strike
+(blast), Hyper Battery (boost), Cryo Field (freeze).
+
+**Upgrades:** every unit LV1 base → LV2 **Firepower** (more damage) *or* **Control** (slow, stun, area) → LV3 **Elite**
+(final form with its own ability). Example, Scout Saucer: → Hunter Saucer (faster shots, higher damage) → Sky Reaper
+(barrages several targets); or → Radar Saucer (reveals cloaked enemies, more range) → Orbital Scan (global scan pulse,
+boosts nearby allies).
+
+The look of the units: cute and toy-like - the saucers are round white robots with a dark visor and cyan eyes, each with
+its own colour (Pulse purple, Frost ice blue, Bombard orange); Spaceguards are white armoured robots; the swarm is black
+and purple insect-like aliens with pink/magenta glow.
+
+## The test build today (vs the plan)
+
+1 map (Crystal Planet), 30 waves, 4 defenders (Scout Saucer, Spaceguard Trooper, Laser Turret, Drone Station; 3 paths
+x 3 tiers), Lazy Jo + Zirka as heroes (levels 1-20, a choice at 10, an ultimate from 3), free placement, simple shapes.
+**Samples (2026-12-12, Jo: "both"), shown to Jo as pictures, waiting for his OK:**
+- **Scout Saucer in 3D**: Blender model (scratchpad `saucer/scout.py`, ~6k triangles, 178 KB) staged as
+  `media-uploads/javeda/swarmfall/scout-saucer.glb`. The level loads `MODEL_FILES` from Supabase `media/javeda/swarmfall/`
+  (GLTFLoader r128 from jsdelivr, SRI pinned); until the file is there the old shapes stand in. It faces its target and grows
+  a little per tier. Jo uploads it with `node scripts/upload-media.js` once he likes it.
+- **Crystal Falls** (`?map=falls`, picker on the start screen; the old map = "The Plateau"): islands over turquoise water
+  (land = road shoulders + pads + the Core's island, cliffs = the outline stacked downwards, waterfalls where the land faces
+  the camera), a pink swarm path spiralling from the top-left Entry into a Core citadel in the middle, **15 build pads**:
+  a defender snaps onto the nearest free pad and can stand nowhere else (pads glow while you hold one). Road 84.5 m (the
+  Plateau's 74.5), not re-balanced yet.
+
+## Making the 3D models
+
+Blender (bpy) in the session, the render → critique → fix loop (`GAME-TOOLS.md`, "3D assets with Claude"). Models ship as
+small `.glb` in Supabase `media/javeda/swarmfall/` (Jo uploads with `node scripts/upload-media.js`), never in `client/public`.
+No Hunyuan3D for anything published (its licence excludes the EU).

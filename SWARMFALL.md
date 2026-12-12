@@ -82,6 +82,10 @@ x 3 tiers), Lazy Jo + Zirka as heroes (levels 1-20, a choice at 10, an ultimate 
 
 ## Making the 3D models
 
+**Uploaded 2026-12-12** (Jo, `upload-media.js` with the two file paths): `media/javeda/swarmfall/scout-saucer.glb` and
+`skitter.glb`, checked identical to the staged files. The bucket caches them for a year: a changed model goes up under
+a new name (`skitter-v2.glb`) and `MODEL_FILES` points at it.
+
 Blender (bpy) in the session, the render → critique → fix loop (`GAME-TOOLS.md`, "3D assets with Claude"). Models ship as
 small `.glb` in Supabase `media/javeda/swarmfall/` (Jo uploads with `node scripts/upload-media.js`), never in `client/public`.
 No Hunyuan3D for anything published (its licence excludes the EU).

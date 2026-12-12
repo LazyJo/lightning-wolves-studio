@@ -2,8 +2,9 @@
 
 Tower defense in the JAVEDA universe, its own game next to the album (like HYPERDRIVE). The playable test is
 `client/public/javeda/levels/swarmfall.html` (creators only: Creator bar > **Swarmfall (test)**; nothing saved).
-The original "Game Bible v1.0 (12 Nov 2026)" isn't in the repo: these notes replace it, from Jo's concept art
-(2026-12-12, in `docs/swarmfall/`, not deployed).
+**The source of truth is Jo's Game Bible v1.0 (12 Nov 2026): `docs/swarmfall/JAVEDA_SWARMFALL_Game_Bible.md`** (added
+2026-12-12, not deployed): heroes, roster, enemies, maps, BUY IT OR EARN IT, art budgets, open decisions. These notes add
+what came after it: Jo's concept art (2026-12-12, also in `docs/swarmfall/`) and what the test build does.
 
 ## The look (Jo's pictures)
 
@@ -54,18 +55,23 @@ and purple insect-like aliens with pink/magenta glow.
 
 ## The test build today (vs the plan)
 
-1 map (Crystal Planet), 30 waves, 4 defenders (Scout Saucer, Spaceguard Trooper, Laser Turret, Drone Station; 3 paths
+1 map (Crystal Planet; the Bible's prototype says 5 waves, the test runs 30), 30 waves, 4 defenders (Scout Saucer, Spaceguard Trooper, Laser Turret, Drone Station; 3 paths
 x 3 tiers), Lazy Jo + Zirka as heroes (levels 1-20, a choice at 10, an ultimate from 3), free placement, simple shapes.
 **Samples (2026-12-12, Jo: "both"), shown to Jo as pictures, waiting for his OK:**
 - **Scout Saucer in 3D**: Blender model (scratchpad `saucer/scout.py`, ~6k triangles, 178 KB) staged as
   `media-uploads/javeda/swarmfall/scout-saucer.glb`. The level loads `MODEL_FILES` from Supabase `media/javeda/swarmfall/`
   (GLTFLoader r128 from jsdelivr, SRI pinned); until the file is there the old shapes stand in. It faces its target and grows
   a little per tier. Jo uploads it with `node scripts/upload-media.js` once he likes it.
-- **Crystal Falls** (`?map=falls`, picker on the start screen; the old map = "The Plateau"): islands over turquoise water
+- **Crystal Falls** (`?map=falls`, picker on the start screen; the old map = "Crystal Planet", the Bible's prototype map): islands over turquoise water
   (land = road shoulders + pads + the Core's island, cliffs = the outline stacked downwards, waterfalls where the land faces
   the camera), a pink swarm path spiralling from the top-left Entry into a Core citadel in the middle, **15 build pads**:
   a defender snaps onto the nearest free pad and can stand nowhere else (pads glow while you hold one). Road 84.5 m (the
-  Plateau's 74.5), not re-balanced yet.
+  Crystal Planet's 74.5), not re-balanced yet. Bible: the free demo has **two maps** (the 2nd "a second biome/two-entry
+  layout"), so this is the demo's 2nd map candidate; one entry so far. Bible region Crystal Shardlands has a map called
+  **Fracture Falls** - a possible final name.
+- **Bible checks:** Scout Saucer ~6k triangles is inside the regular-defender budget (4k-8k, 1K texture). The Bible's first
+  three art tests are **Scout Saucer, Skitter, Lazy Jo** - the next two models. The engine is still UNDECIDED in the Bible
+  (Three.js vs Unity): the test build is Three.js, which doesn't settle it.
 
 ## Making the 3D models
 

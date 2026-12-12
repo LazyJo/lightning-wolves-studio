@@ -152,7 +152,7 @@ body.hub #boss{top:116px}
   <p id="intro">Cute. Deadly. Endless. The swarm is falling on Javeda: keep it away from the <b>Planetary Core</b> for <b>30 waves</b>.</p>
   <p id="how"><b>Drag a defender</b> onto the map and let go. Tap one you placed to upgrade it: three paths each. <b>Lazy Jo</b> and <b>Zirka</b> can both join, and grow with every alien you stop.</p>
   <button id="go" type="button">Start</button>
-  <nav id="maps" class="hid" aria-label="Map"><span>Map</span><a href="?map=plateau" data-map="plateau">The Plateau</a><a href="?map=falls" data-map="falls">Crystal Falls</a></nav>
+  <nav id="maps" class="hid" aria-label="Map"><span>Map</span><a href="?map=plateau" data-map="plateau">Crystal Planet</a><a href="?map=falls" data-map="falls">Crystal Falls</a></nav>
   <a id="home" class="hid" href="/javeda/">&#8962; Home</a>
   <small id="snd">the album plays as you defend</small>
   <i class="sp"></i>
@@ -196,10 +196,10 @@ const MODELS = {};
 let S = { started:false, t:0, done:false, fail:false, end:-1, why:"" };     // what report.js reads of a run
 
 /* ---------------- the map: one road from the portal to the Planetary Core ---------------- */
-// Two maps while we test the look: the first plateau (build anywhere off the road) and Crystal Falls after Jo's
+// Two maps while we test the look: Crystal Planet, the Bible's prototype map (build anywhere off the road) and Crystal Falls after Jo's
 // battlefield map (2026-12-12, SWARMFALL.md): islands over water, the road spirals into the Core, defenders stand on pads.
 const MAPS = {
-  plateau:{ name:"The Plateau", path:[[-6,-19],[-6,-11],[5,-11],[5,-4.5],[-5,-4.5],[-5,2.5],[6,2.5],[6,9.5],[-2,9.5],[-2,15.5]] },
+  plateau:{ name:"Crystal Planet", path:[[-6,-19],[-6,-11],[5,-11],[5,-4.5],[-5,-4.5],[-5,2.5],[6,2.5],[6,9.5],[-2,9.5],[-2,15.5]] },
   falls:{ name:"Crystal Falls", path:[[-6.5,-19],[-6.5,12],[6.5,12],[6.5,-8],[-2.5,-8],[-2.5,1],[0,1]],
     pads:[[-4.5,-12],[-3.5,-15],[-1,-11],[1.5,-11],[5,-10.5], [-4.5,-4.5],[-4.5,3.5],[-4.5,8], [0,-4.5],[3.5,-4.5],[3.8,1.5],[3.5,7.5],[-.5,7], [-3,15],[3,15]] }
 };

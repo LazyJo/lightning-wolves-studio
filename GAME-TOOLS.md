@@ -48,3 +48,26 @@ From "5 repos to turn Claude Code into a game studio" (2026-12-01):
   3060). Useful for **game background loops / menu music** - never to replace Jo's own songs.
 - **NVIDIA Audio2Face-3D**: makes a 3D character's face lip-sync to a voice. For talking characters in cutscenes (e.g. a 3D Lazy Jo
   or wolf speaking); needs an NVIDIA GPU.
+
+## 3D assets with Claude (Jo's video "5 outils", 2026-12-12) - for SWARMFALL's models
+
+A French reel listing 5 tools that turn Claude into a 3D artist. Not installed; what each means for us:
+
+1. **Blender MCP** - Claude drives a live Blender ("build a snowy chalet" → it builds it). We don't install the MCP (it
+   downloads and runs `blender-mcp` via uvx, see CLAUDE.md); we run Blender's Python (bpy) ourselves in the scratchpad, same
+   result without a live window (the merch city intro was made that way). On Jo's PC the MCP would be the live version.
+2. **blender-skills** (`npx @l4cteo/blender-skills`, 28 skills: modelling, materials, rigging, animation, game export, …) -
+   a different, bigger pack than the 11 we vetted (arjun988). Its animation/rigging/game-export skills are the new part.
+   Scan every file before installing (npx runs code).
+3. **Hunyuan3D 2.1** (Tencent) - one photo → a 3D model with real PBR materials (albedo, metal, roughness). **Licence
+   problem: Tencent's Hunyuan community licence excludes the EU, the UK and South Korea** - Jo is in Belgium, so check the
+   current licence before using it for anything published. Also needs far more GPU memory than the laptop's RTX 3060 (6 GB).
+   Alternatives to check: Microsoft TRELLIS (MIT), Stability's SPAR3D/SF3D, or modelling in Blender ourselves.
+4. **UniRig** (VAST) - puts a skeleton into a character automatically so it can move (walk cycles, attacks). Useful for the
+   heroes (Lazy Jo, Zirka) and the bigger aliens; small aliens can be animated in code (bob, squash, legs).
+5. **dream-loop** - Claude renders, a second agent critiques the render against a target picture, Claude fixes, repeat until
+   it matches. We already work like this (screenshot → score → fix); for asset work use a separate critic agent so the
+   judge isn't the one who built it.
+
+For the browser: models go out as small `.glb` (meshopt/`gltfpack`, see above) in Supabase `media/javeda/swarmfall/…`,
+never in `client/public` (deployment size rule), loaded with three.js `GLTFLoader`. Show Jo a preview before wiring any in.

@@ -61,7 +61,7 @@ scoreboard shows as offline.
 
 ### Switching on the JAVEDA Pass (Jo, once)
 
-Built and **not on sale** yet: until it is, the hub offers it to nobody (a code already works).
+**On sale** (`pass_on = true`, checked 2026-12-12). Hour, Day and Pass are all sold from the same switch.
 
 1. **Rotate the Stripe secret key first** (it's been flagged), then make sure Vercel has `STRIPE_SECRET_KEY`
    and `STRIPE_WEBHOOK_SECRET` (the studio subscriptions use the same ones).
@@ -75,7 +75,8 @@ Built and **not on sale** yet: until it is, the hub offers it to nobody (a code 
    (default `99`), `JAVEDA_DAY_CENTS` (default `299`). **If Vercel still has `JAVEDA_PASS_CENTS=499`, remove it** (it
    would override the new default). With Stripe Tax set up in the Stripe dashboard, `JAVEDA_STRIPE_TAX=1` turns on
    automatic tax for all three checkouts.
-   **Hour and Day need `supabase-javeda-time-pass.sql`** (run once in the SQL Editor; safe to re-run). Until it has
+   **Hour and Day need `supabase-javeda-time-pass.sql`** (**ran in prod on 2026-12-12**, verified: the three run functions,
+   the four new ones and both tables; don't ask Jo again unless the JAVEDA schema is re-run, then re-run it after). Until it has
    run, the hub only offers the Pass (it can't read `javeda_open`) and the server refuses Hour/Day checkouts.
 4. **Codes.** On the hub, as a creator: Continue card > **Pass codes**: make EVEN and merch codes (they already
    work before it's on sale). **See it free** shows the hub as a player without the Pass would see it.

@@ -30,7 +30,7 @@ what came after it: Jo's concept art (2026-12-12, also in `docs/swarmfall/`) and
 "JAVEDA Battlefield Map": a green plateau of islands with waterfalls, rivers and crystals. The swarm comes in at the
 **ENTRY** (top left), follows the glowing **SWARM PATH** around and through, and wants the **CORE** - a crystal tower in a
 blue energy orb in the middle. **BUILD PADS**: round glowing pads beside the path - defenders go on pads (Crystal Falls
-uses them; the Plateau still lets you place anywhere).
+uses them; Crystal Planet still lets you place anywhere).
 
 ## Roster: 12 defenders + 6 gadgets
 

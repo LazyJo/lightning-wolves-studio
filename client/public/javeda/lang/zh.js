@@ -388,6 +388,7 @@ S: {
 "to get on the daily board.":"即可登上每日排行榜。",
 "⚡ JAVEDA Pass":"⚡ JAVEDA 通行证",
 "Get the Pass":"获取通行证",
+"Hour, Day or Pass":"Hour、Day 或 Pass",
 "Open everything":"全部解锁",
 "Every part of all 28 songs, every endless and remix":"全部 28 首歌的每个部分、每个无尽模式和混音模式",
 "What you clear in your Hour or Day stays open for good":"在 Hour 或 Day 期间通关的部分永久保持解锁",

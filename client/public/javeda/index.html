@@ -2313,7 +2313,7 @@ function renderNow(){
     (freeView ? 'Free view: on' : 'See it free') + '</button></div></div>' : '';
   // the Pass, for anyone who hasn't got it, once it's on sale; who has it gets the marathon from here too (nothing else leads there before the album's done)
   const cheapest = Math.min(...[passCents, sellTime() ? planCents.hour : null].filter(Boolean));
-  const passrow = !STORE && (passOn || freeView) && !hasPass() ? '<div class="passrow"><span><b>&#9889; JAVEDA Pass</b> &middot; every part open right away' +
+  const passrow = !STORE && (passOn || freeView) && !hasPass() ? '<div class="passrow"><span>' + (sellTime() ? '<b>&#9889; Open everything</b> &middot; Hour, Day or Pass' : '<b>&#9889; JAVEDA Pass</b> &middot; every part open right away') +
     (isFinite(cheapest) ? ' &middot; from ' + euro(cheapest) : '') + '</span><button class="btn gold small" data-pass="">Get it</button></div>'
     : pass && !creator ? '<div class="passrow"><span><b>&#9889; JAVEDA Pass</b> &middot; every part open</span><button class="btn gold small" data-marathon="1">Album marathon</button></div>'
     : !forever() && timeLeft() > 0 ? '<div class="passrow"><span><b>&#9889; Everything&#39;s open</b> &middot; <span data-left>' + leftText() + '</span></span>' +

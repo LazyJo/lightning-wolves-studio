@@ -870,6 +870,7 @@ const S = [
   ["Gold Podium","Gouden podium","Podium d'or","Podio de oro"],
   ["Yours","Van jou","À toi","Tuyo"],
   ["Start my Pass right away. I understand I then lose my 14-day right to cancel.", "Start mijn Pass meteen. Ik begrijp dat ik dan mijn herroepingsrecht van 14 dagen verlies.", "Activer mon Pass tout de suite. Je comprends que je perds alors mon droit de rétractation de 14 jours.", "Activar mi Pase ahora mismo. Entiendo que entonces pierdo mi derecho de desistimiento de 14 días."],
+  ["Hour, Day or Pass", "Hour, Day of Pass", "Hour, Day ou Pass", "Hour, Day o Pass"],
   ["Open everything", "Alles open", "Tout ouvrir", "Ábrelo todo"],
   ["Every part of all 28 songs, every endless and remix", "Elk deel van alle 28 nummers, elke eindeloze modus en remix", "Chaque partie des 28 morceaux, chaque infini et chaque remix", "Todas las partes de las 28 canciones, cada infinito y cada remix"],
   ["What you clear in your Hour or Day stays open for good", "Wat je uitspeelt tijdens je Hour of Day blijft voorgoed open", "Ce que tu termines pendant ton Hour ou ton Day reste ouvert pour toujours", "Lo que superes durante tu Hour o tu Day queda abierto para siempre"],

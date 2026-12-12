@@ -388,6 +388,7 @@ S: {
 "to get on the daily board.":"per entrare nella classifica del giorno.",
 "⚡ JAVEDA Pass":"⚡ JAVEDA Pass",
 "Get the Pass":"Prendi il Pass",
+"Hour, Day or Pass":"Hour, Day o Pass",
 "Open everything":"Apri tutto",
 "Every part of all 28 songs, every endless and remix":"Ogni parte di tutte le 28 canzoni, ogni infinito e ogni remix",
 "What you clear in your Hour or Day stays open for good":"Quello che completi durante la tua Hour o il tuo Day resta aperto per sempre",

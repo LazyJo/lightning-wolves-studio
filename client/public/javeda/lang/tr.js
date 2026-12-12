@@ -498,6 +498,7 @@ S: {
 "to get on the daily board.":"ve günlük tabloya gir.",
 "⚡ JAVEDA Pass":"⚡ JAVEDA Pass",
 "Get the Pass":"Pass'i al",
+"Hour, Day or Pass":"Hour, Day ya da Pass",
 "Open everything":"Her şeyi aç",
 "Every part of all 28 songs, every endless and remix":"28 şarkının her bölümü, her sonsuz mod ve her remix",
 "What you clear in your Hour or Day stays open for good":"Hour ya da Day süresince bitirdiğin her şey sonsuza dek açık kalır",

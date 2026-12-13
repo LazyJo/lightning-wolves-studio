@@ -537,7 +537,7 @@ const SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/um
 // Until one has loaded (or if it can't), the simple shapes in towerMesh stand in for it.
 const MODEL_BASE = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media/javeda/swarmfall/";
 // Lazy Jo's hover chair + Zirka's hoverbike (Blender, 2026-12-13): only with ?heroes=3d until Jo has seen them and uploaded them
-const HEROES3D = Q.get("heroes") === "3d";
+const HEROES3D = Q.get("heroes") !== "0";   // Jo OK'd the models 2026-12-13; ?heroes=0 = the old shapes (a model that fails to load falls back to them too)
 const MODEL_FILES = Object.assign({ scout:"scout-saucer.glb", skitter:"skitter.glb" }, HEROES3D ? { jo:"lazy-jo.glb", zirka:"zirka.glb" } : {});
 const GLTF_JS = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js", GLTF_SRI = "sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E";
 const MODELS = {};

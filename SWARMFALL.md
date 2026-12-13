@@ -169,7 +169,7 @@ model exists.
   barrel + capacitors + gold body / heat fins, Arc prongs, **Storm Core** in a spinning cage. Drones: extra pads, hangars,
   **Hive** gold dome with circling drones / dish, Stun Net ring of emitters, **Disruptor** spinning radar dish. Spinning parts =
   `u.spins` (turned in `render`). Portraits frame the defender without its floor glow.
-- **Lazy Jo + Zirka in 3D (2026-12-13, waiting on Jo's OK):** Blender models built from Jo's hero art (scene scripts in the
+- **Lazy Jo + Zirka in 3D (2026-12-13, Jo OK'd them the same day, on by default; `?heroes=0` = the old shapes):** Blender models built from Jo's hero art (scene scripts in the
   session scratchpad `heroes/`: `lazyjo.py`, `zirka.py`, shared `common.py`): `lazy-jo.glb` (silver hover chair with a purple
   neon rim + gold crown, black gaming chair with a crowned cup, chibi Jo in the white crown hoodie, headphones, hand on chin,
   legs crossed; ~20k tris, 551 KB) and `zirka.glb` (black hoverbike with purple neon ring wheels, chibi Zirka in purple shades
@@ -177,9 +177,9 @@ model exists.
   asks for them with `?heroes=3d` (`HEROES3D` → `MODEL_FILES`); without it the old shapes stay. With them: Jo's model turns to
   face his target on the pad, Zirka's bike rides the lane (front = -z, turned PI) and keeps its trail/wings at levels 3+/4+, and
   **Jo flies in on his chair and lands on the title** in the intro (instead of the Scout Saucer). Their metal is capped at .3
-  (`HERO_K`): no environment map here, so full metal rendered near black. To go live: Jo uploads both
+  (`HERO_K`): no environment map here, so full metal rendered near black. They show once Jo has uploaded both (until then, or if one fails to load, the old shapes stay, no error)
   (`node scripts/upload-media.js media-uploads/javeda/swarmfall/lazy-jo.glb media-uploads/javeda/swarmfall/zirka.glb`), then
-  drop the `HEROES3D` condition. A changed model goes up under a new file name (the bucket caches a year).
+  A changed model goes up under a new file name (the bucket caches a year).
 - **Difficulties, medals, Crater Cross, Endless (2026-12-13):** a chip row under the map cards picks **Cadet** (150 lives, 1000
   Lightning, aliens x0.75), **Defender** (100 / 800 / x1, the old tuning), **Veteran** (50 / 700 / x1.3) or **Nightmare** (1 life,
   650, x1.55; opens on a map once it's won there on Veteran). Saved in `javeda.swarmfall.diff` (`?diff=` wins), applied when the

@@ -204,3 +204,16 @@ model exists.
   Mothers every 5th, a Queen every 10th), Lightning pays less every wave (`payMul`: -3.5% a wave, floor 30%), the HUD says
   ENDLESS; when the Core falls: "WHAT A RUN!", lasted until wave N, best saved as `maps[id].endless`. Short phones: the title
   shrinks until the whole menu fits under it (`IN.squeeze` in `introCam`), `.by` + `#intro` hide below 740 px tall.
+
+## New world look (2026-12-13, behind `?world=2`)
+
+Jo: "update the current maps to look wayy better, more real". Off by default until Jo OKs it (then flip `WORLD2` in swarmfall.html).
+- Ground = one heightfield mesh (`wHeight`): the playable mesa on top, a rounded shoulder, real cliffs down into a canyon with
+  ledges/gullies and big fractured boulders; Crystal Falls = islands (`landSD`) in a dark sea with a scrolling normal-map water plane.
+- PBR textures in `client/public/javeda/levels/swarmfall-world/` (rock/paving/water, 512 px webp, made procedurally with numpy, ours):
+  triplanar rock on cliffs, paved road with violet edges + pulsing orange arrows, emissive cracks, de-tiling, depth darkening
+  (all in a `onBeforeCompile` on one MeshStandardMaterial; macro canvases for road mask/occlusion/cracks).
+- Moon light with soft shadows (Full 2048 / Half 1024 / Off none; defenders, aliens and props cast them), violet fill,
+  point lights at portal + core, crystal clusters with env reflections, mushrooms, alien grass, floating spores.
+- Bloom (`swarmfall-world/post.js` = three r128 post-processing examples bundled, MIT) only on Effects: Full.
+- Gameplay, paths, pads and build zones are untouched; the default world is unchanged without the flag.

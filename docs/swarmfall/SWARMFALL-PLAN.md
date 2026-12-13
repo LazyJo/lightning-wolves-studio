@@ -109,3 +109,6 @@ badge + JAVEDA's existing capped points.
 4. **Maps: d + c** — the map is chosen on the start screen (cards, Crystal Planet marked "Start here" on a first visit),
    and the game remembers the last map played on the device. Built 2026-12-13. The intro plays once per visit, so a
    map switch doesn't replay it.
+5. **Match layout** (Jo's BTD6 videos, "similar but different"): built 2026-12-13 - wide screens get a right-side dock +
+   a left defender card, phones upright keep the bottom bar with a shorter panel; the map slides a covered defender into
+   sight (the camera nudge from step 3 of the build order).

@@ -111,3 +111,10 @@ model exists.
 - **Maps:** cards on the start screen above Start; `?map=` wins, else the last map played on the device (`javeda.swarmfall.map`),
   else Crystal Planet with a "Start here" tag. The intro plays once per visit (`sessionStorage javeda.swarmfall.intro`).
 - **Ranked (later):** one ranked list for everyone. **Online:** recorded duels (labelled) first, live-only ranked once busy.
+- **Match layout (2026-12-13, Jo's Bloons TD 6 videos: "similar but different, universe style"):** a wide screen (landscape
+  ≥ 640 px: computer, phone on its side; `body.side`, set in `fitCam`) = map in the middle, a dark dock on the right
+  (heroes on top, defenders in a 2-wide grid, START/WAVE + x1 + AUTO at the bottom), a picked defender opens as a card
+  on the left under Core/Credits; Wave top right. Phone upright keeps the bottom bar, the panel is shorter (both paths side
+  by side). If the panel would hide the picked defender, the map slides it into sight (`VIEW`/`nudge`/`viewStep`, a view
+  offset, so taps still hit) and back when the panel closes. Path steps = glowing bars, target = ‹ FIRST › dial, the wave
+  button fills while a wave runs. Not copied: no wooden frames, no round green play button, no monkey portraits.

@@ -87,12 +87,10 @@ body.hub #boss{top:116px}
 .paths{display:grid; gap:6px}
 .up{display:grid; grid-template-columns:1fr auto; column-gap:10px; align-items:center; background:#1d0f3d; border:1.5px solid var(--line); border-radius:12px; padding:7px 10px; text-align:left; min-height:52px}
 .up em{font-style:normal; font-size:11px; letter-spacing:.16em; color:var(--dim)}
-.up .pips{letter-spacing:2px; font-size:10px; font-style:normal}
 .up strong{display:block; font:400 13px/1.15 Bungee,sans-serif; margin:1px 0}
 .up span{display:block; font-size:13px; line-height:1.15; color:#cfc4ee}
 .up b{grid-column:2; grid-row:1 / span 3; color:var(--gold); font:400 15px/1 Bungee,sans-serif; min-width:44px; text-align:right}
 .up:disabled{opacity:.5}
-.up[data-up="0"] .pips{color:var(--gold)} .up[data-up="1"] .pips{color:var(--cy)}
 .up.done:disabled{opacity:1} .up.elite{border-color:var(--gold); background:linear-gradient(180deg,#2a1a08,#1d0f3d)} .up.elite strong{color:var(--gold)}
 #panel .pick{margin:0 0 6px; font:700 12px/1.2 "Barlow Condensed",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--dim)}
 .prow{display:flex; gap:8px; margin-top:8px}
@@ -102,6 +100,47 @@ body.hub #boss{top:116px}
 .prow .ult:disabled{background:#22143f; color:var(--dim)}
 .xpb{height:6px; border-radius:3px; background:#ffffff1f; overflow:hidden; margin:6px 0 8px}
 .xpb i{display:block; height:100%; background:linear-gradient(90deg,var(--vio),var(--cy))}
+/* the path's three steps as glowing bars, the target as a dial, the wave button fills as the wave goes */
+.seg{display:inline-flex; gap:3px; vertical-align:middle; margin-left:6px}
+.seg s{display:block; width:14px; height:5px; border-radius:3px; background:#ffffff26}
+.up[data-up="0"] .seg s.on{background:var(--gold); box-shadow:0 0 6px #ffc23a99} .up[data-up="1"] .seg s.on{background:var(--cy); box-shadow:0 0 6px #3fd8ff99}
+.paths.two{grid-template-columns:1fr 1fr}
+.paths.two .up{grid-template-columns:1fr; align-content:start}
+.paths.two .up b{grid-column:1; grid-row:auto; text-align:left; margin-top:6px}
+.tgt{flex:1.3; display:flex; align-items:center; background:#22143f; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.prow .tgt button{flex:0 0 38px; background:none; border:0; border-radius:0; padding:9px 0; font:400 18px/1 Bungee,sans-serif; color:var(--cy)}
+.tgt span{flex:1; text-align:center; font:700 11px/1.1 "Barlow Condensed",sans-serif; letter-spacing:.14em; color:var(--dim)}
+.tgt span b{display:block; font:400 13px/1.1 Bungee,sans-serif; letter-spacing:.04em; color:#fff}
+#next small{font:inherit} #next i{font-style:normal}
+#next u{text-decoration:none} #next .pb{display:none}
+body.side #next small i, body.side #next u{display:none} body.side #next u.pb{display:inline}
+#next:disabled{background:linear-gradient(90deg,#3a2470 var(--pg,0%),#22143f 0)}
+/* a wide screen (a computer, a phone on its side): the map in the middle, the defenders in a dock on the right,
+   a picked defender opens on the left - the map stays in sight */
+body.side{--dock:172px}
+body.side #hud{right:var(--dock); justify-content:flex-start; padding-left:calc(12px + env(safe-area-inset-left))}
+body.side #wvS{margin-left:auto}
+body.side #bar{left:auto; top:0; box-sizing:border-box; width:calc(var(--dock) + env(safe-area-inset-right)); padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 10px;
+  justify-content:flex-end; gap:8px; background:linear-gradient(90deg,#0B0618b3,#0d0720f2 26%); border-left:1px solid var(--line); box-shadow:-12px 0 32px #0008}
+body.hub.side #bar{top:62px}
+body.side #bar > *{max-width:none}
+body.side #shop{order:-1; flex:1 1 auto; min-height:0; overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; align-content:start; gap:6px}
+body.side .tb{padding:9px 2px 8px}
+body.side .tb svg{width:32px; height:32px}
+body.side .tb.hero i{font-size:16px; line-height:32px; height:32px}
+body.side .ctl{flex-wrap:wrap}
+body.side #next{flex:1 1 100%; min-height:58px; font-size:16px; line-height:1.05; border-radius:14px}
+body.side #next small{display:block; font:700 11px/1 "Barlow Condensed",sans-serif; letter-spacing:.22em; margin-bottom:3px}
+body.side #spd, body.side #auto{flex:1 1 0}
+body.side #panel{left:calc(8px + env(safe-area-inset-left)); right:auto; top:var(--ptop,64px); bottom:auto; width:min(300px,42vw); max-height:calc(100% - var(--ptop,64px) - 10px); overflow-y:auto; margin:0; box-sizing:border-box;
+  box-shadow:12px 0 32px #0008}
+body.side #place{left:calc((100% - var(--dock))/2); bottom:calc(12px + env(safe-area-inset-bottom))}
+body.side #msg{right:var(--dock)}
+body.side #boss{left:calc((100% - var(--dock))/2)}
+@media (min-height:700px){ body.side{--dock:188px} body.side .tb{padding:14px 4px 12px} body.side .tb svg{width:40px; height:40px} body.side .tb.hero i{font-size:19px; line-height:40px; height:40px}
+  body.side .tb em{font-size:12px; margin-top:4px} body.side .tb b{font-size:15px} body.side #next{min-height:68px; font-size:18px} }
+@media (max-height:500px){ body.side{--dock:150px} body.side .tb{padding:6px 2px 5px} body.side .tb svg{width:26px; height:26px} body.side .tb.hero i{font-size:14px; line-height:26px; height:26px}
+  body.side #next{min-height:48px} body.side .ctl button{min-height:36px} body.side #panel p{margin:3px 0 6px} body.side .up{min-height:0; padding:6px 9px} }
 /* level 10: one of two, for this match */
 #choice{position:fixed; inset:0; z-index:8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; background:#0B0618d9; text-align:center}
 #choice h2{margin:0; font:400 24px/1.1 Bungee,sans-serif; color:var(--gold); text-shadow:0 0 18px #ffa00088}
@@ -904,19 +943,38 @@ function render(dt){
 // the whole plateau on the screen, whatever its shape: upright on a phone, on its side on a wide screen
 const TILT = .5;
 function fitCam(){
-  const w = innerWidth, h = innerHeight, tall = h >= w, cx = 0, cz = (BOUNDS.z0 + BOUNDS.z1)/2 - .6;
+  const w = innerWidth, h = innerHeight, tall = h >= w, cx = 0, cz = (BOUNDS.z0 + BOUNDS.z1)/2 - .6, side = w > h && w >= 640;
+  document.body.classList.toggle("side", side);
   cam.aspect = w/h; cam.clearViewOffset(); cam.updateProjectionMatrix();
-  const barH = $("bar").getBoundingClientRect().height || 124; document.documentElement.style.setProperty("--bar", Math.round(barH) + "px");
-  const top = (($("hud").getBoundingClientRect().bottom || 62) + 4)/h, bot = barH/h, v = new THREE.Vector3(), free = 1 - (top + bot);
+  const br = $("bar").getBoundingClientRect(), barH = side ? 10 : br.height || 124, dock = side ? br.width || 172 : 0, hb = $("hud").getBoundingClientRect().bottom || 62;
+  document.documentElement.style.setProperty("--bar", Math.round(barH) + "px"); document.documentElement.style.setProperty("--ptop", Math.round(hb + 6) + "px");
+  const top = (hb + 4)/h, bot = barH/h, v = new THREE.Vector3(), free = 1 - (top + bot), wide = .97*(1 - dock/w);
   const corners = [[BOUNDS.x0 - .5, 0, BOUNDS.z0 - 1.4], [BOUNDS.x1 + .5, 0, BOUNDS.z0 - 1.4], [BOUNDS.x0 - .5, 0, BOUNDS.z1 + .7], [BOUNDS.x1 + .5, 0, BOUNDS.z1 + .7], [PATH[0][0], 3.4, PATH[0][1]]].concat(BR ? [[BR.path[0][0], 3.4, BR.path[0][1]], [BR.path[0][0] - 1.8, 0, BR.path[0][1] + .4], [BR.path[0][0] + 1.8, 0, BR.path[0][1] + .4]] : []);
   const put = d => { if (tall) cam.position.set(cx, d*Math.cos(TILT), cz + d*Math.sin(TILT)); else cam.position.set(cx - d*Math.sin(TILT), d*Math.cos(TILT), cz); cam.up.set(0, 1, 0); cam.lookAt(cx, 0, cz); cam.updateMatrixWorld(); };
   let lo = 8, hi = 260;
   for (let i = 0; i < 26; i++){ const d = (lo + hi)/2; put(d);
-    let ok = true; for (const [x, y, z] of corners){ v.set(x, y, z).project(cam); if (Math.abs(v.x) > .97 || Math.abs(v.y) > free) ok = false; }
+    let ok = true; for (const [x, y, z] of corners){ v.set(x, y, z).project(cam); if (Math.abs(v.x) > wide || Math.abs(v.y) > free) ok = false; }
     if (ok) hi = d; else lo = d; }
   put(hi);
-  // the picture sits between the top line and the bar, not behind them
-  cam.setViewOffset(w, h, 0, Math.round((bot - top)*h/2), w, h);
+  // the picture sits between the top line and the bar (or left of the dock), not behind them
+  VIEW.bx = Math.round(dock/2); VIEW.by = Math.round((bot - top)*h/2); viewSet();
+  if (G && G.sel && !$("panel").classList.contains("hid")) nudge(G.sel);
+}
+// a picked defender the panel would hide: the map slides it into sight, and back when the panel closes
+const VIEW = { bx:0, by:0, x:0, y:0, nx:0, ny:0 }, CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function viewSet(){ cam.setViewOffset(innerWidth, innerHeight, VIEW.bx + Math.round(VIEW.x), VIEW.by + Math.round(VIEW.y), innerWidth, innerHeight); }
+function nudge(t){
+  const r = $("panel").getBoundingClientRect(), w = innerWidth, h = innerHeight, v = new THREE.Vector3(t.x, .8, t.z).project(cam);
+  const sx = (v.x + 1)/2*w + VIEW.x, sy = (1 - v.y)/2*h + VIEW.y;   // where it stands with no slide
+  if (document.body.classList.contains("side")){ const need = r.right + 56 - sx; VIEW.nx = need > 0 ? -Math.min(need, w*.3) : 0; VIEW.ny = 0; }
+  else { const need = sy - (r.top - 64); VIEW.ny = need > 0 ? Math.min(need, h*.38) : 0; VIEW.nx = 0; }
+}
+function viewStep(dt){
+  if (!G || !G.sel || $("panel").classList.contains("hid")) VIEW.nx = VIEW.ny = 0;
+  if (VIEW.x === VIEW.nx && VIEW.y === VIEW.ny) return;
+  const k = CALM ? 1 : Math.min(1, dt*7); VIEW.x += (VIEW.nx - VIEW.x)*k; VIEW.y += (VIEW.ny - VIEW.y)*k;
+  if (Math.abs(VIEW.nx - VIEW.x) < .5 && Math.abs(VIEW.ny - VIEW.y) < .5){ VIEW.x = VIEW.nx; VIEW.y = VIEW.ny; }
+  viewSet();
 }
 
 /* ---------------- the buttons ---------------- */
@@ -937,7 +995,9 @@ function hud(){
   if (key === hudKey) return; hudKey = key;
   $("hp").textContent = Math.max(0, Math.ceil(G.hp)); $("cr").textContent = fmt(G.credits); $("wv").textContent = G.wave + "/" + LAST;
   $("spd").textContent = "x" + G.speed; $("spd").classList.toggle("fast", G.speed > 1); $("auto").setAttribute("aria-pressed", String(G.auto));
-  const nx = $("next"); nx.disabled = G.phase !== "build"; nx.innerHTML = G.phase === "build" ? "&#9654; START WAVE " + (G.wave + 1) : "WAVE " + G.wave + " · " + (G.queue.length + G.enemies.length) + " LEFT";
+  const nx = $("next"), left = G.queue.length + G.enemies.length; hud.tot = G.phase === "wave" ? Math.max(hud.tot || 0, left) : 0;
+  nx.disabled = G.phase !== "build"; nx.style.setProperty("--pg", hud.tot ? ((1 - left/hud.tot)*100).toFixed(0) + "%" : "0%");
+  nx.innerHTML = G.phase === "build" ? "<u>&#9654; </u><small>START</small> <u class=\"pb\">&#9654; </u>WAVE " + (G.wave + 1) : "<small>WAVE " + G.wave + "<i> ·</i></small> " + left + " LEFT";
   for (const b of $("shop").children){ const k = b.dataset.k, on = !!(G.placing && G.placing.k === k); b.classList.toggle("on", on);
     if (HEROES[k]){ const h = G.heroes[k], lab = b.querySelector("b"), rdy = ultReady(k); b.classList.toggle("ready", rdy); b.classList.toggle("out", !!h); b.classList.toggle("no", !h && G.credits < heroCost(k));
       lab.textContent = !h ? heroCost(k) : rdy ? "ULT!" : h.lvl >= 3 && h.ultCd > 0 && G.phase === "wave" ? Math.ceil(h.ultCd) + "s" : "LV " + h.lvl;
@@ -964,12 +1024,13 @@ function panel(){
       '<p><b>' + esc(t.D.ult) + '</b> (from level 3): ' + esc(t.D.ultTip) + '</p>' +
       '<p>' + (t.br ? '<b>' + esc(t.D[t.br][0]) + '</b>: ' + esc(t.D[t.br][1]) + ' Stronger at levels 15 and 20.' : 'At <b>level 10</b> you choose: <b>' + esc(t.D.A[0]) + '</b> or <b>' + esc(t.D.B[0]) + '</b>.') + '</p>' +
       '<div class="prow"><button class="ult" type="button" data-ult="1"' + (ultReady(t.k) ? "" : " disabled") + '>' + esc(t.D.ult).toUpperCase() + '</button></div>'; }
-  else { const pick = !t.up[0] && !t.up[1]; h += '<p>' + esc(t.D.tip) + '</p>' + (pick ? '<p class="pick">Choose one: the other closes for this defender</p>' : '') + '<div class="paths">';
-    t.D.paths.forEach((pth, p) => { const tier = t.up[p]; if (!pick && !tier) return; const nx = pth[1][tier], cost = upCost(t, p), el = tier >= TIERS - 1, pips = "●".repeat(tier) + "○".repeat(TIERS - tier);
-      h += '<button class="up' + (el ? ' elite' : '') + (tier >= TIERS ? ' done' : '') + '" type="button" data-up="' + p + '"' + (cost == null || G.credits < cost ? " disabled" : "") + '><em>' + esc(pth[0]).toUpperCase() + ' <i class="pips">' + pips + '</i></em>' +
+  else { const pick = !t.up[0] && !t.up[1], two = pick && !document.body.classList.contains("side");
+    h += '<p>' + esc(t.D.tip) + '</p>' + (pick ? '<p class="pick">Choose one: the other closes for this defender</p>' : '') + '<div class="paths' + (two ? ' two' : '') + '">';
+    t.D.paths.forEach((pth, p) => { const tier = t.up[p]; if (!pick && !tier) return; const nx = pth[1][tier], cost = upCost(t, p), el = tier >= TIERS - 1, pips = '<s class="on"></s>'.repeat(tier) + '<s></s>'.repeat(TIERS - tier);
+      h += '<button class="up' + (el ? ' elite' : '') + (tier >= TIERS ? ' done' : '') + '" type="button" data-up="' + p + '"' + (cost == null || G.credits < cost ? " disabled" : "") + '><em>' + esc(pth[0]).toUpperCase() + '<i class="seg">' + pips + '</i></em>' +
         (tier >= TIERS ? '<strong>ELITE · ' + esc(pth[1][TIERS - 1][0]) + '</strong><span>Fully grown</span>' : '<strong>' + (el ? 'ELITE · ' : '') + esc(nx[0]) + '</strong><span>' + esc(nx[2]) + '</span><b>' + nx[1] + '</b>') + '</button>'; });
-    h += '</div><div class="prow"><button type="button" data-mode="1">TARGET: ' + t.mode.toUpperCase() + '</button><button class="sell" type="button" data-sell="1">SELL +' + Math.round(t.spent*SELL) + '</button></div>'; }
-  const el = $("panel"); el.innerHTML = h; el.classList.remove("hid"); panel.key = pkey(t);
+    h += '</div><div class="prow"><div class="tgt"><button type="button" data-mode="-1" aria-label="Previous target">&#8249;</button><span>TARGET<b>' + t.mode.toUpperCase() + '</b></span><button type="button" data-mode="1" aria-label="Next target">&#8250;</button></div><button class="sell" type="button" data-sell="1">SELL +' + Math.round(t.spent*SELL) + '</button></div>'; }
+  const el = $("panel"), was = el.classList.contains("hid"); el.innerHTML = h; el.classList.remove("hid"); panel.key = pkey(t); if (was || panel.t !== t) el.scrollTop = 0; panel.t = t; nudge(t);
 }
 // level 10: the match waits while you choose
 function showChoice(){ const t = G.choose; if (!t) return; const h = t.D;
@@ -988,10 +1049,10 @@ function wire(){
     if (e.target.closest("[data-close]")){ G.sel = null; $("panel").classList.add("hid"); return; }
     const u = e.target.closest("[data-up]"); if (u){ if (!upgrade(t, +u.dataset.up)) sfx.no(); panel(); return; }
     if (e.target.closest("[data-ult]")){ if (ultimate(t.k)){ G.sel = null; $("panel").classList.add("hid"); } return; }
-    if (e.target.closest("[data-mode]")){ t.mode = t.mode === "first" ? "strong" : t.mode === "strong" ? "last" : "first"; panel(); return; }
+    const md = e.target.closest("[data-mode]"); if (md){ const M = ["first", "strong", "last"]; t.mode = M[(M.indexOf(t.mode) + +md.dataset.mode + M.length) % M.length]; panel(); return; }
     if (e.target.closest("[data-sell]")){ (G.gone = G.gone || []).push(t); sell(t); G.sel = null; $("panel").classList.add("hid"); } });
   $("choice").addEventListener("click", e => { const b = e.target.closest("[data-br]"); if (!b || !G.choose) return; chooseBranch(G.choose, b.dataset.br); $("choice").classList.add("hid"); hudKey = ""; });
-  $("next").onclick = () => { audioInit(); if (!radioOn){ radioOn = true; nextSong(); } if (!G.towers.length){ say("PLACE A DEFENDER FIRST", "drag one from below onto the map", 1.8, "x"); return; } startWave(); hudKey = ""; };
+  $("next").onclick = () => { audioInit(); if (!radioOn){ radioOn = true; nextSong(); } if (!G.towers.length){ say("PLACE A DEFENDER FIRST", "drag one onto the map", 1.8, "x"); return; } startWave(); hudKey = ""; };
   $("spd").onclick = () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; hudKey = ""; };
   $("auto").onclick = () => { G.auto = !G.auto; G.autoT = .6; hudKey = ""; };
   // the map: a tap picks a defender, or says where the one you hold goes
@@ -1010,7 +1071,8 @@ function wire(){
   addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id || !G) return;
     if (!drag.moved){ if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 14) return; drag.moved = true; audioInit(); setPlacing(drag.k); G.placing.drag = true; $("place").classList.add("hid"); }
     const p = G.placing; if (!p) return; const y = e.clientY - drag.lift;
-    if (y < $("bar").getBoundingClientRect().top - 4) hold({ clientX:e.clientX, clientY:y }); else { p.x = p.z = null; p.ok = false; }
+    const br = $("bar").getBoundingClientRect(), over = document.body.classList.contains("side") ? e.clientX > br.left - 4 : y > br.top - 4;   // still over the dock: not on the map yet
+    if (!over) hold({ clientX:e.clientX, clientY:y }); else { p.x = p.z = null; p.ok = false; }
     hudKey = ""; });
   const drop = (e, cancel) => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.moved || !G) return;
     skipClick = true; setTimeout(() => { skipClick = false; }, 350);
@@ -1025,7 +1087,7 @@ function wire(){
   cv.addEventListener("pointermove", e => { if (down || e.pointerType === "mouse") hold(e); });
   addEventListener("pointerup", () => { down = false; }); addEventListener("pointercancel", () => { down = false; });
   addEventListener("keydown", e => { if (!G) return; if (e.key === " "){ e.preventDefault(); $("next").click(); } else if (e.key === "Escape") setPlacing(null); });
-  addEventListener("resize", () => { ren.setSize(innerWidth, innerHeight); fitCam(); });
+  addEventListener("resize", () => { ren.setSize(innerWidth, innerHeight); fitCam(); if (G && G.sel && !$("panel").classList.contains("hid")) panel(); });
 }
 
 /* ---------------- before and after a match ---------------- */
@@ -1313,7 +1375,7 @@ function frame(now){
   try {
     const dt = Math.min(.05, (now - lastT)/1000 || 0); lastT = now;
     if (IN.on){ introFrame(dt); if (IN.scene && IN.T >= 0) ren.render(IN.scene, IN.cam); }
-    else { if (G){ if (G.phase !== "won" && G.phase !== "lost") for (let i = 0; i < G.speed; i++) tick(dt); drain(); hud(); }
+    else { if (G){ if (G.phase !== "won" && G.phase !== "lost") for (let i = 0; i < G.speed; i++) tick(dt); drain(); hud(); viewStep(dt); }
       render(dt); }
   } catch(e){ if (!crashed){ crashed = e; console.error(e); } }
   requestAnimationFrame(frame);

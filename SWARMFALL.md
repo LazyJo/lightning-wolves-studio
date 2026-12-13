@@ -89,3 +89,14 @@ a new name (`skitter-v2.glb`) and `MODEL_FILES` points at it.
 Blender (bpy) in the session, the render → critique → fix loop (`GAME-TOOLS.md`, "3D assets with Claude"). Models ship as
 small `.glb` in Supabase `media/javeda/swarmfall/` (Jo uploads with `node scripts/upload-media.js`), never in `client/public`.
 No Hunyuan3D for anything published (its licence excludes the EU).
+
+## Intro (2026-12-13)
+Jo wanted an opening like the one in the Bloons TD 5 app, in JAVEDA style. Same order of events, all our own art, drawn live in three.js
+(no video file): the Lightning Wolves logo strikes in ("presents"); then a violet sky with slow rays and stars, the swarm falling with
+pink trails, the Scout Saucer flying across and zapping it; the stone letters of FALL, then SWARM, slam onto a floating crystal island
+(Bungee glyphs extruded in 3D, inlined as `GLYPHS`, OFL; the camera shakes, cracks glow pink/cyan, crystals sprout); the saucer settles
+on top of the title and a Skitter hops onto the L to watch. Then the start screen (`#veil.menu`) fades in under the title, while the
+swarm keeps falling in the back and the saucer zaps it. About 8 s; a tap or Skip jumps to the title; `?intro=0` and reduced motion
+start on the title. Sounds are synthesised in Web Audio and only play where the browser already allows sound. Non-creators never see it
+(the gate fails, the old "coming later" screen shows). Lazy Jo in his hover chair can take the saucer's place on the title once his
+model exists.

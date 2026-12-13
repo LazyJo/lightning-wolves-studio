@@ -124,8 +124,29 @@ body.hub #boss{top:116px}
 #maps span{color:var(--dim); letter-spacing:.14em; text-transform:uppercase; font-size:12px}
 #maps a{font:700 14px/1 "Barlow Condensed",sans-serif; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; color:#e4dcf8; padding:9px 14px; border-radius:6px; border:1.5px solid var(--line); background:#160b30}
 #maps a[aria-current]{border-color:var(--cy); color:var(--cy); background:#3fd8ff1a}
+/* the intro: the studio sting, then the title in 3D with the start screen under it */
+#sting{position:fixed; inset:0; z-index:12; background:#05020c; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; transition:opacity .45s}
+#sting img{width:min(62vw,380px); height:auto; opacity:0; filter:drop-shadow(0 0 22px #ffc23a55)}
+#sting small{font:700 13px/1 "Barlow Condensed",sans-serif; letter-spacing:.55em; text-indent:.55em; text-transform:uppercase; color:var(--dim); opacity:0}
+#sting .bolt{position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none}
+#sting.go img{animation:stIn .8s .1s cubic-bezier(.2,.9,.3,1.15) forwards}
+#sting.go small{animation:stFade .6s .75s forwards}
+#sting.go .bolt{animation:stBolt .55s .04s ease-out}
+#sting.out{opacity:0; pointer-events:none}
+@keyframes stIn{0%{opacity:0; transform:scale(1.14)} 25%{opacity:1} 100%{opacity:1; transform:none}}
+@keyframes stFade{to{opacity:1}}
+@keyframes stBolt{0%{opacity:0} 8%{opacity:.9} 22%{opacity:.08} 34%{opacity:.55} 100%{opacity:0}}
+#iflash{position:fixed; inset:0; z-index:8; background:#fff; opacity:0; pointer-events:none; transition:opacity .6s ease-out}
+#iskip{position:fixed; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:13; background:#160b30b3; border:1px solid var(--line); border-radius:8px; color:var(--dim);
+  font:700 14px/1 "Barlow Condensed",sans-serif; letter-spacing:.14em; text-transform:uppercase; padding:10px 16px}
+#veil.menu{justify-content:flex-start; background:linear-gradient(180deg, #0B061800 0, #0B061800 calc(var(--top,46vh) - 40px), #0B0618c4 calc(var(--top,46vh) + 30px), #0B0618eb 100%)}
+#veil.menu .sp:first-child{flex:0 0 var(--top,46vh)}
+#veil.menu #title{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+#veil.menu > :not(.sp){animation:vIn .55s both}
+#veil.menu > :nth-child(4){animation-delay:.06s} #veil.menu > :nth-child(5){animation-delay:.12s} #veil.menu > :nth-child(6){animation-delay:.18s} #veil.menu > :nth-child(n+7){animation-delay:.24s}
+@keyframes vIn{from{opacity:0; transform:translateY(12px)}}
 @media (max-height:560px){ #veil{gap:8px; padding:12px} #veil h1{font-size:36px} #veil p{font-size:15px} }
-@media (prefers-reduced-motion:reduce){ #msg{transition:none} .tb.hero.ready{animation:none} }
+@media (prefers-reduced-motion:reduce){ #msg{transition:none} .tb.hero.ready{animation:none} #veil.menu > *{animation:none} }
 </style>
 
 <div id="cab"></div>
@@ -144,6 +165,9 @@ body.hub #boss{top:116px}
   <div id="shop"></div>
 </div>
 <div id="choice" class="hid" data-i18n-skip></div>
+<div id="iflash"></div>
+<div id="sting" class="hid" aria-hidden="true"><i class="bolt"></i><img src="/merch/logo-wide.png" alt="" width="880" height="446"><small>presents</small></div>
+<button id="iskip" class="hid" type="button">Skip &#8250;</button>
 <div id="veil" data-i18n-skip>
   <i class="sp"></i>
   <p class="by" id="by">JAVEDA &middot; TEST BUILD</p>
@@ -1001,6 +1025,7 @@ function wire(){
 
 /* ---------------- before and after a match ---------------- */
 function begin(){
+  IN.on = false; $("veil").classList.remove("menu"); $("iskip").classList.add("hid");
   newGame(); buildShop(); hudKey = ""; fitCam();
   $("veil").classList.add("hid"); $("hud").classList.remove("off"); $("bar").classList.remove("off");
   audioInit(); say("DEFEND THE CORE", "drag a few defenders onto the map, then start wave 1", 3.2);
@@ -1036,6 +1061,240 @@ async function gate(){
     return !!(c && c.data);
   } catch(e){ return false; }
 }
+/* ---------------- the intro (Jo, 2026-12-13): the studio sting, the swarm falls, the title crashes down ----------------
+   Our own opening in the JAVEDA look: the Lightning Wolves logo strikes in, the swarm rains out of a violet sky while
+   the Scout Saucer zaps it, the stone letters of FALL then SWARM slam onto a floating crystal island (cracks glow,
+   crystals sprout), the saucer settles on top and a Skitter climbs up to watch. Then the start screen, under the title.
+   Everything is drawn here (no video); a tap skips it; ?intro=0 or reduced motion goes straight to the title. */
+const GLYPHS = { // Bungee (SIL Open Font License), the letters of the title, cap height 72
+  S:[65,"M40.3,0L40.3,0L8.7,0Q5.1,0 5.1,3.6L5.1,15.3Q5.1,18.9 8.7,18.9L35.6,18.9Q36.9,18.9 37.6,19.8Q38.2,20.6 38.2,21.8Q38.2,23.5 37.6,24.3Q36.9,25.1 35.6,25.2L20.6,27.3Q13.6,28.4 9.4,32Q5.1,35.5 5.1,43.9L5.1,54.4Q5.1,63 10.6,67.5Q16.1,72 25.8,72L53.8,72Q57.4,72 57.4,68.4L57.4,56.5Q57.4,52.9 53.8,52.9L30.5,52.9Q27.8,52.9 27.8,49.9Q27.8,47 30.5,46.7L45.4,44.7Q50.1,44 53.6,42.3Q57.1,40.5 59.1,37.1Q61,33.7 61,28.1L61,17.6Q61,9.1 55.5,4.6Q50,0 40.3,0Z"],
+  W:[83.1,"M58.6,72L58.6,72L73.5,72Q77.1,72 77.1,68.4L77.1,29.6Q77.1,26.4 76.9,23.7Q76.7,20.9 75.3,17.2L70.3,3.6Q69.8,2.1 68.9,1.1Q67.9,0 66.3,0L53,0Q51.4,0 50.2,0.7Q48.9,1.4 48.4,3L43.8,19.3Q43.3,21 42,21L41.1,21Q39.8,21 39.3,19.3L34.6,3Q33.7,0 30.4,0L17.2,0Q15.6,0 14.5,1Q13.3,2 12.8,3.6L7.8,17.4Q6.5,21.1 6.3,23.9Q6,26.6 6,29.8L6,68.4Q6,72 9.6,72L25,72Q28.6,72 28.6,68.4L28.6,31.6L34.4,44.2Q35.2,45.9 36.5,46.6Q37.8,47.3 39.7,47.3L43.9,47.3Q45.9,47.3 47.2,46.6Q48.4,45.9 49.2,44.2L55,31.6L55,68.4Q55,72 58.6,72Z"],
+  A:[73,"M27.3,17.6L27.3,3.6Q27.3,0 23.7,0L9,0Q5.4,0 5.4,3.6L5.4,30Q5.4,33 6.4,36.9Q7.3,40.8 9.3,46L18,68.7Q19.1,72 23.1,72L50,72Q53.9,72 55,68.7L63.7,46Q65.7,40.8 66.7,36.9Q67.6,33 67.6,30L67.6,3.6Q67.6,0 64,0L48.9,0Q45,0 45,3.6L45,17.6L27.3,17.6ZM33,51L33,51L28.3,35.8L44,35.8L39.3,51Q38.6,52.7 37.4,52.7L34.9,52.7Q33.7,52.7 33,51Z"],
+  R:[74.3,"M25.9,0L25.9,0L10.5,0Q6.9,0 6.9,3.6L6.9,68.4Q6.9,72 10.5,72L43.8,72Q51.3,72 55.6,69.9Q59.9,67.8 61.7,64.1Q63.5,60.3 63.5,55.3L63.5,50.7Q63.5,46.5 62.3,43.6Q61.1,40.7 57.9,39.3Q63.4,38.7 66.7,34.9Q70,31.1 70,24.8L70,3.6Q70,0 66.4,0L50.9,0Q47.3,0 47.3,3.6L47.3,18.9Q47.3,21.2 46.5,22.2Q45.6,23.2 43.5,23.2L29.5,23.2L29.5,3.6Q29.5,0 25.9,0ZM37,54L29.5,54L29.5,41.2L37,41.2Q39.6,41.2 40.5,42.6Q41.4,43.9 41.4,45.9L41.4,49.3Q41.4,51.3 40.5,52.7Q39.6,54 37,54Z"],
+  M:[84.9,"M25.4,0L25.4,0L10.5,0Q6.9,0 6.9,3.6L6.9,68.4Q6.9,72 10.5,72L26.6,72Q29.6,72 31.2,69L40.2,52.7Q40.7,51.8 41.1,51.4Q41.4,51 42,51L42.9,51Q43.5,51 43.9,51.4Q44.2,51.8 44.7,52.7L53.6,69Q55.2,72 58.2,72L74.4,72Q78,72 78,68.4L78,3.6Q78,0 74.4,0L59,0Q55.4,0 55.4,3.6L55.4,38.8L49.5,27.9Q47.8,24.7 44.2,24.7L40.2,24.7Q36.6,24.7 34.9,27.9L29,38.8L29,3.6Q29,0 25.4,0Z"],
+  F:[61.8,"M26,0L26,0L10.5,0Q6.9,0 6.9,3.6L6.9,68.4Q6.9,72 10.5,72L55.1,72Q58.7,72 58.7,68.4L58.7,56.5Q58.7,52.9 55.1,52.9L29.6,52.9L29.6,42.5L47,42.5Q50.6,42.5 50.6,38.9L50.6,26.9Q50.6,23.3 47,23.3L29.6,23.3L29.6,3.6Q29.6,0 26,0Z"],
+  L:[69.5,"M61.4,0L61.4,0L10.5,0Q6.9,0 6.9,3.6L6.9,68.4Q6.9,72 10.5,72L26,72Q29.6,72 29.6,68.4L29.6,18.9L43.3,18.9L43.3,35.1Q43.3,38.7 46.9,38.7L61.4,38.7Q65,38.7 65,35.1L65,3.6Q65,0 61.4,0Z"] };
+const IN = { on:false, T:-1, menu:false, skip:false, fired:{}, fx:[], falling:[], shake:0, nextFall:0, nextZap:0 };
+function glyphGeo(ch){
+  const sp = new THREE.ShapePath(), re = /([MLQC])([^MLQCZ]*)/g; let m;
+  while ((m = re.exec(GLYPHS[ch][1]))){ const n = m[2].trim().split(/[ ,]+/).map(Number);
+    if (m[1] === "M") sp.moveTo(n[0], n[1]); else if (m[1] === "L") sp.lineTo(n[0], n[1]); else if (m[1] === "Q") sp.quadraticCurveTo(n[0], n[1], n[2], n[3]); else sp.bezierCurveTo(n[0], n[1], n[2], n[3], n[4], n[5]); }
+  const g = new THREE.ExtrudeGeometry(sp.toShapes(false), { depth:18, bevelEnabled:true, bevelThickness:3, bevelSize:2.2, bevelSegments:2, curveSegments:5 });
+  g.translate(-GLYPHS[ch][0]/2, 0, -9); return g;
+}
+// canvas textures: the stone of the letters, the stone of the island, and the cracks that glow after the impact
+function canvasTex(w, h, draw, rep){ const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c);
+  if (rep){ t.wrapS = THREE.RepeatWrapping; } return t; }
+function speckle(x, w, h, n, cols){ let s = 7; const r = () => (s = (s*16807) % 2147483647)/2147483647; for (let i = 0; i < n; i++){ x.fillStyle = cols[i % cols.length]; x.globalAlpha = .04 + r()*.1; const R = 1 + r()*4; x.beginPath(); x.arc(r()*w, r()*h, R, 0, 6.283); x.fill(); } x.globalAlpha = 1; }
+function cracks(x, w, h, n, fromBottom, sd){ let s = sd; const r = () => (s = (s*16807) % 2147483647)/2147483647;
+  x.strokeStyle = "#fff"; x.lineCap = x.lineJoin = "round"; x.shadowColor = "#fff"; x.shadowBlur = 6;
+  const walk = (px, py, a, len, wd, depth) => { x.lineWidth = wd; x.beginPath(); x.moveTo(px, py);
+    for (let i = 0; i < len; i++){ a += (r() - .5)*.9; px += Math.cos(a)*9; py += Math.sin(a)*9; x.lineTo(px, py);
+      if (depth < 2 && r() < .12){ x.stroke(); walk(px, py, a + (r() < .5 ? -1 : 1)*(.6 + r()*.6), len*.5 | 0, wd*.6, depth + 1); x.lineWidth = wd; x.beginPath(); x.moveTo(px, py); } }
+    x.stroke(); };
+  for (let i = 0; i < n; i++) fromBottom ? walk(w*(i + .3 + r()*.4)/n, h + 4, -1.57 + (r() - .5)*.8, 8 + r()*10 | 0, 3.2, 0) : walk(r()*w, r()*h, r()*6.283, 10 + r()*14 | 0, 3.4, 0);
+}
+let TEX = null;
+function introTex(){
+  if (TEX) return TEX;
+  const face = canvasTex(256, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#efe0ff"); g.addColorStop(.4, "#bb8aff"); g.addColorStop(1, "#5a22b8");
+    x.fillStyle = g; x.fillRect(0, 0, w, h); speckle(x, w, h, 260, ["#ffffff", "#3a1270", "#ff9fd0"]); }, true);
+  face.repeat.set(1/90, 1/74); face.offset.y = .02;
+  const crackF = canvasTex(256, 256, (x, w, h) => { x.fillStyle = "#000"; x.fillRect(0, 0, w, h); cracks(x, w, h, 4, true, 11); }, true); crackF.repeat.copy(face.repeat);
+  const crackS = canvasTex(256, 256, (x, w, h) => { x.fillStyle = "#000"; x.fillRect(0, 0, w, h); cracks(x, w, h, 3, true, 29); }, true); crackS.repeat.copy(face.repeat);
+  const rock = canvasTex(512, 256, (x, w, h) => { x.fillStyle = "#2c1352"; x.fillRect(0, 0, w, h); speckle(x, w, h, 420, ["#4a2386", "#1a0a33", "#6a3ab0"]); });
+  const rockC = canvasTex(512, 256, (x, w, h) => { x.fillStyle = "#000"; x.fillRect(0, 0, w, h); cracks(x, w, h, 9, false, 53); });
+  const trail = canvasTex(32, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,79,168,0)"); g.addColorStop(1, "rgba(255,140,200,1)"); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  const puff = canvasTex(64, 64, (x, w, h) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  return TEX = { face, crackF, crackS, rock, rockC, trail, puff };
+}
+// the sky: violet, stars, and slow rays from behind the title that open up when it lands
+const SKY_V = "varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, .9999, 1.); }";
+const SKY_F = `uniform float uT, uA, uI; uniform vec2 uC; varying vec2 vP;
+float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }
+void main(){ vec2 p = vP; p.x *= uA; vec2 c = uC; c.x *= uA; vec2 d = p - c; float r = length(d), a = atan(d.y, d.x), h = vP.y*.5 + .5;
+  vec3 col = mix(vec3(.24, .07, .33), vec3(.15, .05, .30), smoothstep(0., .45, h)); col = mix(col, vec3(.04, .015, .1), smoothstep(.45, 1., h));
+  float rays = smoothstep(.25, .75, .5 + .5*sin(a*10. + uT*.22)) * smoothstep(2.4, .15, r);
+  col += vec3(.45, .2, .75)*rays*(.12 + .3*uI);
+  col += vec3(1., .31, .66)*exp(-r*r*2.4)*(.18 + .3*uI) + vec3(.3, .85, 1.)*exp(-r*r*14.)*.22*uI;
+  vec2 g = floor(vec2(vP.x*uA, vP.y)*70.); float s = h21(g);
+  col += vec3(.9, .85, 1.)*step(.988, s)*(.45 + .45*sin(uT*2. + s*60.))*smoothstep(.2, .8, h);
+  gl_FragColor = vec4(col, 1.); }`;
+// a rocky edge: every vertex pushed in or out by its angle (the same point always moves the same way, so seams stay shut)
+function jag(g, amt, ys){ const p = g.attributes.position; for (let i = 0; i < p.count; i++){ const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z); if (r < 1e-4) continue;
+  const a = Math.atan2(z, x), k = Math.round(x*997 + y*613 + z*331), h = (Math.sin(k*12.9898)*43758.5453) % 1, f = 1 + amt*(Math.sin(a*5 + 1)*.5 + Math.sin(a*13 + y*4)*.35 + h*.6);
+  p.setX(i, x*f); p.setZ(i, z*f); if (ys) p.setY(i, y + ys*h); } g.computeVertexNormals(); return g; }
+function shard(col, emi){ return new THREE.MeshStandardMaterial({ color:col, emissive:emi, emissiveIntensity:.55, roughness:.12, metalness:.25, flatShading:true, transparent:true, opacity:.92 }); }
+function crystal(par, x, y, z, s, mat, g, tilt){ const c = new THREE.Group(); c.position.set(x, y, z); c.rotation.z = tilt || 0; par.add(c);
+  [[0, 1, 0, 0], [-.16, .62, -.45, .1], [.17, .7, .5, -.1]].forEach(([dx, h, rz, dz]) => { const m = new THREE.Mesh(GEO_OCT, mat); m.scale.set(.2*s, .62*s*h, .2*s); m.position.set(dx*s, .45*s*h, dz*s); m.rotation.z = rz; c.add(m); });
+  IN.crystals.push({ c, g }); c.scale.setScalar(g < 0 ? 1 : .001); return c; }
+const GEO_OCT = new THREE.OctahedronGeometry(1, 0);
+function makeModel(k, s){ // the real model if it has loaded, a simple stand-in if not
+  if (MODELS[k]){ const m = MODELS[k].clone(); m.scale.setScalar(s); return m; }
+  const g = new THREE.Group();
+  if (k === "scout"){ part(g, GEO.sph, MESH(0xe8e3ff, { metalness:.5 }), 0, 0, 0, 1.6*s, .45*s, 1.6*s); part(g, GEO.sph, LIT(0x3FD8FF, .8), 0, .35*s, 0, .7*s); }
+  else { part(g, GEO.sph, MESH(0x8a3ad6), 0, 0, 0, s); part(g, GEO.sph, LIT(0xff8a2a, 1.2), -.35*s, .25*s, .8*s, .2*s); part(g, GEO.sph, LIT(0xff8a2a, 1.2), .35*s, .25*s, .8*s, .2*s); }
+  return g;
+}
+function introBuild(){
+  if (IN.scene) return;
+  const X = introTex(), S = IN.scene = new THREE.Scene(); IN.cam = new THREE.PerspectiveCamera(34, 1, .3, 200); IN.crystals = [];
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader:SKY_V, fragmentShader:SKY_F, depthWrite:false, depthTest:false,
+    uniforms:{ uT:{ value:0 }, uA:{ value:1 }, uI:{ value:0 }, uC:{ value:new THREE.Vector2(0, .3) } } }));
+  sky.frustumCulled = false; sky.renderOrder = -1; S.add(sky); IN.sky = sky.material.uniforms;
+  S.add(new THREE.HemisphereLight(0xc9b4ff, 0x2a0e4a, .8));
+  const key = new THREE.DirectionalLight(0xfff0e0, 1); key.position.set(3, 7, 9); S.add(key);
+  const pl = (c, i, x, y, z) => { const l = new THREE.PointLight(c, i, 34); l.position.set(x, y, z); S.add(l); };
+  pl(0xff4fa8, 1.5, -7, 3, -1.5); pl(0x3fd8ff, 1.3, 7, 2.5, -1.5); pl(0xb04dff, .9, 0, -3, 5);
+  // the island: a chunk of the Crystal Planet floating in the sky
+  const isl = IN.island = new THREE.Group(); S.add(isl);
+  const rockTop = new THREE.MeshStandardMaterial({ map:X.rock, emissiveMap:X.rockC, emissive:0xFF4FA8, emissiveIntensity:0, roughness:.8 });
+  const rockSide = new THREE.MeshStandardMaterial({ color:0x3c1b6c, roughness:.85, flatShading:true });
+  const top = new THREE.Mesh(jag(new THREE.CylinderGeometry(1, .93, .6, 56, 1), .05), [rockSide, rockTop, rockSide]); top.scale.set(5.5, 1, 2.6); top.position.y = -.3; isl.add(top); IN.rockTop = rockTop;
+  const under = new THREE.Mesh(jag(new THREE.ConeGeometry(1, 1, 18, 5), .14, .08), new THREE.MeshStandardMaterial({ color:0x2a1150, roughness:.9, flatShading:true }));
+  under.rotation.x = Math.PI; under.scale.set(5.3, 3.2, 2.5); under.position.y = -.6 - 1.6; isl.add(under);
+  IN.rocks = [[-6.6, -1.2, -.5, .45], [6.9, -.4, -1, .35], [-5.4, -3, 1, .28], [5.8, -2.6, .8, .5]].map(([x, y, z, s], i) => {
+    const m = new THREE.Mesh(jag(new THREE.DodecahedronGeometry(1, 0), .1), rockSide); m.position.set(x, y, z); m.scale.setScalar(s); m.userData = { y, i }; S.add(m); return m; });
+  const cyan = shard(0x8feaff, 0x3FD8FF), pink = shard(0xffa6d6, 0xFF4FA8), vio = shard(0xc9a0ff, 0xB04DFF);
+  // crystals on the island from the start, more that sprout once the title lands
+  [[-4.9, .1, .9, .9, cyan, -1, .25], [5.1, 0, .4, 1.1, pink, -1, -.3], [-3.6, 0, -1.6, .8, vio, -1, .1], [4, 0, -1.7, .9, cyan, -1, -.1],
+   [-4.3, 0, 1.6, .55, pink, 4.5, .35], [3.4, 0, 1.75, .6, cyan, 4.62, -.3], [-.4, 0, 2.05, .45, vio, 4.75, 0], [1.9, 0, -1.9, .7, pink, 4.7, .1]].forEach(a => crystal(isl, ...a));
+  // the title: FALL lands first, big, then SWARM on top of it
+  IN.letters = []; const side = new THREE.MeshStandardMaterial({ color:0x3b1672, roughness:.55, metalness:.1 }), geo = {};
+  const word = (w, sc, y0, z0, crack, col, land, gap, fall, shake) => { const tot = [...w].reduce((s, ch) => s + GLYPHS[ch][0], 0)*sc; let x = -tot/2;
+    [...w].forEach((ch, i) => { const cw = GLYPHS[ch][0]*sc, cr = crack.clone(); cr.needsUpdate = true; cr.offset.x = (i*.37 + y0*.13) % 1;
+      const face = new THREE.MeshStandardMaterial({ map:X.face, emissiveMap:cr, emissive:col, emissiveIntensity:0, roughness:.34, metalness:.06 });
+      const m = new THREE.Mesh(geo[ch] || (geo[ch] = glyphGeo(ch)), [face, side]); m.scale.setScalar(sc);
+      const o = new THREE.Group(); o.add(m); o.position.set(x + cw/2, y0, z0); o.visible = false; S.add(o);
+      IN.letters.push({ o, face, x:x + cw/2, y:y0, w:cw, rz:(i % 2 ? 1 : -1)*(.02 + (i*7 % 3)*.012), L:land + i*gap, F:fall, shake, big:y0 === 0 }); x += cw; }); };
+  word("FALL", .0278, 0, 0, X.crackF, 0xFF4FA8, 3.05, .13, .42, .28);
+  word("SWARM", .02, 2.04, -.06, X.crackS, 0x3FD8FF, 3.95, .085, .34, .14);
+  const tops = IN.letters.filter(l => !l.big); // crystals growing out of the top of S and M
+  crystal(S, tops[0].x - .35, 3.42, -.05, .62, cyan, 4.55, .45); crystal(S, tops[4].x + .4, 3.42, -.05, .62, pink, 4.66, -.45); crystal(S, tops[2].x + .1, 3.44, -.15, .38, vio, 4.82, .1);
+  for (const c of IN.crystals) if (c.c.parent === S) c.c.visible = false;
+  // the saucer, the Skitter that climbs up, the beams and the falling swarm
+  IN.sau = makeModel("scout", .62); IN.sau.visible = false; S.add(IN.sau);
+  const glow = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.4, 32, 1, true), GLOW(0x3FD8FF, 0)); glow.position.y = -1.25; IN.sau.add(glow); IN.sauGlow = glow;
+  IN.pet = new THREE.Group(); IN.pet.add(makeModel("skitter", .36)); IN.pet.children[0].position.y = .33; IN.pet.visible = false; S.add(IN.pet);
+  IN.beams = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), GLOW(0x8ff0ff, 0)); m.visible = false; S.add(m); return { m, t:1 }; });
+}
+const ease = { io:u => u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2, out:u => 1 - Math.pow(1 - u, 3), back:u => { const c = 1.9; return 1 + (c + 1)*Math.pow(u - 1, 3) + c*Math.pow(u - 1, 2); } };
+const cl01 = v => clamp(v, 0, 1);
+function fx(o, v, life, kind, s0, s1){ IN.scene.add(o); IN.fx.push({ o, v, life, t:0, kind, s0, s1 }); }
+function puffAt(x, y, z, n, col, spread){ for (let i = 0; i < n; i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:TEX.puff, color:col, transparent:true, opacity:.6, depthWrite:false }));
+  s.position.set(x + (Math.random() - .5)*spread, y + .1, z + .3 + Math.random()*.3); const a = Math.random()*Math.PI;
+  fx(s, new THREE.Vector3(Math.cos(a)*1.8*spread, .4 + Math.random()*.8, .4), .7 + Math.random()*.4, "puff", .4, 1.6 + Math.random()); } }
+function chunksAt(x, y, z, n, mat){ for (let i = 0; i < n; i++){ const m = new THREE.Mesh(GEO_OCT, mat); m.scale.setScalar(.05 + Math.random()*.08); m.position.set(x + (Math.random() - .5)*1.2, y + .1, z + .4);
+  fx(m, new THREE.Vector3((Math.random() - .5)*5, 2.5 + Math.random()*3.5, (Math.random() - .2)*2), 1.1, "chunk", 1, 1); } }
+function ringAt(x, y, z, col, r){ const m = new THREE.Mesh(new THREE.RingGeometry(.82, 1, 48), GLOW(col, .8)); m.rotation.x = -Math.PI/2; m.position.set(x, y + .03, z); fx(m, new THREE.Vector3(), .5, "ring", .3, r); }
+function sparksAt(p, col, n){ for (let i = 0; i < n; i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:TEX.puff, color:col, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false }));
+  s.position.copy(p); const a = Math.random()*6.283, b = Math.random()*2 - 1; fx(s, new THREE.Vector3(Math.cos(a)*3.2, b*3.2 + 1, Math.sin(a)*2), .45, "spark", .35, .05); } }
+// one alien of the swarm falling out of the sky, with its pink trail
+function dropOne(x, y, z, vy){ const o = new THREE.Group(), inner = makeModel("skitter", .3), tr = new THREE.Mesh(new THREE.PlaneGeometry(.34, 2.3), new THREE.MeshBasicMaterial({ map:TEX.trail, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, opacity:.85 }));
+  tr.position.y = 1.2; o.add(tr); o.add(inner); o.position.set(x, y, z); IN.scene.add(o); IN.falling.push({ o, inner, vx:(Math.random() - .5)*.8, vy, spin:new THREE.Vector3(Math.random()*3, Math.random()*4, Math.random()*3) }); }
+function zap(){ if (!IN.sau.visible) return false; const sp = IN.sau.position; let best = null, bd = 1e9;
+  for (const f of IN.falling){ const p = f.o.position; if (p.y < -.5 || p.y > 7.5 || Math.abs(p.x) > 7.5) continue; const d = Math.hypot(p.x - sp.x, p.y - sp.y); if (d < bd){ bd = d; best = f; } }
+  if (!best) return false; const B = IN.beams.find(b => b.t >= 1) || IN.beams[0], p = best.o.position, a = new THREE.Vector3(sp.x, sp.y - .35, sp.z);
+  B.m.position.copy(a).add(p).multiplyScalar(.5); B.m.scale.set(.07, .07, a.distanceTo(p)); B.m.lookAt(p); B.m.visible = true; B.t = 0;
+  sparksAt(p, 0xFF4FA8, 9); sparksAt(p, 0xffffff, 3); const r = new THREE.Mesh(new THREE.RingGeometry(.7, 1, 32), GLOW(0xFF4FA8, .9)); r.position.copy(p); fx(r, new THREE.Vector3(), .3, "ring", .15, .7);
+  IN.scene.remove(best.o); IN.falling.splice(IN.falling.indexOf(best), 1); isnd("zap"); isnd("pop"); return true; }
+// sounds of the intro: only when the browser already lets the page play sound (never queued up for later)
+let NB = null;
+function hiss(dur, gain, f0, f1){ if (!ac || ac.state !== "running") return; if (!NB){ NB = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1; }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), n = ac.currentTime; s.buffer = NB; s.loop = true; f.type = "lowpass";
+  f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(f1, n + dur); g.gain.setValueAtTime(gain, n); g.gain.exponentialRampToValueAtTime(.0001, n + dur); s.connect(f); f.connect(g); g.connect(bus); s.start(n); s.stop(n + dur + .05); }
+function isnd(k){ if (!ac || ac.state !== "running") return;
+  if (k === "thunder"){ hiss(1.6, .55, 2400, 120); tone("sine", 70, 28, 1.1, .3); }
+  else if (k === "whoosh") hiss(.7, .16, 300, 3200);
+  else if (k === "zap") tone("sawtooth", 1900, 420, .12, .05, "izap", .06);
+  else if (k === "pop") tone("triangle", 600, 1100, .07, .06, "ipop", .05);
+  else if (k === "slam"){ tone("sine", 130, 34, .42, .4); hiss(.5, .3, 1100, 90); }
+  else if (k === "thud"){ tone("sine", 160, 50, .25, .22); hiss(.3, .15, 1600, 200); }
+  else if (k === "chime") [1568, 2093, 2637].forEach((f, i) => setTimeout(() => tone("triangle", f, f, .35, .06), i*70));
+  else if (k === "ta") [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone("triangle", f, f*1.002, .5, .09), i*95));
+}
+const MENU_AT = 6.3;
+function introCam(T, now, dt){
+  const W = innerWidth, H = innerHeight, a = W/H, C = IN.cam, tall = a < .8, top = (HUB ? 62 : 0) + H*(tall ? .05 : .05), bot = H*(tall ? .45 : .55);
+  const th = Math.tan(C.fov*Math.PI/360), boxW = 9.6, boxH = 6.4, cy = 2.05;   // the title with the saucer on it and the top of the island
+  let d = Math.max(boxH/((bot - top)/H)/(2*th), boxW/.95/(2*th*a)); const e = ease.io(cl01(T/3.3));
+  d *= 1 + .5*(1 - e); const ty = cy + 1.8*(1 - e), p = .13;
+  IN.shake *= Math.exp(-dt*7); const sh = IN.shake, sx = (Math.random() - .5)*sh, sy = (Math.random() - .5)*sh;
+  C.aspect = a; C.position.set(Math.sin(now*.17)*.35*e + sx, ty + Math.sin(p)*d + sy, Math.cos(p)*d); C.lookAt(sx*.5 + Math.sin(now*.17)*.12*e, ty + sy*.5, 0);
+  C.setViewOffset(W, H, 0, (H/2 - (top + bot)/2)*ease.io(cl01((T - 1.4)/2.2)), W, H); C.updateProjectionMatrix();
+  const v = new THREE.Vector3(0, 1.9, 0).project(C); IN.sky.uC.value.set(v.x, v.y); IN.sky.uA.value = a;
+  if (IN.menu){ const b = new THREE.Vector3(0, -.35, 1.2).project(C), px = Math.round((1 - b.y)/2*H); if (px !== IN.topPx){ IN.topPx = px; $("veil").style.setProperty("--top", clamp(px, H*.3, H*.62) + "px"); } }
+}
+function introFrame(dt){
+  const now = performance.now()/1000;
+  if (IN.T < 0){ // the studio sting: wait for it, for the creator check and (a moment) for the models
+    const e = now - IN.t0; if (IN.gate === false || (IN.gate && e > 1.9 && ((MODELS.scout && MODELS.skitter) || e > 4.5)) || (IN.gate && IN.skip)) intro3D(); return; }
+  const T0 = IN.T, T = IN.T = IN.calm && IN.T < MENU_AT ? MENU_AT : IN.T + dt, S = IN.scene, X = TEX;
+  const fire = (k, at, f) => { if (T >= at && !IN.fired[k]){ IN.fired[k] = 1; if (T - at < .3) f(); } };
+  IN.sky.uT.value = now; IN.sky.uI.value = T < 3.05 ? 0 : T < 4.3 ? .45*cl01((T - 3.05)*3) : 1 + .5*Math.exp(-(T - 4.3)*3);
+  // the swarm falls; the saucer crosses and zaps it
+  if (!IN.calm){
+    if (T < 2.2) while (IN.nextFall <= T){ const i = IN.nf = (IN.nf || 0) + 1; dropOne(-7 + ((i*5.3) % 14), 9 + (i % 4)*1.2, -2.5 + (i % 3)*1.4, -6 - (i % 3)); IN.nextFall += .12; }
+    else if (T > MENU_AT && now > IN.nextFall){ dropOne((Math.random() - .5)*10, 10, -4 - Math.random()*2, -4.5); IN.nextFall = now + 2.4 + Math.random()*1.6; }
+    if (T > .7 && (T < 2.5 || T > MENU_AT) && T >= IN.nextZap && zap()) IN.nextZap = T + (T < 2.5 ? .26 : .9);
+  }
+  for (let i = IN.falling.length - 1; i >= 0; i--){ const f = IN.falling[i], p = f.o.position; f.vy -= 3*dt; p.x += f.vx*dt; p.y += f.vy*dt; f.inner.rotation.x += f.spin.x*dt; f.inner.rotation.y += f.spin.y*dt; f.inner.rotation.z += f.spin.z*dt;
+    if (p.y < -7){ S.remove(f.o); IN.falling.splice(i, 1); } }
+  // the saucer: across the sky, gone, then down onto the title
+  const sau = IN.sau; sau.visible = T > .3 && (T < 2.7 || T > 4.75);
+  fire("whoosh", .35, () => isnd("whoosh")); fire("whoosh2", 4.8, () => isnd("whoosh"));
+  if (T < 2.7){ const u = cl01((T - .3)/2.4); sau.position.set(-11 + 22*u, 5.4 - 1.8*Math.sin(u*Math.PI), 3.2); sau.rotation.set(0, Math.PI/2 - .4, -.22); }
+  else { const u = cl01((T - 4.75)/1.35), k = ease.back(u), bob = T > 6.1 ? Math.sin(now*2.1)*.07 : 0;
+    sau.position.set(9*(1 - ease.out(u)), 4.12 + 5.5*(1 - k) + bob, -2.2*(1 - u) + .1); sau.rotation.set(Math.sin(now*1.3)*.05*u, (1 - u)*-2.6 + Math.sin(now*.7)*.35*u, .3*(1 - u) + Math.sin(now*1.1)*.04);
+    IN.sauGlow.material.opacity = cl01((T - 5.9)*2)*(.13 + Math.sin(now*3)*.03); }
+  for (const B of IN.beams) if (B.t < 1){ B.t += dt/.12; B.m.material.opacity = .95*(1 - B.t); if (B.t >= 1) B.m.visible = false; }
+  // the letters: falling, the slam, a squash, the cracks lighting up
+  let last = null;
+  for (const l of IN.letters){ const st = l.L - l.F; l.o.visible = T >= st; if (!l.o.visible) continue;
+    if (T < l.L){ const u = (T - st)/l.F; l.o.position.y = l.y + 9*(1 - u*u); l.o.rotation.z = l.rz*3*(1 - u) + l.rz; l.o.scale.set(.94, 1.08, 1); }
+    else { const u = T - l.L, q = .2*Math.exp(-u*9)*Math.cos(u*24); l.o.position.y = l.y + .22*Math.exp(-u*8)*Math.abs(Math.sin(u*13)); l.o.rotation.z = l.rz; l.o.scale.set(1 + q*.5, 1 - q, 1);
+      l.face.emissiveIntensity = cl01(u*3)*(1.15 + .25*Math.sin(now*2.3 + l.x)); }
+    fire("l" + l.L, l.L, () => { IN.shake = Math.max(IN.shake, l.shake); isnd(l.big ? "slam" : "thud");
+      puffAt(l.x, l.y, 0, l.big ? 5 : 3, 0xd9c4ff, l.w*.8); chunksAt(l.x, l.y, 0, l.big ? 7 : 4, IN.island.children[0].material[0]); if (l.big) ringAt(l.x, l.y, .6, 0xFF4FA8, 2.4); });
+    last = l; }
+  if (IN.rockTop) IN.rockTop.emissiveIntensity = cl01((T - 3.05)*2)*(1 + .2*Math.sin(now*1.7));
+  fire("flash", 4.29, () => { const f = $("iflash"); f.style.transition = "none"; f.style.opacity = .5; void f.offsetWidth; f.style.transition = ""; f.style.opacity = 0; isnd("ta"); });
+  // crystals sprouting
+  for (const c of IN.crystals){ if (c.g < 0) continue; c.c.visible = T >= c.g; if (c.c.visible) c.c.scale.setScalar(Math.max(.001, ease.back(cl01((T - c.g)/.4)))); }
+  fire("chime", 4.5, () => isnd("chime"));
+  // the Skitter that climbs up to watch
+  const pet = IN.pet; pet.visible = T > 5.2;
+  if (pet.visible){ const u = cl01((T - 5.2)/.5); const L4 = IN.letters[3]; pet.position.set(L4.x + .55 + 1.6*(1 - u), 1.08 - 2.6*(1 - u) + Math.sin(u*Math.PI)*1.2, .02); pet.rotation.set(0, -.5 + Math.sin(now*.8)*.3, (1 - u)*.6);
+    if (u >= 1) pet.position.y += Math.abs(Math.sin(now*3.2))*.05; }
+  for (const r of IN.rocks){ r.position.y = r.userData.y + Math.sin(now*.9 + r.userData.i*1.7)*.15; r.rotation.y += dt*.2; }
+  // the effects
+  for (let i = IN.fx.length - 1; i >= 0; i--){ const f = IN.fx[i]; f.t += dt; const u = f.t/f.life;
+    if (u >= 1){ S.remove(f.o); if (f.o.material && f.o.material !== IN.island.children[0].material[0]) f.o.material.dispose(); IN.fx.splice(i, 1); continue; }
+    f.o.position.addScaledVector(f.v, dt); if (f.kind === "chunk" || f.kind === "spark") f.v.y -= 9*dt; if (f.kind === "chunk"){ f.o.rotation.x += dt*6; f.o.rotation.y += dt*4; continue; }
+    const s = f.s0 + (f.s1 - f.s0)*ease.out(u); f.o.scale.setScalar(s); f.o.material.opacity = (f.kind === "puff" ? .55 : .9)*(1 - u); }
+  if (T >= MENU_AT && !IN.menu) introMenu();
+  introCam(T, now, dt);
+}
+// the start screen under the title
+function introMenu(){ IN.menu = true; $("iskip").classList.add("hid"); const v = $("veil"); v.classList.add("menu"); v.classList.remove("hid"); }
+function intro3D(){
+  const st = $("sting"); st.classList.add("out"); setTimeout(() => st.classList.add("hid"), 500);
+  if (!IN.gate){ IN.on = false; $("iskip").classList.add("hid"); $("veil").classList.remove("hid"); return; }
+  introBuild(); IN.T = 0; IN.nextFall = 0; IN.nextZap = .7; if (IN.skip) introSkip();
+}
+function introSkip(){
+  IN.skip = true; audioInit(); if (IN.T < 0 || IN.menu) return;
+  for (const f of IN.falling) IN.scene.remove(f.o); for (const f of IN.fx) IN.scene.remove(f.o); IN.falling.length = IN.fx.length = 0; IN.shake = 0; IN.T = MENU_AT; IN.nextFall = 0;
+}
+function introStart(){
+  IN.on = true; IN.t0 = performance.now()/1000; IN.calm = matchMedia("(prefers-reduced-motion: reduce)").matches || Q.get("intro") === "0";
+  $("veil").classList.add("hid"); $("iskip").classList.remove("hid");
+  const st = $("sting"); if (IN.calm){ IN.skip = true; st.classList.add("hid"); }
+  else { st.classList.remove("hid"); const go = () => { if (!st.classList.contains("go")){ st.classList.add("go"); audioInit(); setTimeout(() => isnd("thunder"), 80); } };
+    const img = st.querySelector("img"); if (img.complete) go(); else { img.onload = img.onerror = go; setTimeout(go, 600); } }
+  const skip = e => { if (!IN.on || IN.menu) return; if (e.type === "keydown" && e.key !== "Escape" && e.key !== " " && e.key !== "Enter") return; introSkip(); };
+  addEventListener("pointerdown", skip); addEventListener("keydown", skip);
+}
 function boot(){
   ren = new THREE.WebGLRenderer({ antialias:true }); ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.setSize(innerWidth, innerHeight); $("cab").appendChild(ren.domElement);
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x0B0618);
@@ -1046,14 +1305,15 @@ let lastT = 0, crashed = null;
 function frame(now){
   try {
     const dt = Math.min(.05, (now - lastT)/1000 || 0); lastT = now;
-    if (G){ if (G.phase !== "won" && G.phase !== "lost") for (let i = 0; i < G.speed; i++) tick(dt); drain(); hud(); }
-    render(dt);
+    if (IN.on){ introFrame(dt); if (IN.scene && IN.T >= 0) ren.render(IN.scene, IN.cam); }
+    else { if (G){ if (G.phase !== "won" && G.phase !== "lost") for (let i = 0; i < G.speed; i++) tick(dt); drain(); hud(); }
+      render(dt); }
   } catch(e){ if (!crashed){ crashed = e; console.error(e); } }
   requestAnimationFrame(frame);
 }
 $("go").disabled = true; $("go").textContent = "…";
-boot();
-gate().then(ok => {
+boot(); introStart();
+gate().then(ok => { IN.gate = ok;
   if (ok){ $("go").disabled = false; $("go").textContent = "Start"; $("go").onclick = begin;
     const q = new URLSearchParams(location.search); $("maps").classList.remove("hid");   // two maps while we test the look
     for (const a of $("maps").querySelectorAll("a")){ q.set("map", a.dataset.map); a.href = "?" + q; if (a.dataset.map === MAP_ID) a.setAttribute("aria-current", "true"); }

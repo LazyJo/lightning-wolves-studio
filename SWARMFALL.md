@@ -142,3 +142,13 @@ model exists.
 - **Effects: Full / Half / Off** (`#fxB` on the start screen, `javeda.swarmfall.fx`): Half = every other ring, fewer LEVEL UP
   stars, no colour flash, pixel ratio ≤ 1.25; Off = no rings/pillars/stars/flash, pixel ratio 1. Shots and the alien glow always
   stay. A device that runs under ~32 fps for most of 5 s in a wave drops to Half by itself once (`perfStep`, not saved).
+- **Home + result screens (2026-12-13):** the home under the 3D title = map cards with a picture of each map (`mapThumb()`
+  draws it from the same paths: rock or water, the lane, portals, the Core), an Easy/Harder pill, the best on this device
+  ("Best: wave N/30" or ★★☆ cleared; `javeda.swarmfall.v1` → `maps[id]`), one big gold **PLAY**, then **Squad** (sheet: how
+  to play in 3 steps, the 4 defenders with their 3D picture + "Hits flying / Ground only / Sees cloaked / Through armor", the
+  2 heroes) and **Duel** (disabled, "soon"). Wide screens (landscape phone, desktop: `split`) put the title on the left half
+  (`introCam` view offset) and the menu on the right. After a match: the battlefield stays behind a blur, one result card:
+  VICTORY! + 1-3 stars (lives left: 90+ / 50+ / any win) or THE CORE FELL + a wave bar, tiles (aliens stopped, lives, wave,
+  score + "New best"), hero levels, one tip; **Play again** reloads straight into a match on the same map
+  (`javeda.swarmfall.again` in sessionStorage), **Maps** goes back to the home. The white dots in December are JAVEDA's
+  winter snow (`season.js`), not a bug.

@@ -175,6 +175,26 @@ body.side #boss{left:calc((100% - var(--dock))/2)}
 #veil.menu #title{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
 #veil.menu > :not(.sp){animation:vIn .55s both}
 #veil.menu > :nth-child(4){animation-delay:.06s} #veil.menu > :nth-child(5){animation-delay:.12s} #veil.menu > :nth-child(6){animation-delay:.18s} #veil.menu > :nth-child(n+7){animation-delay:.24s}
+#veil.menu #how{display:none}
+#veil.menu.split{padding-left:50%; justify-content:center; background:linear-gradient(90deg, #070b1800 38%, #070b18b8 56%, #070b18e6 100%)}
+#veil.menu.split .sp:first-child{flex:1 0 0}
+#veil.menu.split #maps{width:min(440px,100%)}
+@media (min-width:1100px) and (min-height:700px){
+  #veil.menu.split{gap:14px}
+  #veil.menu.split #maps{width:min(540px,100%); gap:14px}
+  #veil.menu.split #maps a b{font-size:19px} #veil.menu.split #maps a span{font-size:14px}
+  #veil.menu.split #intro{font-size:19px}
+  #veil.menu.split #go{font-size:34px; min-width:380px; padding:22px 40px 24px}
+  #veil.menu.split #more{width:380px} #veil.menu.split #more button{font-size:18px; padding:14px 10px 15px}
+}
+@media (max-height:600px){
+  #veil.menu.split{gap:8px; padding-top:10px; padding-bottom:10px}
+  #veil.menu.split > :is(.by,#intro){display:none}
+  #veil.menu.split #maps a img{aspect-ratio:16/8; object-fit:cover; margin-bottom:5px}
+  #veil.menu.split #maps a > span:not(.lvl):not(.best){display:none}
+  #veil.menu.split #go{font-size:22px; padding:13px 30px 15px}
+  #veil.menu.split #more button{padding:9px 10px 10px; font-size:14px}
+}
 @keyframes vIn{from{opacity:0; transform:translateY(12px)}}
 @media (max-height:560px){ #veil{gap:8px; padding:12px} #veil h1{font-size:36px} #veil p{font-size:15px} }
 /* the cartoon look: round bubbly letters (Titan One + Fredoka, both SIL OFL) with a dark outline and a little 3D drop,
@@ -212,6 +232,79 @@ body.side #next small{font:600 12px/1 var(--fb); letter-spacing:.08em}
 #place button, #go{box-shadow:inset 0 -4px 0 #0000005c, inset 0 2px 0 #ffffff66; border-radius:14px}
 #fxB{font:600 13px/1 var(--fb); color:var(--dim); background:#ffffff0d; border:1px solid var(--line); border-radius:999px; padding:8px 16px; margin-top:12px; cursor:pointer}
 #fxB:hover{color:#fff; border-color:#3FD8FF88}
+/* the home: map cards with a picture of the map, one big gold PLAY, Squad + Duel under it */
+#maps{width:min(440px,100%); gap:10px}
+#maps a{padding:6px 6px 10px; background:linear-gradient(180deg,#1a2547,#111a33); overflow:visible}
+#maps a img{display:block; width:100%; aspect-ratio:16/10; height:auto; border-radius:11px; margin-bottom:8px; background:#070b18}
+#maps a b, #maps a span, #maps a .best{padding:0 6px}
+#maps a .lvl{position:absolute; top:12px; left:12px; font:600 11px/1 var(--fb); letter-spacing:.05em; text-transform:uppercase; padding:4px 8px; border-radius:20px; background:#070b18d9; color:#cfe0ff}
+#maps a .lvl.hard{color:#ffb38a}
+#maps a .best{display:flex; align-items:center; gap:4px; font:600 12px/1 var(--fb); color:var(--dim); margin-top:6px}
+#maps a .best .st{color:var(--gold); letter-spacing:1px; font-size:13px}
+#maps a[aria-current]::after{content:""; position:absolute; top:10px; right:10px; width:22px; height:22px; border-radius:50%; background:var(--cy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23062030' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/15px no-repeat; box-shadow:0 0 0 3px #070b18}
+#maps a i{top:-10px; right:auto; left:50%; transform:translateX(-50%); white-space:nowrap}
+#veil.menu #go, #veil.end #go{font-size:28px; min-width:min(300px,86vw); padding:18px 40px 20px; letter-spacing:.04em; -webkit-text-stroke:0; text-shadow:0 2px 0 #fff3b8}
+#more{display:flex; gap:10px; width:min(300px,86vw)}
+#more button{flex:1; position:relative; display:flex; align-items:center; justify-content:center; gap:7px; font:400 16px/1 var(--fd); color:#fff; padding:12px 10px 13px;
+  border-radius:16px; border:2px solid var(--line); background:linear-gradient(180deg,#1f2c55,#141d3a); box-shadow:inset 0 -3px 0 #0000004d; cursor:pointer;
+  -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill}
+#more button:hover:not(:disabled){border-color:#3FD8FF88}
+#more button:disabled{color:#8d9bc4; cursor:default}
+#more em{position:absolute; top:-9px; right:-4px; font:600 11px/1 var(--fb); font-style:normal; letter-spacing:.05em; text-transform:uppercase; padding:4px 8px; border-radius:20px; background:var(--pk); color:#2a0018; -webkit-text-stroke:0}
+.mi{width:18px; height:18px; flex:0 0 18px; background:currentColor; -webkit-mask:var(--m) center/contain no-repeat; mask:var(--m) center/contain no-repeat}
+.mi.sq{color:var(--cy); --m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z'/%3E%3C/svg%3E")}
+.mi.du{color:var(--pk); --m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 2L5 14h6l-2 8 10-12h-6z'/%3E%3C/svg%3E")}
+#foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 14px}
+#foot #fxB{margin-top:0}
+/* the squad: how to play, the four defenders and the two heroes */
+#squad{position:fixed; inset:0; z-index:11; display:flex; align-items:flex-start; justify-content:center; padding:16px; overflow-y:auto; background:#070b18cc; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
+#squad .card{position:relative; width:min(560px,100%); margin:auto 0; padding:18px 16px 16px; border-radius:24px; border:2px solid var(--line); background:var(--glass); box-shadow:0 20px 60px #000a; text-align:left; animation:sqIn .28s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes sqIn{from{opacity:0; transform:translateY(14px) scale(.97)}}
+#squad h2{font:400 24px/1 var(--fd); margin:0 0 12px; color:#fff; -webkit-text-stroke:3px var(--edge); paint-order:stroke fill; text-shadow:0 3px 0 var(--edge)}
+#squad h4{font:400 15px/1 var(--fd); margin:16px 0 8px; color:var(--dim); letter-spacing:.03em}
+#squad .x{position:absolute; top:12px; right:12px; width:36px; height:36px; border-radius:50%; border:2px solid var(--line); background:#ffffff0d; color:#fff; font-size:16px; cursor:pointer}
+#squad ol{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+#squad ol li{font:500 13px/1.3 var(--fb); color:#dfe7fb; padding:10px; border-radius:14px; background:#ffffff0a; border:1.5px solid #ffffff12}
+#squad ol li b{display:block; font:400 22px/1 var(--fd); color:var(--gold); margin-bottom:4px; -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill}
+#squad .grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+#squad .u{display:flex; gap:10px; align-items:flex-start; padding:9px; border-radius:16px; background:#ffffff0a; border:1.5px solid #ffffff12}
+#squad .u img, #squad .u .hb{flex:0 0 58px; width:58px; height:58px; border-radius:14px; background:radial-gradient(circle at 50% 40%,#2a3a6e,#121a33)}
+#squad .u .hb{display:grid; place-items:center; font:400 15px/1 var(--fd); color:#fff; -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill; background:radial-gradient(circle at 50% 35%,var(--hc),#121a33 78%)}
+#squad .u b{display:block; font:400 15px/1.1 var(--fd); color:#fff}
+#squad .u .c{display:inline-flex; align-items:center; gap:3px; font:600 13px/1 var(--fb); color:var(--gold); margin:3px 0 4px}
+#squad .u p{margin:0; font:500 12.5px/1.3 var(--fb); color:#c9d3ee}
+#squad .tags{display:flex; flex-wrap:wrap; gap:4px; margin-top:5px}
+#squad .tags span{font:600 10.5px/1 var(--fb); letter-spacing:.04em; text-transform:uppercase; padding:4px 7px; border-radius:20px; background:#3FD8FF22; color:#9fe9ff}
+#squad .tags span.no{background:#ff4f6a22; color:#ffa3b1}
+@media (max-width:520px){ #squad .grid{grid-template-columns:1fr} #squad ol{grid-template-columns:1fr} #squad ol li{display:flex; gap:10px; align-items:center} #squad ol li b{margin:0} }
+/* after a match: the battlefield stays behind a blur, one result card on it */
+#veil.end{justify-content:center; background:#070b18b3; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px)}
+#veil.end > :is(.by,h1,.tag,#intro,#how,#maps,#foot){display:none}
+#res{width:min(440px,100%); padding:20px 16px 16px; border-radius:26px; border:2px solid var(--line); background:var(--glass); box-shadow:0 24px 70px #000b; animation:resIn .45s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes resIn{from{opacity:0; transform:translateY(20px) scale(.94)}}
+#res .rk{font:600 12px/1 var(--fb); letter-spacing:.2em; text-transform:uppercase; color:var(--dim)}
+#res h2{font:400 clamp(34px,10vw,50px)/1 var(--fd); margin:6px 0 4px; color:var(--gold); -webkit-text-stroke:4px var(--edge); paint-order:stroke fill; text-shadow:0 5px 0 var(--edge), 0 0 30px #ffc23a66}
+#res.lost h2{color:#ff6b86; text-shadow:0 5px 0 var(--edge), 0 0 30px #ff3d5e55}
+#res .stars{display:flex; justify-content:center; gap:6px; margin:8px 0 4px}
+#res .stars i{width:46px; height:46px; background:#26335c; -webkit-mask:var(--star) center/contain no-repeat; mask:var(--star) center/contain no-repeat; --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.8l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.6-6.2 3.6 1.4-7L2 9.1l7-.8z'/%3E%3C/svg%3E")}
+#res .stars i:nth-child(2){width:56px; height:56px; margin-top:-8px}
+#res .stars i.on{background:linear-gradient(180deg,#fff2a8,#FFC23A 55%,#f08a10); animation:starIn .5s cubic-bezier(.2,.9,.3,1.5) both; animation-delay:calc(.35s + var(--i)*.22s); filter:drop-shadow(0 0 10px #ffc23a99)}
+@keyframes starIn{from{transform:scale(0) rotate(-40deg)}}
+#res .prog{height:14px; border-radius:20px; background:#0a1022; border:2px solid var(--line); overflow:hidden; margin:10px 4px 2px}
+#res .prog i{display:block; height:100%; width:var(--p); border-radius:20px; background:linear-gradient(90deg,#3DFF8A,#3FD8FF)}
+#res .pl{font:600 13px/1 var(--fb); color:var(--dim); margin-top:6px}
+#res .tiles{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 10px}
+#res .tiles div{position:relative; display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:16px; background:#ffffff0a; border:1.5px solid #ffffff12; text-align:left}
+#res .tiles .si{flex:0 0 30px; width:30px; height:30px}
+#res .tiles b{display:block; font:400 20px/1 var(--fd); color:#fff; -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill}
+#res .tiles span{display:block; font:600 11px/1 var(--fb); letter-spacing:.05em; text-transform:uppercase; color:var(--dim); margin-top:3px}
+#res .tiles em{position:absolute; top:-9px; right:6px; font:600 10.5px/1 var(--fb); font-style:normal; letter-spacing:.05em; text-transform:uppercase; padding:4px 7px; border-radius:20px; background:var(--gold); color:#2a1700}
+#res .heroes{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-bottom:10px}
+#res .heroes span{font:600 13px/1 var(--fb); padding:6px 10px; border-radius:20px; background:#ffffff0d; border:1.5px solid var(--hc); color:#fff}
+#res .tip{display:flex; gap:9px; text-align:left; font:500 14px/1.35 var(--fb); color:#e2e8f8; padding:10px 12px; border-radius:16px; border:1.5px solid #3FD8FF66; background:#3FD8FF12}
+#res .tip::before{content:"i"; flex:0 0 22px; height:22px; border-radius:50%; display:grid; place-items:center; font:400 14px/1 var(--fd); color:#062030; background:var(--cy)}
+#veil.end #more{width:min(300px,86vw)}
+#veil.end #more button{font-size:15px}
 #go{font-size:22px; padding:16px 40px; box-shadow:inset 0 -4px 0 #c46a00, inset 0 2px 0 #fff4c4, 0 0 24px #ffc23a66}
 #choice h2{font-size:28px}
 #choice button{border-radius:18px}
@@ -276,9 +369,13 @@ body.side #next small{font:600 12px/1 var(--fb); letter-spacing:.08em}
 .stat b{font-size:21px; line-height:1; -webkit-text-stroke:4px var(--edge); paint-order:stroke fill; text-shadow:0 3px 0 var(--edge)}
 .stat span{display:block; margin-top:2px; font:700 10px/1 var(--fb); letter-spacing:.08em; color:var(--dim)}
 .si{flex:0 0 auto; width:36px; height:36px; border-radius:50%; box-shadow:inset 0 -3px 0 #0005, inset 0 2px 0 #ffffff88, 0 2px 6px #0007}
-#hpS .si{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8.5-5.2-8.5-11.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8.5 2.8C20.5 15.8 12 21 12 21z' fill='%23fff'/%3E%3C/svg%3E") center/64% no-repeat, radial-gradient(circle at 35% 28%,#ffc2cc,#ff3d5e 45%,#b8102f)}
-#crS .si{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 1.5L4.5 14h6.6l-2 8.5L19.5 9.6h-6.7z' fill='%233a1600' stroke='%23fff6c8' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/66% no-repeat, radial-gradient(circle at 35% 28%,#fffbe0,#ffd23f 40%,#f29a0c 75%,#c56a00)}
-#wvS .si{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3C7 3 4 6.5 4 11c0 4 3 7 5 9h6c2-2 5-5 5-9 0-4.5-3-8-8-8z' fill='%23fff'/%3E%3Cellipse cx='8.6' cy='11.5' rx='2.4' ry='3' transform='rotate(-20 8.6 11.5)' fill='%230b4a2a'/%3E%3Cellipse cx='15.4' cy='11.5' rx='2.4' ry='3' transform='rotate(20 15.4 11.5)' fill='%230b4a2a'/%3E%3C/svg%3E") center/64% no-repeat, radial-gradient(circle at 35% 28%,#d4ffe4,#3DFF8A 45%,#0f9a4e)}
+#hpS .si, .si.hp{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8.5-5.2-8.5-11.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8.5 2.8C20.5 15.8 12 21 12 21z' fill='%23fff'/%3E%3C/svg%3E") center/64% no-repeat, radial-gradient(circle at 35% 28%,#ffc2cc,#ff3d5e 45%,#b8102f)}
+#crS .si, .si.cr{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 1.5L4.5 14h6.6l-2 8.5L19.5 9.6h-6.7z' fill='%233a1600' stroke='%23fff6c8' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/66% no-repeat, radial-gradient(circle at 35% 28%,#fffbe0,#ffd23f 40%,#f29a0c 75%,#c56a00)}
+/* aliens stopped: an orange crosshair badge (the swarm's colour) */
+.si.kl{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Cpath d='M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4'/%3E%3C/svg%3E") center/64% no-repeat, radial-gradient(circle at 35% 28%,#ffe2c4,#ff8a3a 45%,#c4400a)}
+/* score: a gold star badge */
+.si.sc{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.6L12 17l-5.9 3.4 1.3-6.6-4.9-4.5 6.6-.8z' fill='%23fff'/%3E%3C/svg%3E") center/62% no-repeat, radial-gradient(circle at 35% 28%,#e3f6ff,#3FD8FF 45%,#1a6fd0)}
+#wvS .si, .si.wv{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3C7 3 4 6.5 4 11c0 4 3 7 5 9h6c2-2 5-5 5-9 0-4.5-3-8-8-8z' fill='%23fff'/%3E%3Cellipse cx='8.6' cy='11.5' rx='2.4' ry='3' transform='rotate(-20 8.6 11.5)' fill='%230b4a2a'/%3E%3Cellipse cx='15.4' cy='11.5' rx='2.4' ry='3' transform='rotate(20 15.4 11.5)' fill='%230b4a2a'/%3E%3C/svg%3E") center/64% no-repeat, radial-gradient(circle at 35% 28%,#d4ffe4,#3DFF8A 45%,#0f9a4e)}
 #hpS b{color:#ff8fa3} #crS b{color:#ffd23f} #wvS b{color:#fff}
 @media (max-width:380px){ .stat{padding-right:10px; gap:6px} .si{width:30px; height:30px} .stat b{font-size:18px} }
 /* the money is lightning: a gold coin with a bolt on it */
@@ -311,6 +408,7 @@ body.side #bar{background:linear-gradient(90deg,#070b18b3,#0a1022f2 26%); border
   <div id="shop"></div>
 </div>
 <div id="choice" class="hid" data-i18n-skip></div>
+<div id="squad" class="hid" role="dialog" aria-modal="true" aria-labelledby="sqT" data-i18n-skip></div>
 <div id="iflash"></div>
 <div id="sting" class="hid" aria-hidden="true"><i class="bolt"></i><img src="/merch/logo-wide.png" alt="" width="880" height="446"><small>presents</small></div>
 <button id="iskip" class="hid" type="button">Skip &#8250;</button>
@@ -319,13 +417,14 @@ body.side #bar{background:linear-gradient(90deg,#070b18b3,#0a1022f2 26%); border
   <p class="by" id="by">JAVEDA &middot; TEST BUILD</p>
   <h1 id="title">SWARMFALL</h1>
   <p class="tag" id="tag">The album was only the beginning</p>
-  <p id="intro">Cute. Deadly. Endless. The swarm is falling on Javeda: keep it away from the <b>Planetary Core</b> for <b>30 waves</b>.</p>
+  <p id="intro">Cute. Deadly. Endless. Keep the swarm off the <b>Planetary Core</b> for <b>30 waves</b>.</p>
   <p id="how"><b>Drag a defender</b> onto the map and let go. Tap one you placed to upgrade it: pick <b>Firepower</b> or <b>Control</b>, then grow it to its <b>Elite</b> form. <b>Lazy Jo</b> and <b>Zirka</b> can both join, and grow with every alien you stop.</p>
-  <nav id="maps" class="hid" aria-label="Map"><a href="?map=plateau" data-map="plateau"><b>Crystal Planet</b><span>Open ground: build anywhere</span><i class="hid">Start here</i></a><a href="?map=falls" data-map="falls"><b>Fracture Falls</b><span>Harder: build pads and a second portal</span></a></nav>
+  <nav id="maps" class="hid" aria-label="Map"></nav>
+  <div id="res" class="hid"></div>
   <button id="go" type="button">Start</button>
-  <button id="fxB" type="button" aria-label="Effects">Effects: Full</button>
+  <div id="more" class="hid"><button id="squadB" type="button"><i class="mi sq"></i>Squad</button><button id="duelB" type="button" disabled><i class="mi du"></i>Duel<em>soon</em></button></div>
+  <div id="foot"><button id="fxB" type="button" aria-label="Effects">Effects: Full</button><small id="snd">the album plays as you defend</small></div>
   <a id="home" class="hid" href="/javeda/">&#8962; Home</a>
-  <small id="snd">the album plays as you defend</small>
   <i class="sp"></i>
 </div>
 
@@ -371,8 +470,8 @@ let S = { started:false, t:0, done:false, fail:false, end:-1, why:"" };     // w
 // (the Bible's name, Crystal Shardlands) after Jo's battlefield map (2026-12-12, SWARMFALL.md): islands over water, the road
 // spirals into the Core, defenders stand on pads, and from wave 6 a second portal sends every 3rd alien down a side road.
 const MAPS = {
-  plateau:{ name:"Crystal Planet", path:[[-6,-19],[-6,-11],[5,-11],[5,-4.5],[-5,-4.5],[-5,2.5],[6,2.5],[6,9.5],[-2,9.5],[-2,15.5]] },
-  falls:{ name:"Fracture Falls", branch:{ path:[[0,19.5],[0,12]], open:6, every:3 }, path:[[-6.5,-19],[-6.5,12],[6.5,12],[6.5,-8],[-2.5,-8],[-2.5,1],[0,1]],
+  plateau:{ name:"Crystal Planet", lvl:"Easy", blurb:"Open ground: build anywhere", path:[[-6,-19],[-6,-11],[5,-11],[5,-4.5],[-5,-4.5],[-5,2.5],[6,2.5],[6,9.5],[-2,9.5],[-2,15.5]] },
+  falls:{ name:"Fracture Falls", lvl:"Harder", blurb:"Build pads and a second portal", branch:{ path:[[0,19.5],[0,12]], open:6, every:3 }, path:[[-6.5,-19],[-6.5,12],[6.5,12],[6.5,-8],[-2.5,-8],[-2.5,1],[0,1]],
     pads:[[-4.5,-12],[-3.5,-15],[-1,-11],[1.5,-11],[5,-10.5], [-4.5,-4.5],[-4.5,3.5],[-4.5,8], [0,-4.5],[3.5,-4.5],[3.8,1.5],[3.5,7.5],[-.5,7], [-3,15],[3,15]] }
 };
 // which map (Jo, 2026-12-13): the link's ?map=, else the last one played on this device, else Crystal Planet (the one to start on)
@@ -1273,22 +1372,80 @@ function begin(){
   audioInit(); say("DEFEND THE CORE", "drag a few defenders onto the map, then start wave 1", 3.2);
   if (HUB) toHub({ type:"javeda:start", level:"swarmfall" });
 }
+const BEST_SAVE = "javeda.swarmfall.v1";
+const bestGet = () => { try { return JSON.parse(localStorage.getItem(BEST_SAVE)) || {}; } catch(e){ return {}; } };
+// stars for a win: how much of the Core is left (3 = 90+ lives, 2 = 50+, 1 = any win)
+const starsFor = (won, hp) => !won ? 0 : hp >= 90 ? 3 : hp >= 50 ? 2 : 1;
+// a little top-down picture of a map for its card, drawn from the same paths as the game (long side across)
+function mapThumb(id){
+  const M = MAPS[id], W = 320, H = 200, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const zs = [-21.5, 20], xs = [-9, 9], u = z => (z - zs[0])/(zs[1] - zs[0])*W, v = X => (X - xs[0])/(xs[1] - xs[0])*H, K = W/(zs[1] - zs[0]);
+  const P = (pa) => { x.beginPath(); pa.forEach(([a, b], i) => i ? x.lineTo(u(b), v(a)) : x.moveTo(u(b), v(a))); }, paths = M.branch ? [M.path, M.branch.path] : [M.path];
+  let sd = id.length*97; const r = () => (sd = (sd*9301 + 49297) % 233280)/233280;
+  x.fillStyle = "#070b18"; x.fillRect(0, 0, W, H); for (let i = 0; i < 40; i++){ x.fillStyle = "#ffffff" + (r() < .5 ? "55" : "22"); x.fillRect(r()*W, r()*H, 1.5, 1.5); }
+  x.lineJoin = x.lineCap = "round";
+  if (M.pads){   // water, then the land along the road, the pads and the Core's island
+    x.fillStyle = "#0a4f74"; x.fillRect(6, 6, W - 12, H - 12);
+    x.strokeStyle = x.fillStyle = "#1d2a52"; x.lineWidth = 3.7*K; for (const pa of paths){ P(pa); x.stroke(); }
+    for (const [a, b] of M.pads){ x.beginPath(); x.arc(u(b), v(a), 1.4*K, 0, 6.3); x.fill(); }
+    const e = M.path[M.path.length - 1]; x.beginPath(); x.arc(u(e[1]), v(e[0]), 3.7*K, 0, 6.3); x.fill();
+    x.strokeStyle = "#3FD8FFaa"; x.lineWidth = 1.5; for (const [a, b] of M.pads){ x.beginPath(); x.arc(u(b), v(a), .9*K, 0, 6.3); x.stroke(); }
+  } else {
+    x.shadowColor = "#2f7bff"; x.shadowBlur = 14; x.fillStyle = "#1e3a7a"; x.beginPath(); x.roundRect ? x.roundRect(8, 10, W - 16, H - 20, 18) : x.rect(8, 10, W - 16, H - 20); x.fill(); x.shadowBlur = 0;
+    x.fillStyle = "#1a2448"; x.beginPath(); x.roundRect ? x.roundRect(11, 13, W - 22, H - 26, 16) : x.rect(11, 13, W - 22, H - 26); x.fill();
+  }
+  x.strokeStyle = "#3FD8FF44"; x.lineWidth = 1; for (let i = 0; i < 14; i++){ let a = r()*W, b = r()*H, t = r()*6.3; x.beginPath(); x.moveTo(a, b); for (let j = 0; j < 4; j++){ t += (r() - .5)*1.3; a += Math.cos(t)*12; b += Math.sin(t)*12; x.lineTo(a, b); } x.stroke(); }
+  x.shadowColor = "#B04DFF"; x.shadowBlur = 10; x.strokeStyle = "#9a6bff"; x.lineWidth = 2.4*K + 3; for (const pa of paths){ P(pa); x.stroke(); } x.shadowBlur = 0;
+  x.strokeStyle = "#0c1024"; x.lineWidth = 2.4*K; for (const pa of paths){ P(pa); x.stroke(); }
+  x.strokeStyle = "#FF8A3aaa"; x.lineWidth = 1.6; x.setLineDash([4, 7]); for (const pa of paths){ P(pa); x.stroke(); } x.setLineDash([]);
+  for (const pa of paths){ const [a, b] = pa[0]; x.fillStyle = "#FF4FA8"; x.shadowColor = "#FF4FA8"; x.shadowBlur = 12; x.beginPath(); x.arc(u(b), v(a), 7, 0, 6.3); x.fill(); x.fillStyle = "#2a0a3a"; x.beginPath(); x.arc(u(b), v(a), 3.5, 0, 6.3); x.fill(); }
+  const e = M.path[M.path.length - 1]; x.fillStyle = "#3FD8FF"; x.shadowColor = "#3FD8FF"; x.shadowBlur = 16; x.beginPath(); x.arc(u(e[1]), v(e[0]), 9, 0, 6.3); x.fill(); x.shadowBlur = 0;
+  x.strokeStyle = "#FFC23A"; x.lineWidth = 2; x.beginPath(); x.arc(u(e[1]), v(e[0]), 12, 0, 6.3); x.stroke();
+  return c.toDataURL("image/png");
+}
+function mapCards(){
+  const q = new URLSearchParams(location.search), best = bestGet().maps || {}, nav = $("maps"); q.delete("play");
+  nav.innerHTML = Object.keys(MAPS).map(id => { const M = MAPS[id], b = best[id]; q.set("map", id);
+    const st = b && b.stars ? '<span class="st">' + "&#9733;".repeat(b.stars) + "&#9734;".repeat(3 - b.stars) + "</span> cleared" : b && b.wave ? "Best: wave " + b.wave + "/" + LAST : "Not played yet";
+    return '<a href="?' + q + '" data-map="' + id + '"' + (id === MAP_ID ? ' aria-current="true"' : '') + '><img src="' + mapThumb(id) + '" alt="" width="320" height="200"><span class="lvl' + (M.pads ? " hard" : "") + '">' + M.lvl + '</span><b>' + M.name + '</b><span>' + M.blurb + '</span><span class="best">' + st + '</span>' + (id === "plateau" && !MAP_SAVED ? '<i>Start here</i>' : '') + '</a>'; }).join("");
+  nav.classList.remove("hid");
+}
+// the squad sheet: how to play, the four defenders (their 3D picture) and the two heroes
+function squad(open){
+  const el = $("squad"); if (!open){ el.classList.add("hid"); el.innerHTML = ""; $("squadB").focus(); return; }
+  const tags = D => [D.base.air ? ["Hits flying"] : ["Ground only", 1], D.base.detect ? ["Sees cloaked"] : null, D.base.pierce ? ["Through armor"] : null].filter(Boolean).map(([t, no]) => '<span' + (no ? ' class="no"' : '') + '>' + t + '</span>').join("");
+  el.innerHTML = '<div class="card"><button class="x" type="button" aria-label="Close">&#10005;</button><h2 id="sqT">YOUR SQUAD</h2>' +
+    '<ol><li><b>1</b>Drag a defender onto the map and let go.</li><li><b>2</b>Start the wave. Each alien you stop pays Lightning.</li><li><b>3</b>Tap a defender to upgrade: Firepower or Control, then Elite.</li></ol>' +
+    '<h4>DEFENDERS</h4><div class="grid">' + KINDS.map(k => { const D = TW[k], pic = portrait(k, [0, 0]);
+      return '<div class="u">' + (pic ? '<img src="' + pic + '" alt="">' : '<span class="hb" style="--hc:#' + D.col.toString(16).padStart(6, "0") + '"></span>') + '<div><b>' + D.name + '</b><span class="c">' + LC + fmt(D.cost) + '</span><p>' + esc(D.tip) + '</p><div class="tags">' + tags(D) + '</div></div></div>'; }).join("") + '</div>' +
+    '<h4>HEROES &middot; THEY LEVEL UP AS YOU PLAY</h4><div class="grid">' + HKINDS.map(k => { const H = HEROES[k];
+      return '<div class="u"><span class="hb" style="--hc:#' + H.col.toString(16).padStart(6, "0") + '">' + H.short + '</span><div><b>' + H.name + '</b><span class="c">' + LC + fmt(H.cost) + '</span><p>' + esc(H.line) + ' ' + esc(H.tip) + '</p><div class="tags"><span>Level 3: ' + esc(H.ult) + '</span></div></div></div>'; }).join("") + '</div></div>';
+  el.classList.remove("hid"); el.querySelector(".x").onclick = () => squad(false); el.onclick = e => { if (e.target === el) squad(false); }; el.querySelector(".x").focus();
+}
 function finish(){
-  const won = G.phase === "won", v = $("veil"), best = (() => { try { return JSON.parse(localStorage.getItem("javeda.swarmfall.v1")) || {}; } catch(e){ return {}; } })();
-  const sc = score(); if (!(best.score >= sc)){ best.score = sc; best.wave = G.wave; } if (won) best.wins = (best.wins || 0) + 1; try { localStorage.setItem("javeda.swarmfall.v1", JSON.stringify(best)); } catch(e){}
+  const won = G.phase === "won", v = $("veil"), best = bestGet(), hp = Math.max(0, Math.ceil(G.hp)), stars = starsFor(won, hp);
+  const sc = score(), newBest = !(best.score >= sc); if (newBest){ best.score = sc; best.wave = G.wave; } if (won) best.wins = (best.wins || 0) + 1;
+  const mb = (best.maps = best.maps || {})[MAP_ID] = best.maps[MAP_ID] || {}; mb.wave = Math.max(mb.wave || 0, won ? LAST : G.wave - 1); mb.score = Math.max(mb.score || 0, sc); mb.stars = Math.max(mb.stars || 0, stars);
+  try { localStorage.setItem(BEST_SAVE, JSON.stringify(best)); } catch(e){}
   radio.pause(); radioOn = false; setPlacing(null);
-  $("hud").classList.add("off"); $("bar").classList.add("off"); $("panel").classList.add("hid"); $("choice").classList.add("hid"); $("boss").classList.add("hid"); v.classList.remove("hid");
-  $("by").textContent = won ? "ALL " + LAST + " WAVES · THE QUEEN IS DOWN" : "THE CORE FELL ON WAVE " + G.wave;
-  $("title").textContent = won ? "JAVEDA IS SAFE" : "NOT YET"; $("tag").classList.add("hid");
-  const hs = HKINDS.filter(k => G.heroes[k]).map(k => HEROES[k].name + " level " + G.heroes[k].lvl).join(", ");
-  $("intro").innerHTML = "Score <b>" + fmt(sc) + "</b> &middot; " + fmt(G.kills) + " aliens stopped &middot; Lives " + Math.max(0, Math.ceil(G.hp)) + "/" + CORE + (hs ? " &middot; " + hs : "") + (best.score > sc ? "<br>Your best: " + fmt(best.score) : "");
+  $("hud").classList.add("off"); $("bar").classList.add("off"); $("panel").classList.add("hid"); $("choice").classList.add("hid"); $("boss").classList.add("hid");
+  v.classList.remove("hid", "menu"); v.classList.add("end"); $("title").textContent = won ? "JAVEDA IS SAFE" : "THE CORE FELL";
   const air = G.towers.some(t => t.st.air), see = G.towers.some(t => t.st.detect);
-  $("how").innerHTML = won ? "That was the test build: one map, four defenders, two heroes. <b>Tell Jo what you think.</b>" :
+  const tip = won ? "That was the test build. <b>Tell Jo what you think.</b>" :
     !air ? "Flying aliens went straight over your Troopers: a <b>Scout Saucer</b>, a <b>Laser Turret</b> or a <b>Drone Station</b> hits them." :
     G.wave >= 11 && !see ? "Cloaked aliens walked straight past: a <b>Drone Station</b>, a <b>hero</b> or a <b>Scanner</b> sees them." :
-    "Place your defenders at the bends, where the road stays in reach longest - and <b>finish their upgrades</b>: one strong defender beats three weak ones.";
-  $("go").textContent = "Play again"; $("snd").classList.add("hid"); $("maps").classList.add("hid"); if (HUB) $("home").classList.remove("hid");
-  $("go").onclick = () => location.reload();
+    "Place your defenders at the bends, where the road stays in reach longest, and <b>finish their upgrades</b>: one strong defender beats three weak ones.";
+  const hs = HKINDS.filter(k => G.heroes[k]).map(k => '<span style="--hc:#' + HEROES[k].col.toString(16).padStart(6, "0") + '">' + HEROES[k].name + ' &middot; Lv ' + G.heroes[k].lvl + '</span>').join("");
+  const r = $("res"); r.className = won ? "won" : "lost";
+  r.innerHTML = '<div class="rk">' + MAP.name + (won ? " &middot; all " + LAST + " waves" : "") + '</div><h2>' + (won ? "VICTORY!" : "THE CORE FELL") + '</h2>' +
+    (won ? '<div class="stars" aria-label="' + stars + ' of 3 stars">' + [0, 1, 2].map(i => '<i style="--i:' + i + '"' + (i < stars ? ' class="on"' : '') + '></i>').join("") + '</div>'
+         : '<div class="prog" aria-hidden="true"><i style="--p:' + Math.round((G.wave - 1)/LAST*100) + '%"></i></div><div class="pl">Fell on wave ' + G.wave + ' of ' + LAST + '</div>') +
+    '<div class="tiles"><div><i class="si kl"></i><p><b>' + fmt(G.kills) + '</b><span>Aliens stopped</span></p></div><div><i class="si hp"></i><p><b>' + hp + '/' + CORE + '</b><span>Lives left</span></p></div>' +
+    '<div><i class="si wv"></i><p><b>' + (won ? LAST : G.wave) + '</b><span>Wave</span></p></div><div><i class="si sc"></i><p><b>' + fmt(sc) + '</b><span>Score</span></p>' + (newBest ? '<em>New best</em>' : '') + '</div></div>' +
+    (hs ? '<div class="heroes">' + hs + '</div>' : '') + '<div class="tip"><span>' + tip + '</span></div>';
+  r.classList.remove("hid"); $("go").textContent = "Play again"; $("more").classList.remove("hid"); if (HUB) $("home").classList.remove("hid");
+  $("squadB").innerHTML = '<i class="mi sq"></i>Maps'; $("squadB").onclick = () => location.reload(); $("duelB").classList.add("hid");
+  $("go").onclick = () => { try { sessionStorage.setItem("javeda.swarmfall.again", "1"); } catch(e){} location.reload(); };
   if (HUB) toHub({ type:"javeda:result", level:"swarmfall", cleared:won, score:sc });
 }
 // the site: creators only, for now (it isn't announced). Only the level's own test (game.local) gets in without.
@@ -1457,13 +1614,15 @@ function isnd(k){ if (!ac || ac.state !== "running") return;
 }
 const MENU_AT = 6.3;
 function introCam(T, now, dt){
-  const W = innerWidth, H = innerHeight, a = W/H, C = IN.cam, tall = a < .8, top = (HUB ? 62 : 0) + H*(tall ? .05 : .05), bot = H*(tall ? .45 : .55);
+  // a wide screen (landscape phone, desktop) puts the title on the left half and the menu on the right
+  const W = innerWidth, H = innerHeight, a = W/H, C = IN.cam, tall = a < .8, split = a >= 1.25, top = (HUB ? 62 : 0) + H*(split ? .1 : .05), bot = H*(split ? .9 : tall ? .45 : .55);
   const th = Math.tan(C.fov*Math.PI/360), boxW = 9.6, boxH = 6.4, cy = 2.05;   // the title with the saucer on it and the top of the island
-  let d = Math.max(boxH/((bot - top)/H)/(2*th), boxW/.95/(2*th*a)); const e = ease.io(cl01(T/3.3));
+  let d = Math.max(boxH/((bot - top)/H)/(2*th), boxW/(split ? .46 : .95)/(2*th*a)); const e = ease.io(cl01(T/3.3));
   d *= 1 + .5*(1 - e); const ty = cy + 1.8*(1 - e), p = .13;
   IN.shake *= Math.exp(-dt*7); const sh = IN.shake, sx = (Math.random() - .5)*sh, sy = (Math.random() - .5)*sh;
   C.aspect = a; C.position.set(Math.sin(now*.17)*.35*e + sx, ty + Math.sin(p)*d + sy, Math.cos(p)*d); C.lookAt(sx*.5 + Math.sin(now*.17)*.12*e, ty + sy*.5, 0);
-  C.setViewOffset(W, H, 0, (H/2 - (top + bot)/2)*ease.io(cl01((T - 1.4)/2.2)), W, H); C.updateProjectionMatrix();
+  const slide = ease.io(cl01((T - 1.4)/2.2)); C.setViewOffset(W, H, split ? W*.22*slide : 0, (H/2 - (top + bot)/2)*slide, W, H); C.updateProjectionMatrix();
+  if (split !== IN.split){ IN.split = split; $("veil").classList.toggle("split", split); }
   const v = new THREE.Vector3(0, 1.9, 0).project(C); IN.sky.uC.value.set(v.x, v.y); IN.sky.uA.value = a;
   if (IN.menu){ const b = new THREE.Vector3(0, -.35, 1.2).project(C), px = Math.round((1 - b.y)/2*H); if (px !== IN.topPx){ IN.topPx = px; $("veil").style.setProperty("--top", clamp(px, H*.3, H*.62) + "px"); } }
 }
@@ -1559,11 +1718,12 @@ $("go").disabled = true; $("go").textContent = "…";
 boot(); introStart();
 gate().then(ok => { IN.gate = ok;
   if (ok){ $("go").disabled = false; $("go").textContent = "Start"; $("go").onclick = begin;
-    const q = new URLSearchParams(location.search); $("maps").classList.remove("hid");   // two maps while we test the look
-    for (const a of $("maps").querySelectorAll("a")){ q.set("map", a.dataset.map); a.href = "?" + q; if (a.dataset.map === MAP_ID) a.setAttribute("aria-current", "true"); }
-    if (!MAP_SAVED) $("maps").querySelector("i").classList.remove("hid");   // a first visit: Crystal Planet is the one to start on
+    $("go").textContent = "PLAY"; mapCards(); $("more").classList.remove("hid"); $("squadB").onclick = () => squad(true);
+    addEventListener("keydown", e => { if (e.key === "Escape" && !$("squad").classList.contains("hid")) squad(false); });
+    let again = false; try { again = sessionStorage.getItem("javeda.swarmfall.again") === "1"; sessionStorage.removeItem("javeda.swarmfall.again"); } catch(e){}
+    if (again) begin();   // "Play again": straight back into a match on the same map
     return; }
-  $("by").textContent = "JAVEDA"; $("intro").innerHTML = "A new game in the JAVEDA universe. <b>Coming later.</b>"; for (const id of ["how", "go", "snd"]) $(id).classList.add("hid");
+  $("by").textContent = "JAVEDA"; $("intro").innerHTML = "A new game in the JAVEDA universe. <b>Coming later.</b>"; for (const id of ["how", "go", "foot"]) $(id).classList.add("hid");
   const h = $("home"); h.classList.remove("hid"); if (HUB) h.addEventListener("click", e => { e.preventDefault(); toHub({ type:"javeda:menu" }); });
 });
 requestAnimationFrame(frame);

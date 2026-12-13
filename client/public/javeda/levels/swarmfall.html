@@ -541,6 +541,10 @@ const HEROES3D = Q.get("heroes") !== "0";   // Jo OK'd the models 2026-12-13; ?h
 const MODEL_FILES = Object.assign({ scout:"scout-saucer.glb", skitter:"skitter.glb" }, HEROES3D ? { jo:"lazy-jo.glb", zirka:"zirka.glb" } : {});
 const GLTF_JS = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js", GLTF_SRI = "sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E";
 const MODELS = {};
+// the 8 ELITE forms (Blender, 2026-12-13): one model per defender + path, loaded only once an Elite is built (or its picture is needed).
+// Test switch ?elites=3d until Jo has seen them and uploaded them; the shapes in towerMesh stand in until one has loaded.
+const ELITES3D = Q.get("elites") === "3d", EL_WANT = {};
+const eliteKey = t => "e_" + t.k + (t.up[0] >= TIERS ? "fp" : "ct");
 let S = { started:false, t:0, done:false, fail:false, end:-1, why:"" };     // what report.js reads of a run
 
 /* ---------------- the map: one road from the portal to the Planetary Core ---------------- */
@@ -1127,7 +1131,12 @@ function towerMesh(t){
     for (let i = 0; i < 6; i++){ const a = i/6*6.283 + .52; part(g, GEO.box, LIT(pc, .9), Math.cos(a)*.98, .3, Math.sin(a)*.98, .14, .1, .14).rotation.y = -a; } }
   else { part(g, GEO.cyl, dk, 0, .12, 0, .8, .24, .8); part(g, GEO.tor, LIT(col, .9), 0, .25, 0, .78).rotation.x = Math.PI/2; }
   const head = new THREE.Group(); head.position.y = elite ? .3 : .24; head.scale.setScalar(1.22); g.add(head); u.head = head;
-  if (t.k === "trooper"){ // a Spaceguard: armor white, a visor, his kit grows with what you gave him
+  const EK = elite && ELITES3D ? eliteKey(t) : null, EM = EK && MODELS[EK]; if (EK && !EM) wantElite(EK);
+  if (EM){ // the Blender ELITE: the trooper/laser turn with their aim (head), the saucer floats and faces it, the station stands still
+    const m = EM.clone(); let par = head;
+    if (t.k === "scout"){ const s = new THREE.Group(); s.position.y = 1.05; head.add(s); u.float = s; u.fy = 1.05; u.turn = 0; u.face = true; m.rotation.y = Math.PI; par = s; part(head, GEO.disc, GLOW(col, .16), 0, .03, 0, .6).rotation.x = -Math.PI/2; }
+    par.add(m); m.traverse(o => { const r = /^spin([XYZ])(n?)(\d+)/.exec(o.name); if (r) u.spins.push({ o, a:r[1].toLowerCase(), v:(r[2] ? -1 : 1)*r[3]/10 }); if (/^orb/.test(o.name) && !u.orb) u.orb = o; }); }
+  else if (t.k === "trooper"){ // a Spaceguard: armor white, a visor, his kit grows with what you gave him
     const visor = LIT(fp >= 3 ? FPC : 0x3FD8FF, .95);
     part(head, GEO.cyl, wh, 0, .42, 0, .3, .6, .3); part(head, GEO.sph, wh, 0, .92, 0, .27); part(head, GEO.box, visor, 0, .94, .2, .34, .11, .14);
     for (const sx of [-1, 1]) part(head, GEO.sph, fp >= 3 ? LIT(FPC, .45) : wh, sx*.36, .66, 0, fp >= 3 ? .2 : .15);
@@ -1210,7 +1219,7 @@ function towerMesh(t){
 // a picture of a defender as an upgrade makes it: rendered once into a small canvas, kept as an image
 const PORT = { cache:{} };
 function portrait(k, up){
-  const key = k + up.join("") + (MODELS[k] ? "m" : ""); if (PORT.cache[key]) return PORT.cache[key];
+  const key = k + up.join("") + (MODELS[k] ? "m" : "") + (MODELS["e_" + k + (up[0] >= TIERS ? "fp" : "ct")] ? "e" : ""); if (PORT.cache[key]) return PORT.cache[key];
   try {
     if (!PORT.r){ PORT.r = new THREE.WebGLRenderer({ alpha:true, antialias:true, preserveDrawingBuffer:true }); PORT.r.setPixelRatio(1); PORT.r.setSize(168, 168); PORT.r.setClearColor(0, 0);
       PORT.s = new THREE.Scene(); PORT.s.add(new THREE.HemisphereLight(0xffffff, 0x7a5ab0, 1.15)); const d = new THREE.DirectionalLight(0xffffff, .85); d.position.set(3, 6, 6); PORT.s.add(d);
@@ -1235,6 +1244,21 @@ const UP_IC = { "Twin Beams":"multi", "Ion Cannon":"dmg", "Tractor Beam":"slow",
   "Long Beam":"range", "Piercing Beam":"pierce", "Armor Melt":"fire", "Arc":"chain", "Third Drone":"drone", "Hot Lasers":"dmg", "Shock Darts":"slow", "Stun Net":"stun" };
 // the glTF models: their colours are linear, this page draws hex colours as they are, so they go back to sRGB
 const HERO_K = { jo:1, zirka:1 };
+function withGLTF(go){
+  if (THREE.GLTFLoader) return go();
+  if (withGLTF.q) return withGLTF.q.push(go); withGLTF.q = [go];
+  const s = document.createElement("script"); s.src = GLTF_JS; s.integrity = GLTF_SRI; s.crossOrigin = "anonymous"; s.onload = () => withGLTF.q.forEach(f => f()); document.head.appendChild(s);
+}
+function wantElite(key){   // an Elite model, fetched the first time it's needed; its glows become the game's own path-colour glow
+  if (!ELITES3D || EL_WANT[key]) return; EL_WANT[key] = 1;
+  withGLTF(() => new THREE.GLTFLoader().load(MODEL_BASE + "elite-" + key.slice(2, -2) + "-" + key.slice(-2) + ".glb", gl => {
+    const pc = key.slice(-2) === "fp" ? 0xFF8A2A : 0x3FD8FF, wh = MESH(WHITE_M), lit = LIT(pc, 1), halo = GLOW(pc, .35), hot = new THREE.MeshBasicMaterial({ color:0xFFF4DA });
+    gl.scene.traverse(o => { if (!o.isMesh) return; const m = o.material, n = m.name || "";
+      if (/^glowHot/.test(n)) o.material = hot; else if (/^glow/.test(n)) o.material = lit; else if (/^halo/.test(n)) o.material = halo; else if (/^white/.test(n) && !/Silver/.test(n)) o.material = wh;
+      else { if (m.color) m.color.convertLinearToSRGB(); if (m.emissive) m.emissive.convertLinearToSRGB(); if (m.metalness > .3){ m.metalness = .3; m.roughness = Math.max(m.roughness, .3); } } });
+    MODELS[key] = gl.scene; if (G) for (const t of G.towers) if (!t.hero && t.k === key.slice(2, -2)) t.dirty = true;
+  }, undefined, () => {}));
+}
 function loadModels(){
   const go = () => { const L = new THREE.GLTFLoader();
     for (const [k, f] of Object.entries(MODEL_FILES)) L.load(MODEL_BASE + f, gl => {
@@ -1243,8 +1267,7 @@ function loadModels(){
       MODELS[k] = gl.scene; if (ET[k]) swarmModel(k, gl.scene);
       if ((k === "jo" || (k === "scout" && !MODELS.jo)) && IN.sauM){ IN.sau.remove(IN.sauM); IN.sauM = makeModel(k, k === "jo" ? 1.08 : 1); IN.sau.add(IN.sauM); } if (G) for (const t of G.towers) if (t.k === k) t.dirty = true;
     }, undefined, () => {}); };
-  if (THREE.GLTFLoader) return go();
-  const s = document.createElement("script"); s.src = GLTF_JS; s.integrity = GLTF_SRI; s.crossOrigin = "anonymous"; s.onload = go; document.head.appendChild(s);
+  withGLTF(go);
 }
 // a swarm kind with a model: one instanced mesh per material of it (glowing parts unlit), replacing the sphere + eyes + spikes
 const colAttr = () => new THREE.InstancedBufferAttribute(new Float32Array(CAP*3).fill(1), 3);

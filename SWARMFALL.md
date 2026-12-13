@@ -129,3 +129,7 @@ model exists.
   the Elite step), a coin price chip, an ELITE ribbon. Buying: the defender jumps, a pillar of light + rings in the path's
   colour, "LEVEL UP!" / "ELITE!" (big, rays, colour flash, its own sound) pops over it with flying stars (`levelPop`,
   `popsStep`); heroes get "LEVEL n" pops too. The scout's Elite crown now floats above the saucer (it sat inside the dome).
+- **Space-blue + lightning money (2026-12-13, Jo: "the purple doesn't fit", "Lightning as coins", "Core, Credits and Wave too"):**
+  panels, dock and buttons are dark space-blue glass (`--glass`, `--pan`, `--line`, `--edge`), not purple; the money icon is a
+  gold coin with a bolt (`.lc` / `LC`) on every price, the shop and Sell; Core / Credits / Wave are chunky pills with a round
+  icon badge (cyan planet, gold bolt, pink alien). The start screen sky stays purple.

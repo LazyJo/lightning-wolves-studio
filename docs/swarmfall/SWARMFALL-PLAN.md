@@ -100,6 +100,11 @@ badge + JAVEDA's existing capped points.
 5. Exact, step-based game logic (needed for online) + recorded duels.
 6. Duel a friend → duel nights → casual queue → ranked.
 
+**Order changed (Jo, 2026-12-13):** online duels (5 + 6) and SWARMFALL in JAVEDA's 10 languages come **last**, once
+everything else in the game is done. For the translation: SWARMFALL builds most of its text from pieces, so it gets
+its own words file (all 10 languages) + a `tx()` helper in the game rather than JAVEDA's page translator; names
+(defenders, heroes, aliens, upgrades, maps) stay English, like song titles.
+
 ## 6. Jo's decisions (2026-12-13)
 
 1. **Upgrades: A** — first upgrade picks Firepower or Control (the other closes), then 3 tiers up to the Elite form.

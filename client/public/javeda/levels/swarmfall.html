@@ -500,7 +500,9 @@ const SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/um
 // real 3D models (2026-12-12): made in Blender after Jo's roster art (SWARMFALL.md), kept in Supabase media like the songs.
 // Until one has loaded (or if it can't), the simple shapes in towerMesh stand in for it.
 const MODEL_BASE = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media/javeda/swarmfall/";
-const MODEL_FILES = { scout:"scout-saucer.glb", skitter:"skitter.glb" };
+// Lazy Jo's hover chair + Zirka's hoverbike (Blender, 2026-12-13): only with ?heroes=3d until Jo has seen them and uploaded them
+const HEROES3D = Q.get("heroes") === "3d";
+const MODEL_FILES = Object.assign({ scout:"scout-saucer.glb", skitter:"skitter.glb" }, HEROES3D ? { jo:"lazy-jo.glb", zirka:"zirka.glb" } : {});
 const GLTF_JS = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js", GLTF_SRI = "sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E";
 const MODELS = {};
 let S = { started:false, t:0, done:false, fail:false, end:-1, why:"" };     // what report.js reads of a run
@@ -1030,7 +1032,12 @@ function buildWorld(){
 const CAP = 280;
 const world = { sm:{}, falls:false, water:null, fallTex:null, pads:[], im:{}, eyes:null, spikes:null, shells:null, wings:null, shade:null, D:null, lines:[], rings:[], trail:[], li:0, ri:0, reach:null, ghost:null, riftRing:null, coreGlow:null, coreRing:null, bikes:[], drones:[], deco:0 };
 // Zirka and his bike: st = the look (0..4), ghost = a holographic rider
-function bikeMesh(st, ghost){ const g = new THREE.Group(), pur = ghost ? GLOW(0xB04DFF, .45) : MESH(0x8a3de0, { emissive:0xB04DFF, emissiveIntensity:.6 }), neon = ghost ? GLOW(0xd9a0ff, .6) : LIT(0xd9a0ff, 1), blk = ghost ? GLOW(0xB04DFF, .3) : MESH(0x1a1028);
+function bikeMesh(st, ghost){ const g = new THREE.Group();
+  if (MODELS.zirka && !ghost){ const m = MODELS.zirka.clone(); m.scale.setScalar(.78); m.rotation.y = Math.PI; m.position.y = -.12; g.add(m);   // the Blender model (its front is -z)
+    if (st >= 3) part(g, GEO.box, GLOW(0xB04DFF, .55), 0, .5, -1.5, .18, .1, 1.5);
+    if (st >= 4) for (const sx of [-1, 1]){ const w = part(g, GEO.box, GLOW(0xd070ff, .4), sx*.6, .8, -.5, .8, .03, .5); w.rotation.z = sx*.5; w.rotation.y = -sx*.5; }
+    return g; }
+  const pur = ghost ? GLOW(0xB04DFF, .45) : MESH(0x8a3de0, { emissive:0xB04DFF, emissiveIntensity:.6 }), neon = ghost ? GLOW(0xd9a0ff, .6) : LIT(0xd9a0ff, 1), blk = ghost ? GLOW(0xB04DFF, .3) : MESH(0x1a1028);
   part(g, GEO.box, pur, 0, .55, 0, .36 + st*.03, .3, 1.5 + st*.08); for (const sz of [.66, -.66]) part(g, GEO.tor, neon, 0, .34, sz, .32 + st*.02).rotation.y = Math.PI/2;
   part(g, GEO.box, blk, 0, .95, -.1, .3, .46, .3); part(g, GEO.sph, ghost ? blk : MESH(0x6a4630), 0, 1.33, -.02, .17); if (!ghost) part(g, GEO.box, LIT(0x3FD8FF, .9), 0, 1.35, .12, .26, .07, .08);
   if (st >= 1) for (const sx of [-1, 1]) part(g, GEO.cone, neon, sx*.3, .55, .5, .07, .5).rotation.x = Math.PI/2;
@@ -1120,12 +1127,14 @@ function towerMesh(t){
   else if (t.k === "jo"){ // his hover chair, with more around it at 5, 10, 15 - a command saucer at 20
     const c = new THREE.Group(); c.position.y = .55; head.add(c); u.float = c; u.fy = .55; u.turn = 0;
     if (tier >= 4){ part(c, GEO.sph, wh, 0, -.05, 0, 1.15, .2, 1.15); part(c, GEO.tor, LIT(0xFFC23A, 1), 0, -.05, 0, 1.12).rotation.x = Math.PI/2; part(c, GEO.disc, GLOW(0xFFC23A, .08), 0, -.5, 0, 1.4).rotation.x = -Math.PI/2; }
-    part(c, GEO.sph, wh, 0, .08, 0, .6, .2, .6); part(c, GEO.box, wh, 0, .45, -.36, .62, .7, .16); part(c, GEO.tor, LIT(0xB04DFF, 1), 0, -.04, 0, .58).rotation.x = Math.PI/2;
-    if (tier >= 1) part(c, GEO.tor, LIT(0xFFC23A, .9), 0, .08, 0, .66).rotation.x = Math.PI/2;
-    part(c, GEO.sph, wh, 0, .46, -.06, .27, .3, .24);                                             // the white hoodie
-    part(c, GEO.sph, MESH(0x5a3a26), 0, .9, -.04, .18); part(c, GEO.dome, MESH(0x140c10), 0, .93, -.06, .19, .16, .19);      // his head, his cornrows
-    part(c, GEO.tor, LIT(0xB04DFF, .9), 0, .93, -.04, .2).rotation.y = Math.PI/2; for (const sx of [-1, 1]) part(c, GEO.sph, MESH(DARK_M), sx*.2, .9, -.04, .08);       // headphones
-    if (tier >= 2) for (const sx of [-1, 1]) part(c, GEO.box, GLOW(0x3FD8FF, .8), sx*.5, .5, .1, .04, .26, .34).rotation.z = sx*.3;
+    const M = MODELS.jo;   // the Blender model (hover chair, gaming chair, Jo leaning back): it faces what his drones shoot at
+    if (M){ const m = M.clone(); m.scale.setScalar(.44); m.position.y = -.08; c.add(m); u.face = true; }
+    else { part(c, GEO.sph, wh, 0, .08, 0, .6, .2, .6); part(c, GEO.box, wh, 0, .45, -.36, .62, .7, .16); part(c, GEO.tor, LIT(0xB04DFF, 1), 0, -.04, 0, .58).rotation.x = Math.PI/2;
+      part(c, GEO.sph, wh, 0, .46, -.06, .27, .3, .24);                                             // the white hoodie
+      part(c, GEO.sph, MESH(0x5a3a26), 0, .9, -.04, .18); part(c, GEO.dome, MESH(0x140c10), 0, .93, -.06, .19, .16, .19);      // his head, his cornrows
+      part(c, GEO.tor, LIT(0xB04DFF, .9), 0, .93, -.04, .2).rotation.y = Math.PI/2; for (const sx of [-1, 1]) part(c, GEO.sph, MESH(DARK_M), sx*.2, .9, -.04, .08); }      // headphones
+    if (tier >= 1) part(c, GEO.tor, LIT(0xFFC23A, .9), 0, .08, 0, M ? .72 : .66).rotation.x = Math.PI/2;
+    if (tier >= 2) for (const sx of [-1, 1]) part(c, GEO.box, GLOW(0x3FD8FF, .8), sx*(M ? .8 : .5), .5, .1, .04, .26, .34).rotation.z = sx*.3;
     if (tier >= 3){ const cr = new THREE.Group(); cr.position.y = 1.3; c.add(cr); u.spin = cr; part(cr, GEO.tor, GLOW(0xFFC23A, .9), 0, 0, 0, .2).rotation.x = Math.PI/2; for (let i = 0; i < 5; i++) part(cr, GEO.cone, GLOW(0xFFC23A, .9), Math.cos(i*1.257)*.2, .1, Math.sin(i*1.257)*.2, .04, .16); }
     part(head, GEO.disc, GLOW(0xB04DFF, .16), 0, .03, 0, .6).rotation.x = -Math.PI/2; }
   else if (t.k === "zirka"){ part(head, GEO.cyl, wh, 0, .4, 0, .1, .8, .1); u.orb = part(head, GEO.oct, glow, 0, 1, 0, .24 + tier*.04); }
@@ -1165,12 +1174,14 @@ const UPI = (() => { const S = (d, fill) => '<svg viewBox="0 0 24 24" fill="' + 
 const UP_IC = { "Twin Beams":"multi", "Ion Cannon":"dmg", "Tractor Beam":"slow", "Gravity Well":"slow", "Rapid Fire":"rate", "Marksman":"range", "Flash Grenades":"blast", "Cluster Grenades":"blast",
   "Long Beam":"range", "Piercing Beam":"pierce", "Armor Melt":"fire", "Arc":"chain", "Third Drone":"drone", "Hot Lasers":"dmg", "Shock Darts":"slow", "Stun Net":"stun" };
 // the glTF models: their colours are linear, this page draws hex colours as they are, so they go back to sRGB
+const HERO_K = { jo:1, zirka:1 };
 function loadModels(){
   const go = () => { const L = new THREE.GLTFLoader();
     for (const [k, f] of Object.entries(MODEL_FILES)) L.load(MODEL_BASE + f, gl => {
       gl.scene.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material];
-        for (const m of ms){ if (m.color) m.color.convertLinearToSRGB(); if (m.emissive) m.emissive.convertLinearToSRGB(); } });
-      MODELS[k] = gl.scene; if (ET[k]) swarmModel(k, gl.scene); if (G) for (const t of G.towers) if (t.k === k) t.dirty = true;
+        for (const m of ms){ if (m.color) m.color.convertLinearToSRGB(); if (m.emissive) m.emissive.convertLinearToSRGB(); if (HERO_K[k] && m.metalness > .3){ m.metalness = .3; m.roughness = Math.max(m.roughness, .3); } } });   // no environment map here: full metal would render near black
+      MODELS[k] = gl.scene; if (ET[k]) swarmModel(k, gl.scene);
+      if ((k === "jo" || (k === "scout" && !MODELS.jo)) && IN.sauM){ IN.sau.remove(IN.sauM); IN.sauM = makeModel(k, k === "jo" ? 1.08 : 1); IN.sau.add(IN.sauM); } if (G) for (const t of G.towers) if (t.k === k) t.dirty = true;
     }, undefined, () => {}); };
   if (THREE.GLTFLoader) return go();
   const s = document.createElement("script"); s.src = GLTF_JS; s.integrity = GLTF_SRI; s.crossOrigin = "anonymous"; s.onload = go; document.head.appendChild(s);
@@ -1314,7 +1325,7 @@ function render(dt){
     $("boss").classList.toggle("hid", !boss); if (boss){ $("bossN").textContent = boss.T.name; $("bossB").style.width = clamp(boss.hp/boss.max*100, 0, 100).toFixed(1) + "%"; }
     // the defenders
     let di = 0, bi = 0, ti = 0;
-    const bike = (r, st, ghost, rush) => { let m = world.bikes[bi]; const key = st + (ghost ? "g" : "r"); if (!m || m.userData.key !== key){ if (m) scene.remove(m); m = world.bikes[bi] = bikeMesh(st, ghost); m.userData.key = key; scene.add(m); } bi++; m.visible = true;
+    const bike = (r, st, ghost, rush) => { let m = world.bikes[bi]; const key = st + (ghost ? "g" : "r") + (MODELS.zirka ? "m" : ""); if (!m || m.userData.key !== key){ if (m) scene.remove(m); m = world.bikes[bi] = bikeMesh(st, ghost); m.userData.key = key; scene.add(m); } bi++; m.visible = true;
       posAt(rush ? G.rush.s : r.zs, P); const dir = rush ? -1 : (r.zdir || 1); m.position.set(P.x, .2, P.z); m.rotation.y = Math.atan2(P.dx*dir, P.dz*dir); m.scale.setScalar(rush ? 1.5 : 1); };
     for (const tw of G.towers){
       if (tw.dirty || !tw.mesh){ if (tw.mesh) scene.remove(tw.mesh); tw.mesh = towerMesh(tw); scene.add(tw.mesh); tw.dirty = false; }
@@ -1671,7 +1682,7 @@ function crystal(par, x, y, z, s, mat, g, tilt){ const c = new THREE.Group(); c.
   IN.crystals.push({ c, g }); c.scale.setScalar(g < 0 ? 1 : .001); return c; }
 const GEO_OCT = new THREE.OctahedronGeometry(1, 0);
 function makeModel(k, s){ // the real model if it has loaded, a simple stand-in if not
-  if (MODELS[k]){ const m = MODELS[k].clone(); m.scale.setScalar(s); return m; }
+  if (MODELS[k]){ const m = MODELS[k].clone(); m.scale.setScalar(s); if (k === "jo"){ m.rotation.y = Math.PI; m.position.y = -.55*s; } return m; }
   const g = new THREE.Group();
   if (k === "scout"){ part(g, GEO.sph, MESH(0xe8e3ff, { metalness:.5 }), 0, 0, 0, 1.6*s, .45*s, 1.6*s); part(g, GEO.sph, LIT(0x3FD8FF, .8), 0, .35*s, 0, .7*s); }
   else { part(g, GEO.sph, MESH(0x8a3ad6), 0, 0, 0, s); part(g, GEO.sph, LIT(0xff8a2a, 1.2), -.35*s, .25*s, .8*s, .2*s); part(g, GEO.sph, LIT(0xff8a2a, 1.2), .35*s, .25*s, .8*s, .2*s); }
@@ -1714,7 +1725,8 @@ function introBuild(){
   crystal(S, tops[0].x - .35, 3.42, -.05, .62, cyan, 4.55, .45); crystal(S, tops[4].x + .4, 3.42, -.05, .62, pink, 4.66, -.45); crystal(S, tops[2].x + .1, 3.44, -.15, .38, vio, 4.82, .1);
   for (const c of IN.crystals) if (c.c.parent === S) c.c.visible = false;
   // the saucer, the Skitter that climbs up, the beams and the falling swarm
-  IN.sau = makeModel("scout", .62); IN.sau.visible = false; S.add(IN.sau);
+  // the saucer on the title: Lazy Jo in his hover chair once his model is in (?heroes=3d for now), else the Scout
+  IN.sau = new THREE.Group(); IN.sau.scale.setScalar(.62); IN.sauM = MODELS.jo ? makeModel("jo", 1.08) : makeModel("scout", 1); IN.sau.add(IN.sauM); IN.sau.visible = false; S.add(IN.sau);
   const glow = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.4, 32, 1, true), GLOW(0x3FD8FF, 0)); glow.position.y = -1.25; IN.sau.add(glow); IN.sauGlow = glow;
   IN.pet = new THREE.Group(); IN.pet.add(makeModel("skitter", .36)); IN.pet.children[0].position.y = .33; IN.pet.visible = false; S.add(IN.pet);
   IN.beams = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), GLOW(0x8ff0ff, 0)); m.visible = false; S.add(m); return { m, t:1 }; });

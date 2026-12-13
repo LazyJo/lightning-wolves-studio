@@ -221,4 +221,11 @@ Jo: "update the current maps to look wayy better, more real". `WORLD2` in swarmf
   light beam (`w2Pad`); the "it goes here" marker is a hologram beam + the same pattern (`w2Ghost`). Warm/cool dust variation and
   lichen on the mesa, glowing veins on the canyon floor, boulders with dusty tops, fewer/smaller canyon boulders, stronger moon
   (1.3) vs sky (.42), a gentle colour grade after the bloom, a CSS vignette (`#cab.w2`).
+- Round 3 (Jo: "the concept is it's in space / universe"): every map is a **floating island in space**. The canyon and
+  badlands are gone: the ground mesh is cut along the island's outline (`aSD` attribute, discard where > 0) and `w2Underside`
+  hangs a rock wall + rough cone under it (glowing veins, violet underglow). Around it: `swarmfall-world/space.webp` (our own
+  numpy nebula, equirect, on an inside-out sphere that follows the camera), ~2,600 real star points, a far teal gas giant with an
+  atmosphere glow, drifting asteroids (some with crystals). Crystal Falls = its sea in a floating rock basin (`basinSD`, a rim
+  just above the water) with waterfalls pouring off the rim into space (`w2RimFalls`). The island hugs the board a bit more
+  (1.6 margin) so space shows on phones too.
 - Gameplay, paths, pads and build zones are untouched; `?world=1` still shows the old look.

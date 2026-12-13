@@ -1065,10 +1065,14 @@ function vnoise(x, z){ const i = Math.floor(x), j = Math.floor(z), fx = x - i, f
   const a = hash2(i, j), b = hash2(i + 1, j), c = hash2(i, j + 1), d = hash2(i + 1, j + 1); return a + (b - a)*u + (c - a)*v + (a - b - c + d)*u*v; }
 function fbm(x, z, o){ let s = 0, a = .5, f = 1; for (let k = 0; k < (o || 4); k++){ s += a*vnoise(x*f + k*17.3, z*f - k*9.1); f *= 2.03; a *= .5; } return s; }
 // how far outside the mesa's edge a point is (negative = on top); the edge wanders a little
-function mesaSD(x, z){ const cx = (BOUNDS.x0 + BOUNDS.x1)/2, cz = (BOUNDS.z0 + BOUNDS.z1)/2, hx = (BOUNDS.x1 - BOUNDS.x0)/2 + PLAT, hz = (BOUNDS.z1 - BOUNDS.z0)/2 + PLAT, R = 2.75;
+function mesaSD(x, z){ const cx = (BOUNDS.x0 + BOUNDS.x1)/2, cz = (BOUNDS.z0 + BOUNDS.z1)/2, hx = (BOUNDS.x1 - BOUNDS.x0)/2 + 1.6, hz = (BOUNDS.z1 - BOUNDS.z0)/2 + 1.6, R = 2.4;
   const qx = Math.abs(x - cx) - hx + R, qz = Math.abs(z - cz) - hz + R;
-  return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - R + (fbm(x*.22, z*.22, 3) - .5)*3.0 + (fbm(x*1.4, z*1.4, 2) - .5)*.6 - Math.max(0, fbm(x*.1 + 3, z*.1, 2) - .42)*12; }   // (bulges only outward: the build ground stays whole)
+  return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - R + Math.max(-.4, (fbm(x*.22, z*.22, 3) - .5)*2.2) + (fbm(x*1.4, z*1.4, 2) - .5)*.4 - Math.max(0, fbm(x*.1 + 3, z*.1, 2) - .42)*6; }   // (never more than ~.6 into the margin: the build ground stays whole)
 const W2F = MAP_ID === "falls";
+// Crystal Falls in space: the sea sits in a floating rock basin; its rim goes round the whole board (portals included)
+function basinSD(x, z){ const cx = (BOUNDS.x0 + BOUNDS.x1)/2, cz = (BOUNDS.z0 + BOUNDS.z1)/2, hx = (BOUNDS.x1 - BOUNDS.x0)/2 + 3.0, hz = (BOUNDS.z1 - BOUNDS.z0)/2 + 4.4, R = 4;
+  const qx = Math.abs(x - cx) - hx + R, qz = Math.abs(z - cz) - hz + R;
+  return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - R + (fbm(x*.25 + 5, z*.25, 3) - .5)*1.6; }
 function landSD(x, z){ let d = pathDist(x, z) - FALL.land; for (const p of PADS) d = Math.min(d, Math.hypot(x - p.x, z - p.z) - FALL.pad);
   const e = PATH[PATH.length - 1]; d = Math.min(d, Math.hypot(x - e[0], z - e[1]) - FALL.core); for (const b of fallsBlobs()) d = Math.min(d, Math.hypot(x - b[0], z - b[1]) - b[2]);
   return d + (fbm(x*.9, z*.9, 2) - .5)*.3; }
@@ -1077,18 +1081,16 @@ function wHeight(x, z){
   if (W2F){ const d = landSD(x, z);
     if (d < 0){ let h = (fbm(x*.5 + 7, z*.5, 3) - .5)*.06; const pd = pathDist(x, z); if (pd < ROAD + .4) h *= clamp((pd - ROAD)/.4, 0, 1);
       h -= .06*(1 - clamp((pd - ROAD + .1)/.25, 0, 1)); if (d > -.45){ const u = (d + .45)/.45; h -= u*u*.3; } return h; }
-    const c = clamp(d/.55, 0, 1); return -.3 - 2.3*Math.pow(c, .7) - (fbm(x*1.6, z*1.6, 3) - .5)*.5*c; }
+    const c = clamp(d/.55, 0, 1); let h = -.3 - 2.3*Math.pow(c, .7) - (fbm(x*1.6, z*1.6, 3) - .5)*.5*c;
+    const b = basinSD(x, z); if (b > -.9){ const u = clamp((b + .9)/.9, 0, 1); h = h + (-1.05 + (fbm(x*1.3, z*1.3, 2) - .5)*.25 - h)*u*u*(3 - 2*u); }   // the basin's lip, just above the water
+    return h; }
   const d = mesaSD(x, z);
-  if (d < 0){ // the top: gentle, the road's groove, a rocky lip at the rim
+  { // the top: gentle, the road's groove, a rocky lip at the rim (past the rim the ground is cut away along the outline itself)
     let h = (fbm(x*.5 + 7, z*.5, 3) - .5)*.1; const pd = pathDist(x, z);
     if (pd < ROAD + .6) h *= clamp((pd - ROAD)/.6, 0, 1);
     h -= .07*(1 - clamp((pd - ROAD + .1)/.25, 0, 1));
-    if (d > -1.1){ const u = (d + 1.1)/1.1; h -= u*u*.75*(.6 + fbm(x*2.1, z*2.1, 2)*.8); }    // a worn, rounded shoulder before the drop
+    if (d > -1.1){ const u = Math.min(1, (d + 1.1)/1.1); h -= u*u*.75*(.6 + fbm(x*2.1, z*2.1, 2)*.8); }    // a worn, rounded shoulder before the drop
     return h; }
-  const c = clamp(d/(1.5 + fbm(x*.4, z*.4, 2)*1.4), 0, 1), ter = Math.floor(c*4 + fbm(x*.7, z*.7, 2))/4*.35 + c*.65;           // cliffs with ledges and gullies
-  let h = -.75 - 9.5*Math.pow(ter, .8) - (fbm(x*1.1, z*1.1, 4) - .5)*2.6*Math.min(1, c*2) - (fbm(x*2.6, z*2.6, 2) - .5)*1.2*c;
-  if (d > 4){ const u = clamp((d - 4)/9, 0, 1); h = h*(1 - u) + (-7 + fbm(x*.18, z*.18, 4)*7.5 + (fbm(x*.9, z*.9, 3) - .5)*1.4)*u; }   // the badlands beyond the canyon
-  return Math.min(h, -.4);
 }
 const WORLD = { post:null, bloom:null, postJs:0, spores:null, crys:[], occ:[], glows:[], env:null, time:{ value:0 } };
 function w2Tex(name, rep){ const t = new THREE.TextureLoader().load(WTEX + name + ".webp"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (rep) t.repeat.set(rep, rep); return t; }
@@ -1130,19 +1132,21 @@ function w2Macro(){
   return { macro:mk(out), road:mk(rc), X0, Z0, W, H };
 }
 function w2Ground(M){
-  const [X0, Z0, W, H, NX, NZ] = W2F ? [-15, -23, 30, 44, 180, 264] : [-32, -40, 64, 78, 200, 244], g = new THREE.PlaneGeometry(W, H, NX, NZ); g.rotateX(-Math.PI/2); g.translate(X0 + W/2, 0, Z0 + H/2);
+  const [X0, Z0, W, H, NX, NZ] = W2F ? [-16, -25, 32, 50, 192, 300] : [-15, -23, 30, 44, 180, 264], g = new THREE.PlaneGeometry(W, H, NX, NZ); g.rotateX(-Math.PI/2); g.translate(X0 + W/2, 0, Z0 + H/2);
   const p = g.attributes.position, uv = g.attributes.uv, uv2 = new Float32Array(p.count*2);
-  for (let i = 0; i < p.count; i++){ const x = p.getX(i), z = p.getZ(i); p.setY(i, wHeight(x, z)); uv.setXY(i, x/4.5, -z/4.5); uv2[i*2] = (x - M.X0)/M.W; uv2[i*2 + 1] = 1 - (z - M.Z0)/M.H; }
-  g.setAttribute("uv2", new THREE.BufferAttribute(uv2, 2)); g.computeVertexNormals();
+  const sdA = new Float32Array(p.count), SDF = W2F ? basinSD : mesaSD;
+  for (let i = 0; i < p.count; i++){ const x = p.getX(i), z = p.getZ(i); p.setY(i, wHeight(x, z)); sdA[i] = SDF(x, z); uv.setXY(i, x/4.5, -z/4.5); uv2[i*2] = (x - M.X0)/M.W; uv2[i*2 + 1] = 1 - (z - M.Z0)/M.H; }
+  g.setAttribute("uv2", new THREE.BufferAttribute(uv2, 2)); g.setAttribute("aSD", new THREE.BufferAttribute(sdA, 1)); g.computeVertexNormals();
   M.macro.wrapS = M.macro.wrapT = M.road.wrapS = M.road.wrapT = THREE.ClampToEdgeWrapping;
   const mat = new THREE.MeshStandardMaterial({ map:w2Tex("rock-albedo"), normalMap:w2Tex("rock-normal"), normalScale:new THREE.Vector2(1.3, 1.3), roughness:.9, metalness:0, aoMap:M.macro, aoMapIntensity:0 });
   const U = { uMoss:{ value:new THREE.Color(LOOK.deco[1]) }, uVein:{ value:new THREE.Color(LOOK.crack) }, tRoad:{ value:M.road }, tPave:{ value:w2Tex("pave-albedo") }, tPaveN:{ value:w2Tex("pave-normal") }, uTint:{ value:new THREE.Color(LOOK.tint) },
     uCrack:{ value:new THREE.Color(LOOK.crack).multiplyScalar(.5) }, uEdge:{ value:new THREE.Color(0x9a5bff).multiplyScalar(.9) }, uChev:{ value:new THREE.Color(0xFF8A2A) }, uTime:WORLD.time };
   mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
-    sh.vertexShader = "varying vec3 vWP, vWN;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);");
-    sh.fragmentShader = "varying vec3 vWP, vWN;\nuniform sampler2D tRoad, tPave, tPaveN; uniform vec3 uTint, uCrack, uEdge, uChev, uMoss, uVein; uniform float uTime;\n" +
+    sh.vertexShader = "attribute float aSD; varying float vSD; varying vec3 vWP, vWN;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvSD = aSD; vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);");
+    sh.fragmentShader = "varying float vSD; varying vec3 vWP, vWN;\nuniform sampler2D tRoad, tPave, tPaveN; uniform vec3 uTint, uCrack, uEdge, uChev, uMoss, uVein; uniform float uTime;\n" +
       "float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }\nfloat vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }\n" + sh.fragmentShader
       .replace("#include <map_fragment>", `#include <map_fragment>
+        if (vSD > 0.0) discard;
         vec3 mac = texture2D(aoMap, vUv2).rgb; vec3 rdm = texture2D(tRoad, vUv2).rgb; float top = smoothstep(-.7, -.15, vWP.y);
         float rm = rdm.r*top; vec3 pav = texture2D(tPave, vUv*1.6).rgb;
         vec3 bw = pow(abs(normalize(vWN)), vec3(4.0)); bw /= bw.x + bw.y + bw.z;      // cliffs: the rock texture from the side, not stretched
@@ -1194,15 +1198,15 @@ function w2Props(){
   // boulders: big ones on the rim and beyond, small ones scattered on the build ground
   const rocks = [rockGeo(1.3), rockGeo(4.1), rockGeo(8.7)], lists = [[], [], []];
   for (let i = 0; i < 900; i++){ const x = -24 + r2()*48, z = -34 + r2()*66, d = topSD(x, z); if (near(x, z, 1.3)) continue;
-    let s; if (d < -.4 && !inBuild(x, z, .4)) s = .3 + r2()*.8; else if (!W2F && d > 3 && r2() < .15) s = .9 + r2()*1.9; else if (inBuild(x, z, .2) && r2() < .14) s = .05 + r2()*.09; else continue;
+    let s; if (d < -.4 && !inBuild(x, z, .4)) s = .3 + r2()*.8;  else if (inBuild(x, z, .2) && r2() < .14) s = .05 + r2()*.09; else continue;
     const y = d > 0 ? wHeight(x, z) : 0, k = i % 3; lists[k].push(D => { D.position.set(x, y - s*.12, z); D.rotation.set(r2()*.4, r2()*6.3, r2()*.4); D.scale.set(s*(.8 + r2()*.5), s*(.6 + r2()*.5), s*(.8 + r2()*.5)); });
     if (d < 0 && s > .3) WORLD.occ.push([x, z, s*1.9, .55]); if (lists[0].length + lists[1].length + lists[2].length > 260) break; }
   rocks.forEach((g, k) => placeAll(g, rockMat, lists[k], true));
   // crystals: clusters on the rim, tall ones down in the canyon catching the light
   const cg = crystalGeo();
   LOOK.deco.forEach((col, k) => { const L = [], mat = new THREE.MeshStandardMaterial({ color:col, emissive:col, emissiveIntensity:.32, roughness:.08, metalness:.2, flatShading:true, envMapIntensity:1.4, transparent:true, opacity:.92 }); WORLD.crys.push(mat);
-    for (let i = 0; i < 400 && L.length < 14; i++){ const x = -22 + r2()*44, z = -32 + r2()*62, d = topSD(x, z); if (near(x, z, 1.8) || (d < 0 && inBuild(x, z, .35)) || (d > -.2 && d < 1.6) || (W2F && d > 0)) continue;
-      const s = d > 0 ? 1.4 + r2()*2.2 : .55 + r2()*.6, y = d > 0 ? wHeight(x, z) - .2 : -.05; L.push(D => { D.position.set(x, y, z); D.rotation.set((r2() - .5)*.3, r2()*6.3, (r2() - .5)*.3); D.scale.setScalar(s); });
+    for (let i = 0; i < 400 && L.length < 14; i++){ const x = -22 + r2()*44, z = -32 + r2()*62, d = topSD(x, z); if (near(x, z, 1.8) || (d < 0 && inBuild(x, z, .35)) || d > -.2) continue;
+      const s = .55 + r2()*.6, y = -.05; L.push(D => { D.position.set(x, y, z); D.rotation.set((r2() - .5)*.3, r2()*6.3, (r2() - .5)*.3); D.scale.setScalar(s); });
       if (d < 0) WORLD.occ.push([x, z, s*1.2, .35]); WORLD.glows.push([x, y + s*.6, z, col, s]); }
     placeAll(cg, mat, L, true); });
   // mushrooms: pale stems, caps glowing underneath
@@ -1227,7 +1231,10 @@ function w2Spores(){ // light motes drifting up off the mesa
   const p = new THREE.Points(g, new THREE.PointsMaterial({ size:.22, map:new THREE.CanvasTexture(cv), vertexColors:true, transparent:true, opacity:.8, depthWrite:false, blending:THREE.AdditiveBlending }));
   scene.add(p); WORLD.spores = p; }
 function w2Step(dt){
-  WORLD.time.value += dt; if (WORLD.waterN){ WORLD.waterN[0].offset.x += dt*.012; WORLD.waterN[0].offset.y += dt*.02; }
+  WORLD.time.value += dt; if (WORLD.sky) WORLD.sky.position.copy(cam.position); if (WORLD.rimFall) WORLD.rimFall.offset.y += dt*1.3;
+  if (WORLD.drift) for (const [g, a, b, y, ph] of WORLD.drift){ g.rotation.y += a*dt; g.rotation.x += b*dt; g.position.y = y + Math.sin(WORLD.time.value*.3 + ph)*.25; }
+  if (WORLD.planet) WORLD.planet.rotation.y += dt*.005;
+  if (WORLD.waterN){ WORLD.waterN[0].offset.x += dt*.012; WORLD.waterN[0].offset.y += dt*.02; }
   const p = WORLD.spores; if (p){ const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++){ let y = a.getY(i) + dt*(.18 + (i % 7)*.03); if (y > 6) y = 0; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(WORLD.time.value*.6 + i)*dt*.08); } a.needsUpdate = true; }
 }
 // the moon: one light that throws real shadows; bloom (Full effects) once the post scripts are in
@@ -1308,16 +1315,86 @@ function w2Ghost(){
   return b; }
 function w2Water(){
   const n = w2Tex("water-normal"); n.repeat.set(7, 10); const n2 = w2Tex("water-normal"); n2.repeat.set(3, 4.4);
-  const m = new THREE.MeshStandardMaterial({ color:0x08304a, emissive:0x03202f, emissiveIntensity:.45, roughness:.22, metalness:0, normalMap:n, normalScale:new THREE.Vector2(.6, .6) });
+  const m = new THREE.MeshStandardMaterial({ color:0x031722, emissive:0x04263a, emissiveIntensity:.5, roughness:.3, metalness:0, normalMap:n, normalScale:new THREE.Vector2(.45, .45) });
   WORLD.waterN = [n, n2];
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(70, 84), m); w.rotation.x = -Math.PI/2; w.position.set(0, -FALL.drop, -1); w.receiveShadow = true; scene.add(w); }
+  n.repeat.set(.13, .13); const sh = new THREE.Shape(w2Rim(basinSD, 0).map(([x, z]) => new THREE.Vector2(x, -z)));
+  const w = new THREE.Mesh(new THREE.ShapeGeometry(sh, 2), m); w.rotation.x = -Math.PI/2; w.position.y = -FALL.drop; w.receiveShadow = true; scene.add(w); WORLD.water = w; }
+// the rim of an island: for each angle, where sd() crosses 0 (marching in from outside), + an outward offset
+function w2Rim(sd, off, M){ M = M || 240; const cx = (BOUNDS.x0 + BOUNDS.x1)/2, cz = (BOUNDS.z0 + BOUNDS.z1)/2, out = [];
+  for (let i = 0; i < M; i++){ const a = i/M*6.283, c = Math.cos(a), sn = Math.sin(a); let r = 45; while (r > 0 && sd(cx + c*r, cz + sn*r) > 0) r -= .15;
+    let lo = r, hi = r + .15; for (let k = 0; k < 12; k++){ const m = (lo + hi)/2; if (sd(cx + c*m, cz + sn*m) > 0) hi = m; else lo = m; } r = lo + (off || 0); out.push([cx + c*r, cz + sn*r]); }
+  return out; }
+// the rock under an island: a wall straight down from the rim, then a rough cone narrowing into the void
+function w2Underside(sd, yTop, D){
+  const rim = w2Rim(sd, 0), M = rim.length, N = 30, cx = (BOUNDS.x0 + BOUNDS.x1)/2, cz = (BOUNDS.z0 + BOUNDS.z1)/2, pos = [], uv = [], idx = [];
+  let per = 0; for (let i = 0; i < M; i++){ const a = rim[i], b = rim[(i + 1) % M]; per += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  for (let j = 0; j <= N; j++){ const t = j/N, sc = t < .16 ? 1 : 1 - .9*Math.pow((t - .16)/.84, 1.15);
+    let L = 0; for (let i = 0; i <= M; i++){ const [x0, z0] = rim[i % M], y0 = yTop(x0, z0), y = y0 + (-D - y0)*t - (j === N ? 3 : 0);
+      const dx = x0 - cx, dz = z0 - cz, n = (fbm(x0*.3 + y*.21, z0*.3 - y*.17, 3) - .5)*(.25 + 3.2*t) + (fbm(x0*1.2, y*1.2 + z0*.5, 2) - .5)*.5*Math.min(1, t*6);
+      const k = j === N ? .03 : sc, r = Math.hypot(dx, dz) || 1; pos.push(cx + dx*k + dx/r*n*k, y + (j && j < N ? (fbm(x0*.5, z0*.5 + j, 2) - .5)*1.2*t : 0), cz + dz*k + dz/r*n*k);
+      if (i){ const p = rim[(i - 1) % M]; L += Math.hypot(x0 - p[0], z0 - p[1]); } uv.push(L/4.5, y/4.5); } }
+  for (let j = 0; j < N; j++) for (let i = 0; i < M; i++){ const a = j*(M + 1) + i, b = a + M + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ map:w2Tex("rock-albedo"), normalMap:w2Tex("rock-normal"), normalScale:new THREE.Vector2(1.2, 1.2), color:new THREE.Color(LOOK.tint).multiplyScalar(.8), roughness:.92, side:THREE.DoubleSide });
+  const U = { uVein:{ value:new THREE.Color(LOOK.crack) }, uUnder:{ value:new THREE.Color(0x3a1f7a) }, uD:{ value:D }, uTime:WORLD.time };
+  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+    sh.vertexShader = "varying vec3 vWP;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix*vec4(transformed, 1.0)).xyz;");
+    sh.fragmentShader = "varying vec3 vWP; uniform vec3 uVein, uUnder; uniform float uD, uTime;\nfloat h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }\nfloat vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }\n" + sh.fragmentShader
+      .replace("#include <map_fragment>", "#include <map_fragment>\nfloat dep = clamp(-vWP.y/uD, 0.0, 1.0); diffuseColor.rgb *= mix(1.0, .3, pow(dep, .8));")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nfloat n = vn(vec2(vWP.x*.3 + vWP.z*.21, vWP.y*.42))*.62 + vn(vec2(vWP.z*.8 - vWP.x*.3, vWP.y*1.1))*.38; float v = 1.0 - smoothstep(.0, .035, abs(n - .5));\n" +
+        "totalEmissiveRadiance += uVein*.9*v*smoothstep(.06, .3, dep)*(.75 + .25*sin(uTime*1.3 + n*30.0)) + uUnder*smoothstep(.35, 1.0, dep)*.55;"); };
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); return m; }
+// space: the nebula all round (a big inside-out sphere, turned so its bright band runs under the board), real stars, a far planet, drifting rocks
+function w2Space(){
+  const t = new THREE.TextureLoader().load(WTEX + "space.webp"); t.anisotropy = 2;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(520, 48, 24), new THREE.MeshBasicMaterial({ map:t, color:new THREE.Color(2.2, 2.2, 2.4), side:THREE.BackSide, fog:false, depthWrite:false }));
+  sky.rotation.set(Math.PI/2 - .35, .4, 0); sky.renderOrder = -10; scene.add(sky); WORLD.sky = sky;
+  const N = FX === 2 ? 2600 : 1400, pos = new Float32Array(N*3), col = new Float32Array(N*3), c = new THREE.Color(); let sd = 11; const r2 = () => (sd = (sd*9301 + 49297) % 233280)/233280;
+  const mk = (n, sz, op) => { const P = new Float32Array(n*3), C = new Float32Array(n*3);
+    for (let i = 0; i < n; i++){ const u = r2()*2 - 1, a = r2()*6.283, q = Math.sqrt(1 - u*u); P.set([q*Math.cos(a)*480, u*480, q*Math.sin(a)*480], i*3); c.setHSL(r2() < .3 ? .6 : r2() < .5 ? .12 : .75, .5, .75 + r2()*.25); C.set([c.r, c.g, c.b], i*3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("color", new THREE.BufferAttribute(C, 3));
+    const p = new THREE.Points(g, new THREE.PointsMaterial({ size:sz, sizeAttenuation:false, vertexColors:true, transparent:true, opacity:op, fog:false, depthWrite:false })); p.renderOrder = -9; scene.add(p); return p; };
+  mk(N, 1.4, .8); mk(Math.round(N*.12), 2.6, .95);
+  // the planet, far below the board: banded, lit from above, a thin glowing atmosphere
+  const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const x = cv.getContext("2d");
+  for (let y = 0; y < 256; y++){ const v = Math.sin(y*.09) *.5 + Math.sin(y*.031 + 1)*.35 + Math.sin(y*.21)*.15, h = 190 + v*18, l = 26 + v*12; x.fillStyle = "hsl(" + h + ",55%," + l + "%)"; x.fillRect(0, y, 512, 1); }
+  for (let i = 0; i < 260; i++){ x.fillStyle = "rgba(255,255,255," + (r2()*.06) + ")"; x.beginPath(); x.ellipse(r2()*512, r2()*256, 10 + r2()*60, 1 + r2()*3, 0, 0, 6.3); x.fill(); }
+  const pt = new THREE.CanvasTexture(cv), planet = new THREE.Mesh(new THREE.SphereGeometry(70, 48, 32), new THREE.MeshStandardMaterial({ map:pt, roughness:.8, metalness:0, fog:false, emissive:0x0a2a3a, emissiveIntensity:.35 }));
+  planet.position.set(W2F ? 120 : 110, -230, W2F ? 150 : 140); planet.rotation.set(.35, 0, .25); scene.add(planet); WORLD.planet = planet;
+  const atm = new THREE.Mesh(new THREE.SphereGeometry(76, 48, 32), new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.BackSide, blending:THREE.AdditiveBlending, fog:false,
+    uniforms:{ c:{ value:new THREE.Color(0x4fd8ff) } }, vertexShader:"varying vec3 vN, vV; void main(){ vec4 mv = modelViewMatrix*vec4(position, 1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }",
+    fragmentShader:"uniform vec3 c; varying vec3 vN, vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.0); gl_FragColor = vec4(c*f*1.4, f); }" }));
+  planet.add(atm); atm.scale.setScalar(1);
+  // drifting rocks round the island, some with crystals
+  const geos = [rockGeo(2.2), rockGeo(5.5), rockGeo(9.1)], mat = new THREE.MeshStandardMaterial({ map:w2Tex("rock-albedo", .7), normalMap:w2Tex("rock-normal", .7), color:new THREE.Color(LOOK.tint).multiplyScalar(.7), roughness:.9 });
+  const sdf = W2F ? basinSD : mesaSD, cg = crystalGeo(), cms = LOOK.deco.map(cl => { const m = new THREE.MeshStandardMaterial({ color:cl, emissive:cl, emissiveIntensity:.45, roughness:.1, metalness:.2, flatShading:true, envMapIntensity:1.4 }); WORLD.crys.push(m); return m; });
+  WORLD.drift = [];
+  for (let i = 0; i < 400 && WORLD.drift.length < (FX === 2 ? 46 : 30); i++){ const x0 = -40 + r2()*80, z0 = -50 + r2()*100, y = -3 - r2()*r2()*34, s = .3 + r2()*r2()*3.2;
+    if (sdf(x0, z0) < 2 + s + Math.max(0, -y - 6)*-.4) continue;
+    const g = new THREE.Group(); g.position.set(x0, y, z0); const m = new THREE.Mesh(geos[i % 3], mat); m.scale.set(s, s*(.6 + r2()*.5), s*(.8 + r2()*.4)); g.add(m);
+    if (s > 1.3 && r2() < .5){ const k = new THREE.Mesh(cg, cms[i % 3]); k.scale.setScalar(s*.5); k.position.y = s*.35; g.add(k); }
+    if (y > -9) m.castShadow = true; g.rotation.set(r2()*6, r2()*6, r2()*6); scene.add(g); WORLD.drift.push([g, (r2() - .5)*.25, (r2() - .5)*.2, y, r2()*6]); }
+}
+// Crystal Falls: the sea spilling over the basin's rim into space
+function w2RimFalls(){
+  const cv = document.createElement("canvas"); cv.width = 64; cv.height = 256; const x = cv.getContext("2d");
+  for (let i = 0; i < 64; i++){ x.fillStyle = "rgba(220,250,255," + (.25 + Math.random()*.55) + ")"; x.fillRect(i, 0, 1, 256); }
+  const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  const a = document.createElement("canvas"); a.width = 4; a.height = 128; const y = a.getContext("2d"), g = y.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, "#fff"); g.addColorStop(.5, "#888"); g.addColorStop(1, "#000"); y.fillStyle = g; y.fillRect(0, 0, 4, 128);
+  const am = new THREE.CanvasTexture(a);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, alphaMap:am, color:0x9fe8ff, transparent:true, opacity:.75, depthWrite:false, side:THREE.DoubleSide, fog:false });
+  const rim = w2Rim(basinSD, 0, 120), cx = (BOUNDS.x0 + BOUNDS.x1)/2, cz = (BOUNDS.z0 + BOUNDS.z1)/2;
+  for (let i = 0; i < 120; i += 15){ const [x0, z0] = rim[(i + 7) % 120], w = 1.6 + (i % 3)*.5, h = 11, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    const yaw = Math.atan2(x0 - cx, z0 - cz); m.position.set(x0 + Math.sin(yaw)*.9, -1.15 - h/2, z0 + Math.cos(yaw)*.9); m.rotation.order = "YXZ"; m.rotation.set(-.11, yaw, 0); scene.add(m); }
+  WORLD.rimFall = tex; }
 function world2(sun){
   WORLD.on = true; $("cab").classList.add("w2"); WORLD.occ = []; WORLD.glows = []; WORLD.crys = [];
   w2Lights(sun);
   w2Props();                                            // (first: they mark where the ground gets darker)
   ground = w2Ground(w2Macro());
-  if (W2F) w2Water(); w2Spores(); w2Post();
-  scene.background = new THREE.Color(0x05070f); scene.fog = new THREE.Fog(0x05070f, 60, 140);
+  if (W2F){ w2Water(); w2Underside(basinSD, (x, z) => wHeight(x, z), 15); w2RimFalls(); } else w2Underside(mesaSD, (x, z) => wHeight(x, z), 18);
+  w2Space(); w2Spores(); w2Post();
+  scene.background = new THREE.Color(0x03040b); scene.fog = null;
 }
 function buildWorld(){
   GEO = { cyl:new THREE.CylinderGeometry(1, 1, 1, 20), box:new THREE.BoxGeometry(1, 1, 1), sph:new THREE.SphereGeometry(1, 18, 14), cone:new THREE.ConeGeometry(1, 1, 12), oct:new THREE.OctahedronGeometry(1),

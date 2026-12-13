@@ -21,6 +21,7 @@ html,body{height:100%}
 body{margin:0; background:var(--ink); color:var(--wh); overflow:hidden; font-family:var(--fb);
   -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent}
 #cab{position:fixed; inset:0}
+#cab.w2::after{content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(2,2,10,.5))}
 canvas{display:block; touch-action:none}
 button{font-family:inherit; color:inherit; cursor:pointer}
 .hid{display:none!important}
@@ -1034,6 +1035,7 @@ function fallsWorld(){
     else for (const [x0, z0, n] of spots){ const w = 1 + r2()*.8, m = new THREE.Mesh(new THREE.PlaneGeometry(w, FALL.drop), mat); m.position.set(x0 - (n === "x" ? .06 : 0), -FALL.drop/2, z0 + (n === "z" ? .06 : 0)); if (n === "x") m.rotation.y = -Math.PI/2; scene.add(m);
       const fo = part(scene, GEO.disc, GLOW(0xd8fbff, .2), x0 - (n === "x" ? .25 : 0), -FALL.drop + .03, z0 + (n === "z" ? .25 : 0), w*.4, w*.4, w*.4); fo.rotation.x = -Math.PI/2; } }
   // the build pads: round stone with a blue ring that lights up while you hold a defender
+  if (WORLD.on) world.pads = PADS.map(w2Pad); else
   world.pads = PADS.map(p => { const g = new THREE.Group(); g.position.set(p.x, 0, p.z);
     part(g, GEO.cyl, MESH(0x9aa6c0, { roughness:.85 }), 0, .04, 0, 1.02, .12, 1.02); part(g, GEO.cyl, MESH(0x56627e, { roughness:.9 }), 0, .1, 0, .78, .02, .78);
     const ring = part(g, GEO.ring, GLOW(0x3FD8FF, .55), 0, .12, 0, .9); ring.rotation.x = -Math.PI/2; const dot = part(g, GEO.disc, GLOW(0x3FD8FF, .12), 0, .115, 0, .7); dot.rotation.x = -Math.PI/2;
@@ -1057,7 +1059,7 @@ function fallsWorld(){
    The road is paved stone sunk into the rock, curb stones along it, violet light in its edges, orange arrows breathing the way the
    swarm comes. Boulders, crystal clusters and mushrooms around the rim, pebbles and grass on the build ground, shadows from the
    moon, bloom on everything that glows (Effects: Full), spores drifting up. Test switch ?world=2 until Jo has seen it. */
-const WORLD2 = Q.get("world") === "2", WTEX = "swarmfall-world/";
+const WORLD2 = Q.get("world") !== "1", WTEX = "swarmfall-world/";
 const hash2 = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0)/4294967296; };
 function vnoise(x, z){ const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx*fx*(3 - 2*fx), v = fz*fz*(3 - 2*fz);
   const a = hash2(i, j), b = hash2(i + 1, j), c = hash2(i, j + 1), d = hash2(i + 1, j + 1); return a + (b - a)*u + (c - a)*v + (a - b - c + d)*u*v; }
@@ -1134,11 +1136,12 @@ function w2Ground(M){
   g.setAttribute("uv2", new THREE.BufferAttribute(uv2, 2)); g.computeVertexNormals();
   M.macro.wrapS = M.macro.wrapT = M.road.wrapS = M.road.wrapT = THREE.ClampToEdgeWrapping;
   const mat = new THREE.MeshStandardMaterial({ map:w2Tex("rock-albedo"), normalMap:w2Tex("rock-normal"), normalScale:new THREE.Vector2(1.3, 1.3), roughness:.9, metalness:0, aoMap:M.macro, aoMapIntensity:0 });
-  const U = { tRoad:{ value:M.road }, tPave:{ value:w2Tex("pave-albedo") }, tPaveN:{ value:w2Tex("pave-normal") }, uTint:{ value:new THREE.Color(LOOK.tint) },
+  const U = { uMoss:{ value:new THREE.Color(LOOK.deco[1]) }, uVein:{ value:new THREE.Color(LOOK.crack) }, tRoad:{ value:M.road }, tPave:{ value:w2Tex("pave-albedo") }, tPaveN:{ value:w2Tex("pave-normal") }, uTint:{ value:new THREE.Color(LOOK.tint) },
     uCrack:{ value:new THREE.Color(LOOK.crack).multiplyScalar(.5) }, uEdge:{ value:new THREE.Color(0x9a5bff).multiplyScalar(.9) }, uChev:{ value:new THREE.Color(0xFF8A2A) }, uTime:WORLD.time };
   mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
     sh.vertexShader = "varying vec3 vWP, vWN;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);");
-    sh.fragmentShader = "varying vec3 vWP, vWN;\nuniform sampler2D tRoad, tPave, tPaveN; uniform vec3 uTint, uCrack, uEdge, uChev; uniform float uTime;\n" + sh.fragmentShader
+    sh.fragmentShader = "varying vec3 vWP, vWN;\nuniform sampler2D tRoad, tPave, tPaveN; uniform vec3 uTint, uCrack, uEdge, uChev, uMoss, uVein; uniform float uTime;\n" +
+      "float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }\nfloat vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }\n" + sh.fragmentShader
       .replace("#include <map_fragment>", `#include <map_fragment>
         vec3 mac = texture2D(aoMap, vUv2).rgb; vec3 rdm = texture2D(tRoad, vUv2).rgb; float top = smoothstep(-.7, -.15, vWP.y);
         float rm = rdm.r*top; vec3 pav = texture2D(tPave, vUv*1.6).rgb;
@@ -1147,10 +1150,18 @@ function w2Ground(M){
         float det = texture2D(map, vWP.xz/23.0 + .37).r*1.6 + texture2D(map, vWP.zx/9.0).r*.6;   // breaks the repeat
         vec3 rock = tri*uTint*(.62 + mac.g*.5)*(.42 + det*.72);
         rock = mix(rock*vec3(.82, .86, 1.0), rock, top);                         // the cliffs a touch colder
+        float pt = vn(vWP.xz*.35)*.6 + vn(vWP.xz*1.3)*.4;                           // warm dust and cold bare stone, so it isn't one flat blue
+        rock *= mix(vec3(1.0), mix(vec3(1.16, 1.03, .86), vec3(.9, .96, 1.02), smoothstep(.35, .75, pt)), top);
+        float lich = smoothstep(.62, .82, mac.g*.6 + vn(vWP.xz*2.2)*.4)*top*(1.0 - rdm.r);   // lichen in the hollows
+        rock = mix(rock, uMoss*.16*(.6 + det*.5), lich*.7);
         diffuseColor.rgb = mix(rock, pav*vec3(1.05, 1.0, 1.08), rm)*mix(1.0, mac.r, top);
         diffuseColor.rgb *= 1.0 - pow(clamp(-vWP.y/10.0, 0.0, 1.0), .7)*.9;     // the deep canyon fades into the night`)
       .replace("vec3 mapN = texture2D( normalMap, vUv ).xyz * 2.0 - 1.0;", "vec3 mapN = mix(texture2D( normalMap, vUv ).xyz, texture2D(tPaveN, vUv*1.6).xyz, texture2D(tRoad, vUv2).r*smoothstep(-.7, -.15, vWP.y)) * 2.0 - 1.0; mapN.xy *= smoothstep(.35, .8, abs(vWN.y));")
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        { float n = vn(vWP.xz*.42)*.62 + vn(vWP.xz*1.15)*.38, v = 1.0 - smoothstep(.0, .03, abs(n - .5));   // glowing veins on the canyon floor
+          float lich2 = smoothstep(.62, .82, mac.g*.6 + vn(vWP.xz*2.2)*.4)*top*(1.0 - rdm.r);
+          totalEmissiveRadiance += uVein*.75*v*smoothstep(-4.5, -8.0, vWP.y)*smoothstep(.45, .8, vWN.y)*(.7 + .3*sin(uTime*1.4 + n*25.0));
+          totalEmissiveRadiance += uMoss*.05*lich2*(.6 + .4*sin(uTime*.8 + vWP.x*.3)); }
         totalEmissiveRadiance += uCrack*mac.b*(.75 + .25*sin(uTime*1.3 + vWP.x*.6 + vWP.z*.4))*top*(1.0 - rm);
         totalEmissiveRadiance += uEdge*rdm.g*(.85 + .15*sin(uTime*2.0 + vWP.z*.3))*top;
         totalEmissiveRadiance += uChev*rdm.b*(.18 + .9*pow(.5 + .5*sin(uTime*2.4 - mac.b*0.0 - (vWP.x*.9 + vWP.z*.9)), 6.0))*top;`); };
@@ -1175,13 +1186,15 @@ function crystalGeo(){ // a cluster of six-sided crystals with sharp tips, leani
 function w2Props(){
   let sd = 29; const r2 = () => (sd = (sd*9301 + 49297) % 233280)/233280, D = new THREE.Object3D(), end = PATH[PATH.length - 1];
   const rockMat = new THREE.MeshStandardMaterial({ map:w2Tex("rock-albedo", .7), normalMap:w2Tex("rock-normal", .7), color:new THREE.Color(LOOK.tint).multiplyScalar(.82), roughness:.9 });
+  rockMat.onBeforeCompile = sh => { sh.vertexShader = "varying float vUp;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvec3 wn0 = objectNormal;\n#ifdef USE_INSTANCING\nwn0 = mat3(instanceMatrix)*wn0;\n#endif\nvUp = normalize(mat3(modelMatrix)*wn0).y;");
+    sh.fragmentShader = "varying float vUp;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb *= (.74 + .3*smoothstep(.2, .95, vUp))*vec3(1.04, 1.0, .94);"); };
   const near = (x, z, m) => pathDist(x, z) < ROAD + (W2F ? Math.min(m, .45) : m) || Math.hypot(x - end[0], z - end[1]) < 2.6 || Math.hypot(x - PATH[0][0], z - PATH[0][1]) < 2.4;
   const inBuild = (x, z, m) => W2F ? PADS.some(p => Math.hypot(p.x - x, p.z - z) < FALL.pad + m) : x > BOUNDS.x0 - m && x < BOUNDS.x1 + m && z > BOUNDS.z0 - m && z < BOUNDS.z1 + m;
   const placeAll = (geo, mat, list, shadow) => { const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((f, i) => { f(D); D.updateMatrix(); im.setMatrixAt(i, D.matrix); }); im.castShadow = !!shadow; im.receiveShadow = true; scene.add(im); return im; };
   // boulders: big ones on the rim and beyond, small ones scattered on the build ground
   const rocks = [rockGeo(1.3), rockGeo(4.1), rockGeo(8.7)], lists = [[], [], []];
   for (let i = 0; i < 900; i++){ const x = -24 + r2()*48, z = -34 + r2()*66, d = topSD(x, z); if (near(x, z, 1.3)) continue;
-    let s; if (d < -.4 && !inBuild(x, z, .4)) s = .3 + r2()*.8; else if (!W2F && d > 3 && r2() < .22) s = 1.2 + r2()*2.4; else if (inBuild(x, z, .2) && r2() < .14) s = .05 + r2()*.09; else continue;
+    let s; if (d < -.4 && !inBuild(x, z, .4)) s = .3 + r2()*.8; else if (!W2F && d > 3 && r2() < .15) s = .9 + r2()*1.9; else if (inBuild(x, z, .2) && r2() < .14) s = .05 + r2()*.09; else continue;
     const y = d > 0 ? wHeight(x, z) : 0, k = i % 3; lists[k].push(D => { D.position.set(x, y - s*.12, z); D.rotation.set(r2()*.4, r2()*6.3, r2()*.4); D.scale.set(s*(.8 + r2()*.5), s*(.6 + r2()*.5), s*(.8 + r2()*.5)); });
     if (d < 0 && s > .3) WORLD.occ.push([x, z, s*1.9, .55]); if (lists[0].length + lists[1].length + lists[2].length > 260) break; }
   rocks.forEach((g, k) => placeAll(g, rockMat, lists[k], true));
@@ -1222,7 +1235,7 @@ function w2Lights(sun){
   sun.castShadow = FX > 0; sun.shadow.mapSize.set(FX === 2 ? 2048 : 1024, FX === 2 ? 2048 : 1024); const s = sun.shadow.camera; s.left = -20; s.right = 20; s.top = 27; s.bottom = -27; s.near = 1; s.far = 90;
   sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.position.set(-17, 21, -11); sun.target.position.set(0, 0, 0); scene.add(sun.target);
   ren.shadowMap.enabled = FX > 0; ren.shadowMap.type = THREE.PCFSoftShadowMap;
-  sun.intensity = 1.0; sun.color.setHex(0xe2e8ff); WORLD.hemi.intensity = .55; WORLD.hemi.color.setHex(0xc8d2ff); WORLD.hemi.groundColor.setHex(0x1a1430);
+  sun.intensity = 1.3; sun.color.setHex(0xe6eaff); WORLD.hemi.intensity = .42; WORLD.hemi.color.setHex(0xc8d2ff); WORLD.hemi.groundColor.setHex(0x1a1430);
   const fill = new THREE.DirectionalLight(0x8a5cff, .35); fill.position.set(12, 10, 16); scene.add(fill); }
 function w2Post(){   // post.js: bloom + a soft studio environment for the crystals' reflections
   if (WORLD.postJs) return w2Bloom(); WORLD.postJs = 1;
@@ -1233,6 +1246,9 @@ function w2Post(){   // post.js: bloom + a soft studio environment for the cryst
 function w2Bloom(){
   if (FX < 2 || WORLD.post || WORLD.postJs !== 2) return; try {
       const C = new THREE.EffectComposer(ren); C.addPass(new THREE.RenderPass(scene, cam)); const b = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .6, .45, .8); C.addPass(b);
+      C.addPass(new THREE.ShaderPass({ uniforms:{ tDiffuse:{ value:null } }, vertexShader:"varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }",
+        fragmentShader:"uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb; float l = dot(x, vec3(.2126, .7152, .0722));" +
+          "x = mix(vec3(l), x, .96); x = (x - .2)*1.08 + .2; x += vec3(.0, .002, .004)*(1.0 - smoothstep(.0, .4, l)) + vec3(.025, .012, -.012)*smoothstep(.35, 1.0, l); gl_FragColor = vec4(max(x, 0.0), c.a); }" }));
       WORLD.post = C; WORLD.bloom = b; w2Size(); } catch(e){ WORLD.post = null; } }
 function w2Size(){ if (WORLD.post){ WORLD.post.setPixelRatio(ren.getPixelRatio()); WORLD.post.setSize(innerWidth, innerHeight); } }
 // the portal in a ring of broken stone, the Core on a stepped stone dais; both throw their colour onto the rock around them
@@ -1251,13 +1267,52 @@ function w2Landmarks(rift, core){
   for (let i = 0; i < 6; i++){ const a = i/6*6.283 + .5, m = new THREE.Mesh(cg, cm); m.position.set(Math.cos(a)*2.25, .3, Math.sin(a)*2.25); m.scale.setScalar(.38 + (i % 3)*.08); m.rotation.set(Math.cos(a)*.35, i, -Math.sin(a)*.35); dais.add(m); }
   const cl = new THREE.PointLight(0x3FD8FF, 2.4, 10, 1.6); cl.position.set(0, 1.4, 0); core.add(cl); sh(core);
 }
+// the build pads (Crystal Falls) and the "it goes here" marker: a stone plinth, a dark metal plate, a turning light
+// pattern on it and light studs round the edge; while you hold a defender the free ones pulse and send up a light beam
+let W2PAD = null;
+function w2PadArt(){
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256; const x = cv.getContext("2d"), C = 128, R = r => r*124;
+  x.strokeStyle = x.fillStyle = "#fff"; x.lineCap = "round";
+  x.globalAlpha = .9; x.lineWidth = 3; x.beginPath(); x.arc(C, C, R(.97), 0, 6.3); x.stroke();
+  x.globalAlpha = .55; x.lineWidth = 5; for (let i = 0; i < 28; i++){ const a = i/28*6.283; x.beginPath(); x.arc(C, C, R(.86), a, a + .13); x.stroke(); }
+  x.globalAlpha = 1; x.lineWidth = 9; for (let i = 0; i < 3; i++){ const a = i/3*6.283; x.beginPath(); x.arc(C, C, R(.7), a + .25, a + 1.75); x.stroke(); }
+  x.globalAlpha = .7; x.lineWidth = 3; for (let i = 0; i < 4; i++){ const a = i/4*6.283 + .785; x.save(); x.translate(C + Math.cos(a)*R(.5), C + Math.sin(a)*R(.5)); x.rotate(a + Math.PI/2);
+    x.beginPath(); x.moveTo(-10, -6); x.lineTo(0, 4); x.lineTo(10, -6); x.stroke(); x.restore(); }
+  x.globalAlpha = .8; x.lineWidth = 4; x.beginPath(); for (let i = 0; i <= 6; i++){ const a = i/6*6.283 + .52; x[i ? "lineTo" : "moveTo"](C + Math.cos(a)*R(.3), C + Math.sin(a)*R(.3)); } x.stroke();
+  const g = x.createRadialGradient(C, C, 0, C, C, R(.3)); g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.globalAlpha = 1; x.fillStyle = g; x.beginPath(); x.arc(C, C, R(.3), 0, 6.3); x.fill();
+  const t = new THREE.CanvasTexture(cv); t.anisotropy = 4; return t; }
+function w2BeamTex(){ const cv = document.createElement("canvas"); cv.width = 4; cv.height = 128; const x = cv.getContext("2d"), g = x.createLinearGradient(0, 128, 0, 0);
+  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.25, "rgba(255,255,255,.45)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 4, 128); return new THREE.CanvasTexture(cv); }
+function w2PadKit(){
+  if (W2PAD) return W2PAD;
+  const stone = new THREE.MeshStandardMaterial({ map:w2Tex("rock-albedo", .5), normalMap:w2Tex("rock-normal", .5), color:new THREE.Color(LOOK.tint).multiplyScalar(.9), roughness:.85 });
+  const metal = new THREE.MeshStandardMaterial({ color:0x2a3248, roughness:.32, metalness:.75, envMapIntensity:.9 }); WORLD.crys.push(metal);
+  const plinth = new THREE.CylinderGeometry(1.04, 1.2, .5, 8), cap = new THREE.CylinderGeometry(.9, 1.02, .1, 8), plate = new THREE.CylinderGeometry(.8, .82, .05, 40);
+  return W2PAD = { stone, metal, plinth, cap, plate, art:w2PadArt(), beamT:w2BeamTex(), beamG:new THREE.CylinderGeometry(.74, .74, 1, 32, 1, true), stud:new THREE.BoxGeometry(.09, .05, .16) }; }
+function w2Pad(p){
+  const K = w2PadKit(), g = new THREE.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = Math.PI/8;
+  const sh = m => { m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  sh(new THREE.Mesh(K.plinth, K.stone)).position.y = -.12; sh(new THREE.Mesh(K.cap, K.stone)).position.y = .17; sh(new THREE.Mesh(K.plate, K.metal)).position.y = .23;
+  const art = new THREE.Mesh(GEO.disc, new THREE.MeshBasicMaterial({ map:K.art, color:0x3FD8FF, transparent:true, opacity:.42, blending:THREE.AdditiveBlending, depthWrite:false }));
+  art.rotation.x = -Math.PI/2; art.position.y = .26; art.scale.setScalar(.78); g.add(art);
+  const studM = new THREE.MeshBasicMaterial({ color:0x6fe6ff, transparent:true, opacity:.5 });
+  for (let i = 0; i < 8; i++){ const a = i/8*6.283, m = new THREE.Mesh(K.stud, studM); m.position.set(Math.cos(a)*.95, .225, Math.sin(a)*.95); m.rotation.y = -a; g.add(m); }
+  const beam = new THREE.Mesh(K.beamG, new THREE.MeshBasicMaterial({ map:K.beamT, color:0x3FD8FF, transparent:true, opacity:.3, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
+  beam.scale.set(1, 1.6, 1); beam.position.y = .26 + .8; beam.visible = false; g.add(beam);
+  scene.add(g); return { p, w2:true, ring:art, dot:studM, beam }; }
+function w2Ghost(){
+  const K = w2PadKit(), b = new THREE.Mesh(K.beamG, new THREE.MeshBasicMaterial({ map:K.beamT, color:0x3FD8FF, transparent:true, opacity:.5, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
+  b.scale.set(1.05, 1, 1.05); scene.add(b);
+  const a = new THREE.Mesh(GEO.disc, new THREE.MeshBasicMaterial({ map:K.art, color:0x3FD8FF, transparent:true, opacity:.9, blending:THREE.AdditiveBlending, depthWrite:false }));
+  a.rotation.x = -Math.PI/2; a.position.y = -.42; a.scale.setScalar(.8/1.05); b.add(a); b.onBeforeRender = () => { a.rotation.z = performance.now()/900; };
+  return b; }
 function w2Water(){
   const n = w2Tex("water-normal"); n.repeat.set(7, 10); const n2 = w2Tex("water-normal"); n2.repeat.set(3, 4.4);
   const m = new THREE.MeshStandardMaterial({ color:0x08304a, emissive:0x03202f, emissiveIntensity:.45, roughness:.22, metalness:0, normalMap:n, normalScale:new THREE.Vector2(.6, .6) });
   WORLD.waterN = [n, n2];
   const w = new THREE.Mesh(new THREE.PlaneGeometry(70, 84), m); w.rotation.x = -Math.PI/2; w.position.set(0, -FALL.drop, -1); w.receiveShadow = true; scene.add(w); }
 function world2(sun){
-  WORLD.on = true; WORLD.occ = []; WORLD.glows = []; WORLD.crys = [];
+  WORLD.on = true; $("cab").classList.add("w2"); WORLD.occ = []; WORLD.glows = []; WORLD.crys = [];
   w2Lights(sun);
   w2Props();                                            // (first: they mark where the ground gets darker)
   ground = w2Ground(w2Macro());
@@ -1309,6 +1364,7 @@ function buildWorld(){
   for (let i = 0; i < 26; i++){ const m = new THREE.Mesh(GEO.disc, GLOW(0xB04DFF, .3)); m.rotation.x = -Math.PI/2; m.visible = false; scene.add(m); world.trail.push(m); }
   // the reach of the defender you hold or picked, and the one you're about to place
   world.reach = new THREE.Group(); part(world.reach, GEO.ring, GLOW(0x3FD8FF, .95)).rotation.x = -Math.PI/2; part(world.reach, GEO.disc, GLOW(0x3FD8FF, .08)).rotation.x = -Math.PI/2; world.reach.position.y = .07; world.reach.visible = false; scene.add(world.reach);
+  if (WORLD.on) world.ghost = w2Ghost(); else
   world.ghost = part(scene, GEO.cyl, GLOW(0x3FD8FF, .5), 0, .5, 0, .8, 1, .8); world.ghost.visible = false;
 }
 const CAP = 280;
@@ -1601,7 +1657,9 @@ function render(dt){
   const t = G ? G.t : 0, D = world.D, now = performance.now()/1000;
   if (world.falls){ world.water.offset.x += dt*.012; world.water.offset.y += dt*.02; world.fallTex.offset.y += dt*1.1;
     const hold = !!(G && G.placing), pulse = .6 + Math.sin(now*5)*.3;
-    for (const d of world.pads){ const used = !!(G && G.towers.some(t => Math.hypot(t.x - d.p.x, t.z - d.p.z) < .1)); d.ring.material.opacity = used ? .12 : hold ? pulse + .1 : .5; d.dot.material.opacity = used ? 0 : hold ? .25 : .1; } }
+    for (const d of world.pads){ const used = !!(G && G.towers.some(t => Math.hypot(t.x - d.p.x, t.z - d.p.z) < .1));
+      if (d.w2){ d.ring.rotation.z += dt*(hold && !used ? 1.1 : .12); d.ring.material.opacity = used ? .1 : hold ? .6 + pulse*.5 : .55; d.dot.opacity = used ? .12 : hold ? .5 + pulse*.5 : .5; d.beam.visible = hold && !used; d.beam.material.opacity = .2 + pulse*.15; continue; }
+      d.ring.material.opacity = used ? .12 : hold ? pulse + .1 : .5; d.dot.material.opacity = used ? 0 : hold ? .25 : .1; } }
   world.riftRing.rotation.z += dt*.9;
   if (world.rift2Ring){ const on = !!(G && G.wave >= BR.open); world.rift2Ring.rotation.z += dt*(on ? .9 : .12); world.rift2Ring.material.emissiveIntensity = on ? 1 : .15; for (const m of world.rift2Glow) m.visible = on; } world.coreRing.rotation.z += dt*.6; world.coreGlow.scale.setScalar(1.4 + Math.sin(now*3)*.08);
   if (G){
@@ -1644,7 +1702,7 @@ function render(dt){
     // what you hold, what you picked
     const pl = G.placing, sel = G.sel && !G.sel.gone ? G.sel : null;
     world.ghost.visible = !!(pl && pl.x != null); world.reach.visible = !!((pl && pl.x != null) || sel);
-    if (pl && pl.x != null){ const c = pl.ok ? 0x3FD8FF : 0xFF4FA8; world.ghost.position.set(pl.x, .5, pl.z); world.ghost.material.color.setHex(c); world.reach.position.set(pl.x, .07, pl.z); world.reach.scale.setScalar(pl.range); world.reach.children.forEach(m => m.material.color.setHex(c)); }
+    if (pl && pl.x != null){ const c = pl.ok ? 0x3FD8FF : 0xFF4FA8; world.ghost.position.set(pl.x, .5, pl.z); world.ghost.material.color.setHex(c); world.ghost.children.forEach(m => m.material.color.setHex(c)); world.reach.position.set(pl.x, .07, pl.z); world.reach.scale.setScalar(pl.range); world.reach.children.forEach(m => m.material.color.setHex(c)); }
     else if (sel){ world.reach.position.set(sel.x, .07, sel.z); world.reach.scale.setScalar(reach(sel) || 1); world.reach.children.forEach(m => m.material.color.setHex(sel.D.col)); }
   }
   for (const L of world.lines) if (L.m.visible){ L.t += dt; const u = L.t/L.T; if (u >= 1) L.m.visible = false; else L.m.material.opacity = .95*(1 - u); }

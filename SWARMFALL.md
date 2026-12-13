@@ -205,9 +205,9 @@ model exists.
   ENDLESS; when the Core falls: "WHAT A RUN!", lasted until wave N, best saved as `maps[id].endless`. Short phones: the title
   shrinks until the whole menu fits under it (`IN.squeeze` in `introCam`), `.by` + `#intro` hide below 740 px tall.
 
-## New world look (2026-12-13, behind `?world=2`)
+## New world look (2026-12-13, the default since Jo's "Yes"; `?world=1` = the old flat look)
 
-Jo: "update the current maps to look wayy better, more real". Off by default until Jo OKs it (then flip `WORLD2` in swarmfall.html).
+Jo: "update the current maps to look wayy better, more real". `WORLD2` in swarmfall.html (on unless `?world=1`).
 - Ground = one heightfield mesh (`wHeight`): the playable mesa on top, a rounded shoulder, real cliffs down into a canyon with
   ledges/gullies and big fractured boulders; Crystal Falls = islands (`landSD`) in a dark sea with a scrolling normal-map water plane.
 - PBR textures in `client/public/javeda/levels/swarmfall-world/` (rock/paving/water, 512 px webp, made procedurally with numpy, ours):
@@ -216,4 +216,9 @@ Jo: "update the current maps to look wayy better, more real". Off by default unt
 - Moon light with soft shadows (Full 2048 / Half 1024 / Off none; defenders, aliens and props cast them), violet fill,
   point lights at portal + core, crystal clusters with env reflections, mushrooms, alien grass, floating spores.
 - Bloom (`swarmfall-world/post.js` = three r128 post-processing examples bundled, MIT) only on Effects: Full.
-- Gameplay, paths, pads and build zones are untouched; the default world is unchanged without the flag.
+- Round 2 (Jo: "still not 100%", "the circles can be better"): Crystal Falls build pads = octagonal stone plinths with a dark
+  metal plate, a turning light pattern (canvas art) and light studs; while you hold a defender the free ones pulse and send up a
+  light beam (`w2Pad`); the "it goes here" marker is a hologram beam + the same pattern (`w2Ghost`). Warm/cool dust variation and
+  lichen on the mesa, glowing veins on the canyon floor, boulders with dusty tops, fewer/smaller canyon boulders, stronger moon
+  (1.3) vs sky (.42), a gentle colour grade after the bloom, a CSS vignette (`#cab.w2`).
+- Gameplay, paths, pads and build zones are untouched; `?world=1` still shows the old look.

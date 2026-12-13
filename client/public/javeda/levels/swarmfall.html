@@ -1038,34 +1038,85 @@ function bikeMesh(st, ghost){ const g = new THREE.Group(), pur = ghost ? GLOW(0x
   if (st >= 3) part(g, GEO.box, GLOW(0xB04DFF, .55), 0, .5, -1.5, .18, .1, 1.5);
   if (st >= 4) for (const sx of [-1, 1]){ const w = part(g, GEO.box, GLOW(0xd070ff, .4), sx*.6, .8, -.5, .8, .03, .5); w.rotation.z = sx*.5; w.rotation.y = -sx*.5; }
   return g; }
+// the Scout's upgrades, hung on its floating saucer (y0: the model sits a little lower than the drawn one)
+function scoutParts(s, fp, ct, y0){
+  const FPC = 0xFF8A2A, CTC = 0x3FD8FF, dk = MESH(DARK_M), u = s.parent.parent.userData;
+  if (fp >= 1) for (const sx of [-1, 1]){ part(s, GEO.cyl, dk, sx*.5, y0 + .12, .42, .07, .46, .07).rotation.x = Math.PI/2; part(s, GEO.sph, LIT(FPC, 1), sx*.5, y0 + .12, .68, .09); }   // TWIN BEAMS: gun pods on the rim
+  if (fp >= 2){ part(s, GEO.box, dk, 0, y0 + .2, .5, .26, .16, .3); part(s, GEO.cyl, dk, 0, y0 + .24, .75, .09, .5, .09).rotation.x = Math.PI/2; part(s, GEO.tor, LIT(FPC, 1), 0, y0 + .24, .9, .11); part(s, GEO.sph, LIT(FPC, 1), 0, y0 + .24, 1.02, .1); }   // ION CANNON: a cannon at the front
+  if (fp >= 3){ part(s, GEO.tor, LIT(FPC, 1), 0, y0, 0, .82).rotation.x = Math.PI/2;                                                                                          // STARBREAKER: a burning rim, orbs around it
+    const o = new THREE.Group(); s.add(o); u.spins.push({ o, a:"y", v:2.6 }); for (let i = 0; i < 3; i++){ part(o, GEO.sph, LIT(FPC, 1), Math.cos(i*2.094)*1.02, y0 + .05, Math.sin(i*2.094)*1.02, .09); part(o, GEO.sph, GLOW(FPC, .35), Math.cos(i*2.094)*1.02, y0 + .05, Math.sin(i*2.094)*1.02, .17); } }
+  if (ct >= 1) part(s, GEO.cone, GLOW(CTC, .16), 0, y0 - .62, 0, .5, .95);                                                                                                    // TRACTOR BEAM: a beam under it
+  if (ct >= 2){ const o = new THREE.Group(); s.add(o); u.spins.push({ o, a:"y", v:-1.8 }); for (let i = 0; i < 3; i++){ part(o, GEO.oct, LIT(CTC, .95), Math.cos(i*2.094)*1.05, y0 + .25, Math.sin(i*2.094)*1.05, .15, .28, .15); part(o, GEO.sph, GLOW(CTC, .25), Math.cos(i*2.094)*1.05, y0 + .25, Math.sin(i*2.094)*1.05, .24); } }   // GRAVITY WELL: anchors
+  if (ct >= 3){ part(s, GEO.sph, MESH(0x05030c, { roughness:.2 }), 0, y0 + .95, 0, .16); const d = new THREE.Group(); d.position.y = y0 + .95; s.add(d); u.spins.push({ o:d, a:"y", v:3.2 });   // EVENT HORIZON: a black hole above it
+    const a = part(d, GEO.tor, LIT(CTC, 1), 0, 0, 0, .34); a.rotation.x = Math.PI/2 - .3; a.scale.z = 2.4; part(d, GEO.disc, GLOW(CTC, .3), 0, 0, 0, .5).rotation.x = -Math.PI/2 + .3; }
+}
 function towerMesh(t){
   const g = new THREE.Group(), col = t.D.col, wh = MESH(WHITE_M), dk = MESH(DARK_M), glow = LIT(col, .85), tier = t.hero ? stage(t.lvl) : Math.max(t.up[0], t.up[1]), elite = !t.hero && tier >= TIERS, u = g.userData;
-  part(g, GEO.cyl, dk, 0, .12, 0, .8, .24, .8); part(g, GEO.tor, LIT(col, .9), 0, .25, 0, .78).rotation.x = Math.PI/2;
-  const head = new THREE.Group(); head.position.y = .24; head.scale.setScalar(1.22); g.add(head); u.head = head;
-  if (t.k === "trooper"){ // a Spaceguard: armor white, a cyan visor, his gun grows with what you gave him
-    part(head, GEO.cyl, wh, 0, .42, 0, .3, .6, .3); part(head, GEO.sph, wh, 0, .92, 0, .27); part(head, GEO.box, LIT(0x3FD8FF, .9), 0, .94, .2, .34, .11, .14);
-    for (const sx of [-1, 1]) part(head, GEO.sph, wh, sx*.36, .66, 0, .15);
-    part(head, GEO.cyl, dk, .24, .58, .34 + t.up[0]*.12, .06 + t.up[0]*.02, .6 + t.up[0]*.3, .06 + t.up[0]*.02).rotation.x = Math.PI/2;
-    if (t.up[1]) part(head, GEO.cyl, LIT(0xFF4FA8, .8), -.26, .62, .24, .09 + t.up[1]*.02, .34, .09 + t.up[1]*.02).rotation.x = Math.PI/2;
-    if (t.up[0] >= 3) part(head, GEO.cyl, dk, .24, .58, .5, .13, .3, .13).rotation.x = Math.PI/2; }
+  /* what you bought shows on the defender (Jo 2026-12-13): every tier adds a part in its path's colour (FIREPOWER orange,
+     CONTROL cyan), and the ELITE is a new form on a bigger glowing base. u.spins = parts that turn (barrels, dishes, orbits) */
+  const fp = t.hero ? 0 : t.up[0], ct = t.hero ? 0 : t.up[1], FPC = 0xFF8A2A, CTC = 0x3FD8FF, pc = fp ? FPC : CTC; u.spins = [];
+  const spin = (o, a, v) => { u.spins.push({ o, a, v }); return o; }, orbit = (par, y, n, r, make, v) => { const o = new THREE.Group(); o.position.y = y; par.add(o); for (let i = 0; i < n; i++) make(o, Math.cos(i/n*6.283)*r, Math.sin(i/n*6.283)*r, i); return spin(o, "y", v); };
+  if (elite){ part(g, GEO.cyl, dk, 0, .14, 0, 1.08, .28, 1.08); part(g, GEO.tor, LIT(pc, 1), 0, .29, 0, 1.06).rotation.x = Math.PI/2; part(g, GEO.disc, GLOW(pc, .22), 0, .02, 0, 1.6).rotation.x = -Math.PI/2;
+    for (let i = 0; i < 6; i++){ const a = i/6*6.283 + .52; part(g, GEO.box, LIT(pc, .9), Math.cos(a)*.98, .3, Math.sin(a)*.98, .14, .1, .14).rotation.y = -a; } }
+  else { part(g, GEO.cyl, dk, 0, .12, 0, .8, .24, .8); part(g, GEO.tor, LIT(col, .9), 0, .25, 0, .78).rotation.x = Math.PI/2; }
+  const head = new THREE.Group(); head.position.y = elite ? .3 : .24; head.scale.setScalar(1.22); g.add(head); u.head = head;
+  if (t.k === "trooper"){ // a Spaceguard: armor white, a visor, his kit grows with what you gave him
+    const visor = LIT(fp >= 3 ? FPC : 0x3FD8FF, .95);
+    part(head, GEO.cyl, wh, 0, .42, 0, .3, .6, .3); part(head, GEO.sph, wh, 0, .92, 0, .27); part(head, GEO.box, visor, 0, .94, .2, .34, .11, .14);
+    for (const sx of [-1, 1]) part(head, GEO.sph, fp >= 3 ? LIT(FPC, .45) : wh, sx*.36, .66, 0, fp >= 3 ? .2 : .15);
+    if (fp >= 3){ // MINIGUNNER: a spinning six-barrel gun and a heavy chest plate
+      part(head, GEO.box, LIT(FPC, .4), 0, .5, .2, .4, .3, .1); part(head, GEO.cyl, dk, .26, .58, .32, .14, .22, .14).rotation.x = Math.PI/2;
+      const mg = new THREE.Group(); mg.position.set(.26, .58, .62); head.add(mg); spin(mg, "z", 16);
+      for (let i = 0; i < 6; i++) part(mg, GEO.cyl, dk, Math.cos(i*1.047)*.075, Math.sin(i*1.047)*.075, 0, .03, .62, .03).rotation.x = Math.PI/2;
+      part(mg, GEO.tor, LIT(FPC, 1), 0, 0, .3, .12); }
+    else part(head, GEO.cyl, dk, .24, .58, .34 + fp*.12, .06 + fp*.02, .6 + fp*.3, .06 + fp*.02).rotation.x = Math.PI/2;
+    if (fp >= 1){ part(head, GEO.box, dk, 0, .5, -.27, .36, .42, .16); part(head, GEO.box, LIT(FPC, .9), 0, .62, -.36, .3, .05, .02); }   // RAPID FIRE: an ammo pack
+    if (fp === 2){ part(head, GEO.cyl, dk, .24, .72, .48, .05, .26, .05).rotation.x = Math.PI/2; part(head, GEO.sph, LIT(0xFF4FA8, 1), .24, .72, .62, .05); }   // MARKSMAN: a scope
+    if (ct){ part(head, GEO.cyl, LIT(0xFF4FA8, .8), -.26, .62, .24, .09 + ct*.02, .34, .09 + ct*.02).rotation.x = Math.PI/2;
+      for (let i = 0; i < 3; i++) part(head, GEO.sph, LIT(CTC, .9), Math.cos(.6 + i*.5)*.31, .2, Math.sin(.6 + i*.5)*.31, .06); }      // FLASH GRENADES: a launcher, grenades on the belt
+    if (ct >= 2) part(head, GEO.cyl, LIT(0xFF4FA8, .8), -.26, .8, .2, .07, .3, .07).rotation.x = Math.PI/2;                        // CLUSTER: a second tube
+    if (ct >= 3){ // SHOCK SQUAD: a tesla coil on his back and two squad mates
+      part(head, GEO.cyl, wh, 0, .85, -.3, .06, .7, .06); for (let i = 0; i < 3; i++) part(head, GEO.tor, GLOW(CTC, .9), 0, .65 + i*.17, -.3, .14 - i*.02).rotation.x = Math.PI/2; part(head, GEO.sph, LIT(CTC, 1), 0, 1.24, -.3, .1);
+      for (const sx of [-1, 1]){ const m = new THREE.Group(); m.position.set(sx*.62, 0, -.18); m.scale.setScalar(.55); head.add(m);
+        part(m, GEO.cyl, wh, 0, .42, 0, .3, .6, .3); part(m, GEO.sph, wh, 0, .92, 0, .27); part(m, GEO.box, LIT(CTC, .95), 0, .94, .2, .34, .11, .14); part(m, GEO.cyl, dk, .2, .58, .3, .05, .5, .05).rotation.x = Math.PI/2; } } }
   else if (t.k === "scout"){ // a saucer on its own light
     const s = new THREE.Group(); s.position.y = 1.05; head.add(s); u.float = s; u.fy = 1.05; u.turn = 1.5;
     if (MODELS.scout){ // the Blender model: it faces what it shoots at, a little bigger with every tier
       const m = MODELS.scout.clone(); m.scale.setScalar(.54 + tier*.035); m.position.y = -.05; s.add(m); u.turn = 0; u.face = true;
       if (t.up[1]) part(s, GEO.tor, GLOW(0x3FD8FF, .8), 0, .85, 0, .2 + t.up[1]*.06).rotation.x = Math.PI/2;
+      scoutParts(s, fp, ct, -.02);
     } else {
     part(s, GEO.sph, wh, 0, 0, 0, .68 + tier*.04, .15, .68 + tier*.04); part(s, GEO.dome, MESH(0x3FD8FF, { emissive:0x3FD8FF, emissiveIntensity:.7, transparent:true, opacity:.85 }), 0, .08, 0, .32, .28, .32);
     part(s, GEO.tor, glow, 0, -.06, 0, .5).rotation.x = Math.PI/2;
     for (let i = 0; i < t.st.beams; i++) part(s, GEO.sph, LIT(0xFFC23A, 1), t.st.beams > 1 ? Math.sin(i*2.1)*.32 : 0, -.14, t.st.beams > 1 ? Math.cos(i*2.1)*.32 : .28, .09);
-    if (t.up[1]) part(s, GEO.tor, GLOW(0x3FD8FF, .8), 0, .3, 0, .2 + t.up[1]*.06).rotation.x = Math.PI/2; }
+    if (t.up[1]) part(s, GEO.tor, GLOW(0x3FD8FF, .8), 0, .3, 0, .2 + t.up[1]*.06).rotation.x = Math.PI/2; scoutParts(s, fp, ct, 0); }
     part(head, GEO.disc, GLOW(col, .16), 0, .03, 0, .6).rotation.x = -Math.PI/2; }
   else if (t.k === "laser"){ // a turret: a white body, one pink eye
-    part(head, GEO.cyl, wh, 0, .22, 0, .46, .44, .46); part(head, GEO.box, wh, 0, .66, 0, .56, .42, .66);
-    part(head, GEO.cyl, dk, 0, .66, .55 + t.up[0]*.1, .13 + t.up[0]*.02, .7 + t.up[0]*.2, .13 + t.up[0]*.02).rotation.x = Math.PI/2;
-    u.orb = part(head, GEO.sph, glow, 0, .66, .95 + t.up[0]*.2, .16 + tier*.02);
-    if (t.up[1]) for (const sx of [-1, 1]) part(head, GEO.box, LIT(0xff8a2a, .9), sx*.31, .66, -.1, .06, .26, .4);
-    if (t.up[1] >= 2) part(head, GEO.tor, LIT(0x3FD8FF, .9), 0, 1.1, 0, .3).rotation.x = Math.PI/2; }
-  else if (t.k === "drones"){ part(head, GEO.cyl, wh, 0, .1, 0, .7, .2, .7); part(head, GEO.cyl, glow, 0, .22, 0, .34, .06, .34); part(head, GEO.cyl, wh, .42, .5, -.3, .04, .8, .04); u.orb = part(head, GEO.sph, glow, .42, .94, -.3, .08 + tier*.015); }
+    part(head, GEO.cyl, wh, 0, .22, 0, .46, .44, .46); part(head, GEO.box, fp >= 3 ? LIT(FPC, .35) : wh, 0, .66, 0, .56, .42, .66);
+    const bl = fp >= 3 ? 1.5 : .7 + fp*.2, bz = .55 + (fp >= 3 ? .4 : fp*.1);
+    part(head, GEO.cyl, dk, 0, .66, bz, fp >= 3 ? .09 : .13 + fp*.02, bl, fp >= 3 ? .09 : .13 + fp*.02).rotation.x = Math.PI/2;
+    u.orb = part(head, GEO.sph, glow, 0, .66, bz + bl/2 + .05, .16 + tier*.02);
+    if (fp >= 2) for (let i = 0; i < (fp >= 3 ? 4 : 2); i++) part(head, GEO.tor, LIT(FPC, 1), 0, .66, bz - bl/2 + .3 + i*(fp >= 3 ? .32 : .25), fp >= 3 ? .16 : .2);   // PIERCING: coils on the barrel
+    if (fp >= 3) for (const sx of [-1, 1]){ part(head, GEO.cyl, dk, sx*.42, .62, -.05, .11, .5, .11); part(head, GEO.cyl, LIT(FPC, .9), sx*.42, .62, -.05, .12, .14, .12); }   // LANCE: capacitors
+    if (ct) for (const sx of [-1, 1]) part(head, GEO.box, LIT(0xff8a2a, .9), sx*.31, .66, -.1, .06, .26, .4);                                      // ARMOR MELT: heat fins
+    if (ct === 2) for (const sx of [-1, 1]){ part(head, GEO.cyl, wh, sx*.16, 1.02, -.1, .03, .34, .03); part(head, GEO.sph, LIT(CTC, 1), sx*.16, 1.2, -.1, .07); }   // ARC: two prongs
+    if (ct >= 3){ // STORM CORE: a crackling cyan core in a spinning cage
+      part(head, GEO.cyl, wh, 0, .95, -.05, .08, .2, .08); part(head, GEO.sph, LIT(CTC, 1), 0, 1.3, -.05, .22); part(head, GEO.sph, GLOW(CTC, .3), 0, 1.3, -.05, .34);
+      const cg = new THREE.Group(); cg.position.set(0, 1.3, -.05); head.add(cg); spin(cg, "y", 3); part(cg, GEO.tor, LIT(CTC, 1), 0, 0, 0, .36); part(cg, GEO.tor, LIT(CTC, 1), 0, 0, 0, .36).rotation.y = Math.PI/2; } }
+  else if (t.k === "drones"){ // a station: pads for the drones, a mast
+    part(head, GEO.cyl, wh, 0, .1, 0, .7, .2, .7); part(head, GEO.cyl, glow, 0, .22, 0, .34, .06, .34);
+    if (ct < 3){ part(head, GEO.cyl, wh, .42, .5, -.3, .04, .8, .04); u.orb = part(head, GEO.sph, glow, .42, .94, -.3, .08 + tier*.015); }
+    for (let i = 0; i < Math.min(fp, 2); i++){ const a = 2.2 + i*1.4; part(head, GEO.cyl, dk, Math.cos(a)*.5, .24, Math.sin(a)*.5, .2, .06, .2); part(head, GEO.tor, LIT(FPC, 1), Math.cos(a)*.5, .28, Math.sin(a)*.5, .17).rotation.x = Math.PI/2; }   // THIRD DRONE: more pads
+    if (fp >= 2) for (const sx of [-1, 1]){ part(head, GEO.box, dk, sx*.3, .36, .3, .22, .2, .22); part(head, GEO.box, LIT(FPC, 1), sx*.3, .36, .42, .16, .05, .01); }    // HOT LASERS: hangars
+    if (fp >= 3){ // HIVE: a honey-gold dome with drones circling it
+      part(head, GEO.dome, MESH(0xFFC23A, { emissive:0xFF8A2A, emissiveIntensity:.45, roughness:.4 }), 0, .26, 0, .46, .5, .46); part(head, GEO.sph, LIT(FPC, 1), 0, .78, 0, .1);
+      orbit(head, .9, 4, .62, (o, x, z) => { part(o, GEO.sph, wh, x, 0, z, .1, .05, .1); part(o, GEO.sph, LIT(FPC, 1), x, -.02, z, .04); }, 2.2); }
+    if (ct && ct < 3){ part(head, GEO.cyl, wh, -.34, .4, .2, .04, .3, .04); const d = part(head, GEO.dome, wh, -.34, .56, .26, .24, .1, .24); d.rotation.x = .9; part(head, GEO.sph, LIT(CTC, 1), -.34, .62, .34, .06); }   // SHOCK DARTS: a dish
+    if (ct >= 2) orbit(head, .42, 6, .82, (o, x, z, i) => { part(o, GEO.sph, LIT(CTC, 1), x, 0, z, .07); if (!i) part(o, GEO.tor, GLOW(CTC, .5), 0, 0, 0, .82).rotation.x = Math.PI/2; }, 1.5);   // STUN NET: a net ring of emitters
+    if (ct >= 3){ // DISRUPTOR: a big radar dish on a mast, spinning
+      part(head, GEO.cyl, wh, 0, .62, 0, .07, .9, .07); const r = new THREE.Group(); r.position.y = 1.1; head.add(r); spin(r, "y", 2.4);
+      const dish = part(r, GEO.dome, wh, 0, .05, 0, .55, .16, .55); dish.rotation.x = 1.1; part(r, GEO.cyl, dk, 0, .02, .22, .03, .3, .03).rotation.x = Math.PI/2 - .35; part(r, GEO.sph, LIT(CTC, 1), 0, .1, .38, .06);
+      part(head, GEO.tor, LIT(CTC, 1), 0, .22, 0, .62).rotation.x = Math.PI/2; } }
   else if (t.k === "jo"){ // his hover chair, with more around it at 5, 10, 15 - a command saucer at 20
     const c = new THREE.Group(); c.position.y = .55; head.add(c); u.float = c; u.fy = .55; u.turn = 0;
     if (tier >= 4){ part(c, GEO.sph, wh, 0, -.05, 0, 1.15, .2, 1.15); part(c, GEO.tor, LIT(0xFFC23A, 1), 0, -.05, 0, 1.12).rotation.x = Math.PI/2; part(c, GEO.disc, GLOW(0xFFC23A, .08), 0, -.5, 0, 1.4).rotation.x = -Math.PI/2; }
@@ -1082,7 +1133,7 @@ function towerMesh(t){
   // what you bought: a bead for every tier, gold for FIREPOWER, cyan for CONTROL, a crown on an ELITE (a hero: a bead for each new look)
   const bead = (i, c) => part(g, GEO.sph, LIT(c, 1), Math.cos(i/9*6.283)*.82, .3, Math.sin(i/9*6.283)*.82, .085);
   if (t.hero) for (let i = 0; i < tier; i++) bead(i*2, 0xFFC23A); else [0xFFC23A, 0x3FD8FF].forEach((c, p) => { for (let i = 0; i < t.up[p]; i++) bead(p*3 + i, c); });
-  if (elite){ const cr = new THREE.Group(); cr.position.y = t.k === "scout" ? 3.25 : 2.15; g.add(cr);   // (over the saucer, not inside its dome)
+  if (elite){ const cr = new THREE.Group(); cr.position.y = { scout:3.25, laser:2.7, drones:2.6 }[t.k] || 2.15; g.add(cr);   // (over the saucer, not inside its dome)
     u.spin = cr; part(cr, GEO.tor, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .95), 0, 0, 0, .34).rotation.x = Math.PI/2;   // the ELITE crown
     for (let i = 0; i < 6; i++) part(cr, GEO.cone, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .9), Math.cos(i*1.047)*.34, .1, Math.sin(i*1.047)*.34, .05, .2); }
   g.position.set(t.x, 0, t.z); return g;
@@ -1099,7 +1150,8 @@ function portrait(k, up){
     const g = towerMesh({ k, D, hero:false, up:up.slice(), st, x:0, z:0, aim:0, lvl:1, dr:[] }); g.rotation.y = -.55; PORT.s.add(g); g.updateMatrixWorld(true);
     // glows add light onto the map; on a see-through picture they'd vanish, so here they're plain colour
     g.traverse(o => { const m = o.material; if (m && m.blending === THREE.AdditiveBlending) o.material = new THREE.MeshBasicMaterial({ color:m.color, transparent:true, opacity:Math.min(1, m.opacity*1.15), side:THREE.DoubleSide, depthWrite:false }); });
-    const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z)*.5;
+    const fl = []; g.traverse(o => { if (o.geometry === GEO.disc){ fl.push(o); o.visible = false; } });   // the floor glow doesn't count for the framing
+    const box = new THREE.Box3(); g.traverse(o => { if (o.isMesh && o.visible) box.expandByObject(o); }); fl.forEach(o => { o.visible = true; }); const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z)*.5;
     const dist = r/Math.tan(14*Math.PI/180); PORT.c.position.set(c.x, c.y + dist*.42, c.z + dist*.9); PORT.c.lookAt(c);
     PORT.r.render(PORT.s, PORT.c); PORT.s.remove(g); return PORT.cache[key] = PORT.r.domElement.toDataURL();
   } catch(e){ return ""; }
@@ -1267,7 +1319,7 @@ function render(dt){
     for (const tw of G.towers){
       if (tw.dirty || !tw.mesh){ if (tw.mesh) scene.remove(tw.mesh); tw.mesh = towerMesh(tw); scene.add(tw.mesh); tw.dirty = false; }
       if (tw.pop > 0){ tw.pop = Math.max(0, tw.pop - dt); const q = 1 - tw.pop/.7; tw.mesh.scale.set(1 + Math.sin(q*Math.PI*2.5)*.3*(1 - q), 1 + Math.sin(q*Math.PI*2.5 + 1.2)*.3*(1 - q), 1 + Math.sin(q*Math.PI*2.5)*.3*(1 - q)); } else if (tw.mesh.scale.x !== 1) tw.mesh.scale.setScalar(1);
-      const u = tw.mesh.userData; if (tw.k === "trooper" || tw.k === "laser") u.head.rotation.y = tw.aim; if (u.spin) u.spin.rotation.y += dt*2; if (u.orb) u.orb.scale.setScalar(u.ob*(1 + Math.sin(now*9 + tw.x)*.14));
+      const u = tw.mesh.userData; if (tw.k === "trooper" || tw.k === "laser") u.head.rotation.y = tw.aim; if (u.spin) u.spin.rotation.y += dt*2; if (u.spins) for (const sp of u.spins) sp.o.rotation[sp.a] += dt*sp.v; if (u.orb) u.orb.scale.setScalar(u.ob*(1 + Math.sin(now*9 + tw.x)*.14));
       if (u.float){ u.float.position.y = u.fy + Math.sin(now*2 + tw.x)*.07; if (u.face) u.float.rotation.y = tw.aim + Math.PI; else u.float.rotation.y += dt*u.turn; }
       for (const d of tw.dr){ let m = world.drones[di]; if (!m){ m = world.drones[di] = droneMesh(); scene.add(m); } di++; m.visible = true; m.position.set(d.x, (d.tgt && d.tgt.T.fly ? FLY + .5 : 1.5) + Math.sin(now*5 + d.ang)*.1, d.z); m.rotation.y = now*4; m.children[1].material.color.setHex(tw.D.col); m.children[1].material.emissive.setHex(tw.D.col); }
       if (tw.k === "zirka"){ const st = stage(tw.lvl); bike(tw, st, false, !!G.rush); for (const r of tw.riders) bike(r, st, true, false);

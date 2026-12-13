@@ -161,3 +161,11 @@ model exists.
   pulsing gold ring + a bubble (1 of 3 drag a Trooper, 2 of 3 start wave 1, 3 of 3 tap your defender when you can afford an
   upgrade, then pick Firepower or Control); ends at the first upgrade ("YOU'VE GOT IT") or with Skip. The bubble never takes
   taps (only its Skip link), so dragging and tapping work through it.
+- **Upgrades you can see (2026-12-13):** every tier adds a part in its path's colour (FIREPOWER orange `0xFF8A2A`, CONTROL
+  cyan), the ELITE is a new form on a bigger base with a glowing ring + studs (+ the crown). Trooper: ammo pack, scope,
+  **Minigunner** spinning six-barrel gun + chest plate / grenade launcher + belt grenades, second tube, **Shock Squad** tesla
+  coil + two small squad mates. Scout (`scoutParts()`): rim gun pods, front Ion Cannon, **Starbreaker** burning rim + orbiting
+  orbs / tractor beam cone, Gravity Well anchors, **Event Horizon** black hole + disc. Laser: barrel coils, **Lance** long
+  barrel + capacitors + gold body / heat fins, Arc prongs, **Storm Core** in a spinning cage. Drones: extra pads, hangars,
+  **Hive** gold dome with circling drones / dish, Stun Net ring of emitters, **Disruptor** spinning radar dish. Spinning parts =
+  `u.spins` (turned in `render`). Portraits frame the defender without its floor glow.

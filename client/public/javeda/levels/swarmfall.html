@@ -85,13 +85,6 @@ body.hub #boss{top:116px}
 #panel p{margin:4px 0 8px; font-size:14px; line-height:1.25; color:#cfc4ee}
 #panel p b{color:var(--gold)}
 .paths{display:grid; gap:6px}
-.up{display:grid; grid-template-columns:1fr auto; column-gap:10px; align-items:center; background:#1d0f3d; border:1.5px solid var(--line); border-radius:12px; padding:7px 10px; text-align:left; min-height:52px}
-.up em{font-style:normal; font-size:11px; letter-spacing:.16em; color:var(--dim)}
-.up strong{display:block; font:400 13px/1.15 var(--fd); margin:1px 0}
-.up span{display:block; font-size:13px; line-height:1.15; color:#cfc4ee}
-.up b{grid-column:2; grid-row:1 / span 3; color:var(--gold); font:400 15px/1 var(--fd); min-width:44px; text-align:right}
-.up:disabled{opacity:.5}
-.up.done:disabled{opacity:1} .up.elite{border-color:var(--gold); background:linear-gradient(180deg,#2a1a08,#1d0f3d)} .up.elite strong{color:var(--gold)}
 #panel .pick{margin:0 0 6px; font:700 12px/1.2 var(--fb); letter-spacing:.14em; text-transform:uppercase; color:var(--dim)}
 .prow{display:flex; gap:8px; margin-top:8px}
 .prow button{flex:1; background:#22143f; border:1px solid var(--line); border-radius:10px; font:700 14px/1 var(--fb); letter-spacing:.1em; padding:11px 6px}
@@ -101,12 +94,6 @@ body.hub #boss{top:116px}
 .xpb{height:6px; border-radius:3px; background:#ffffff1f; overflow:hidden; margin:6px 0 8px}
 .xpb i{display:block; height:100%; background:linear-gradient(90deg,var(--vio),var(--cy))}
 /* the path's three steps as glowing bars, the target as a dial, the wave button fills as the wave goes */
-.seg{display:inline-flex; gap:3px; vertical-align:middle; margin-left:6px}
-.seg s{display:block; width:14px; height:5px; border-radius:3px; background:#ffffff26}
-.up[data-up="0"] .seg s.on{background:var(--gold); box-shadow:0 0 6px #ffc23a99} .up[data-up="1"] .seg s.on{background:var(--cy); box-shadow:0 0 6px #3fd8ff99}
-.paths.two{grid-template-columns:1fr 1fr}
-.paths.two .up{grid-template-columns:1fr; align-content:start}
-.paths.two .up b{grid-column:1; grid-row:auto; text-align:left; margin-top:6px}
 .tgt{flex:1.3; display:flex; align-items:center; background:#22143f; border:1px solid var(--line); border-radius:10px; overflow:hidden}
 .prow .tgt button{flex:0 0 38px; background:none; border:0; border-radius:0; padding:9px 0; font:400 18px/1 var(--fd); color:var(--cy)}
 .tgt span{flex:1; text-align:center; font:700 11px/1.1 var(--fb); letter-spacing:.14em; color:var(--dim)}
@@ -192,7 +179,7 @@ body.side #boss{left:calc((100% - var(--dock))/2)}
 @media (max-height:560px){ #veil{gap:8px; padding:12px} #veil h1{font-size:36px} #veil p{font-size:15px} }
 /* the cartoon look: round bubbly letters (Titan One + Fredoka, both SIL OFL) with a dark outline and a little 3D drop,
    chunky buttons with a pressed-in bottom edge, rounder cards */
-#panel h3, .stat b, .tb.hero i, .up strong, .tgt span b, #choice h2, #choice button strong, #maps a b, #boss span{-webkit-text-stroke:3px var(--edge); paint-order:stroke fill; text-shadow:0 3px 0 var(--edge)}
+#panel h3, .stat b, .tb.hero i, .tgt span b, #choice h2, #choice button strong, #maps a b, #boss span{-webkit-text-stroke:3px var(--edge); paint-order:stroke fill; text-shadow:0 3px 0 var(--edge)}
 #panel h3{font-size:19px; text-transform:uppercase; letter-spacing:.01em; flex-wrap:wrap; row-gap:5px; padding-right:28px}
 #panel h3 small{white-space:nowrap} #panel .x{position:absolute; top:10px; right:10px}
 body.side #panel h3{font-size:17px}
@@ -204,11 +191,6 @@ body.side #panel h3{font-size:17px}
 #panel p{font:500 14px/1.3 var(--fb)}
 #panel .pick{font:600 13px/1.2 var(--fb); text-transform:none; color:#e6dcff}
 #panel{border-radius:22px; border-width:2px}
-.up{border-radius:16px; border-width:2px; box-shadow:inset 0 -3px 0 #0000004d}
-.up em{font:600 11px/1 var(--fb); text-transform:uppercase}
-.up strong{font-size:15px; margin:3px 0 2px}
-.up span{font:500 13px/1.2 var(--fb)}
-.up b{font-size:18px; -webkit-text-stroke:3px var(--edge); paint-order:stroke fill}
 .tgt, .prow button{border-radius:14px; border-width:2px; box-shadow:inset 0 -3px 0 #0000004d}
 .prow button{font:600 14px/1 var(--fb); letter-spacing:.04em}
 .prow .sell{font:400 14px/1 var(--fd); letter-spacing:.02em; -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill}
@@ -242,7 +224,52 @@ body.side #next small{font:600 12px/1 var(--fb); letter-spacing:.08em}
 #maps a i{font:600 12px/1 var(--fb); border-radius:20px; padding:4px 9px; text-transform:none}
 #home{font:600 15px/1 var(--fb); letter-spacing:.06em; border-radius:14px}
 #iskip{font:600 15px/1 var(--fb); letter-spacing:.06em; border-radius:14px}
-@media (prefers-reduced-motion:reduce){ #msg{transition:none} .tb.hero.ready{animation:none} #veil.menu > *{animation:none} }
+/* the upgrade cards: Firepower a warm tile, Control a cool one, a 3D picture of what the defender becomes */
+.up{position:relative; display:grid; grid-template-columns:66px 1fr; grid-template-areas:"pic em" "pic nm" "pic ds" "pic co"; column-gap:10px; align-items:center; align-content:center;
+  text-align:left; border:0; border-radius:18px; padding:8px 10px 9px 8px; color:#fff; overflow:hidden; min-height:0;
+  background:radial-gradient(120% 90% at 20% 0%,#ffffff40,#fff0 55%),linear-gradient(160deg,var(--u1),var(--u2)); box-shadow:inset 0 -4px 0 #00000059, inset 0 2px 0 #ffffff66, 0 4px 14px #0007;
+  transition:transform .12s}
+.up[data-up="0"]{--u1:#ffbf3f; --u2:#e5481c; --ue:#5a1800}
+.up[data-up="1"]{--u1:#46e3ff; --u2:#3346e0; --ue:#0b1660}
+.up:not(:disabled):active{transform:translateY(2px) scale(.98)}
+.up .pic{grid-area:pic; position:relative; align-self:stretch; min-height:66px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 50% 62%,#ffffffcc 0,#ffffff3d 42%,#fff0 70%),#0000002e; box-shadow:inset 0 2px 6px #0004}
+.up .pic img{display:block; width:100%; height:100%; max-height:84px; object-fit:contain; filter:drop-shadow(0 3px 3px #0006)}
+.up .ic{position:absolute; right:-3px; bottom:-3px; width:24px; height:24px; border-radius:50%; background:var(--ue); border:2px solid #fff; display:grid; place-items:center; box-shadow:0 2px 4px #0006}
+.up .ic svg{width:14px; height:14px}
+.up em{grid-area:em; font:700 11px/1 var(--fb); letter-spacing:.07em; text-transform:uppercase; font-style:normal; color:#fff; opacity:.92; display:flex; align-items:center}
+.up strong{grid-area:nm; display:block; margin:3px 0 2px; font:400 17px/1.05 var(--fd); color:#fff; -webkit-text-stroke:4px var(--ue); paint-order:stroke fill; text-shadow:0 3px 0 var(--ue)}
+.up .d{grid-area:ds; display:block; font:600 12.5px/1.2 var(--fb); color:#fff; text-shadow:0 1px 1px #0005}
+.up .cost{grid-area:co; justify-self:start; margin-top:6px; display:inline-flex; align-items:center; gap:5px; border-radius:20px; padding:4px 11px 4px 5px; background:#12052cd9;
+  font:400 16px/1 var(--fd); color:var(--gold); box-shadow:inset 0 -2px 0 #000a}
+.up .coin{width:17px; height:17px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fffbe0,#ffc23a 45%,#c77800); box-shadow:inset 0 -1px 0 #8a5200, 0 0 6px #ffc23a88}
+.up:disabled{filter:saturate(.3) brightness(.62)} .up:disabled .cost{color:#ffb3c7}
+.up.done, .up.done:disabled{filter:none} .up.done .cost{color:#fff; padding-left:11px}
+.seg{display:inline-flex; gap:3px; margin-left:7px}
+.seg s{display:block; width:14px; height:6px; border-radius:3px; background:#00000047; box-shadow:inset 0 1px 1px #0005}
+.seg s.on{background:#fff; box-shadow:0 0 6px #fff}
+.up.elite::after{content:"ELITE"; position:absolute; top:9px; right:-25px; width:86px; transform:rotate(38deg); text-align:center; background:#fff; color:var(--ue); font:400 10px/1.7 var(--fd); letter-spacing:.06em; box-shadow:0 2px 4px #0005}
+.up.fresh{animation:cardIn .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes cardIn{0%{transform:scale(.8) rotate(-2deg); filter:brightness(2.2)} 100%{transform:none; filter:none}}
+.paths{display:grid; gap:8px}
+.paths.two{grid-template-columns:1fr 1fr}
+.paths.two .up{grid-template-columns:1fr; grid-template-areas:"pic" "em" "nm" "ds" "co"; align-content:start; padding:8px 10px 10px}
+.paths.two .up .pic{height:76px; min-height:0; margin-bottom:7px}
+/* LEVEL UP: the words pop over the defender, stars fly out */
+.lvup{position:fixed; z-index:4; pointer-events:none; text-align:center; white-space:nowrap; transform:translate(-50%,-100%); animation:lvUp 1.5s cubic-bezier(.2,.9,.3,1) forwards}
+.lvup b{position:relative; z-index:1; display:block; font:400 28px/1 var(--fd); color:#fff; -webkit-text-stroke:6px var(--edge); paint-order:stroke fill; text-shadow:0 4px 0 var(--edge), 0 0 22px var(--c), 0 0 40px var(--c)}
+.lvup small{position:relative; z-index:1; display:inline-block; margin-top:5px; padding:4px 11px; border-radius:20px; background:var(--c); color:var(--edge); font:400 13px/1 var(--fd); box-shadow:inset 0 -2px 0 #0004, 0 3px 0 var(--edge)}
+.lvup.big b{font-size:44px}
+.lvup.big::before{content:""; position:absolute; left:50%; top:45%; width:260px; height:260px; margin:-130px 0 0 -130px; border-radius:50%;
+  background:repeating-conic-gradient(var(--c) 0 9deg, #0000 9deg 30deg); -webkit-mask:radial-gradient(#000 20%, #0000 68%); mask:radial-gradient(#000 20%, #0000 68%); opacity:.55; animation:lvRays 1.5s linear forwards}
+.lvup i{position:absolute; left:50%; top:45%; width:16px; height:16px; margin:-8px; background:var(--c); clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+  transform:rotate(var(--r)) translateY(0) scale(.3); animation:lvStar .9s .05s ease-out forwards}
+.lvup i:nth-of-type(2n){background:#fff; width:11px; height:11px; margin:-5.5px}
+@keyframes lvUp{0%{transform:translate(-50%,-55%) scale(.2); opacity:0} 12%{transform:translate(-50%,-100%) scale(1.28); opacity:1} 22%{transform:translate(-50%,-100%) scale(1)} 72%{opacity:1; transform:translate(-50%,-135%)} 100%{opacity:0; transform:translate(-50%,-165%)}}
+@keyframes lvStar{to{transform:rotate(var(--r)) translateY(calc(-1*var(--d,70px))) scale(1) rotate(160deg); opacity:0}}
+@keyframes lvFade{0%,70%{opacity:1} 100%{opacity:0}}
+@keyframes lvRays{from{transform:rotate(0) scale(.4)} 20%{transform:rotate(20deg) scale(1)} to{transform:rotate(70deg) scale(1.1); opacity:0}}
+@media (prefers-reduced-motion:reduce){ .lvup, .lvup i, .lvup.big::before, .up.fresh{animation-duration:.01s} .lvup{animation:lvFade 1.5s forwards} #msg{transition:none} .tb.hero.ready{animation:none} #veil.menu > *{animation:none} }
 </style>
 
 <div id="cab"></div>
@@ -548,7 +575,7 @@ function place(k, x, z){
 }
 function upCost(t, p){ if (t.hero || !t.D.paths[p] || t.up[p] >= TIERS || t.up[1 - p] > 0) return null; return t.D.paths[p][1][t.up[p]][1]; }
 function upgrade(t, p){ const c = upCost(t, p); if (c == null || G.credits < c || G.choose) return false;
-  G.credits -= c; G.spent += c; t.spent += c; t.up[p]++; stats(t); t.dirty = true; rebuff(); G.events.push("up"); return true; }
+  G.credits -= c; G.spent += c; t.spent += c; t.up[p]++; stats(t); t.dirty = true; rebuff(); G.events.push(["up", t, p]); return true; }
 function sell(t){ if (t.hero) return false; const i = G.towers.indexOf(t); if (i < 0) return false; G.towers.splice(i, 1); G.credits += Math.round(t.spent*SELL); t.gone = true; rebuff(); G.events.push("sell"); return true; }
 // the aliens on the line from a defender through the one it aims at
 function onLine(t, e, r, n){ const dx = e.x - t.x, dz = e.z - t.z, len = Math.hypot(dx, dz) || 1, ux = dx/len, uz = dz/len, hits = [];
@@ -668,7 +695,8 @@ const sfx = {
   boom:() => tone("sawtooth", 180, 40, .3, .12, "boom", .08), arc:() => tone("sawtooth", 1600, 300, .08, .04, "arc", .08), place:() => tone("triangle", 440, 880, .12, .12),
   up:() => { tone("triangle", 660, 990, .1, .12); setTimeout(() => tone("triangle", 990, 1480, .12, .12), 90); }, leak:() => tone("sawtooth", 200, 60, .35, .2, "leak", .15),
   wave:() => tone("square", 330, 660, .18, .1), ult:() => { tone("sawtooth", 220, 1760, .5, .16); }, win:() => [660, 880, 1320, 1760].forEach((f, i) => setTimeout(() => tone("triangle", f, f, .3, .14), i*120)),
-  lose:() => tone("sawtooth", 300, 40, .9, .2), no:() => tone("square", 180, 140, .1, .08)
+  lose:() => tone("sawtooth", 300, 40, .9, .2), no:() => tone("square", 180, 140, .1, .08),
+  elite:() => { [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone("triangle", f, f*1.01, .22, .14), i*70)); setTimeout(() => tone("sawtooth", 220, 1760, .45, .1), 380); }
 };
 
 /* ---------------- the picture: chunky, toy-like, one glow a thing ---------------- */
@@ -879,10 +907,36 @@ function towerMesh(t){
   // what you bought: a bead for every tier, gold for FIREPOWER, cyan for CONTROL, a crown on an ELITE (a hero: a bead for each new look)
   const bead = (i, c) => part(g, GEO.sph, LIT(c, 1), Math.cos(i/9*6.283)*.82, .3, Math.sin(i/9*6.283)*.82, .085);
   if (t.hero) for (let i = 0; i < tier; i++) bead(i*2, 0xFFC23A); else [0xFFC23A, 0x3FD8FF].forEach((c, p) => { for (let i = 0; i < t.up[p]; i++) bead(p*3 + i, c); });
-  if (elite){ const cr = new THREE.Group(); cr.position.y = 2.15; g.add(cr); u.spin = cr; part(cr, GEO.tor, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .95), 0, 0, 0, .34).rotation.x = Math.PI/2;   // the ELITE crown
+  if (elite){ const cr = new THREE.Group(); cr.position.y = t.k === "scout" ? 3.25 : 2.15; g.add(cr);   // (over the saucer, not inside its dome)
+    u.spin = cr; part(cr, GEO.tor, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .95), 0, 0, 0, .34).rotation.x = Math.PI/2;   // the ELITE crown
     for (let i = 0; i < 6; i++) part(cr, GEO.cone, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .9), Math.cos(i*1.047)*.34, .1, Math.sin(i*1.047)*.34, .05, .2); }
   g.position.set(t.x, 0, t.z); return g;
 }
+// a picture of a defender as an upgrade makes it: rendered once into a small canvas, kept as an image
+const PORT = { cache:{} };
+function portrait(k, up){
+  const key = k + up.join("") + (MODELS[k] ? "m" : ""); if (PORT.cache[key]) return PORT.cache[key];
+  try {
+    if (!PORT.r){ PORT.r = new THREE.WebGLRenderer({ alpha:true, antialias:true, preserveDrawingBuffer:true }); PORT.r.setPixelRatio(1); PORT.r.setSize(168, 168); PORT.r.setClearColor(0, 0);
+      PORT.s = new THREE.Scene(); PORT.s.add(new THREE.HemisphereLight(0xffffff, 0x7a5ab0, 1.15)); const d = new THREE.DirectionalLight(0xffffff, .85); d.position.set(3, 6, 6); PORT.s.add(d);
+      PORT.c = new THREE.PerspectiveCamera(28, 1, .1, 60); }
+    const D = TW[k], st = Object.assign({}, D.base); up.forEach((n, p) => { for (let i = 0; i < n && D.paths[p]; i++) D.paths[p][1][i][3](st); });
+    const g = towerMesh({ k, D, hero:false, up:up.slice(), st, x:0, z:0, aim:0, lvl:1, dr:[] }); g.rotation.y = -.55; PORT.s.add(g); g.updateMatrixWorld(true);
+    // glows add light onto the map; on a see-through picture they'd vanish, so here they're plain colour
+    g.traverse(o => { const m = o.material; if (m && m.blending === THREE.AdditiveBlending) o.material = new THREE.MeshBasicMaterial({ color:m.color, transparent:true, opacity:Math.min(1, m.opacity*1.15), side:THREE.DoubleSide, depthWrite:false }); });
+    const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z)*.5;
+    const dist = r/Math.tan(14*Math.PI/180); PORT.c.position.set(c.x, c.y + dist*.42, c.z + dist*.9); PORT.c.lookAt(c);
+    PORT.r.render(PORT.s, PORT.c); PORT.s.remove(g); return PORT.cache[key] = PORT.r.domElement.toDataURL();
+  } catch(e){ return ""; }
+}
+const UPI = (() => { const S = (d, fill) => '<svg viewBox="0 0 24 24" fill="' + (fill ? "#fff" : "none") + '" stroke="#fff" stroke-width="' + (fill ? 0 : 2.6) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  return { multi:S('<path d="M5 20L11 4M13 20L19 4"/>'), dmg:S('<path d="M14 2L5 14h6l-2 8 10-12h-6z"/>', 1), slow:S('<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>'), rate:S('<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>'),
+    range:S('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>'), blast:S('<path d="M12 1l2.6 6.2L21 5l-3 6 5 3-6.4 1.2L17 22l-5-4.4L7 22l.4-6.8L1 14l5-3-3-6 6.4 2.2z"/>', 1),
+    pierce:S('<path d="M2 12h17M14 6l6 6-6 6M8 7v10"/>'), fire:S('<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/>', 1),
+    chain:S('<path d="M2 6l7 4-4 4 8 4 2-5 7 3"/>'), drone:S('<ellipse cx="12" cy="13" rx="9" ry="3.2"/><path d="M12 10V5M8 5h8"/>'),
+    stun:S('<path d="M12 2l2.9 6.5 7.1.7-5.4 4.8 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.7z"/>', 1), crown:S('<path d="M3 19L4.5 7l5 5L12 4l2.5 8 5-5L21 19z"/>', 1) }; })();
+const UP_IC = { "Twin Beams":"multi", "Ion Cannon":"dmg", "Tractor Beam":"slow", "Gravity Well":"slow", "Rapid Fire":"rate", "Marksman":"range", "Flash Grenades":"blast", "Cluster Grenades":"blast",
+  "Long Beam":"range", "Piercing Beam":"pierce", "Armor Melt":"fire", "Arc":"chain", "Third Drone":"drone", "Hot Lasers":"dmg", "Shock Darts":"slow", "Stun Net":"stun" };
 // the glTF models: their colours are linear, this page draws hex colours as they are, so they go back to sRGB
 function loadModels(){
   const go = () => { const L = new THREE.GLTFLoader();
@@ -909,6 +963,20 @@ function droneMesh(){ const g = new THREE.Group(); part(g, GEO.sph, MESH(WHITE_M
 function line(x0, y0, z0, x1, y1, z1, col, w, life){ const L = world.lines[world.li = (world.li + 1) % world.lines.length], m = L.m, dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, len = Math.hypot(dx, dy, dz) || .01;
   m.position.set((x0 + x1)/2, (y0 + y1)/2, (z0 + z1)/2); m.scale.set(w, w, len); m.lookAt(x1, y1, z1); m.material.color.setHex(col); m.material.opacity = .95; m.visible = true; L.t = 0; L.T = life; }
 function ring(x, z, r0, r1, col, life, y){ const R = world.rings[world.ri = (world.ri + 1) % world.rings.length]; R.m.position.set(x, y || .1, z); R.m.material.color.setHex(col); R.m.visible = true; R.t = 0; R.T = life; R.r0 = r0; R.r1 = r1; }
+// LEVEL UP: the defender jumps, a pillar of light and rings in its path's colour, the words pop up over it with stars
+const POPS = [];
+function levelPop(t, big, word, sub, col){
+  if (!CALM) t.pop = .7; const hex = "#" + col.toString(16).padStart(6, "0");
+  ring(t.x, t.z, .3, big ? 4.6 : 3, col, big ? .8 : .6); ring(t.x, t.z, .2, big ? 2.8 : 1.8, 0xffffff, .4); line(t.x, 0, t.z, t.x, big ? 10 : 6, t.z, col, big ? .95 : .55, big ? .8 : .5);
+  for (const o of POPS) if (o.t === t) o.el.remove();
+  const el = document.createElement("div"); el.className = "lvup" + (big ? " big" : ""); el.style.setProperty("--c", hex); el.setAttribute("aria-hidden", "true");
+  let st = ""; for (let i = 0; i < (big ? 14 : 9); i++) st += '<i style="--r:' + Math.round(i*360/(big ? 14 : 9) + Math.random()*14) + 'deg;--d:' + Math.round((big ? 90 : 60) + Math.random()*40) + 'px"></i>';
+  el.innerHTML = st + '<b>' + word + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : ''); document.body.appendChild(el); POPS.push({ el, t, T:0 }); popsStep(0);
+  if (big){ const f = $("flash"); f.style.background = hex; f.style.opacity = .28; setTimeout(() => { f.style.opacity = 0; setTimeout(() => { f.style.background = ""; }, 200); }, 140); }
+}
+function popsStep(dt){ const v = new THREE.Vector3();
+  for (let i = POPS.length - 1; i >= 0; i--){ const o = POPS[i]; o.T += dt; if (o.T > 1.6 || !o.el.isConnected){ o.el.remove(); POPS.splice(i, 1); continue; }
+    v.set(o.t.x, 2.3, o.t.z).project(cam); o.el.style.left = ((v.x + 1)/2*innerWidth).toFixed(0) + "px"; o.el.style.top = ((1 - v.y)/2*innerHeight).toFixed(0) + "px"; } }
 function say(a, b, t, kind){ const m = $("msg"); m.innerHTML = a + (b ? "<small>" + b + "</small>" : ""); m.className = "on" + (kind ? " " + kind : ""); clearTimeout(say.T); say.T = setTimeout(() => { m.className = ""; }, (t || 1.4)*1000); }
 const FLY = 1.9, ey = f => f ? FLY : .5;
 // what the next wave brings for the first time: said once the wave before is cleared
@@ -926,11 +994,12 @@ function drain(){
     else if (k === "pop"){ ring(ev[1], ev[2], ev[4]*.4, ev[4]*1.9, 0xFF4FA8, .28, ev[3]); sfx.pop(); }
     else if (k === "ram") ring(ev[1], ev[2], .2, 1.2, 0xd9a0ff, .25, .5);
     else if (k === "leak"){ sfx.leak(); const f = $("flash"); f.style.opacity = .3; setTimeout(() => { f.style.opacity = 0; }, 160); const h = $("hpS"); h.classList.remove("hit"); void h.offsetWidth; h.classList.add("hit"); }
-    else if (k === "place") sfx.place(); else if (k === "up") sfx.up(); else if (k === "sell") sfx.no();
+    else if (k === "place") sfx.place(); else if (k === "up"){ const t = ev[1], p = ev[2]; if (t && !t.gone){ const el = t.up[p] >= TIERS; levelPop(t, el, el ? "ELITE!" : "LEVEL UP!", t.D.paths[p][1][t.up[p] - 1][0], p ? 0x3FD8FF : 0xFFC23A); if (el) sfx.elite(); else sfx.up(); } else sfx.up(); }
+    else if (k === "sell") sfx.no();
     else if (k === "wave"){ sfx.wave(); const boss = WAVES[G.wave - 1].find(g => ET[g[0]].boss);
       if (BR && G.wave === BR.open && !boss){ say("A SECOND PORTAL OPENS", "every third alien takes the side road now", 2.6, "x"); } else say("WAVE " + G.wave, boss ? ET[boss[0]].name + " IS COMING" : "", boss ? 2.4 : 1, boss ? "x" : ""); }
     else if (k === "clear"){ const n = NEWS[G.wave]; if (n) say(n[0], n[1], 3.6, "g"); else if (G.wave === 1 && !G.heroes.jo && !G.heroes.zirka) say("WAVE 1 CLEARED", "Lazy Jo and Zirka can join: tap JO or ZIRKA", 3.2, "g"); }
-    else if (k === "level"){ const h = HEROES[ev[1]], L = ev[2]; if (L === 3) say(h.name.toUpperCase() + " · LEVEL 3", h.ult.toUpperCase() + " IS READY: tap his button in a wave", 3, "g"); else if (L !== 10 && L % 5 === 0) say(h.name.toUpperCase() + " · LEVEL " + L, "a new form", 1.8, "g"); if (L === 3 || L % 5 === 0) sfx.up(); }
+    else if (k === "level"){ const h = HEROES[ev[1]], L = ev[2], ht = G.heroes[ev[1]]; if (ht) levelPop(ht, L % 5 === 0, "LEVEL " + L, L === 3 ? h.ult : null, h.col); if (L === 3) say(h.name.toUpperCase() + " · LEVEL 3", h.ult.toUpperCase() + " IS READY: tap his button in a wave", 3, "g"); else if (L !== 10 && L % 5 === 0) say(h.name.toUpperCase() + " · LEVEL " + L, "a new form", 1.8, "g"); if (L === 3 || L % 5 === 0) sfx.up(); }
     else if (k === "choose") showChoice();
     else if (k === "branch"){ const h = HEROES[ev[1]]; say(h[ev[2]][0].toUpperCase(), h.name, 1.6, "g"); sfx.up(); }
     else if (k === "ult"){ sfx.ult(); say(HEROES[ev[1]].ult.toUpperCase(), "", 1.2, "g"); }
@@ -972,6 +1041,7 @@ function render(dt){
       posAt(rush ? G.rush.s : r.zs, P); const dir = rush ? -1 : (r.zdir || 1); m.position.set(P.x, .2, P.z); m.rotation.y = Math.atan2(P.dx*dir, P.dz*dir); m.scale.setScalar(rush ? 1.5 : 1); };
     for (const tw of G.towers){
       if (tw.dirty || !tw.mesh){ if (tw.mesh) scene.remove(tw.mesh); tw.mesh = towerMesh(tw); scene.add(tw.mesh); tw.dirty = false; }
+      if (tw.pop > 0){ tw.pop = Math.max(0, tw.pop - dt); const q = 1 - tw.pop/.7; tw.mesh.scale.set(1 + Math.sin(q*Math.PI*2.5)*.3*(1 - q), 1 + Math.sin(q*Math.PI*2.5 + 1.2)*.3*(1 - q), 1 + Math.sin(q*Math.PI*2.5)*.3*(1 - q)); } else if (tw.mesh.scale.x !== 1) tw.mesh.scale.setScalar(1);
       const u = tw.mesh.userData; if (tw.k === "trooper" || tw.k === "laser") u.head.rotation.y = tw.aim; if (u.spin) u.spin.rotation.y += dt*2; if (u.orb) u.orb.scale.setScalar(u.ob*(1 + Math.sin(now*9 + tw.x)*.14));
       if (u.float){ u.float.position.y = u.fy + Math.sin(now*2 + tw.x)*.07; if (u.face) u.float.rotation.y = tw.aim + Math.PI; else u.float.rotation.y += dt*u.turn; }
       for (const d of tw.dr){ let m = world.drones[di]; if (!m){ m = world.drones[di] = droneMesh(); scene.add(m); } di++; m.visible = true; m.position.set(d.x, (d.tgt && d.tgt.T.fly ? FLY + .5 : 1.5) + Math.sin(now*5 + d.ang)*.1, d.z); m.rotation.y = now*4; m.children[1].material.color.setHex(tw.D.col); m.children[1].material.emissive.setHex(tw.D.col); }
@@ -1019,7 +1089,7 @@ function nudge(t){
   const r = $("panel").getBoundingClientRect(), w = innerWidth, h = innerHeight, v = new THREE.Vector3(t.x, .8, t.z).project(cam);
   const sx = (v.x + 1)/2*w + VIEW.x, sy = (1 - v.y)/2*h + VIEW.y;   // where it stands with no slide
   if (document.body.classList.contains("side")){ const need = r.right + 56 - sx; VIEW.nx = need > 0 ? -Math.min(need, w*.3) : 0; VIEW.ny = 0; }
-  else { const need = sy - (r.top - 64); VIEW.ny = need > 0 ? Math.min(need, h*.38) : 0; VIEW.nx = 0; }
+  else { const need = sy - (r.top - 64); VIEW.ny = need > 0 ? Math.min(need, h*.5) : 0; VIEW.nx = 0; }
 }
 function viewStep(dt){
   if (!G || !G.sel || $("panel").classList.contains("hid")) VIEW.nx = VIEW.ny = 0;
@@ -1078,9 +1148,13 @@ function panel(){
       '<div class="prow"><button class="ult" type="button" data-ult="1"' + (ultReady(t.k) ? "" : " disabled") + '>' + esc(t.D.ult).toUpperCase() + '</button></div>'; }
   else { const pick = !t.up[0] && !t.up[1], two = pick && !document.body.classList.contains("side");
     h += '<p class="tip">' + esc(t.D.tip) + '</p>' + (pick ? '<p class="pick">Choose one: the other closes for this defender</p>' : '') + '<div class="paths' + (two ? ' two' : '') + '">';
-    t.D.paths.forEach((pth, p) => { const tier = t.up[p]; if (!pick && !tier) return; const nx = pth[1][tier], cost = upCost(t, p), el = tier >= TIERS - 1, pips = '<s class="on"></s>'.repeat(tier) + '<s></s>'.repeat(TIERS - tier);
-      h += '<button class="up' + (el ? ' elite' : '') + (tier >= TIERS ? ' done' : '') + '" type="button" data-up="' + p + '"' + (cost == null || G.credits < cost ? " disabled" : "") + '><em>' + esc(pth[0]).toUpperCase() + '<i class="seg">' + pips + '</i></em>' +
-        (tier >= TIERS ? '<strong>ELITE · ' + esc(pth[1][TIERS - 1][0]) + '</strong><span>Fully grown</span>' : '<strong>' + (el ? 'ELITE · ' : '') + esc(nx[0]) + '</strong><span>' + esc(nx[2]) + '</span><b>' + nx[1] + '</b>') + '</button>'; });
+    t.D.paths.forEach((pth, p) => { const tier = t.up[p]; if (!pick && !tier) return; const done = tier >= TIERS, nx = pth[1][Math.min(tier, TIERS - 1)], cost = upCost(t, p), el = tier >= TIERS - 1,
+        pips = '<s class="on"></s>'.repeat(tier) + '<s></s>'.repeat(TIERS - tier), look = t.up.slice(); look[p] = Math.min(tier + 1, TIERS);   // the picture: the defender as this buys it
+      h += '<button class="up' + (el ? ' elite' : '') + (done ? ' done' : '') + (panel.fresh === p && panel.t === t ? ' fresh' : '') + '" type="button" data-up="' + p + '"' + (cost == null || G.credits < cost ? " disabled" : "") + '>' +
+        '<span class="pic"><img alt="" src="' + portrait(t.k, look) + '"><i class="ic">' + UPI[el ? "crown" : UP_IC[nx[0]] || "dmg"] + '</i></span>' +
+        '<em>' + esc(pth[0]) + '<i class="seg">' + pips + '</i></em><strong>' + esc(nx[0]) + '</strong>' +
+        (done ? '<span class="d">Fully grown: its Elite form</span><span class="cost">MAX</span>' : '<span class="d">' + esc(nx[2]) + '</span><span class="cost"><i class="coin"></i>' + nx[1] + '</span>') + '</button>'; });
+    panel.fresh = -1;
     h += '</div><div class="prow"><div class="tgt"><button type="button" data-mode="-1" aria-label="Previous target">&#8249;</button><span>TARGET<b>' + t.mode.toUpperCase() + '</b></span><button type="button" data-mode="1" aria-label="Next target">&#8250;</button></div><button class="sell" type="button" data-sell="1">SELL +' + Math.round(t.spent*SELL) + '</button></div>'; }
   const el = $("panel"), was = el.classList.contains("hid"); el.innerHTML = h; el.classList.remove("hid"); panel.key = pkey(t); if (was || panel.t !== t) el.scrollTop = 0; panel.t = t; nudge(t);
 }
@@ -1099,7 +1173,7 @@ function wire(){
   $("placeOk").onclick = () => { const p = G.placing; if (!p || !p.ok) return; const t = place(p.k, p.x, p.z); if (t){ setPlacing(null); if (G.wave === 0 && G.towers.length === 1) say("NICE", "place more, then start the wave", 1.6, "g"); } hudKey = ""; };
   $("panel").addEventListener("click", e => { const t = G.sel; if (!t) return; hudKey = "";
     if (e.target.closest("[data-close]")){ G.sel = null; $("panel").classList.add("hid"); return; }
-    const u = e.target.closest("[data-up]"); if (u){ if (!upgrade(t, +u.dataset.up)) sfx.no(); panel(); return; }
+    const u = e.target.closest("[data-up]"); if (u){ if (upgrade(t, +u.dataset.up)) panel.fresh = +u.dataset.up; else sfx.no(); panel(); return; }
     if (e.target.closest("[data-ult]")){ if (ultimate(t.k)){ G.sel = null; $("panel").classList.add("hid"); } return; }
     const md = e.target.closest("[data-mode]"); if (md){ const M = ["first", "strong", "last"]; t.mode = M[(M.indexOf(t.mode) + +md.dataset.mode + M.length) % M.length]; panel(); return; }
     if (e.target.closest("[data-sell]")){ (G.gone = G.gone || []).push(t); sell(t); G.sel = null; $("panel").classList.add("hid"); } });
@@ -1427,7 +1501,7 @@ function frame(now){
   try {
     const dt = Math.min(.05, (now - lastT)/1000 || 0); lastT = now;
     if (IN.on){ introFrame(dt); if (IN.scene && IN.T >= 0) ren.render(IN.scene, IN.cam); }
-    else { if (G){ if (G.phase !== "won" && G.phase !== "lost") for (let i = 0; i < G.speed; i++) tick(dt); drain(); hud(); viewStep(dt); }
+    else { if (G){ if (G.phase !== "won" && G.phase !== "lost") for (let i = 0; i < G.speed; i++) tick(dt); drain(); hud(); viewStep(dt); popsStep(dt); }
       render(dt); }
   } catch(e){ if (!crashed){ crashed = e; console.error(e); } }
   requestAnimationFrame(frame);

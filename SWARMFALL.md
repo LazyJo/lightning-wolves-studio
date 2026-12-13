@@ -123,3 +123,9 @@ model exists.
   (JAVEDA itself still uses Bungee). Titles/numbers get a dark outline (`-webkit-text-stroke` + `paint-order:stroke fill`,
   `--edge`) and a 3D drop; buttons/cards are rounder with a pressed-in bottom edge. The 3D intro title is Titan One too
   (`GLYPHS` re-extracted with opentype.js at cap height 72).
+- **Upgrade cards + LEVEL UP (2026-12-13, Jo: "1 side a color, another side another color", "show the LVL UP"):** Firepower =
+  a warm orange tile, Control = a blue tile, each with a 3D picture of the defender as that upgrade makes it (`portrait()`:
+  a second small WebGL renderer, glows swapped to plain colour, cached as images), an effect icon (`UPI`/`UP_IC`, crown on
+  the Elite step), a coin price chip, an ELITE ribbon. Buying: the defender jumps, a pillar of light + rings in the path's
+  colour, "LEVEL UP!" / "ELITE!" (big, rays, colour flash, its own sound) pops over it with flying stars (`levelPop`,
+  `popsStep`); heroes get "LEVEL n" pops too. The scout's Elite crown now floats above the saucer (it sat inside the dome).

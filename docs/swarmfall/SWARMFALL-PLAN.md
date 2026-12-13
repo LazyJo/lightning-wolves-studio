@@ -79,7 +79,8 @@ badge + JAVEDA's existing capped points.
 - The same code replays each ranked match on the server to decide the result, so cheaters can't fake a win (Bloons
   Battles trusted the phones and had cheaters for years).
 - Drop-out: 30–60 s to come back, then a forfeit.
-- Cost: about one cent per match beyond the free quota (to re-check on Supabase's live pages).
+- Cost (checked against Supabase's docs): about 550 matches a month fit in the Free plan, about 1,400 in Pro ($25/month);
+  beyond that about $0.009 a match. Free handles about 16 matches at once, Pro about 400.
 
 **Launch in steps (Battles shows the queue will be small):**
 1. Duel a friend with an invite link (works with 2 players).

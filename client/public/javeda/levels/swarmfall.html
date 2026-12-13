@@ -14,11 +14,11 @@
 <title>JAVEDA: SWARMFALL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Fredoka:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:dark; --ink:#0B0618; --pan:#160b30; --line:#3d2676; --vio:#B04DFF; --cy:#3FD8FF; --pk:#FF4FA8; --gold:#FFC23A; --gr:#3DFF8A; --wh:#E9E6F6; --dim:#a797d2}
+:root{color-scheme:dark; --fd:"Titan One","Arial Rounded MT Bold",system-ui,sans-serif; --fb:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif; --edge:#12052c; --ink:#0B0618; --pan:#160b30; --line:#3d2676; --vio:#B04DFF; --cy:#3FD8FF; --pk:#FF4FA8; --gold:#FFC23A; --gr:#3DFF8A; --wh:#E9E6F6; --dim:#a797d2}
 html,body{height:100%}
-body{margin:0; background:var(--ink); color:var(--wh); overflow:hidden; font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+body{margin:0; background:var(--ink); color:var(--wh); overflow:hidden; font-family:var(--fb);
   -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent}
 #cab{position:fixed; inset:0}
 canvas{display:block; touch-action:none}
@@ -29,41 +29,41 @@ button{font-family:inherit; color:inherit; cursor:pointer}
 body.hub #hud{padding-top:62px}
 #hud.off, #bar.off{opacity:0; pointer-events:none}
 .stat{background:#160b30d9; border:1px solid var(--line); border-radius:10px; padding:5px 12px 4px; min-width:64px; text-align:center}
-.stat b{display:block; font:400 17px/1 Bungee,sans-serif}
+.stat b{display:block; font:400 17px/1 var(--fd)}
 .stat span{font-size:10px; letter-spacing:.18em; color:var(--dim)}
 #hpS b{color:var(--cy)} #crS b{color:var(--gold)} #wvS b{color:#fff}
 #hpS.hit{animation:hurt .4s}
 @keyframes hurt{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #boss{position:fixed; left:50%; transform:translateX(-50%); top:64px; z-index:3; width:min(300px,70vw); text-align:center; pointer-events:none}
 body.hub #boss{top:116px}
-#boss span{font:400 12px/1 Bungee,sans-serif; color:var(--pk); letter-spacing:.08em}
+#boss span{font:400 12px/1 var(--fd); color:var(--pk); letter-spacing:.08em}
 #boss i{display:block; height:8px; border-radius:4px; background:#ffffff22; margin-top:4px; overflow:hidden}
 #boss i b{display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--pk),var(--gold))}
-#msg{position:fixed; left:0; right:0; top:22%; text-align:center; pointer-events:none; z-index:4; font:400 22px/1.1 Bungee,sans-serif; opacity:0; transition:opacity .25s; text-shadow:0 0 16px var(--vio), 0 2px 0 #000; padding:0 16px}
+#msg{position:fixed; left:0; right:0; top:22%; text-align:center; pointer-events:none; z-index:4; font:400 22px/1.1 var(--fd); opacity:0; transition:opacity .25s; text-shadow:0 0 16px var(--vio), 0 2px 0 #000; padding:0 16px}
 #msg.on{opacity:1}
 #msg.x{color:#ffc0d8; text-shadow:0 0 16px var(--pk), 0 2px 0 #000}
 #msg.g{color:#ffe6a8; text-shadow:0 0 16px #ffa000, 0 2px 0 #000}
-#msg small{display:block; font:700 14px/1.3 "Barlow Condensed",sans-serif; letter-spacing:.12em; color:#fff; margin-top:6px}
+#msg small{display:block; font:700 14px/1.3 var(--fb); letter-spacing:.12em; color:#fff; margin-top:6px}
 #flash{position:fixed; inset:0; pointer-events:none; z-index:2; opacity:0; background:var(--pk)}
 /* the bottom: the next wave, the speed - and who you can place */
 #bar{position:fixed; left:0; right:0; bottom:0; z-index:5; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:6px;
   background:linear-gradient(180deg,#0B061800,#0B0618f2 22%); transition:opacity .3s}
 #bar > *{width:100%; max-width:560px; margin:0 auto; box-sizing:border-box}
 .ctl{display:flex; gap:6px}
-.ctl button{background:var(--pan); border:1px solid var(--line); border-radius:10px; font:700 14px/1 "Barlow Condensed",sans-serif; letter-spacing:.1em; padding:0 12px; min-width:48px; min-height:42px}
+.ctl button{background:var(--pan); border:1px solid var(--line); border-radius:10px; font:700 14px/1 var(--fb); letter-spacing:.1em; padding:0 12px; min-width:48px; min-height:42px}
 .ctl button[aria-pressed="true"]{border-color:var(--gold); color:var(--gold); background:#ffc23a1a}
 #spd.fast{border-color:var(--cy); color:var(--cy)}
-#next{flex:1 1 auto; font:400 15px/1 Bungee,sans-serif; background:linear-gradient(180deg,#ffe08a,#FFC23A 60%,#f09a10); color:#231300; border:0; border-radius:10px; box-shadow:0 0 18px #ffc23a55}
+#next{flex:1 1 auto; font:400 15px/1 var(--fd); background:linear-gradient(180deg,#ffe08a,#FFC23A 60%,#f09a10); color:#231300; border:0; border-radius:10px; box-shadow:0 0 18px #ffc23a55}
 #next:disabled{background:#22143f; color:var(--dim); box-shadow:none}
 #shop{display:flex; gap:5px}
 .tb{touch-action:none; flex:1 1 0; min-width:0; background:var(--pan); border:1.5px solid var(--line); border-radius:12px; padding:5px 1px 5px; text-align:center; position:relative; overflow:hidden}
 .tb svg{display:block; width:26px; height:26px; margin:0 auto}
 .tb em{display:block; font-style:normal; font-size:10px; letter-spacing:.08em; color:var(--dim); margin-top:1px; white-space:nowrap}
-.tb b{display:block; font:700 13px/1 "Barlow Condensed",sans-serif; color:var(--gold); margin-top:2px; position:relative; white-space:nowrap}
+.tb b{display:block; font:700 13px/1 var(--fb); color:var(--gold); margin-top:2px; position:relative; white-space:nowrap}
 .tb.no{opacity:.5}
 .tb.on{border-color:var(--cy); background:#3fd8ff22}
 .tb.hero{border-color:var(--vio)}
-.tb.hero i{display:block; font:400 13px/26px Bungee,sans-serif; font-style:normal; height:26px}
+.tb.hero i{display:block; font:400 13px/26px var(--fd); font-style:normal; height:26px}
 .tb.hero.out b{color:var(--wh)}
 .tb.hero.ready{border-color:var(--gold); box-shadow:0 0 14px #ffc23a88; animation:pulse 1s infinite}
 .tb.hero.ready b{color:var(--gold)}
@@ -73,28 +73,28 @@ body.hub #boss{top:116px}
 #place{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--bar, 124px) + 6px); z-index:6; display:flex; gap:8px; align-items:center;
   background:#160b30f2; border:1px solid var(--line); border-radius:14px; padding:8px 10px; max-width:94vw}
 #place span{font-size:14px; letter-spacing:.06em; padding:0 4px}
-#place button{font:400 14px/1 Bungee,sans-serif; border:0; border-radius:10px; padding:11px 14px}
+#place button{font:400 14px/1 var(--fd); border:0; border-radius:10px; padding:11px 14px}
 #placeOk{background:linear-gradient(180deg,#a8ffca,#3DFF8A 60%,#18c060); color:#03230f}
 #placeOk:disabled{background:#22143f; color:var(--dim)}
 #placeNo{background:#22143f}
 /* a defender picked: Firepower or Control up to Elite, its target, selling it */
 #panel{position:fixed; left:8px; right:8px; bottom:calc(var(--bar, 124px) + 6px); z-index:6; background:#160b30f5; border:1px solid var(--line); border-radius:16px; padding:10px 12px 12px; max-width:520px; margin:0 auto}
-#panel h3{margin:0; font:400 16px/1.1 Bungee,sans-serif; display:flex; align-items:center; gap:8px}
-#panel h3 small{font:700 12px/1 "Barlow Condensed",sans-serif; letter-spacing:.14em; color:var(--dim)}
+#panel h3{margin:0; font:400 16px/1.1 var(--fd); display:flex; align-items:center; gap:8px}
+#panel h3 small{font:700 12px/1 var(--fb); letter-spacing:.14em; color:var(--dim)}
 #panel .x{margin-left:auto; background:none; border:0; font-size:22px; line-height:1; padding:2px 6px; color:var(--dim)}
 #panel p{margin:4px 0 8px; font-size:14px; line-height:1.25; color:#cfc4ee}
 #panel p b{color:var(--gold)}
 .paths{display:grid; gap:6px}
 .up{display:grid; grid-template-columns:1fr auto; column-gap:10px; align-items:center; background:#1d0f3d; border:1.5px solid var(--line); border-radius:12px; padding:7px 10px; text-align:left; min-height:52px}
 .up em{font-style:normal; font-size:11px; letter-spacing:.16em; color:var(--dim)}
-.up strong{display:block; font:400 13px/1.15 Bungee,sans-serif; margin:1px 0}
+.up strong{display:block; font:400 13px/1.15 var(--fd); margin:1px 0}
 .up span{display:block; font-size:13px; line-height:1.15; color:#cfc4ee}
-.up b{grid-column:2; grid-row:1 / span 3; color:var(--gold); font:400 15px/1 Bungee,sans-serif; min-width:44px; text-align:right}
+.up b{grid-column:2; grid-row:1 / span 3; color:var(--gold); font:400 15px/1 var(--fd); min-width:44px; text-align:right}
 .up:disabled{opacity:.5}
 .up.done:disabled{opacity:1} .up.elite{border-color:var(--gold); background:linear-gradient(180deg,#2a1a08,#1d0f3d)} .up.elite strong{color:var(--gold)}
-#panel .pick{margin:0 0 6px; font:700 12px/1.2 "Barlow Condensed",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--dim)}
+#panel .pick{margin:0 0 6px; font:700 12px/1.2 var(--fb); letter-spacing:.14em; text-transform:uppercase; color:var(--dim)}
 .prow{display:flex; gap:8px; margin-top:8px}
-.prow button{flex:1; background:#22143f; border:1px solid var(--line); border-radius:10px; font:700 14px/1 "Barlow Condensed",sans-serif; letter-spacing:.1em; padding:11px 6px}
+.prow button{flex:1; background:#22143f; border:1px solid var(--line); border-radius:10px; font:700 14px/1 var(--fb); letter-spacing:.1em; padding:11px 6px}
 .prow .sell{color:#ffb0c8}
 .prow .ult{background:linear-gradient(180deg,#ffe08a,#FFC23A); color:#231300; border:0}
 .prow .ult:disabled{background:#22143f; color:var(--dim)}
@@ -108,9 +108,9 @@ body.hub #boss{top:116px}
 .paths.two .up{grid-template-columns:1fr; align-content:start}
 .paths.two .up b{grid-column:1; grid-row:auto; text-align:left; margin-top:6px}
 .tgt{flex:1.3; display:flex; align-items:center; background:#22143f; border:1px solid var(--line); border-radius:10px; overflow:hidden}
-.prow .tgt button{flex:0 0 38px; background:none; border:0; border-radius:0; padding:9px 0; font:400 18px/1 Bungee,sans-serif; color:var(--cy)}
-.tgt span{flex:1; text-align:center; font:700 11px/1.1 "Barlow Condensed",sans-serif; letter-spacing:.14em; color:var(--dim)}
-.tgt span b{display:block; font:400 13px/1.1 Bungee,sans-serif; letter-spacing:.04em; color:#fff}
+.prow .tgt button{flex:0 0 38px; background:none; border:0; border-radius:0; padding:9px 0; font:400 18px/1 var(--fd); color:var(--cy)}
+.tgt span{flex:1; text-align:center; font:700 11px/1.1 var(--fb); letter-spacing:.14em; color:var(--dim)}
+.tgt span b{display:block; font:400 13px/1.1 var(--fd); letter-spacing:.04em; color:#fff}
 #next small{font:inherit} #next i{font-style:normal}
 #next u{text-decoration:none} #next .pb{display:none}
 body.side #next small i, body.side #next u{display:none} body.side #next u.pb{display:inline}
@@ -130,7 +130,7 @@ body.side .tb svg{width:32px; height:32px}
 body.side .tb.hero i{font-size:16px; line-height:32px; height:32px}
 body.side .ctl{flex-wrap:wrap}
 body.side #next{flex:1 1 100%; min-height:58px; font-size:16px; line-height:1.05; border-radius:14px}
-body.side #next small{display:block; font:700 11px/1 "Barlow Condensed",sans-serif; letter-spacing:.22em; margin-bottom:3px}
+body.side #next small{display:block; font:700 11px/1 var(--fb); letter-spacing:.22em; margin-bottom:3px}
 body.side #spd, body.side #auto{flex:1 1 0}
 body.side #panel{left:calc(8px + env(safe-area-inset-left)); right:auto; top:var(--ptop,64px); bottom:auto; width:min(300px,42vw); max-height:calc(100% - var(--ptop,64px) - 10px); overflow-y:auto; margin:0; box-sizing:border-box;
   box-shadow:12px 0 32px #0008}
@@ -140,13 +140,13 @@ body.side #boss{left:calc((100% - var(--dock))/2)}
 @media (min-height:700px){ body.side{--dock:188px} body.side .tb{padding:14px 4px 12px} body.side .tb svg{width:40px; height:40px} body.side .tb.hero i{font-size:19px; line-height:40px; height:40px}
   body.side .tb em{font-size:12px; margin-top:4px} body.side .tb b{font-size:15px} body.side #next{min-height:68px; font-size:18px} }
 @media (max-height:500px){ body.side{--dock:150px} body.side .tb{padding:6px 2px 5px} body.side .tb svg{width:26px; height:26px} body.side .tb.hero i{font-size:14px; line-height:26px; height:26px}
-  body.side #next{min-height:48px} body.side .ctl button{min-height:36px} body.side #panel p{margin:3px 0 6px} body.side .up{min-height:0; padding:6px 9px} }
+  body.side #next{min-height:48px} body.side .ctl button{min-height:36px; padding:0 6px} body.side #panel .tip{display:none} body.side #panel{padding:10px 10px 10px} body.side #panel p{margin:3px 0 6px} body.side .up{min-height:0; padding:6px 9px} }
 /* level 10: one of two, for this match */
 #choice{position:fixed; inset:0; z-index:8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; background:#0B0618d9; text-align:center}
-#choice h2{margin:0; font:400 24px/1.1 Bungee,sans-serif; color:var(--gold); text-shadow:0 0 18px #ffa00088}
+#choice h2{margin:0; font:400 24px/1.1 var(--fd); color:var(--gold); text-shadow:0 0 18px #ffa00088}
 #choice p{margin:0 0 4px; font-size:16px; color:#cfc4ee}
 #choice button{width:min(340px,88vw); background:var(--pan); border:2px solid var(--vio); border-radius:14px; padding:12px 14px; text-align:left}
-#choice button strong{display:block; font:400 16px/1.1 Bungee,sans-serif; color:#fff}
+#choice button strong{display:block; font:400 16px/1.1 var(--fd); color:#fff}
 #choice button span{display:block; font-size:15px; line-height:1.25; color:#cfc4ee; margin-top:3px}
 #choice button:nth-of-type(2){border-color:var(--cy)}
 /* before and after */
@@ -154,24 +154,24 @@ body.side #boss{left:calc((100% - var(--dock))/2)}
   background:radial-gradient(60% 30% at 50% 62%, #b04dff33 0%, transparent 60%), radial-gradient(120% 80% at 50% 25%, #23104a 0%, #0B0618 70%)}
 #veil .sp{flex:1 0 0; display:block}
 #veil .by{letter-spacing:.4em; font-size:13px; color:var(--dim); margin:0 0 -6px}
-#veil h1{font:400 clamp(34px,11vw,62px)/1 Bungee,sans-serif; margin:0; color:#fff; text-shadow:0 0 24px var(--vio), 0 0 60px var(--pk)}
-#veil .tag{font:700 15px/1 "Barlow Condensed",sans-serif; letter-spacing:.22em; text-transform:uppercase; color:var(--pk); margin:-4px 0 2px}
+#veil h1{font:400 clamp(34px,11vw,62px)/1 var(--fd); margin:0; color:#fff; text-shadow:0 0 24px var(--vio), 0 0 60px var(--pk)}
+#veil .tag{font:700 15px/1 var(--fb); letter-spacing:.22em; text-transform:uppercase; color:var(--pk); margin:-4px 0 2px}
 #veil p{margin:0; color:#e4dcf8; font-size:17px; max-width:42ch}
 #veil b{color:var(--gold)}
-#go{font:400 19px/1 Bungee,sans-serif; background:linear-gradient(180deg,#ffe08a,#FFC23A 60%,#f09a10); color:#231300; border:0; border-radius:8px; padding:15px 36px; box-shadow:0 0 24px #ffc23a66}
+#go{font:400 19px/1 var(--fd); background:linear-gradient(180deg,#ffe08a,#FFC23A 60%,#f09a10); color:#231300; border:0; border-radius:8px; padding:15px 36px; box-shadow:0 0 24px #ffc23a66}
 #veil small{color:var(--dim); letter-spacing:.14em; text-transform:uppercase; font-size:12px}
-#home{font:700 15px/1 "Barlow Condensed",sans-serif; letter-spacing:.16em; text-transform:uppercase; text-decoration:none; color:var(--cy); padding:9px 22px; border-radius:6px; border:1.5px solid #3fd8ff99; background:#3fd8ff14}
+#home{font:700 15px/1 var(--fb); letter-spacing:.16em; text-transform:uppercase; text-decoration:none; color:var(--cy); padding:9px 22px; border-radius:6px; border:1.5px solid #3fd8ff99; background:#3fd8ff14}
 #maps{display:grid; grid-template-columns:1fr 1fr; gap:8px; width:min(400px,100%)}
 #maps a{position:relative; display:block; text-align:left; text-decoration:none; color:#e4dcf8; padding:11px 12px 10px; border-radius:10px; border:1.5px solid var(--line); background:#160b30cc}
-#maps a b{display:block; font:400 14px/1.1 Bungee,sans-serif; color:#fff}
+#maps a b{display:block; font:400 14px/1.1 var(--fd); color:#fff}
 #maps a span{display:block; font-size:13px; line-height:1.2; color:var(--dim); margin-top:4px}
-#maps a i{position:absolute; top:-9px; right:8px; font:700 11px/1 "Barlow Condensed",sans-serif; letter-spacing:.12em; text-transform:uppercase; font-style:normal; padding:4px 7px; border-radius:4px; background:var(--gr); color:#03230f}
+#maps a i{position:absolute; top:-9px; right:8px; font:700 11px/1 var(--fb); letter-spacing:.12em; text-transform:uppercase; font-style:normal; padding:4px 7px; border-radius:4px; background:var(--gr); color:#03230f}
 #maps a[aria-current]{border-color:var(--cy); background:#0f2a44cc; box-shadow:0 0 16px #3fd8ff33}
 #maps a[aria-current] b{color:var(--cy)}
 /* the intro: the studio sting, then the title in 3D with the start screen under it */
 #sting{position:fixed; inset:0; z-index:12; background:#05020c; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; transition:opacity .45s}
 #sting img{width:min(62vw,380px); height:auto; opacity:0; filter:drop-shadow(0 0 22px #ffc23a55)}
-#sting small{font:700 13px/1 "Barlow Condensed",sans-serif; letter-spacing:.55em; text-indent:.55em; text-transform:uppercase; color:var(--dim); opacity:0}
+#sting small{font:700 13px/1 var(--fb); letter-spacing:.55em; text-indent:.55em; text-transform:uppercase; color:var(--dim); opacity:0}
 #sting .bolt{position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none}
 #sting.go img{animation:stIn .8s .1s cubic-bezier(.2,.9,.3,1.15) forwards}
 #sting.go small{animation:stFade .6s .75s forwards}
@@ -182,7 +182,7 @@ body.side #boss{left:calc((100% - var(--dock))/2)}
 @keyframes stBolt{0%{opacity:0} 8%{opacity:.9} 22%{opacity:.08} 34%{opacity:.55} 100%{opacity:0}}
 #iflash{position:fixed; inset:0; z-index:8; background:#fff; opacity:0; pointer-events:none; transition:opacity .6s ease-out}
 #iskip{position:fixed; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:13; background:#160b30b3; border:1px solid var(--line); border-radius:8px; color:var(--dim);
-  font:700 14px/1 "Barlow Condensed",sans-serif; letter-spacing:.14em; text-transform:uppercase; padding:10px 16px}
+  font:700 14px/1 var(--fb); letter-spacing:.14em; text-transform:uppercase; padding:10px 16px}
 #veil.menu{justify-content:flex-start; background:linear-gradient(180deg, #0B061800 0, #0B061800 calc(var(--top,46vh) - 40px), #0B0618c4 calc(var(--top,46vh) + 30px), #0B0618eb 100%)}
 #veil.menu .sp:first-child{flex:0 0 var(--top,46vh)}
 #veil.menu #title{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
@@ -190,6 +190,58 @@ body.side #boss{left:calc((100% - var(--dock))/2)}
 #veil.menu > :nth-child(4){animation-delay:.06s} #veil.menu > :nth-child(5){animation-delay:.12s} #veil.menu > :nth-child(6){animation-delay:.18s} #veil.menu > :nth-child(n+7){animation-delay:.24s}
 @keyframes vIn{from{opacity:0; transform:translateY(12px)}}
 @media (max-height:560px){ #veil{gap:8px; padding:12px} #veil h1{font-size:36px} #veil p{font-size:15px} }
+/* the cartoon look: round bubbly letters (Titan One + Fredoka, both SIL OFL) with a dark outline and a little 3D drop,
+   chunky buttons with a pressed-in bottom edge, rounder cards */
+#panel h3, .stat b, .tb.hero i, .up strong, .tgt span b, #choice h2, #choice button strong, #maps a b, #boss span{-webkit-text-stroke:3px var(--edge); paint-order:stroke fill; text-shadow:0 3px 0 var(--edge)}
+#panel h3{font-size:19px; text-transform:uppercase; letter-spacing:.01em; flex-wrap:wrap; row-gap:5px; padding-right:28px}
+#panel h3 small{white-space:nowrap} #panel .x{position:absolute; top:10px; right:10px}
+body.side #panel h3{font-size:17px}
+.stat{border-radius:14px; padding:4px 12px 5px; border-width:2px}
+.stat b{font-size:20px}
+.stat span, .tb em, .up em, #panel .pick, #panel h3 small, .tgt span, #veil small, #maps a i, #sting small{letter-spacing:.05em}
+.stat span{font:600 11px/1 var(--fb); text-transform:uppercase}
+#panel h3 small{font:600 12px/1 var(--fb); -webkit-text-stroke:0; text-shadow:none; text-transform:none; color:var(--dim); background:#ffffff12; padding:3px 7px; border-radius:20px}
+#panel p{font:500 14px/1.3 var(--fb)}
+#panel .pick{font:600 13px/1.2 var(--fb); text-transform:none; color:#e6dcff}
+#panel{border-radius:22px; border-width:2px}
+.up{border-radius:16px; border-width:2px; box-shadow:inset 0 -3px 0 #0000004d}
+.up em{font:600 11px/1 var(--fb); text-transform:uppercase}
+.up strong{font-size:15px; margin:3px 0 2px}
+.up span{font:500 13px/1.2 var(--fb)}
+.up b{font-size:18px; -webkit-text-stroke:3px var(--edge); paint-order:stroke fill}
+.tgt, .prow button{border-radius:14px; border-width:2px; box-shadow:inset 0 -3px 0 #0000004d}
+.prow button{font:600 14px/1 var(--fb); letter-spacing:.04em}
+.prow .sell{font:400 14px/1 var(--fd); letter-spacing:.02em; -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill}
+.tgt span{font:600 10px/1.1 var(--fb); text-transform:uppercase}
+.tgt span b{font-size:14px; letter-spacing:.02em}
+.ctl button{border-radius:14px; border-width:2px; font:600 15px/1 var(--fb); box-shadow:inset 0 -3px 0 #0000004d}
+#next{font:400 18px/1 var(--fd); border-radius:16px; box-shadow:inset 0 -4px 0 #c46a00, inset 0 2px 0 #fff4c4, 0 0 18px #ffc23a55; letter-spacing:.01em; text-shadow:0 1px 0 #fff3b8}
+#next:disabled{box-shadow:inset 0 -3px 0 #0000004d; color:#cdbff0; text-shadow:none}
+#next small{font-family:var(--fd)}
+body.side #next small{font:600 12px/1 var(--fb); letter-spacing:.08em}
+.tb{border-radius:16px; border-width:2px; box-shadow:inset 0 -3px 0 #0000004d}
+.tb em{font:600 11px/1.1 var(--fb); text-transform:uppercase}
+.tb b{font:400 14px/1 var(--fd); -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill}
+.tb.hero i{font-size:16px}
+#msg{font-size:26px; -webkit-text-stroke:4px var(--edge); paint-order:stroke fill; text-shadow:0 4px 0 var(--edge), 0 0 22px var(--vio)}
+#msg small{font:600 15px/1.3 var(--fb); letter-spacing:.02em; -webkit-text-stroke:3px var(--edge); paint-order:stroke fill}
+#place span{font:500 15px/1.2 var(--fb)}
+#place, #panel, #choice button{box-shadow:0 10px 30px #0009}
+#place button, #go{box-shadow:inset 0 -4px 0 #0000005c, inset 0 2px 0 #ffffff66; border-radius:14px}
+#go{font-size:22px; padding:16px 40px; box-shadow:inset 0 -4px 0 #c46a00, inset 0 2px 0 #fff4c4, 0 0 24px #ffc23a66}
+#choice h2{font-size:28px}
+#choice button{border-radius:18px}
+#choice button span{font:500 15px/1.3 var(--fb)}
+#veil .by{font:600 13px/1 var(--fb); letter-spacing:.3em}
+#veil .tag{font:600 16px/1 var(--fb); letter-spacing:.08em}
+#veil p{font:500 17px/1.35 var(--fb)}
+#veil h1{-webkit-text-stroke:5px var(--edge); paint-order:stroke fill; text-shadow:0 5px 0 var(--edge), 0 0 30px var(--vio), 0 0 60px var(--pk)}
+#maps a{border-radius:16px; border-width:2px; box-shadow:inset 0 -3px 0 #0000004d}
+#maps a b{font-size:16px}
+#maps a span{font:500 13px/1.25 var(--fb)}
+#maps a i{font:600 12px/1 var(--fb); border-radius:20px; padding:4px 9px; text-transform:none}
+#home{font:600 15px/1 var(--fb); letter-spacing:.06em; border-radius:14px}
+#iskip{font:600 15px/1 var(--fb); letter-spacing:.06em; border-radius:14px}
 @media (prefers-reduced-motion:reduce){ #msg{transition:none} .tb.hero.ready{animation:none} #veil.menu > *{animation:none} }
 </style>
 
@@ -1025,7 +1077,7 @@ function panel(){
       '<p>' + (t.br ? '<b>' + esc(t.D[t.br][0]) + '</b>: ' + esc(t.D[t.br][1]) + ' Stronger at levels 15 and 20.' : 'At <b>level 10</b> you choose: <b>' + esc(t.D.A[0]) + '</b> or <b>' + esc(t.D.B[0]) + '</b>.') + '</p>' +
       '<div class="prow"><button class="ult" type="button" data-ult="1"' + (ultReady(t.k) ? "" : " disabled") + '>' + esc(t.D.ult).toUpperCase() + '</button></div>'; }
   else { const pick = !t.up[0] && !t.up[1], two = pick && !document.body.classList.contains("side");
-    h += '<p>' + esc(t.D.tip) + '</p>' + (pick ? '<p class="pick">Choose one: the other closes for this defender</p>' : '') + '<div class="paths' + (two ? ' two' : '') + '">';
+    h += '<p class="tip">' + esc(t.D.tip) + '</p>' + (pick ? '<p class="pick">Choose one: the other closes for this defender</p>' : '') + '<div class="paths' + (two ? ' two' : '') + '">';
     t.D.paths.forEach((pth, p) => { const tier = t.up[p]; if (!pick && !tier) return; const nx = pth[1][tier], cost = upCost(t, p), el = tier >= TIERS - 1, pips = '<s class="on"></s>'.repeat(tier) + '<s></s>'.repeat(TIERS - tier);
       h += '<button class="up' + (el ? ' elite' : '') + (tier >= TIERS ? ' done' : '') + '" type="button" data-up="' + p + '"' + (cost == null || G.credits < cost ? " disabled" : "") + '><em>' + esc(pth[0]).toUpperCase() + '<i class="seg">' + pips + '</i></em>' +
         (tier >= TIERS ? '<strong>ELITE · ' + esc(pth[1][TIERS - 1][0]) + '</strong><span>Fully grown</span>' : '<strong>' + (el ? 'ELITE · ' : '') + esc(nx[0]) + '</strong><span>' + esc(nx[2]) + '</span><b>' + nx[1] + '</b>') + '</button>'; });
@@ -1134,14 +1186,14 @@ async function gate(){
    the Scout Saucer zaps it, the stone letters of FALL then SWARM slam onto a floating crystal island (cracks glow,
    crystals sprout), the saucer settles on top and a Skitter climbs up to watch. Then the start screen, under the title.
    Everything is drawn here (no video); a tap skips it; ?intro=0 or reduced motion goes straight to the title. */
-const GLYPHS = { // Bungee (SIL Open Font License), the letters of the title, cap height 72
-  S:[65,"M40.3,0L40.3,0L8.7,0Q5.1,0 5.1,3.6L5.1,15.3Q5.1,18.9 8.7,18.9L35.6,18.9Q36.9,18.9 37.6,19.8Q38.2,20.6 38.2,21.8Q38.2,23.5 37.6,24.3Q36.9,25.1 35.6,25.2L20.6,27.3Q13.6,28.4 9.4,32Q5.1,35.5 5.1,43.9L5.1,54.4Q5.1,63 10.6,67.5Q16.1,72 25.8,72L53.8,72Q57.4,72 57.4,68.4L57.4,56.5Q57.4,52.9 53.8,52.9L30.5,52.9Q27.8,52.9 27.8,49.9Q27.8,47 30.5,46.7L45.4,44.7Q50.1,44 53.6,42.3Q57.1,40.5 59.1,37.1Q61,33.7 61,28.1L61,17.6Q61,9.1 55.5,4.6Q50,0 40.3,0Z"],
-  W:[83.1,"M58.6,72L58.6,72L73.5,72Q77.1,72 77.1,68.4L77.1,29.6Q77.1,26.4 76.9,23.7Q76.7,20.9 75.3,17.2L70.3,3.6Q69.8,2.1 68.9,1.1Q67.9,0 66.3,0L53,0Q51.4,0 50.2,0.7Q48.9,1.4 48.4,3L43.8,19.3Q43.3,21 42,21L41.1,21Q39.8,21 39.3,19.3L34.6,3Q33.7,0 30.4,0L17.2,0Q15.6,0 14.5,1Q13.3,2 12.8,3.6L7.8,17.4Q6.5,21.1 6.3,23.9Q6,26.6 6,29.8L6,68.4Q6,72 9.6,72L25,72Q28.6,72 28.6,68.4L28.6,31.6L34.4,44.2Q35.2,45.9 36.5,46.6Q37.8,47.3 39.7,47.3L43.9,47.3Q45.9,47.3 47.2,46.6Q48.4,45.9 49.2,44.2L55,31.6L55,68.4Q55,72 58.6,72Z"],
-  A:[73,"M27.3,17.6L27.3,3.6Q27.3,0 23.7,0L9,0Q5.4,0 5.4,3.6L5.4,30Q5.4,33 6.4,36.9Q7.3,40.8 9.3,46L18,68.7Q19.1,72 23.1,72L50,72Q53.9,72 55,68.7L63.7,46Q65.7,40.8 66.7,36.9Q67.6,33 67.6,30L67.6,3.6Q67.6,0 64,0L48.9,0Q45,0 45,3.6L45,17.6L27.3,17.6ZM33,51L33,51L28.3,35.8L44,35.8L39.3,51Q38.6,52.7 37.4,52.7L34.9,52.7Q33.7,52.7 33,51Z"],
-  R:[74.3,"M25.9,0L25.9,0L10.5,0Q6.9,0 6.9,3.6L6.9,68.4Q6.9,72 10.5,72L43.8,72Q51.3,72 55.6,69.9Q59.9,67.8 61.7,64.1Q63.5,60.3 63.5,55.3L63.5,50.7Q63.5,46.5 62.3,43.6Q61.1,40.7 57.9,39.3Q63.4,38.7 66.7,34.9Q70,31.1 70,24.8L70,3.6Q70,0 66.4,0L50.9,0Q47.3,0 47.3,3.6L47.3,18.9Q47.3,21.2 46.5,22.2Q45.6,23.2 43.5,23.2L29.5,23.2L29.5,3.6Q29.5,0 25.9,0ZM37,54L29.5,54L29.5,41.2L37,41.2Q39.6,41.2 40.5,42.6Q41.4,43.9 41.4,45.9L41.4,49.3Q41.4,51.3 40.5,52.7Q39.6,54 37,54Z"],
-  M:[84.9,"M25.4,0L25.4,0L10.5,0Q6.9,0 6.9,3.6L6.9,68.4Q6.9,72 10.5,72L26.6,72Q29.6,72 31.2,69L40.2,52.7Q40.7,51.8 41.1,51.4Q41.4,51 42,51L42.9,51Q43.5,51 43.9,51.4Q44.2,51.8 44.7,52.7L53.6,69Q55.2,72 58.2,72L74.4,72Q78,72 78,68.4L78,3.6Q78,0 74.4,0L59,0Q55.4,0 55.4,3.6L55.4,38.8L49.5,27.9Q47.8,24.7 44.2,24.7L40.2,24.7Q36.6,24.7 34.9,27.9L29,38.8L29,3.6Q29,0 25.4,0Z"],
-  F:[61.8,"M26,0L26,0L10.5,0Q6.9,0 6.9,3.6L6.9,68.4Q6.9,72 10.5,72L55.1,72Q58.7,72 58.7,68.4L58.7,56.5Q58.7,52.9 55.1,52.9L29.6,52.9L29.6,42.5L47,42.5Q50.6,42.5 50.6,38.9L50.6,26.9Q50.6,23.3 47,23.3L29.6,23.3L29.6,3.6Q29.6,0 26,0Z"],
-  L:[69.5,"M61.4,0L61.4,0L10.5,0Q6.9,0 6.9,3.6L6.9,68.4Q6.9,72 10.5,72L26,72Q29.6,72 29.6,68.4L29.6,18.9L43.3,18.9L43.3,35.1Q43.3,38.7 46.9,38.7L61.4,38.7Q65,38.7 65,35.1L65,3.6Q65,0 61.4,0Z"] };
+const GLYPHS = { // Titan One (SIL Open Font License), the letters of the title, cap height 72
+  S:[66.3,"M55.7,4.3Q52.6,2 47.2,0.6Q41.8,-0.9 33.2,-0.9Q24.6,-0.9 16.9,0.5Q9.2,1.9 5.9,3.7Q2.5,5.4 2.5,7L2.5,7Q2.5,12.7 4.2,18.8Q5.8,24.9 8,24.9L8,24.9Q8.4,24.9 16.4,22.2Q24.4,19.5 28.5,19.5Q32.6,19.5 33.8,20.3Q35,21.2 35,22.8Q35,24.4 32.8,25.7Q30.5,27 27.2,27.9Q23.8,28.9 19.9,30.7Q16,32.6 12.7,34.8Q9.3,37 7.1,41.1Q4.9,45.2 4.9,50.5L4.9,50.5Q4.9,73 31.7,73L31.7,73Q41.8,73 49.1,71.7Q56.4,70.5 59.4,68.9Q62.4,67.3 62.4,65.8L62.4,65.8Q62.4,60.5 59.9,54.5Q57.4,48.4 55.1,48.4L55.1,48.4Q54.7,48.4 52.4,49.3L52.4,49.3Q45.7,52.2 41.3,52.2Q36.9,52.2 35.3,51.4Q33.8,50.6 33.8,48.9Q33.8,47.3 36,46.2Q38.2,45.1 41.5,44.3Q44.8,43.4 48.7,41.6Q52.6,39.9 56,37.5Q59.3,35.1 61.6,30.7Q63.8,26.4 63.8,20.6L63.8,20.6Q63.8,14.5 60.6,9.5L60.6,9.5Q58.7,6.5 55.7,4.3Z"],
+  W:[103,"M31.9,0L31.9,0Q27.1,0 25.6,0.7Q24,1.4 23.4,3.1L23.4,3.1L1,65Q1,66.9 8.3,69.5Q15.5,72 22.9,72L22.9,72Q32.5,72 33.1,66L33.1,66L36.5,33.9L37.9,33.9L40.8,66Q41.3,72 54.5,72L54.5,72Q59.5,72 61.3,70.6Q63,69.3 63.2,67L63.2,67L66.5,33.9L67.9,33.9L70.6,66Q70.9,69 77.5,70.5Q84.2,72 90.7,72Q97.3,72 99.6,70.1Q102,68.1 102,66L102,66L80.3,3.1Q79.2,0 65.3,0L65.3,0Q61.1,0 59.7,0.7Q58.3,1.4 57.8,3.1L57.8,3.1L52.5,20.8L51.3,20.8L45.9,3.1Q45,0 31.9,0Z"],
+  A:[74.8,"M32,5.2Q31.8,2.2 29,1.1Q26.1,0 18.6,0Q11.1,0 6,1.4Q1,2.7 1,4.9L1,4.9Q1,7.3 10,35.9Q19.1,64.6 20.4,69L20.4,69Q20.9,70.3 28.5,71.1Q36.2,72 45,72Q53.7,72 54.7,69L54.7,69Q73.8,5.3 73.8,4.3Q73.8,3.2 72.6,2.2L72.6,2.2Q69.8,0 61.4,0L61.4,0Q43.4,0 43,4.3L43,4.3L42.3,10.9L32.6,10.9L32,5.2ZM34.7,30.1L40.2,30.1L38.6,48.4L36.4,48.4L34.7,30.1Z"],
+  R:[72.6,"M32.5,23.7L32.5,2.9Q32.5,1.6 26.3,0.8Q20.1,0 13.8,0Q7.6,0 5.8,0.7Q4.1,1.4 4.1,2.9L4.1,2.9L4.1,68.1Q4.1,70.8 10.7,71.9Q17.3,73 27.5,73Q37.6,73 40.6,73Q43.6,72.9 47.7,72.6Q51.7,72.3 54.1,71.6Q56.5,70.9 59.4,69.8Q62.3,68.7 63.9,66.9Q65.5,65.1 67,62.7L67,62.7Q69.8,58.3 69.8,50.2Q69.8,42.2 67.1,36.7Q64.4,31.1 59.9,28.3L59.9,28.3Q71.6,9.9 71.6,5Q71.6,0 51.6,0L51.6,0Q45.8,0 43.6,0.5Q41.4,1 40.8,2.7L40.8,2.7L34.2,23.6L32.5,23.7ZM32.5,57L32.5,39.3L35.1,39.3Q41,39.3 41,48.5L41,48.5Q41,53.1 39.4,55.1Q37.8,57 35.8,57L35.8,57L32.5,57Z"],
+  M:[89.2,"M19.7,0L19.7,0Q17.1,0 12.3,0Q7.5,0 5.8,0.7Q4.1,1.4 4.1,2.9L4.1,2.9L4.1,66.9Q4.1,69.3 10.3,70.6Q16.5,72 23.6,72Q30.7,72 33.8,70.2Q36.8,68.3 37.3,66.3L37.3,66.3L44.2,39.5L45.1,39.5L51.6,65.1Q52.3,67.8 58.3,69.9Q64.2,72 71.3,72Q78.4,72 81.8,70.9Q85.2,69.8 85.2,68L85.2,68L85.2,2.9Q85.2,1.6 79.4,0.8Q73.6,0 65.3,0Q57,0 57,2.9L57,2.9Q57,11 58.7,31.4L58.7,31.4L57.8,31.4L52.5,5Q52.2,3.4 50,2.7Q47.9,2 43.5,2Q39.1,2 38.2,2.6Q37.2,3.2 36.9,5L36.9,5L31.4,31.4L30.5,31.4Q32.3,10.5 32.3,2.9L32.3,2.9Q32.3,0.3 19.7,0Z"],
+  F:[59.4,"M32.3,2.9Q32.3,1.4 25.8,0.7Q19.3,0 13.4,0Q7.5,0 5.8,0.7Q4.1,1.4 4.1,2.9L4.1,2.9L4.1,67.2Q4.1,69.9 6.7,71Q9.3,72.1 16.6,72.1L16.6,72.1L54.3,72.1Q56.4,72.1 56.4,64.4Q56.4,56.8 55.4,52.8Q54.5,48.8 52.9,48.8L52.9,48.8L32.3,49.8L32.3,42.9Q45.8,43.5 50.4,43.5L50.4,43.5Q51.9,43.5 52.5,41.9Q53,40.3 53,35.6Q53,31 52,26.8Q51,22.6 49.2,22.6L49.2,22.6L32.3,23.2L32.3,2.9Z"],
+  L:[55.2,"M49.8,0L12.6,0Q7.5,0 5.8,0.6Q4.1,1.1 4.1,2.4L4.1,2.4L4.1,65.5Q4.1,67.7 9.9,69.9Q15.8,72.1 23.1,72.1L23.1,72.1Q29.6,72.1 31.6,69.4L31.6,69.4Q32.3,68.3 32.3,67.3L32.3,67.3L32.3,22.4Q44.7,23.2 51,23.2L51,23.2Q53.1,23.2 53.1,16.5Q53.1,9.7 52.2,4.9Q51.3,0 49.8,0L49.8,0Z"] };
 const IN = { on:false, T:-1, menu:false, skip:false, fired:{}, fx:[], falling:[], shake:0, nextFall:0, nextZap:0 };
 function glyphGeo(ch){
   const sp = new THREE.ShapePath(), re = /([MLQC])([^MLQCZ]*)/g; let m;

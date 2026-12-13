@@ -118,3 +118,8 @@ model exists.
   by side). If the panel would hide the picked defender, the map slides it into sight (`VIEW`/`nudge`/`viewStep`, a view
   offset, so taps still hit) and back when the panel closes. Path steps = glowing bars, target = ‹ FIRST › dial, the wave
   button fills while a wave runs. Not copied: no wooden frames, no round green play button, no monkey portraits.
+- **Cartoon text (2026-12-13, Jo: "cartoon style, bubbly, universe style"):** fonts are CSS variables `--fd` (titles, numbers,
+  buttons: **Titan One**) and `--fb` (text: **Fredoka**), both SIL OFL via Google Fonts; Bungee/Barlow are gone from SWARMFALL
+  (JAVEDA itself still uses Bungee). Titles/numbers get a dark outline (`-webkit-text-stroke` + `paint-order:stroke fill`,
+  `--edge`) and a 3D drop; buttons/cards are rounder with a pressed-in bottom edge. The 3D intro title is Titan One too
+  (`GLYPHS` re-extracted with opentype.js at cap height 72).

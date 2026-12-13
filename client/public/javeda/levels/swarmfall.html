@@ -77,7 +77,7 @@ body.hub #boss{top:116px}
 #placeOk{background:linear-gradient(180deg,#a8ffca,#3DFF8A 60%,#18c060); color:#03230f}
 #placeOk:disabled{background:#22143f; color:var(--dim)}
 #placeNo{background:#22143f}
-/* a defender picked: its three paths, its target, selling it */
+/* a defender picked: Firepower or Control up to Elite, its target, selling it */
 #panel{position:fixed; left:8px; right:8px; bottom:calc(var(--bar, 124px) + 6px); z-index:6; background:#160b30f5; border:1px solid var(--line); border-radius:16px; padding:10px 12px 12px; max-width:520px; margin:0 auto}
 #panel h3{margin:0; font:400 16px/1.1 Bungee,sans-serif; display:flex; align-items:center; gap:8px}
 #panel h3 small{font:700 12px/1 "Barlow Condensed",sans-serif; letter-spacing:.14em; color:var(--dim)}
@@ -92,7 +92,9 @@ body.hub #boss{top:116px}
 .up span{display:block; font-size:13px; line-height:1.15; color:#cfc4ee}
 .up b{grid-column:2; grid-row:1 / span 3; color:var(--gold); font:400 15px/1 Bungee,sans-serif; min-width:44px; text-align:right}
 .up:disabled{opacity:.5}
-.up[data-up="0"] .pips{color:var(--gold)} .up[data-up="1"] .pips{color:var(--pk)} .up[data-up="2"] .pips{color:var(--cy)}
+.up[data-up="0"] .pips{color:var(--gold)} .up[data-up="1"] .pips{color:var(--cy)}
+.up.done:disabled{opacity:1} .up.elite{border-color:var(--gold); background:linear-gradient(180deg,#2a1a08,#1d0f3d)} .up.elite strong{color:var(--gold)}
+#panel .pick{margin:0 0 6px; font:700 12px/1.2 "Barlow Condensed",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--dim)}
 .prow{display:flex; gap:8px; margin-top:8px}
 .prow button{flex:1; background:#22143f; border:1px solid var(--line); border-radius:10px; font:700 14px/1 "Barlow Condensed",sans-serif; letter-spacing:.1em; padding:11px 6px}
 .prow .sell{color:#ffb0c8}
@@ -120,10 +122,13 @@ body.hub #boss{top:116px}
 #go{font:400 19px/1 Bungee,sans-serif; background:linear-gradient(180deg,#ffe08a,#FFC23A 60%,#f09a10); color:#231300; border:0; border-radius:8px; padding:15px 36px; box-shadow:0 0 24px #ffc23a66}
 #veil small{color:var(--dim); letter-spacing:.14em; text-transform:uppercase; font-size:12px}
 #home{font:700 15px/1 "Barlow Condensed",sans-serif; letter-spacing:.16em; text-transform:uppercase; text-decoration:none; color:var(--cy); padding:9px 22px; border-radius:6px; border:1.5px solid #3fd8ff99; background:#3fd8ff14}
-#maps{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center}
-#maps span{color:var(--dim); letter-spacing:.14em; text-transform:uppercase; font-size:12px}
-#maps a{font:700 14px/1 "Barlow Condensed",sans-serif; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; color:#e4dcf8; padding:9px 14px; border-radius:6px; border:1.5px solid var(--line); background:#160b30}
-#maps a[aria-current]{border-color:var(--cy); color:var(--cy); background:#3fd8ff1a}
+#maps{display:grid; grid-template-columns:1fr 1fr; gap:8px; width:min(400px,100%)}
+#maps a{position:relative; display:block; text-align:left; text-decoration:none; color:#e4dcf8; padding:11px 12px 10px; border-radius:10px; border:1.5px solid var(--line); background:#160b30cc}
+#maps a b{display:block; font:400 14px/1.1 Bungee,sans-serif; color:#fff}
+#maps a span{display:block; font-size:13px; line-height:1.2; color:var(--dim); margin-top:4px}
+#maps a i{position:absolute; top:-9px; right:8px; font:700 11px/1 "Barlow Condensed",sans-serif; letter-spacing:.12em; text-transform:uppercase; font-style:normal; padding:4px 7px; border-radius:4px; background:var(--gr); color:#03230f}
+#maps a[aria-current]{border-color:var(--cy); background:#0f2a44cc; box-shadow:0 0 16px #3fd8ff33}
+#maps a[aria-current] b{color:var(--cy)}
 /* the intro: the studio sting, then the title in 3D with the start screen under it */
 #sting{position:fixed; inset:0; z-index:12; background:#05020c; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; transition:opacity .45s}
 #sting img{width:min(62vw,380px); height:auto; opacity:0; filter:drop-shadow(0 0 22px #ffc23a55)}
@@ -174,9 +179,9 @@ body.hub #boss{top:116px}
   <h1 id="title">SWARMFALL</h1>
   <p class="tag" id="tag">The album was only the beginning</p>
   <p id="intro">Cute. Deadly. Endless. The swarm is falling on Javeda: keep it away from the <b>Planetary Core</b> for <b>30 waves</b>.</p>
-  <p id="how"><b>Drag a defender</b> onto the map and let go. Tap one you placed to upgrade it: three paths each. <b>Lazy Jo</b> and <b>Zirka</b> can both join, and grow with every alien you stop.</p>
+  <p id="how"><b>Drag a defender</b> onto the map and let go. Tap one you placed to upgrade it: pick <b>Firepower</b> or <b>Control</b>, then grow it to its <b>Elite</b> form. <b>Lazy Jo</b> and <b>Zirka</b> can both join, and grow with every alien you stop.</p>
+  <nav id="maps" class="hid" aria-label="Map"><a href="?map=plateau" data-map="plateau"><b>Crystal Planet</b><span>Open ground: build anywhere</span><i class="hid">Start here</i></a><a href="?map=falls" data-map="falls"><b>Fracture Falls</b><span>Harder: build pads and a second portal</span></a></nav>
   <button id="go" type="button">Start</button>
-  <nav id="maps" class="hid" aria-label="Map"><span>Map</span><a href="?map=plateau" data-map="plateau">Crystal Planet</a><a href="?map=falls" data-map="falls">Fracture Falls</a></nav>
   <a id="home" class="hid" href="/javeda/">&#8962; Home</a>
   <small id="snd">the album plays as you defend</small>
   <i class="sp"></i>
@@ -190,8 +195,8 @@ body.hub #boss{top:116px}
    answers one question before anything big is built: is it fun?
      - 1 map (Crystal Planet), 30 waves; the first five bring in the Skitter, the Blob, the Shellback, the Swarm
        Drone and the Brood Mother; a boss every fifth wave, the Swarm Queen on the last
-     - the 4 defenders of the demo (Scout Saucer, Spaceguard Trooper, Laser Turret, Drone Station), 3 paths each,
-       3 tiers a path here (the tables can take 5), 5 tiers in all on one defender
+     - the 4 defenders of the demo (Scout Saucer, Spaceguard Trooper, Laser Turret, Drone Station); a defender's first
+       upgrade picks FIREPOWER or CONTROL (the other closes), then 3 tiers up to its ELITE form (Jo, 2026-12-13)
      - Lazy Jo and Zirka, both in one match: the second costs 1.5x; both get the full XP of every alien stopped and
        every wave cleared, wherever it happened; levels 1-20 in a match, one of two powers at level 10, a new look
        at 5, 10, 15 and 20, an ultimate from level 3
@@ -228,7 +233,9 @@ const MAPS = {
   falls:{ name:"Fracture Falls", branch:{ path:[[0,19.5],[0,12]], open:6, every:3 }, path:[[-6.5,-19],[-6.5,12],[6.5,12],[6.5,-8],[-2.5,-8],[-2.5,1],[0,1]],
     pads:[[-4.5,-12],[-3.5,-15],[-1,-11],[1.5,-11],[5,-10.5], [-4.5,-4.5],[-4.5,3.5],[-4.5,8], [0,-4.5],[3.5,-4.5],[3.8,1.5],[3.5,7.5],[-.5,7], [-3,15],[3,15]] }
 };
-const MAP_ID = /[?&]map=falls\b/.test(location.search) ? "falls" : "plateau", MAP = MAPS[MAP_ID];
+// which map (Jo, 2026-12-13): the link's ?map=, else the last one played on this device, else Crystal Planet (the one to start on)
+const MAP_SAVE = "javeda.swarmfall.map", MAP_SAVED = (() => { try { const s = localStorage.getItem(MAP_SAVE); return MAPS[s] ? s : null; } catch(e){ return null; } })();
+const MAP_ID = MAPS[Q.get("map")] ? Q.get("map") : MAP_SAVED || "plateau", MAP = MAPS[MAP_ID];
 const PATH = MAP.path, PADS = (MAP.pads || []).map(([x, z]) => ({ x, z }));
 const BOUNDS = { x0:-9.5, x1:9.5, z0:-17.5, z1:17.2 };
 const ROAD = .95;                             // half the road's width
@@ -300,30 +307,26 @@ const WAVES = [
 ];
 const LAST = WAVES.length;
 
-/* ---------------- the defenders: a base, and three paths ---------------- */
-// a path: [name, [[tier's name, cost, what it says, what it does to the stats], ...]] - 3 tiers here, room for 5
-const TIERS = 3, MAXT = 5;
+/* ---------------- the defenders: a base, then FIREPOWER or CONTROL, up to ELITE ---------------- */
+// a path: [name, [[tier's name, cost, what it says, what it does to the stats], ...]]; the third tier is the ELITE form
+const TIERS = 3;   // Jo, 2026-12-13: a defender's first upgrade picks FIREPOWER or CONTROL (the other closes), then it grows to its ELITE form
 const TW = {
   scout: { name:"Scout Saucer", short:"SCOUT", cost:320, col:0x3FD8FF, tip:"A fast beam with a long reach. Hits flying aliens.",
     base:{ range:6, dmg:3, rate:3.5, air:true, beams:1 }, paths:[
-    ["Precision", [["Focus Lens", 160, "+2 damage", s => { s.dmg += 2; }], ["Long Sight", 300, "+1.5 range, +2 damage", s => { s.range += 1.5; s.dmg += 2; }], ["Hunter Beam", 720, "+8 damage, cuts through armor", s => { s.dmg += 8; s.pierce = true; }]]],
-    ["Twin Beams", [["Twin Beams", 220, "Shoots 2 aliens at once", s => { s.beams = 2; }], ["Overdrive", 400, "+40% fire rate", s => { s.rate *= 1.4; }], ["Tri-Beam", 850, "3 aliens at once, +2 damage", s => { s.beams = 3; s.dmg += 2; }]]],
-    ["Support", [["Scanner", 140, "Shows cloaked aliens to everyone near", s => { s.scan = true; s.detect = true; }], ["Tractor Pulse", 300, "Its hits slow aliens by 30%", s => { s.slow = .3; }], ["Stasis Web", 650, "Slows by half; slowed aliens take +25% damage", s => { s.slow = .5; s.vuln = .25; }]]]] },
+    ["Firepower", [["Twin Beams", 220, "Shoots 2 aliens at once, +2 damage", s => { s.beams = 2; s.dmg += 2; }], ["Ion Cannon", 480, "+1.5 range, +4 damage, +30% fire rate", s => { s.range += 1.5; s.dmg += 4; s.rate *= 1.3; }], ["Starbreaker", 1300, "3 beams, +10 damage, cuts through armor", s => { s.beams = 3; s.dmg += 10; s.pierce = true; }]]],
+    ["Control", [["Tractor Beam", 200, "Its hits slow aliens by 30%; shows cloaked aliens near it", s => { s.slow = .3; s.scan = true; s.detect = true; }], ["Gravity Well", 420, "Slows by half; slowed aliens take +25% damage", s => { s.slow = .5; s.vuln = .25; }], ["Event Horizon", 1100, "2 beams, slows by 65%; slowed aliens take +50% damage", s => { s.beams = 2; s.slow = .65; s.vuln = .5; s.dmg += 3; }]]]] },
   trooper: { name:"Spaceguard Trooper", short:"TROOPER", cost:200, col:0xE9E6F6, tip:"Cheap, quick shots. On the ground only: he can't hit flying aliens.",
     base:{ range:4.6, dmg:4, rate:2.5 }, paths:[
-    ["Firepower", [["Rapid Fire", 120, "+40% fire rate", s => { s.rate *= 1.4; }], ["Heavy Rounds", 260, "+3 damage, +20% fire rate", s => { s.dmg += 3; s.rate *= 1.2; }], ["Minigun", 620, "Double fire rate", s => { s.rate *= 2; }]]],
-    ["Explosives", [["Grenades", 180, "Every 3rd shot is a grenade", s => { s.gren = 3; s.blast = 1.5; }], ["Cluster Grenades", 380, "Every 2nd shot, a wider blast", s => { s.gren = 2; s.blast = 2; }], ["Rocket Squad", 820, "Every shot explodes, +4 damage", s => { s.gren = 1; s.blast = 2.2; s.dmg += 4; }]]],
-    ["Range", [["Scope", 150, "+1.5 range, hits flying aliens", s => { s.range += 1.5; s.air = true; }], ["Marksman", 320, "+6 damage, cuts through armor", s => { s.dmg += 6; s.pierce = true; }], ["Sniper Nest", 760, "A 45 damage shot from far away, slower", s => { s.dmg = Math.max(45, s.dmg + 34); s.rate *= .45; s.range += 2.5; }]]]] },
+    ["Firepower", [["Rapid Fire", 120, "+40% fire rate", s => { s.rate *= 1.4; }], ["Marksman", 320, "+4 damage, +1.5 range, hits flying aliens", s => { s.dmg += 4; s.range += 1.5; s.air = true; }], ["Minigunner", 850, "Double fire rate, +4 damage, cuts through armor", s => { s.rate *= 2; s.dmg += 4; s.pierce = true; }]]],
+    ["Control", [["Flash Grenades", 180, "Every 3rd shot: a grenade that slows aliens", s => { s.gren = 3; s.blast = 1.5; s.slow = .3; }], ["Cluster Grenades", 380, "Every 2nd shot, a wider blast", s => { s.gren = 2; s.blast = 2; }], ["Shock Squad", 900, "Every shot explodes, +4 damage, stuns now and then", s => { s.gren = 1; s.blast = 2.2; s.dmg += 4; s.stun = .15; }]]]] },
   laser: { name:"Laser Turret", short:"LASER", cost:400, col:0xFF4FA8, tip:"A beam that ignores armor, and burns armored aliens harder.",
     base:{ range:4.8, dmg:9, rate:1.2, air:true, pierce:true, vsArmor:1.5 }, paths:[
-    ["Beam Power", [["Long Beam", 220, "+1.2 range, +3 damage", s => { s.range += 1.2; s.dmg += 3; }], ["Piercing Beam", 460, "The beam goes through 3 aliens", s => { s.line = 3; }], ["Lance", 1100, "40 damage through 6 aliens", s => { s.dmg = Math.max(40, s.dmg + 28); s.line = 6; s.range += 1; }]]],
-    ["Overcharge", [["Hot Beam", 240, "Sets aliens on fire", s => { s.burn = 5; s.burnT = 3; }], ["Armor Melt", 420, "Melts armor off for good, a hotter fire", s => { s.strip = true; s.burn = 10; s.burnT = 4; }], ["Overcharge", 950, "Every 4th shot: an 80 damage bolt that stuns", s => { s.over = 80; }]]],
-    ["Tech", [["Arc", 260, "Jumps on to 2 more aliens", s => { s.chain = 2; }], ["Smart Targeting", 440, "Jumps to 4, +3 damage, sees cloaked aliens", s => { s.chain = 4; s.dmg += 3; s.detect = true; }], ["Storm Core", 1150, "Jumps to 9, +6 damage", s => { s.chain = 9; s.dmg += 6; }]]]] },
+    ["Firepower", [["Long Beam", 220, "+1.2 range, +3 damage", s => { s.range += 1.2; s.dmg += 3; }], ["Piercing Beam", 480, "The beam goes through 3 aliens, +3 damage", s => { s.line = 3; s.dmg += 3; }], ["Lance", 1200, "40 damage through 6 aliens", s => { s.dmg = Math.max(40, s.dmg + 28); s.line = 6; s.range += 1; }]]],
+    ["Control", [["Armor Melt", 260, "Melts armor off for good and sets aliens on fire", s => { s.strip = true; s.burn = 5; s.burnT = 3; }], ["Arc", 460, "Jumps on to 3 more aliens, sees cloaked ones", s => { s.chain = 3; s.detect = true; }], ["Storm Core", 1200, "Jumps to 8; every 4th shot an 80 damage bolt that stuns", s => { s.chain = 8; s.over = 80; s.dmg += 3; }]]]] },
   drones: { name:"Drone Station", short:"DRONES", cost:500, col:0x3DFF8A, tip:"Drones that chase aliens far around. They see cloaked ones and fly.",
     base:{ range:7, dmg:3, rate:3, n:2, air:true, detect:true }, paths:[
-    ["More Drones", [["Third Drone", 280, "3 drones", s => { s.n = 3; }], ["Fourth Drone", 520, "4 drones", s => { s.n = 4; }], ["Hive", 1200, "6 drones", s => { s.n = 6; }]]],
-    ["Utility", [["Shock Darts", 240, "Hits slow aliens by 25%", s => { s.slow = .25; }], ["Stun Net", 480, "1 hit in 6 stuns", s => { s.stun = 1/6; }], ["Disruptor", 900, "Slows by 40%, stuns more, uncloaks for all", s => { s.slow = .4; s.stun = .25; s.scan = true; }]]],
-    ["Core Systems", [["Hot Lasers", 260, "+3 damage", s => { s.dmg += 3; }], ["Cutting Beam", 480, "Cuts through armor, +1.5 range", s => { s.pierce = true; s.range += 1.5; }], ["Beam Drones", 1200, "12 damage a hit", s => { s.dmg = Math.max(12, s.dmg + 6); }]]]] }
+    ["Firepower", [["Third Drone", 280, "3 drones", s => { s.n = 3; }], ["Hot Lasers", 540, "4 drones, +3 damage", s => { s.n = 4; s.dmg += 3; }], ["Hive", 1350, "6 drones, 12 damage a hit, cuts through armor", s => { s.n = 6; s.dmg = Math.max(12, s.dmg + 6); s.pierce = true; }]]],
+    ["Control", [["Shock Darts", 240, "Hits slow aliens by 25%", s => { s.slow = .25; }], ["Stun Net", 480, "1 hit in 6 stuns, +1.5 range", s => { s.stun = 1/6; s.range += 1.5; }], ["Disruptor", 1000, "Slows by 40%, 1 hit in 4 stuns, uncloaks aliens for everyone", s => { s.slow = .4; s.stun = .25; s.scan = true; }]]]] }
 };
 const KINDS = ["scout", "trooper", "laser", "drones"];
 // the heroes: both can stand in one match (the second for 1.5x), levels 1-20 from every alien stopped
@@ -452,7 +455,7 @@ function place(k, x, z){
   if (hero) G.heroes[k] = t;
   stats(t); G.towers.push(t); rebuff(); G.events.push("place"); return t;
 }
-function upCost(t, p){ if (t.hero || t.up[p] >= TIERS || t.up[0] + t.up[1] + t.up[2] >= MAXT) return null; return t.D.paths[p][1][t.up[p]][1]; }
+function upCost(t, p){ if (t.hero || !t.D.paths[p] || t.up[p] >= TIERS || t.up[1 - p] > 0) return null; return t.D.paths[p][1][t.up[p]][1]; }
 function upgrade(t, p){ const c = upCost(t, p); if (c == null || G.credits < c || G.choose) return false;
   G.credits -= c; G.spent += c; t.spent += c; t.up[p]++; stats(t); t.dirty = true; rebuff(); G.events.push("up"); return true; }
 function sell(t){ if (t.hero) return false; const i = G.towers.indexOf(t); if (i < 0) return false; G.towers.splice(i, 1); G.credits += Math.round(t.spent*SELL); t.gone = true; rebuff(); G.events.push("sell"); return true; }
@@ -490,7 +493,7 @@ function stepTowers(dt){
       t.cd = 1/s.rate; aim(t, e.x, e.z); t.shots++;
       if (t.k === "trooper"){
         if (s.gren && t.shots % s.gren === 0){ const ex = e.x, ez = e.z, fly = e.T.fly; if (fly) hit(e, s.dmg, s);
-          for (const q of G.enemies) if (q.alive && !q.T.fly && Math.hypot(q.x - ex, q.z - ez) <= s.blast + q.T.r*.5) hit(q, s.dmg*1.5, s);
+          for (const q of G.enemies) if (q.alive && !q.T.fly && Math.hypot(q.x - ex, q.z - ez) <= s.blast + q.T.r*.5){ hit(q, s.dmg*1.5, s); if (q.alive){ if (s.slow) slowDown(q, s.slow, 1.5); if (s.stun && rand() < s.stun) stun(q, .5); } }
           G.events.push(["boom", ex, ez, s.blast, 0xFF4FA8]); G.events.push(["shot", t.x, t.z, ex, ez, 0xFF4FA8, fly]); }
         else { G.events.push(["shot", t.x, t.z, e.x, e.z, s.dmg >= 40 ? 0x3FD8FF : 0xfff0c0, e.T.fly, s.dmg >= 40]); hit(e, s.dmg, s); } }
       else { const big = s.over && t.shots % 4 === 0, zap = q => { hit(q, (big ? s.over : s.dmg)*(q.armor ? s.vsArmor : 1), s); if (!q.alive) return;
@@ -742,32 +745,32 @@ function bikeMesh(st, ghost){ const g = new THREE.Group(), pur = ghost ? GLOW(0x
   if (st >= 4) for (const sx of [-1, 1]){ const w = part(g, GEO.box, GLOW(0xd070ff, .4), sx*.6, .8, -.5, .8, .03, .5); w.rotation.z = sx*.5; w.rotation.y = -sx*.5; }
   return g; }
 function towerMesh(t){
-  const g = new THREE.Group(), col = t.D.col, wh = MESH(WHITE_M), dk = MESH(DARK_M), glow = LIT(col, .85), tier = t.hero ? stage(t.lvl) : Math.max(t.up[0], t.up[1], t.up[2]), u = g.userData;
+  const g = new THREE.Group(), col = t.D.col, wh = MESH(WHITE_M), dk = MESH(DARK_M), glow = LIT(col, .85), tier = t.hero ? stage(t.lvl) : Math.max(t.up[0], t.up[1]), elite = !t.hero && tier >= TIERS, u = g.userData;
   part(g, GEO.cyl, dk, 0, .12, 0, .8, .24, .8); part(g, GEO.tor, LIT(col, .9), 0, .25, 0, .78).rotation.x = Math.PI/2;
   const head = new THREE.Group(); head.position.y = .24; head.scale.setScalar(1.22); g.add(head); u.head = head;
   if (t.k === "trooper"){ // a Spaceguard: armor white, a cyan visor, his gun grows with what you gave him
     part(head, GEO.cyl, wh, 0, .42, 0, .3, .6, .3); part(head, GEO.sph, wh, 0, .92, 0, .27); part(head, GEO.box, LIT(0x3FD8FF, .9), 0, .94, .2, .34, .11, .14);
     for (const sx of [-1, 1]) part(head, GEO.sph, wh, sx*.36, .66, 0, .15);
-    part(head, GEO.cyl, dk, .24, .58, .34 + t.up[2]*.12, .06 + t.up[0]*.02, .6 + t.up[2]*.3, .06 + t.up[0]*.02).rotation.x = Math.PI/2;
+    part(head, GEO.cyl, dk, .24, .58, .34 + t.up[0]*.12, .06 + t.up[0]*.02, .6 + t.up[0]*.3, .06 + t.up[0]*.02).rotation.x = Math.PI/2;
     if (t.up[1]) part(head, GEO.cyl, LIT(0xFF4FA8, .8), -.26, .62, .24, .09 + t.up[1]*.02, .34, .09 + t.up[1]*.02).rotation.x = Math.PI/2;
     if (t.up[0] >= 3) part(head, GEO.cyl, dk, .24, .58, .5, .13, .3, .13).rotation.x = Math.PI/2; }
   else if (t.k === "scout"){ // a saucer on its own light
     const s = new THREE.Group(); s.position.y = 1.05; head.add(s); u.float = s; u.fy = 1.05; u.turn = 1.5;
     if (MODELS.scout){ // the Blender model: it faces what it shoots at, a little bigger with every tier
       const m = MODELS.scout.clone(); m.scale.setScalar(.54 + tier*.035); m.position.y = -.05; s.add(m); u.turn = 0; u.face = true;
-      if (t.up[2]) part(s, GEO.tor, GLOW(0x3DFF8A, .8), 0, .85, 0, .2 + t.up[2]*.06).rotation.x = Math.PI/2;
+      if (t.up[1]) part(s, GEO.tor, GLOW(0x3FD8FF, .8), 0, .85, 0, .2 + t.up[1]*.06).rotation.x = Math.PI/2;
     } else {
     part(s, GEO.sph, wh, 0, 0, 0, .68 + tier*.04, .15, .68 + tier*.04); part(s, GEO.dome, MESH(0x3FD8FF, { emissive:0x3FD8FF, emissiveIntensity:.7, transparent:true, opacity:.85 }), 0, .08, 0, .32, .28, .32);
     part(s, GEO.tor, glow, 0, -.06, 0, .5).rotation.x = Math.PI/2;
     for (let i = 0; i < t.st.beams; i++) part(s, GEO.sph, LIT(0xFFC23A, 1), t.st.beams > 1 ? Math.sin(i*2.1)*.32 : 0, -.14, t.st.beams > 1 ? Math.cos(i*2.1)*.32 : .28, .09);
-    if (t.up[2]) part(s, GEO.tor, GLOW(0x3DFF8A, .8), 0, .3, 0, .2 + t.up[2]*.06).rotation.x = Math.PI/2; }
+    if (t.up[1]) part(s, GEO.tor, GLOW(0x3FD8FF, .8), 0, .3, 0, .2 + t.up[1]*.06).rotation.x = Math.PI/2; }
     part(head, GEO.disc, GLOW(col, .16), 0, .03, 0, .6).rotation.x = -Math.PI/2; }
   else if (t.k === "laser"){ // a turret: a white body, one pink eye
     part(head, GEO.cyl, wh, 0, .22, 0, .46, .44, .46); part(head, GEO.box, wh, 0, .66, 0, .56, .42, .66);
     part(head, GEO.cyl, dk, 0, .66, .55 + t.up[0]*.1, .13 + t.up[0]*.02, .7 + t.up[0]*.2, .13 + t.up[0]*.02).rotation.x = Math.PI/2;
     u.orb = part(head, GEO.sph, glow, 0, .66, .95 + t.up[0]*.2, .16 + tier*.02);
     if (t.up[1]) for (const sx of [-1, 1]) part(head, GEO.box, LIT(0xff8a2a, .9), sx*.31, .66, -.1, .06, .26, .4);
-    if (t.up[2]) part(head, GEO.tor, LIT(0x3FD8FF, .9), 0, 1 + t.up[2]*.05, 0, .2 + t.up[2]*.05).rotation.x = Math.PI/2; }
+    if (t.up[1] >= 2) part(head, GEO.tor, LIT(0x3FD8FF, .9), 0, 1.1, 0, .3).rotation.x = Math.PI/2; }
   else if (t.k === "drones"){ part(head, GEO.cyl, wh, 0, .1, 0, .7, .2, .7); part(head, GEO.cyl, glow, 0, .22, 0, .34, .06, .34); part(head, GEO.cyl, wh, .42, .5, -.3, .04, .8, .04); u.orb = part(head, GEO.sph, glow, .42, .94, -.3, .08 + tier*.015); }
   else if (t.k === "jo"){ // his hover chair, with more around it at 5, 10, 15 - a command saucer at 20
     const c = new THREE.Group(); c.position.y = .55; head.add(c); u.float = c; u.fy = .55; u.turn = 0;
@@ -782,9 +785,11 @@ function towerMesh(t){
     part(head, GEO.disc, GLOW(0xB04DFF, .16), 0, .03, 0, .6).rotation.x = -Math.PI/2; }
   else if (t.k === "zirka"){ part(head, GEO.cyl, wh, 0, .4, 0, .1, .8, .1); u.orb = part(head, GEO.oct, glow, 0, 1, 0, .24 + tier*.04); }
   if (u.orb) u.ob = u.orb.scale.x;
-  // what you bought: a bead for every tier, gold, pink and cyan for the three paths (a hero: one for each new look)
+  // what you bought: a bead for every tier, gold for FIREPOWER, cyan for CONTROL, a crown on an ELITE (a hero: a bead for each new look)
   const bead = (i, c) => part(g, GEO.sph, LIT(c, 1), Math.cos(i/9*6.283)*.82, .3, Math.sin(i/9*6.283)*.82, .085);
-  if (t.hero) for (let i = 0; i < tier; i++) bead(i*2, 0xFFC23A); else [0xFFC23A, 0xFF4FA8, 0x3FD8FF].forEach((c, p) => { for (let i = 0; i < t.up[p]; i++) bead(p*3 + i, c); });
+  if (t.hero) for (let i = 0; i < tier; i++) bead(i*2, 0xFFC23A); else [0xFFC23A, 0x3FD8FF].forEach((c, p) => { for (let i = 0; i < t.up[p]; i++) bead(p*3 + i, c); });
+  if (elite){ const cr = new THREE.Group(); cr.position.y = 2.15; g.add(cr); u.spin = cr; part(cr, GEO.tor, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .95), 0, 0, 0, .34).rotation.x = Math.PI/2;   // the ELITE crown
+    for (let i = 0; i < 6; i++) part(cr, GEO.cone, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .9), Math.cos(i*1.047)*.34, .1, Math.sin(i*1.047)*.34, .05, .2); }
   g.position.set(t.x, 0, t.z); return g;
 }
 // the glTF models: their colours are linear, this page draws hex colours as they are, so they go back to sRGB
@@ -953,16 +958,16 @@ function setPlacing(k){
 const pkey = t => t.hero ? "h" + t.lvl + (t.br || "") : t.up.join("") + t.mode;
 function panel(){
   const t = G.sel; if (!t || t.gone){ $("panel").classList.add("hid"); return; }
-  let h = '<h3>' + esc(t.D.name) + ' <small>' + (t.hero ? "LEVEL " + t.lvl + " · " + t.D.role : "TIERS " + (t.up[0] + t.up[1] + t.up[2]) + " OF " + MAXT) + '</small><button class="x" type="button" data-close="1" aria-label="Close">&times;</button></h3>';
+  let h = '<h3>' + esc(t.D.name) + ' <small>' + (t.hero ? "LEVEL " + t.lvl + " · " + t.D.role : (t.up[0] || t.up[1] ? (t.up[0] ? "FIREPOWER " : "CONTROL ") + Math.max(t.up[0], t.up[1]) + " OF " + TIERS : "LEVEL 1")) + '</small><button class="x" type="button" data-close="1" aria-label="Close">&times;</button></h3>';
   if (t.hero){ const got = t.lvl >= MAXL ? 1 : (t.xp - LV_XP[t.lvl - 1])/(LV_XP[t.lvl] - LV_XP[t.lvl - 1]);
     h += '<div class="xpb"><i style="width:' + (clamp(got, 0, 1)*100).toFixed(0) + '%"></i></div><p>' + esc(t.D.tip) + '</p>' +
       '<p><b>' + esc(t.D.ult) + '</b> (from level 3): ' + esc(t.D.ultTip) + '</p>' +
       '<p>' + (t.br ? '<b>' + esc(t.D[t.br][0]) + '</b>: ' + esc(t.D[t.br][1]) + ' Stronger at levels 15 and 20.' : 'At <b>level 10</b> you choose: <b>' + esc(t.D.A[0]) + '</b> or <b>' + esc(t.D.B[0]) + '</b>.') + '</p>' +
       '<div class="prow"><button class="ult" type="button" data-ult="1"' + (ultReady(t.k) ? "" : " disabled") + '>' + esc(t.D.ult).toUpperCase() + '</button></div>'; }
-  else { h += '<p>' + esc(t.D.tip) + '</p><div class="paths">';
-    t.D.paths.forEach((pth, p) => { const tier = t.up[p], nx = pth[1][tier], cost = upCost(t, p), pips = "●".repeat(tier) + "○".repeat(TIERS - tier);
-      h += '<button class="up" type="button" data-up="' + p + '"' + (cost == null || G.credits < cost ? " disabled" : "") + '><em>' + esc(pth[0]).toUpperCase() + ' <i class="pips">' + pips + '</i></em>' +
-        (tier >= TIERS ? '<strong>Complete</strong>' : '<strong>' + esc(nx[0]) + '</strong><span>' + (cost == null ? MAXT + " tiers in all on one defender" : esc(nx[2])) + '</span>' + (cost == null ? "" : '<b>' + nx[1] + '</b>')) + '</button>'; });
+  else { const pick = !t.up[0] && !t.up[1]; h += '<p>' + esc(t.D.tip) + '</p>' + (pick ? '<p class="pick">Choose one: the other closes for this defender</p>' : '') + '<div class="paths">';
+    t.D.paths.forEach((pth, p) => { const tier = t.up[p]; if (!pick && !tier) return; const nx = pth[1][tier], cost = upCost(t, p), el = tier >= TIERS - 1, pips = "●".repeat(tier) + "○".repeat(TIERS - tier);
+      h += '<button class="up' + (el ? ' elite' : '') + (tier >= TIERS ? ' done' : '') + '" type="button" data-up="' + p + '"' + (cost == null || G.credits < cost ? " disabled" : "") + '><em>' + esc(pth[0]).toUpperCase() + ' <i class="pips">' + pips + '</i></em>' +
+        (tier >= TIERS ? '<strong>ELITE · ' + esc(pth[1][TIERS - 1][0]) + '</strong><span>Fully grown</span>' : '<strong>' + (el ? 'ELITE · ' : '') + esc(nx[0]) + '</strong><span>' + esc(nx[2]) + '</span><b>' + nx[1] + '</b>') + '</button>'; });
     h += '</div><div class="prow"><button type="button" data-mode="1">TARGET: ' + t.mode.toUpperCase() + '</button><button class="sell" type="button" data-sell="1">SELL +' + Math.round(t.spent*SELL) + '</button></div>'; }
   const el = $("panel"); el.innerHTML = h; el.classList.remove("hid"); panel.key = pkey(t);
 }
@@ -1025,6 +1030,7 @@ function wire(){
 
 /* ---------------- before and after a match ---------------- */
 function begin(){
+  try { localStorage.setItem(MAP_SAVE, MAP_ID); } catch(e){}
   IN.on = false; $("veil").classList.remove("menu"); $("iskip").classList.add("hid");
   newGame(); buildShop(); hudKey = ""; fitCam();
   $("veil").classList.add("hid"); $("hud").classList.remove("off"); $("bar").classList.remove("off");
@@ -1276,7 +1282,7 @@ function introFrame(dt){
   introCam(T, now, dt);
 }
 // the start screen under the title
-function introMenu(){ IN.menu = true; $("iskip").classList.add("hid"); const v = $("veil"); v.classList.add("menu"); v.classList.remove("hid"); }
+function introMenu(){ IN.menu = true; try { sessionStorage.setItem("javeda.swarmfall.intro", "1"); } catch(e){} $("iskip").classList.add("hid"); const v = $("veil"); v.classList.add("menu"); v.classList.remove("hid"); }
 function intro3D(){
   const st = $("sting"); st.classList.add("out"); setTimeout(() => st.classList.add("hid"), 500);
   if (!IN.gate){ IN.on = false; $("iskip").classList.add("hid"); $("veil").classList.remove("hid"); return; }
@@ -1289,7 +1295,8 @@ function introSkip(){
 function introStart(){
   IN.on = true; IN.t0 = performance.now()/1000; IN.calm = matchMedia("(prefers-reduced-motion: reduce)").matches || Q.get("intro") === "0";
   $("veil").classList.add("hid"); $("iskip").classList.remove("hid");
-  const st = $("sting"); if (IN.calm){ IN.skip = true; st.classList.add("hid"); }
+  let seen = false; try { seen = sessionStorage.getItem("javeda.swarmfall.intro") === "1"; } catch(e){}   // once a visit: a map switch or Play again reloads the page
+  const st = $("sting"); if (IN.calm || seen){ IN.skip = true; st.classList.add("hid"); }
   else { st.classList.remove("hid"); const go = () => { if (!st.classList.contains("go")){ st.classList.add("go"); audioInit(); setTimeout(() => isnd("thunder"), 80); } };
     const img = st.querySelector("img"); if (img.complete) go(); else { img.onload = img.onerror = go; setTimeout(go, 600); } }
   const skip = e => { if (!IN.on || IN.menu) return; if (e.type === "keydown" && e.key !== "Escape" && e.key !== " " && e.key !== "Enter") return; introSkip(); };
@@ -1317,6 +1324,7 @@ gate().then(ok => { IN.gate = ok;
   if (ok){ $("go").disabled = false; $("go").textContent = "Start"; $("go").onclick = begin;
     const q = new URLSearchParams(location.search); $("maps").classList.remove("hid");   // two maps while we test the look
     for (const a of $("maps").querySelectorAll("a")){ q.set("map", a.dataset.map); a.href = "?" + q; if (a.dataset.map === MAP_ID) a.setAttribute("aria-current", "true"); }
+    if (!MAP_SAVED) $("maps").querySelector("i").classList.remove("hid");   // a first visit: Crystal Planet is the one to start on
     return; }
   $("by").textContent = "JAVEDA"; $("intro").innerHTML = "A new game in the JAVEDA universe. <b>Coming later.</b>"; for (const id of ["how", "go", "snd"]) $(id).classList.add("hid");
   const h = $("home"); h.classList.remove("hid"); if (HUB) h.addEventListener("click", e => { e.preventDefault(); toHub({ type:"javeda:menu" }); });

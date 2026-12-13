@@ -100,3 +100,14 @@ swarm keeps falling in the back and the saucer zaps it. About 8 s; a tap or Skip
 start on the title. Sounds are synthesised in Web Audio and only play where the browser already allows sound. Non-creators never see it
 (the gate fails, the old "coming later" screen shows). Lazy Jo in his hover chair can take the saucer's place on the title once his
 model exists.
+
+## Decisions + build, 2026-12-13 (after the Bloons research, `docs/swarmfall/SWARMFALL-PLAN.md`)
+- **Upgrades = Firepower or Control, then Elite** (Jo picked option A): a defender's first upgrade picks a direction and the
+  other closes; 3 tiers, the third is its ELITE form (a gold/cyan crown for now, own model later). Not Bloons' 5-2-0.
+  Names: Scout Twin Beams > Ion Cannon > Starbreaker / Tractor Beam > Gravity Well > Event Horizon; Trooper Rapid Fire >
+  Marksman > Minigunner / Flash Grenades > Cluster Grenades > Shock Squad; Laser Long Beam > Piercing Beam > Lance /
+  Armor Melt > Arc > Storm Core; Drones Third Drone > Hot Lasers > Hive / Shock Darts > Stun Net > Disruptor.
+  A later SWARMFALL game should switch the system up (Jo).
+- **Maps:** cards on the start screen above Start; `?map=` wins, else the last map played on the device (`javeda.swarmfall.map`),
+  else Crystal Planet with a "Start here" tag. The intro plays once per visit (`sessionStorage javeda.swarmfall.intro`).
+- **Ranked (later):** one ranked list for everyone. **Online:** recorded duels (labelled) first, live-only ranked once busy.

@@ -98,9 +98,14 @@ badge + JAVEDA's existing capped points.
 5. Exact, step-based game logic (needed for online) + recorded duels.
 6. Duel a friend → duel nights → casual queue → ranked.
 
-## 6. Jo's decisions
+## 6. Jo's decisions (2026-12-13)
 
-1. Upgrades: **A (Firepower/Control → Elite)** or **B (5 points over 3 paths)**?
-2. Ranked: everyone plays with the **same fixed roster** — OK?
-3. Recorded duels against real players' games (always labelled) — OK?
-4. Make Fracture Falls the default map?
+1. **Upgrades: A** — first upgrade picks Firepower or Control (the other closes), then 3 tiers up to the Elite form.
+   Built in the test build on 2026-12-13 (placeholder Elite crown until each Elite gets its own model). For a later
+   SWARMFALL game, switch the upgrade system up.
+2. **Ranked:** everyone picks from the same ranked list (2 heroes + 3 defenders), whatever they bought or earned.
+3. **Recorded duels** (always labelled, real players' games) at the start; once there are enough players, ranked is
+   live players only (recordings can stay as practice).
+4. **Maps: d + c** — the map is chosen on the start screen (cards, Crystal Planet marked "Start here" on a first visit),
+   and the game remembers the last map played on the device. Built 2026-12-13. The intro plays once per visit, so a
+   map switch doesn't replay it.

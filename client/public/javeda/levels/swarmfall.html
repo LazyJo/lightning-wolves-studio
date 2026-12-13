@@ -274,10 +274,10 @@ body.side #next small{font:600 12px/1 var(--fb); letter-spacing:.08em}
 .stat b{font-size:21px; line-height:1; -webkit-text-stroke:4px var(--edge); paint-order:stroke fill; text-shadow:0 3px 0 var(--edge)}
 .stat span{display:block; margin-top:2px; font:700 10px/1 var(--fb); letter-spacing:.08em; color:var(--dim)}
 .si{flex:0 0 auto; width:36px; height:36px; border-radius:50%; box-shadow:inset 0 -3px 0 #0005, inset 0 2px 0 #ffffff88, 0 2px 6px #0007}
-#hpS .si{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2'%3E%3Ccircle cx='12' cy='12' r='5.2' fill='%23fff'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='3.6' transform='rotate(-24 12 12)'/%3E%3C/svg%3E") center/66% no-repeat, radial-gradient(circle at 35% 28%,#c8fbff,#3FD8FF 45%,#2a6fe0)}
+#hpS .si{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8.5-5.2-8.5-11.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8.5 2.8C20.5 15.8 12 21 12 21z' fill='%23fff'/%3E%3C/svg%3E") center/64% no-repeat, radial-gradient(circle at 35% 28%,#ffc2cc,#ff3d5e 45%,#b8102f)}
 #crS .si{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 1.5L4.5 14h6.6l-2 8.5L19.5 9.6h-6.7z' fill='%233a1600' stroke='%23fff6c8' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/66% no-repeat, radial-gradient(circle at 35% 28%,#fffbe0,#ffd23f 40%,#f29a0c 75%,#c56a00)}
-#wvS .si{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3C7 3 4 6.5 4 11c0 4 3 7 5 9h6c2-2 5-5 5-9 0-4.5-3-8-8-8z' fill='%23fff'/%3E%3Cellipse cx='8.6' cy='11.5' rx='2.4' ry='3' transform='rotate(-20 8.6 11.5)' fill='%23711a5a'/%3E%3Cellipse cx='15.4' cy='11.5' rx='2.4' ry='3' transform='rotate(20 15.4 11.5)' fill='%23711a5a'/%3E%3C/svg%3E") center/64% no-repeat, radial-gradient(circle at 35% 28%,#ffd0ec,#FF4FA8 45%,#b0208a)}
-#hpS b{color:#8ff0ff} #crS b{color:#ffd23f} #wvS b{color:#fff}
+#wvS .si{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3C7 3 4 6.5 4 11c0 4 3 7 5 9h6c2-2 5-5 5-9 0-4.5-3-8-8-8z' fill='%23fff'/%3E%3Cellipse cx='8.6' cy='11.5' rx='2.4' ry='3' transform='rotate(-20 8.6 11.5)' fill='%230b4a2a'/%3E%3Cellipse cx='15.4' cy='11.5' rx='2.4' ry='3' transform='rotate(20 15.4 11.5)' fill='%230b4a2a'/%3E%3C/svg%3E") center/64% no-repeat, radial-gradient(circle at 35% 28%,#d4ffe4,#3DFF8A 45%,#0f9a4e)}
+#hpS b{color:#ff8fa3} #crS b{color:#ffd23f} #wvS b{color:#fff}
 @media (max-width:380px){ .stat{padding-right:10px; gap:6px} .si{width:30px; height:30px} .stat b{font-size:18px} }
 /* the money is lightning: a gold coin with a bolt on it */
 .lc, .up .coin{display:inline-block; width:1.05em; height:1.05em; vertical-align:-.16em; margin-right:.2em; border-radius:50%; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 1.5L4.5 14h6.6l-2 8.5L19.5 9.6h-6.7z' fill='%233a1600' stroke='%23fff6c8' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat, radial-gradient(circle at 35% 28%,#fffbe0,#ffd23f 40%,#f29a0c 75%,#c56a00); box-shadow:inset 0 -1px 0 #8a5200, 0 0 6px #ffc23a88}
@@ -295,7 +295,7 @@ body.side #bar{background:linear-gradient(90deg,#070b18b3,#0a1022f2 26%); border
 
 <div id="cab"></div>
 <div id="hud" class="off" data-i18n-skip>
-  <div class="stat" id="hpS"><i class="si"></i><div><b id="hp">100</b><span>CORE</span></div></div>
+  <div class="stat" id="hpS"><i class="si"></i><div><b id="hp">100</b><span>LIVES</span></div></div>
   <div class="stat" id="crS"><i class="si"></i><div><b id="cr">0</b><span>CREDITS</span></div></div>
   <div class="stat" id="wvS"><i class="si"></i><div><b id="wv">0/30</b><span>WAVE</span></div></div>
 </div>
@@ -1254,7 +1254,7 @@ function finish(){
   $("by").textContent = won ? "ALL " + LAST + " WAVES · THE QUEEN IS DOWN" : "THE CORE FELL ON WAVE " + G.wave;
   $("title").textContent = won ? "JAVEDA IS SAFE" : "NOT YET"; $("tag").classList.add("hid");
   const hs = HKINDS.filter(k => G.heroes[k]).map(k => HEROES[k].name + " level " + G.heroes[k].lvl).join(", ");
-  $("intro").innerHTML = "Score <b>" + fmt(sc) + "</b> &middot; " + fmt(G.kills) + " aliens stopped &middot; Core " + Math.max(0, Math.ceil(G.hp)) + "/" + CORE + (hs ? " &middot; " + hs : "") + (best.score > sc ? "<br>Your best: " + fmt(best.score) : "");
+  $("intro").innerHTML = "Score <b>" + fmt(sc) + "</b> &middot; " + fmt(G.kills) + " aliens stopped &middot; Lives " + Math.max(0, Math.ceil(G.hp)) + "/" + CORE + (hs ? " &middot; " + hs : "") + (best.score > sc ? "<br>Your best: " + fmt(best.score) : "");
   const air = G.towers.some(t => t.st.air), see = G.towers.some(t => t.st.detect);
   $("how").innerHTML = won ? "That was the test build: one map, four defenders, two heroes. <b>Tell Jo what you think.</b>" :
     !air ? "Flying aliens went straight over your Troopers: a <b>Scout Saucer</b>, a <b>Laser Turret</b> or a <b>Drone Station</b> hits them." :

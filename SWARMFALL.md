@@ -132,4 +132,4 @@ model exists.
 - **Space-blue + lightning money (2026-12-13, Jo: "the purple doesn't fit", "Lightning as coins", "Core, Credits and Wave too"):**
   panels, dock and buttons are dark space-blue glass (`--glass`, `--pan`, `--line`, `--edge`), not purple; the money icon is a
   gold coin with a bolt (`.lc` / `LC`) on every price, the shop and Sell; Core / Credits / Wave are chunky pills with a round
-  icon badge (cyan planet, gold bolt, pink alien). The start screen sky stays purple.
+  icon badge (red heart = LIVES (was "Core", Jo 2026-12-13), gold bolt, green alien). The start screen sky stays purple.

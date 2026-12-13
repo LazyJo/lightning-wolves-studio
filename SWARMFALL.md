@@ -133,3 +133,12 @@ model exists.
   panels, dock and buttons are dark space-blue glass (`--glass`, `--pan`, `--line`, `--edge`), not purple; the money icon is a
   gold coin with a bolt (`.lc` / `LC`) on every price, the shop and Sell; Core / Credits / Wave are chunky pills with a round
   icon badge (red heart = LIVES (was "Core", Jo 2026-12-13), gold bolt, green alien). The start screen sky stays purple.
+- **The money is called LIGHTNING** (Jo 2026-12-13: "so people remember the label name"): the top pill, "NOT ENOUGH LIGHTNING",
+  "costs N Lightning". Code still says `credits` inside (`G.credits`, `START_CREDITS`).
+- **Dark map pass (2026-12-13):** both maps are dark alien rock now (navy, `rockPaint()`: thin glowing cyan cracks + crystal
+  specks), a blue-lit rim, the swarm's lane a dark groove with violet glowing edges and orange dashes (`lanePaint()`); the
+  scene and overlays are navy-black `#070b18` (no more purple-black). Every alien has a soft orange glow on the ground under it
+  (`world.halo`, hidden while a Phaser is cloaked) so the swarm reads warm against the cyan defenders.
+- **Effects: Full / Half / Off** (`#fxB` on the start screen, `javeda.swarmfall.fx`): Half = every other ring, fewer LEVEL UP
+  stars, no colour flash, pixel ratio ≤ 1.25; Off = no rings/pillars/stars/flash, pixel ratio 1. Shots and the alien glow always
+  stay. A device that runs under ~32 fps for most of 5 s in a wave drops to Half by itself once (`perfStep`, not saved).

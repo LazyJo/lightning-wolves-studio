@@ -28,7 +28,7 @@ look, map and number is our own. Never "Bloons", never monkeys/balloons, never t
    challenges, Endless, a "Purist" no-gadget mode for leaderboards). Hero duo picked here too, with a "same as last
    time" default. One **Launch** button.
 4. **The match** — what we have now, polished:
-   - Top bar: Core · Credits · Wave (+ boss bar when a boss is out).
+   - Top bar: Lives · Lightning (the money) · Wave (+ boss bar when a boss is out).
    - Bottom dock: START WAVE (gold), speed x1/x2/x3, AUTO; the defender + hero row.
    - Drag a defender → it hovers *above* the finger → **Place / ✕**. Pads glow on maps with pads.
    - Tap a defender → bottom sheet with its upgrades, target (First / Last / Close / Strong), sell; the camera nudges so
@@ -46,7 +46,7 @@ look, map and number is our own. Never "Bloons", never monkeys/balloons, never t
   Recommendation: **A** for regular defenders, heroes keep their 1–20 levels with the Level-10 choice.
 - **Enemies:** keep the Bible's roster (Skitter, Blob, Shellback, Swarm Drone, cloaked, Brood Mother, Swarm Queen).
   Each new kind = one new question + its counter. Waves teach one question at a time in the first five waves.
-- **Economy:** credits per alien + wave bonus, 70 % sell, income gets smaller in Endless so it can't snowball forever.
+- **Economy:** Lightning (the money) per alien + wave bonus, 70 % sell, income gets smaller in Endless so it can't snowball forever.
 - **Heroes:** two at once is our signature (Bloons has one). Shared XP, Level-10 choice, ultimates.
 - **Progress & money (JAVEDA rules):** BUY IT OR EARN IT unlock (pay once or earn it through the album). Gadgets are
   earned and slotted, never sold, off in Purist/ranked. No random rewards, no points for money, no paid continues.

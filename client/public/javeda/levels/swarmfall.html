@@ -256,6 +256,43 @@ body.side #next small{font:600 12px/1 var(--fb); letter-spacing:.08em}
 .mi.du{color:var(--pk); --m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 2L5 14h6l-2 8 10-12h-6z'/%3E%3C/svg%3E")}
 #foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 14px}
 #foot #fxB{margin-top:0}
+/* a new alien next wave: a card with what it does and which defenders counter it */
+#threat{position:fixed; left:50%; top:calc(64px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:7; width:min(360px,calc(100vw - 20px)); padding:12px 12px 12px;
+  border-radius:22px; border:2px solid #ff8a3a; background:var(--glass); box-shadow:0 14px 40px #000a, 0 0 26px #ff8a3a40; animation:thIn .45s cubic-bezier(.2,.9,.3,1.25)}
+body.side #threat{left:calc(50% - var(--dock,172px)/2)}
+@keyframes thIn{from{opacity:0; transform:translate(-50%,-16px) scale(.9)}}
+#threat .top{display:flex; gap:11px; align-items:center}
+#threat .al{position:relative; flex:0 0 58px; height:58px; border-radius:50%; background:radial-gradient(circle at 38% 30%, #ffffffaa, var(--ac) 30%, color-mix(in srgb, var(--ac) 50%, #000) 100%); box-shadow:0 0 0 3px #070b18, 0 0 18px #ff8a3a88}
+#threat .al::before, #threat .al::after{content:""; position:absolute; top:42%; width:9px; height:11px; border-radius:50%; background:#ff9a2a; box-shadow:0 0 6px #ff9a2a}
+#threat .al::before{left:31%} #threat .al::after{right:31%}
+#threat .al i{position:absolute; right:-6px; bottom:-4px; min-width:24px; height:24px; padding:0 5px; border-radius:12px; display:grid; place-items:center; font:600 10px/1 var(--fb); font-style:normal; color:#fff; background:#ff5a2a; box-shadow:0 0 0 2px #070b18}
+#threat .k{font:600 11px/1 var(--fb); letter-spacing:.14em; text-transform:uppercase; color:#ffb38a}
+#threat h3{margin:3px 0 2px; font:400 20px/1 var(--fd); color:#fff; -webkit-text-stroke:3px var(--edge); paint-order:stroke fill; text-shadow:0 3px 0 var(--edge)}
+#threat p{margin:0; font:500 13.5px/1.3 var(--fb); color:#dfe7fb}
+#threat .ct{margin-top:10px; padding-top:9px; border-top:1.5px solid #ffffff14}
+#threat .ct > span{display:block; font:600 11px/1 var(--fb); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-bottom:6px}
+#threat .cs{display:flex; flex-wrap:wrap; gap:6px}
+#threat .cs b{display:inline-flex; align-items:center; gap:5px; padding:3px 9px 3px 3px; border-radius:20px; background:#3FD8FF1c; border:1.5px solid #3FD8FF55; font:600 12.5px/1 var(--fb); color:#e8fbff}
+#threat .cs b img{width:26px; height:26px; border-radius:50%; background:#121a33}
+#threat .cs b.t{padding-left:9px; background:#FFC23A1c; border-color:#FFC23A66; color:#ffe7a8}
+#threat button{display:block; margin:10px 0 0 auto; font:400 15px/1 var(--fd); color:#2a1700; padding:9px 18px 10px; border:0; border-radius:14px; background:linear-gradient(180deg,#ffe08a,#FFC23A 60%,#f09a10); box-shadow:inset 0 -3px 0 #c46a00; cursor:pointer}
+/* the first game: a bubble that points at the next thing to do, a pulsing ring around it */
+#cring{position:fixed; z-index:7; pointer-events:none; border-radius:18px; border:3px solid var(--gold); box-shadow:0 0 0 4px #ffc23a33, 0 0 22px #ffc23a99; animation:cPulse 1.1s ease-in-out infinite}
+#cring.round{border-radius:50%}
+@keyframes cPulse{50%{box-shadow:0 0 0 10px #ffc23a00, 0 0 30px #ffc23acc; transform:scale(1.06)}}
+#coach{position:fixed; z-index:8; width:min(250px,calc(100vw - 24px)); padding:11px 13px 10px; border-radius:18px; border:2px solid var(--gold); background:var(--glass); box-shadow:0 12px 34px #000b;
+  font:500 15px/1.3 var(--fb); color:#fff; pointer-events:none; transition:left .25s, top .25s}
+#coach b{color:var(--gold)}
+#coach .n{display:block; font:600 11px/1 var(--fb); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-bottom:4px}
+#coach button{pointer-events:auto; float:right; margin:6px -4px -3px 8px; font:600 12px/1 var(--fb); color:var(--dim); background:none; border:0; padding:4px; cursor:pointer; text-decoration:underline}
+@media (max-height:520px){
+  #threat{top:8px; width:min(380px,calc(100vw - var(--dock,0px) - 24px)); padding:9px 10px; border-radius:18px}
+  #threat .al{flex-basis:42px; height:42px} #threat .al::before, #threat .al::after{width:7px; height:8px}
+  #threat h3{font-size:16px} #threat p{font-size:12.5px} #threat .ct{margin-top:7px; padding-top:7px} #threat .ct > span{display:none}
+  #threat .cs b{font-size:11.5px} #threat .cs b img{width:22px; height:22px}
+  #threat button{margin-top:7px; padding:7px 14px 8px; font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){ #cring{animation:none} #threat{animation:none} }
 /* the squad: how to play, the four defenders and the two heroes */
 #squad{position:fixed; inset:0; z-index:11; display:flex; align-items:flex-start; justify-content:center; padding:16px; overflow-y:auto; background:#070b18cc; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 #squad .card{position:relative; width:min(560px,100%); margin:auto 0; padding:18px 16px 16px; border-radius:24px; border:2px solid var(--line); background:var(--glass); box-shadow:0 20px 60px #000a; text-align:left; animation:sqIn .28s cubic-bezier(.2,.9,.3,1.1)}
@@ -408,6 +445,9 @@ body.side #bar{background:linear-gradient(90deg,#070b18b3,#0a1022f2 26%); border
   <div id="shop"></div>
 </div>
 <div id="choice" class="hid" data-i18n-skip></div>
+<div id="threat" class="hid" role="status" data-i18n-skip></div>
+<i id="cring" class="hid" aria-hidden="true"></i>
+<div id="coach" class="hid" data-i18n-skip></div>
 <div id="squad" class="hid" role="dialog" aria-modal="true" aria-labelledby="sqT" data-i18n-skip></div>
 <div id="iflash"></div>
 <div id="sting" class="hid" aria-hidden="true"><i class="bolt"></i><img src="/merch/logo-wide.png" alt="" width="880" height="446"><small>presents</small></div>
@@ -607,6 +647,7 @@ function spawn(k, s, w, br){ const T = ET[k], hp = T.hp*hpMul(w, T.boss)*(T.boss
     t1:T.spawn ? T.spawn[2] : 0, t2:T.spawn2 ? T.spawn2[2] : 0, zh:-9, rush:0, br:!!(br && BR && s < BR.sj) };
   ePos(e); G.enemies.push(e); return e; }
 function startWave(){
+  if (typeof threatCard === "function" && threatCard.w >= 0) setTimeout(() => { if (G && G.phase === "wave") threatHide(); }, 6000);
   if (!G || G.phase !== "build" || G.wave >= LAST || G.choose) return false;
   G.wave++; G.queue = []; G.qt = 0; G.phase = "wave";
   for (const [k, n, gap, delay] of WAVES[G.wave - 1]) for (let i = 0; i < n; i++) G.queue.push({ t:delay + i*gap, k });
@@ -1114,7 +1155,56 @@ function popsStep(dt){ const v = new THREE.Vector3();
 function say(a, b, t, kind){ const m = $("msg"); m.innerHTML = a + (b ? "<small>" + b + "</small>" : ""); m.className = "on" + (kind ? " " + kind : ""); clearTimeout(say.T); say.T = setTimeout(() => { m.className = ""; }, (t || 1.4)*1000); }
 const FLY = 1.9, ey = f => f ? FLY : .5;
 // what the next wave brings for the first time: said once the wave before is cleared
-const NEWS = { 2:["ARMORED SHELLBACKS NEXT", "a Laser Turret burns straight through armor"], 3:["FLYING ALIENS NEXT", "a Trooper can't hit them: a Scout Saucer can"], 4:["THE BROOD MOTHER IS NEXT", "set a defender's TARGET to STRONG to hit her first"], 10:["CLOAKED ALIENS NEXT", "a Drone Station, a hero or a Scanner sees them"] };
+// a new alien in the next wave: what it does, and who counters it (defenders and, for some, a tip)
+const THREAT = {
+  blob:  { tag:"SPLITS", what:"Pops into 2 Skitters. Keep shooting.", ct:["trooper", "scout"] },
+  shell: { tag:"ARMOR", what:"Armored: most shots do less. A laser burns straight through.", ct:["laser"] },
+  drone: { tag:"FLIES", what:"Flies over the road. Troopers can't hit it.", ct:["scout", "laser", "drones"] },
+  brood: { tag:"BOSS", what:"A boss: lays Skitters as she walks, 15 lives if she gets through.", ct:["laser", "scout"], tip:"Set TARGET to STRONG" },
+  brute: { tag:"TOUGH", what:"Big, slow and tough. 4 lives if it gets through.", ct:["laser", "scout"] },
+  phase: { tag:"CLOAK", what:"Cloaked: most defenders can't see it.", ct:["drones", "scout"], tip:"Heroes see them too" },
+  queen: { tag:"BOSS", what:"The Swarm Queen: armored, and she calls Skitters and Phasers.", ct:["laser", "drones"], tip:"Set TARGET to STRONG" }
+};
+const seenBefore = w => { const s = new Set(); for (let i = 0; i < w; i++) for (const g of WAVES[i]) s.add(g[0]); return s; };
+function threatCard(){
+  const w = G.wave; if (w >= LAST) return; const before = seenBefore(w), fresh = [...new Set(WAVES[w].map(g => g[0]))].filter(k => !before.has(k) && THREAT[k]);
+  if (!fresh.length) return; const k = fresh[0], T = THREAT[k], E = ET[k], el = $("threat");
+  el.innerHTML = '<div class="top"><span class="al" style="--ac:#' + E.col.toString(16).padStart(6, "0") + '"><i>' + T.tag + '</i></span><div><span class="k">New threat &middot; wave ' + (w + 1) + '</span><h3>' + E.name.toUpperCase() + '</h3><p>' + T.what + '</p></div></div>' +
+    '<div class="ct"><span>Counter it with</span><div class="cs">' + T.ct.map(c => { const pic = portrait(c, [0, 0]); return '<b>' + (pic ? '<img src="' + pic + '" alt="">' : '') + TW[c].name + '</b>'; }).join("") + (T.tip ? '<b class="t">' + T.tip + '</b>' : '') + '</div></div>' +
+    '<button type="button">Got it</button>';
+  el.classList.remove("hid"); el.querySelector("button").onclick = () => threatHide(); threatCard.w = w; sfx.up && sfx.up();
+}
+function threatHide(){ $("threat").classList.add("hid"); threatCard.w = -1; }
+// the first game on this device: point at the next thing to do until the first upgrade is bought
+const GUIDE_SAVE = "javeda.swarmfall.guide";
+const GUIDE = { on:false, step:0 };
+function guideStart(){ let done = false; try { done = localStorage.getItem(GUIDE_SAVE) === "1"; } catch(e){} if (done || Q.get("guide") === "0") return; GUIDE.on = true; GUIDE.step = 0; }
+function guideEnd(skipped){ GUIDE.on = false; $("coach").classList.add("hid"); $("cring").classList.add("hid"); try { localStorage.setItem(GUIDE_SAVE, "1"); } catch(e){}
+  if (!skipped) say("YOU'VE GOT IT", "Lazy Jo and Zirka join from the shop too", 3, "g"); }
+function guideStep(){
+  if (!GUIDE.on || !G) return; const c = $("coach"), rg = $("cring");
+  if (G.phase === "won" || G.phase === "lost"){ guideEnd(true); return; }
+  const tw = G.towers.find(t => !t.hero), cheap = tw ? Math.min(...TW[tw.k].paths.map(pa => pa[1][0][1])) : 1e9, open = G.sel && !$("panel").classList.contains("hid");
+  if (G.towers.some(t => !t.hero && (t.up[0] || t.up[1]))){ guideEnd(); return; }
+  let st = !tw ? 0 : G.wave === 0 && G.phase === "build" ? 1 : G.credits < cheap && !open ? 2 : open && G.sel === tw ? 4 : 3;
+  if (G.placing && st === 0) st = -1;   // holding one: let them place it
+  let tgt = null, round = false, txt = "", near = null;
+  if (st === 0){ tgt = document.querySelector('.tb[data-k="trooper"]'); txt = '<span class="n">1 of 3</span><b>Drag a Trooper</b> onto the map, close to the road.'; }
+  else if (st === 1){ tgt = $("next"); txt = '<span class="n">2 of 3</span>Now <b>start wave 1</b>. Every alien you stop pays Lightning.'; }
+  else if (st === 3){ const v = new THREE.Vector3(tw.x, .8, tw.z).project(cam), x = (v.x + 1)/2*innerWidth, y = (1 - v.y)/2*innerHeight; tgt = { getBoundingClientRect:() => ({ left:x - 34, top:y - 40, width:68, height:68, right:x + 34, bottom:y + 28 }) }; round = true;
+    txt = '<span class="n">3 of 3</span>You can afford an upgrade: <b>tap your ' + TW[tw.k].name.split(" ").pop() + '</b>.'; }
+  else if (st === 4){ tgt = document.querySelector("#panel .paths"); near = $("panel"); txt = '<span class="n">3 of 3</span>Pick <b>Firepower</b> or <b>Control</b>. The other path closes, then it grows to <b>Elite</b>.'; }
+  if (!tgt){ c.classList.add("hid"); rg.classList.add("hid"); return; }
+  const r = tgt.getBoundingClientRect(), pad = round ? 0 : 5; rg.classList.toggle("round", round); rg.classList.remove("hid");
+  Object.assign(rg.style, { left:(r.left - pad) + "px", top:(r.top - pad) + "px", width:(r.width + pad*2) + "px", height:(r.height + pad*2) + "px" });
+  if (GUIDE.txt !== txt){ GUIDE.txt = txt; c.innerHTML = '<button type="button">Skip</button>' + txt; c.querySelector("button").onclick = () => guideEnd(true); }
+  c.classList.remove("hid"); const cw = c.offsetWidth, ch = c.offsetHeight, W = innerWidth, H = innerHeight; let x, y;
+  const side = document.body.classList.contains("side"), a = near ? near.getBoundingClientRect() : r;   // next to the panel, never over its cards
+  if (side && a.left > W*.62){ x = a.left - cw - 14; y = a.top + a.height/2 - ch/2; }   // the dock on the right: beside it
+  else if (side && near){ x = a.right + 14; y = r.top + r.height/2 - ch/2; }             // the panel on the left: to its right
+  else { x = a.left + a.width/2 - cw/2; y = a.top > H*.45 || a.bottom + ch + 24 > H ? a.top - ch - 14 : a.bottom + 14; }
+  c.style.left = clamp(x, 10, W - cw - 10) + "px"; c.style.top = clamp(y, 10, H - ch - 10) + "px";
+}
 // what happened in the rules since the last picture: sounds, flashes, words
 function drain(){
   for (const ev of G.events){ const k = typeof ev === "string" ? ev : ev[0];
@@ -1132,7 +1222,7 @@ function drain(){
     else if (k === "sell") sfx.no();
     else if (k === "wave"){ sfx.wave(); const boss = WAVES[G.wave - 1].find(g => ET[g[0]].boss);
       if (BR && G.wave === BR.open && !boss){ say("A SECOND PORTAL OPENS", "every third alien takes the side road now", 2.6, "x"); } else say("WAVE " + G.wave, boss ? ET[boss[0]].name + " IS COMING" : "", boss ? 2.4 : 1, boss ? "x" : ""); }
-    else if (k === "clear"){ const n = NEWS[G.wave]; if (n) say(n[0], n[1], 3.6, "g"); else if (G.wave === 1 && !G.heroes.jo && !G.heroes.zirka) say("WAVE 1 CLEARED", "Lazy Jo and Zirka can join: tap JO or ZIRKA", 3.2, "g"); }
+    else if (k === "clear") threatCard();   // a new alien next wave: its card, with who counters it
     else if (k === "level"){ const h = HEROES[ev[1]], L = ev[2], ht = G.heroes[ev[1]]; if (ht) levelPop(ht, L % 5 === 0, "LEVEL " + L, L === 3 ? h.ult : null, h.col); if (L === 3) say(h.name.toUpperCase() + " · LEVEL 3", h.ult.toUpperCase() + " IS READY: tap his button in a wave", 3, "g"); else if (L !== 10 && L % 5 === 0) say(h.name.toUpperCase() + " · LEVEL " + L, "a new form", 1.8, "g"); if (L === 3 || L % 5 === 0) sfx.up(); }
     else if (k === "choose") showChoice();
     else if (k === "branch"){ const h = HEROES[ev[1]]; say(h[ev[2]][0].toUpperCase(), h.name, 1.6, "g"); sfx.up(); }
@@ -1369,7 +1459,7 @@ function begin(){
   IN.on = false; $("veil").classList.remove("menu"); $("iskip").classList.add("hid");
   newGame(); buildShop(); hudKey = ""; fitCam();
   $("veil").classList.add("hid"); $("hud").classList.remove("off"); $("bar").classList.remove("off");
-  audioInit(); say("DEFEND THE CORE", "drag a few defenders onto the map, then start wave 1", 3.2);
+  audioInit(); guideStart(); if (!GUIDE.on) say("DEFEND THE CORE", "drag a few defenders onto the map, then start wave 1", 3.2);
   if (HUB) toHub({ type:"javeda:start", level:"swarmfall" });
 }
 const BEST_SAVE = "javeda.swarmfall.v1";
@@ -1709,7 +1799,7 @@ function frame(now){
   try {
     const raw = (now - lastT)/1000 || 0, dt = Math.min(.05, raw); lastT = now; perfStep(raw);
     if (IN.on){ introFrame(dt); if (IN.scene && IN.T >= 0) ren.render(IN.scene, IN.cam); }
-    else { if (G){ if (G.phase !== "won" && G.phase !== "lost") for (let i = 0; i < G.speed; i++) tick(dt); drain(); hud(); viewStep(dt); popsStep(dt); }
+    else { if (G){ if (G.phase !== "won" && G.phase !== "lost") for (let i = 0; i < G.speed; i++) tick(dt); drain(); hud(); viewStep(dt); popsStep(dt); guideStep(); }
       render(dt); }
   } catch(e){ if (!crashed){ crashed = e; console.error(e); } }
   requestAnimationFrame(frame);

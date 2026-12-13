@@ -152,3 +152,12 @@ model exists.
   score + "New best"), hero levels, one tip; **Play again** reloads straight into a match on the same map
   (`javeda.swarmfall.again` in sessionStorage), **Maps** goes back to the home. The white dots in December are JAVEDA's
   winter snow (`season.js`), not a bug.
+- **New-threat cards (2026-12-13):** when a wave is cleared and the next one brings an alien never seen before (Blob, Shellback,
+  Swarm Drone, Brood Mother, Brute, Phaser, Queen), a card drops in (`threatCard()`, data in `THREAT`): the alien with its trait
+  (SPLITS / ARMOR / FLIES / BOSS / TOUGH / CLOAK), one line on what it does, and **Counter it with** = the defenders' 3D
+  pictures + names (+ a tip like "Set TARGET to STRONG"). "Got it" closes it; it also goes 6 s into the wave. Replaces the old
+  one-line `NEWS` warnings and the "Lazy Jo and Zirka can join" line (now said when the guide ends).
+- **First-game guide:** the first match on a device (`javeda.swarmfall.guide`, `?guide=0` skips) points at each step with a
+  pulsing gold ring + a bubble (1 of 3 drag a Trooper, 2 of 3 start wave 1, 3 of 3 tap your defender when you can afford an
+  upgrade, then pick Firepower or Control); ends at the first upgrade ("YOU'VE GOT IT") or with Skip. The bubble never takes
+  taps (only its Skip link), so dragging and tapping work through it.

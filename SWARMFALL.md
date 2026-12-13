@@ -180,3 +180,16 @@ model exists.
   (`HERO_K`): no environment map here, so full metal rendered near black. To go live: Jo uploads both
   (`node scripts/upload-media.js media-uploads/javeda/swarmfall/lazy-jo.glb media-uploads/javeda/swarmfall/zirka.glb`), then
   drop the `HEROES3D` condition. A changed model goes up under a new file name (the bucket caches a year).
+- **Difficulties, medals, Crater Cross, Endless (2026-12-13):** a chip row under the map cards picks **Cadet** (150 lives, 1000
+  Lightning, aliens x0.75), **Defender** (100 / 800 / x1, the old tuning), **Veteran** (50 / 700 / x1.3) or **Nightmare** (1 life,
+  650, x1.55; opens on a map once it's won there on Veteran). Saved in `javeda.swarmfall.diff` (`?diff=` wins), applied when the
+  match starts (`DIFFS`, `newGame`). Score x0.5 / 1 / 1.6 / 2.5, so one ranked list still works; lives now count as a share
+  (`G.hp/CORE*5000`), stars too (90% / 50%). **Medals:** a win puts that difficulty's bolt medal on the map (`mapRec`:
+  `maps[id].med[diff] = stars`; old saves count as Defender); map cards show the 4 medal slots + the Endless best (∞ N); the
+  result card shows a new medal (and "Nightmare is open"). **Crater Cross** (`MAPS.crater`, the Bible's Glowfield Plains name,
+  "Medium"): open ground in a green glow (`LOOKS.glow`: rim, gradient, crack colour, crystals), the road crosses itself once.
+  Three cards in a row; blurbs hide under 520 px. **Endless:** the victory card offers "Keep going: Endless" (`endless()`): the
+  same match carries on; waves 31+ come from `waveAt(i)` (two kinds from `ENDLESS_MIX` + a skitter rush, x1.06 per wave, Brood
+  Mothers every 5th, a Queen every 10th), Lightning pays less every wave (`payMul`: -3.5% a wave, floor 30%), the HUD says
+  ENDLESS; when the Core falls: "WHAT A RUN!", lasted until wave N, best saved as `maps[id].endless`. Short phones: the title
+  shrinks until the whole menu fits under it (`IN.squeeze` in `introCam`), `.by` + `#intro` hide below 740 px tall.

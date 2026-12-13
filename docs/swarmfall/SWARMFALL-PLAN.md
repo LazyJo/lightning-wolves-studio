@@ -25,7 +25,9 @@ look, map and number is our own. Never "Bloons", never monkeys/balloons, never t
    album drop). No pop-ups, no chests, no five currencies. Settings + sound top right.
 3. **Map & mode — one screen, not three.** Map cards in a swipe row (preview, name, medals earned). Under the selected
    map: difficulty (Cadet / Defender / Veteran / Nightmare — our names) and 3–4 modes max (Standard, Defenders-only
-   challenges, Endless, a "Purist" no-gadget mode for leaderboards). Hero duo picked here too, with a "same as last
+   challenges, Endless, a "Purist" no-gadget mode for leaderboards).
+   *Built 2026-12-13:* the four difficulties (chip row under the map cards, Nightmare opens after a Veteran win on that
+   map), a medal per difficulty per map, a third map (Crater Cross) and Endless (offered on the victory card). Hero duo picked here too, with a "same as last
    time" default. One **Launch** button.
 4. **The match** — what we have now, polished:
    - Top bar: Lives · Lightning (the money) · Wave (+ boss bar when a boss is out).

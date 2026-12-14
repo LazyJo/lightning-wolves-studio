@@ -243,7 +243,7 @@ def queen():
     # two horns swept straight back (no crown), folded wings. Shoulder + back plates are her armour.
     SH = mat("Shell", 0x3a2a52, .26, .25, coat=.9)
     BAND = mat("Glow", 0xFF4FA8, .4, emit=0xFF2E96, estr=1.8)
-    MEM = mat("Membrane", 0xB48CFF, .2, emit=0x7a3dff, estr=.4, alpha=.5)
+    MEM = mat("Membrane", 0x4a2a7a, .25, emit=0x3a1a70, estr=.2, alpha=.45)
     HORN = mat("Horn", 0x2a1840, .25, coat=.9)
     STUD = mat("ShellSpike", 0xFF4FA8, .35, emit=0xFF2E96, estr=2.2)
     # abdomen: four segments trailing back on the ground, banded glow

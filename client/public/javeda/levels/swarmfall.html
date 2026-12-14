@@ -1862,7 +1862,7 @@ function swarmModel(k, root){
   root.traverse(o => { if (!o.isMesh) return; const m = o.material, n = m.name || "", glow = /eye|spike|glow/i.test(n), tint = /body/i.test(n);
     const see = T.cloak ? .62 : T.soft ? .8 : 1;
     const mat = glow ? new THREE.MeshBasicMaterial({ color:(m.emissive && m.emissive.getHex() ? m.emissive : m.color).clone() })
-      : tint ? new THREE.MeshStandardMaterial({ color:0xffffff, roughness:T.soft ? .15 : .3, metalness:.1, emissive:T.body || 0x3a1060, emissiveIntensity:T.body ? .22 : .35, transparent:see < 1, opacity:see }) : m;
+      : tint ? new THREE.MeshStandardMaterial({ color:0xffffff, roughness:T.soft ? .15 : .3, metalness:.1, emissive:T.body || 0x3a1060, emissiveIntensity:T.body ? .45 : .35, transparent:see < 1, opacity:see }) : m;
     const g = o.geometry.clone().applyMatrix4(o.matrixWorld), im = new THREE.InstancedMesh(g, mat, CAP); im.count = 0; im.frustumCulled = false; if (tint) im.instanceColor = colAttr();
     const p = { m:im, tint, armor:/shell/i.test(n) }, wing = /^wing([lr])/i.exec(n);
     if (wing){ g.computeBoundingBox(); const b = g.boundingBox, sd = wing[1].toLowerCase() === "l" ? -1 : 1;   // hinge = the edge next to the body
@@ -1870,7 +1870,7 @@ function swarmModel(k, root){
     scene.add(im); parts.push(p); });
   world.sm[k] = parts; world.im[k].visible = false;
 }
-const BODY_K = .6;   // how much of a 3D alien's own colour shows under the game's lights
+const BODY_K = 1;   // how much of a 3D alien's own colour shows under the game's lights
 const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0), FLAP_M = new THREE.Matrix4(), FLAP_T = new THREE.Matrix4();
 function smSet(sm, i, e, now){   // one alien's matrix into every part of its model
   for (const p of sm){

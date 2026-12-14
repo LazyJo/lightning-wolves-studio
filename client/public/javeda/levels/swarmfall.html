@@ -61,13 +61,12 @@ body.hub #boss{top:116px}
 #next:disabled{background:#1a2547; color:var(--dim); box-shadow:none}
 #shop{display:flex; gap:5px}
 .tb{touch-action:none; flex:1 1 0; min-width:0; background:var(--pan); border:1.5px solid var(--line); border-radius:12px; padding:5px 1px 5px; text-align:center; position:relative; overflow:hidden}
-.tb svg{display:block; width:26px; height:26px; margin:0 auto}
 .tb em{display:block; font-style:normal; font-size:10px; letter-spacing:.08em; color:var(--dim); margin-top:1px; white-space:nowrap}
 .tb b{display:block; font:700 13px/1 var(--fb); color:var(--gold); margin-top:2px; position:relative; white-space:nowrap}
 .tb.no{opacity:.5}
 .tb.on{border-color:var(--cy); background:#3fd8ff22}
 .tb.hero{border-color:var(--vio)}
-.tb.hero > i{display:block; font:400 13px/26px var(--fd); font-style:normal; height:26px}
+.tb.hero > i{display:block; font:400 13px/1.1 var(--fd); font-style:normal}
 .tb.hero.out b{color:var(--wh)}
 .tb.hero.ready{border-color:var(--gold); box-shadow:0 0 14px #ffc23a88; animation:pulse 1s infinite}
 .tb.hero.ready b{color:var(--gold)}
@@ -118,8 +117,6 @@ body.hub.side #bar{top:62px}
 body.side #bar > *{max-width:none}
 body.side #shop{order:-1; flex:1 1 auto; min-height:0; overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; align-content:start; gap:6px}
 body.side .tb{padding:9px 2px 8px}
-body.side .tb svg{width:32px; height:32px}
-body.side .tb.hero > i{font-size:16px; line-height:32px; height:32px}
 body.side .ctl{flex-wrap:wrap}
 body.side #next{flex:1 1 100%; min-height:58px; font-size:16px; line-height:1.05; border-radius:14px}
 body.side #next small{display:block; font:700 11px/1 var(--fb); letter-spacing:.22em; margin-bottom:3px}
@@ -129,9 +126,9 @@ body.side #panel{left:calc(8px + env(safe-area-inset-left)); right:auto; top:var
 body.side #place{right:var(--dock); max-width:calc(100vw - var(--dock) - 24px); bottom:calc(12px + env(safe-area-inset-bottom))}
 body.side #msg{right:var(--dock)}
 body.side #boss{left:calc((100% - var(--dock))/2)}
-@media (min-height:700px){ body.side{--dock:188px} body.side .tb{padding:14px 4px 12px} body.side .tb svg{width:40px; height:40px} body.side .tb.hero > i{font-size:19px; line-height:40px; height:40px}
+@media (min-height:700px){ body.side{--dock:188px} body.side .tb{padding:14px 4px 12px}
   body.side .tb em{font-size:12px; margin-top:4px} body.side .tb b{font-size:15px} body.side #next{min-height:68px; font-size:18px} }
-@media (max-height:500px){ body.side{--dock:150px} body.side .tb{padding:6px 2px 5px} body.side .tb svg{width:26px; height:26px} body.side .tb.hero > i{font-size:14px; line-height:26px; height:26px}
+@media (max-height:500px){ body.side{--dock:150px} body.side .tb{padding:6px 2px 5px}
   body.side #next{min-height:48px} body.side .ctl button{min-height:36px; padding:0 6px} body.side #panel .tip{display:none} body.side #panel{padding:10px 10px 10px} body.side #panel p{margin:3px 0 6px} body.side .up{min-height:0; padding:6px 9px} }
 /* level 10: one of two, for this match */
 #choice{position:fixed; inset:0; z-index:8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; background:#070b18d9; text-align:center}
@@ -231,7 +228,16 @@ body.side #next small{font:600 12px/1 var(--fb); letter-spacing:.08em}
 .tb{border-radius:16px; border-width:2px; box-shadow:inset 0 -3px 0 #0000004d}
 .tb em{font:600 11px/1.1 var(--fb); text-transform:uppercase}
 .tb b{font:400 14px/1 var(--fd); -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill}
-.tb.hero > i{font-size:16px}
+.tb .hd{display:block; width:min(var(--hs,48px), calc(100% - 8px)); aspect-ratio:1; margin:0 auto 4px; border-radius:11px; overflow:hidden; border:2px solid var(--c); box-shadow:0 0 12px -3px var(--c); background:#140c2a}
+.tb .hd img{display:block; width:100%; height:100%; object-fit:cover}
+.tb.hero > i{font-size:13px}
+.tb.no .hd{filter:saturate(.5) brightness(.8)}
+body.side .tb{--hs:64px}
+@media (min-height:700px){ body.side .tb{--hs:84px} body.side .tb.hero > i{font-size:15px} }
+@media (max-height:500px){ body.side .tb{--hs:44px} }
+#panel h3 .ph{flex:0 0 auto; width:46px; height:46px; box-sizing:border-box; border-radius:11px; border:2px solid var(--c); box-shadow:0 0 12px -3px var(--c); object-fit:cover; background:#140c2a}
+@media (max-height:500px){ body.side #panel h3 .ph{width:36px; height:36px} }
+#squad .u img.hdi{border:2px solid var(--c); box-shadow:0 0 12px -3px var(--c); box-sizing:border-box; object-fit:cover}
 #msg{font-size:26px; -webkit-text-stroke:4px var(--edge); paint-order:stroke fill; text-shadow:0 4px 0 var(--edge), 0 0 22px var(--vio)}
 #msg small{font:600 15px/1.3 var(--fb); letter-spacing:.02em; -webkit-text-stroke:3px var(--edge); paint-order:stroke fill}
 #place span{font:500 15px/1.2 var(--fb)}
@@ -1849,15 +1855,12 @@ function viewStep(dt){
 }
 
 /* ---------------- the buttons ---------------- */
-const ICON = {
-  scout:'<svg viewBox="0 0 26 26" fill="none" stroke="#3FD8FF" stroke-width="2" stroke-linecap="round"><ellipse cx="13" cy="14" rx="10" ry="4"/><path d="M8 11.5a5 5 0 0 1 10 0"/><path d="M9 20l-1.5 3M17 20l1.5 3M13 20v3"/></svg>',
-  trooper:'<svg viewBox="0 0 26 26" fill="none" stroke="#E9E6F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13a7 7 0 0 1 14 0v3H6z"/><path d="M9 13h8" stroke="#3FD8FF" stroke-width="3"/><path d="M8 16v3a5 5 0 0 0 10 0v-3"/></svg>',
-  laser:'<svg viewBox="0 0 26 26" fill="none" stroke="#FF4FA8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="14" width="10" height="8" rx="2"/><path d="M9 14v-3h5M14 11l8-6"/><path d="M19 4l3 1-1 3"/></svg>',
-  drones:'<svg viewBox="0 0 26 26" fill="none" stroke="#3DFF8A" stroke-width="2" stroke-linecap="round"><path d="M5 21h16"/><path d="M8 21v-3h10v3"/><ellipse cx="8" cy="9" rx="4" ry="1.6"/><ellipse cx="18" cy="6" rx="4" ry="1.6"/><ellipse cx="15" cy="13" rx="3" ry="1.3"/></svg>'
-};
+// the heads (Jo 2026-12-14): one picture per thing you place, from Jo's own art; the frame is ours
+const HEAD = { jo:"lazy-jo", zirka:"zirka", scout:"scout", trooper:"trooper", laser:"laser", drones:"drones" }, HEAD_COL = { jo:"#FFC23A", zirka:"#B04DFF", scout:"#3FD8FF", trooper:"#7C9BFF", laser:"#C060FF", drones:"#3DF08C" };
+const headSrc = k => WTEX + "heads/" + HEAD[k] + ".webp", head = k => '<span class="hd"><img alt="" src="' + headSrc(k) + '" decoding="async"></span>';
 function buildShop(){
-  $("shop").innerHTML = HKINDS.map(k => '<button class="tb hero" type="button" data-k="' + k + '" aria-label="' + HEROES[k].name + '"><i style="color:#' + HEROES[k].col.toString(16) + '">' + HEROES[k].short + '</i><b></b><span class="cdw"></span></button>').join("") +
-    KINDS.map(k => '<button class="tb" type="button" data-k="' + k + '" aria-label="' + TW[k].name + '">' + ICON[k] + '<em>' + TW[k].short + '</em><b>' + LC + TW[k].cost + '</b></button>').join("");
+  $("shop").innerHTML = HKINDS.map(k => '<button class="tb hero" type="button" data-k="' + k + '" aria-label="' + HEROES[k].name + '" style="--c:' + HEAD_COL[k] + '">' + head(k) + '<i style="color:#' + HEROES[k].col.toString(16) + '">' + HEROES[k].short + '</i><b></b><span class="cdw"></span></button>').join("") +
+    KINDS.map(k => '<button class="tb" type="button" data-k="' + k + '" aria-label="' + TW[k].name + '" style="--c:' + HEAD_COL[k] + '">' + head(k) + '<em>' + TW[k].short + '</em><b>' + LC + TW[k].cost + '</b></button>').join("");
 }
 let hudKey = "", skipClick = false; const LC = '<i class="lc"></i>';
 function hud(){
@@ -1889,7 +1892,7 @@ function setPlacing(k){
 const pkey = t => t.hero ? "h" + t.lvl + (t.br || "") : t.up.join("") + t.mode;
 function panel(){
   const t = G.sel; if (!t || t.gone){ $("panel").classList.add("hid"); return; }
-  let h = '<h3>' + esc(t.D.name) + ' <small>' + (t.hero ? "LEVEL " + t.lvl + " · " + t.D.role : (t.up[0] || t.up[1] ? (t.up[0] ? "FIREPOWER " : "CONTROL ") + Math.max(t.up[0], t.up[1]) + " OF " + TIERS : "LEVEL 1")) + '</small><button class="x" type="button" data-close="1" aria-label="Close">&times;</button></h3>';
+  let h = '<h3><img class="ph" alt="" src="' + headSrc(t.k) + '" style="--c:' + HEAD_COL[t.k] + '">' + esc(t.D.name) + ' <small>' + (t.hero ? "LEVEL " + t.lvl + " · " + t.D.role : (t.up[0] || t.up[1] ? (t.up[0] ? "FIREPOWER " : "CONTROL ") + Math.max(t.up[0], t.up[1]) + " OF " + TIERS : "LEVEL 1")) + '</small><button class="x" type="button" data-close="1" aria-label="Close">&times;</button></h3>';
   if (t.hero){ const got = t.lvl >= MAXL ? 1 : (t.xp - LV_XP[t.lvl - 1])/(LV_XP[t.lvl] - LV_XP[t.lvl - 1]);
     h += '<div class="xpb"><i style="width:' + (clamp(got, 0, 1)*100).toFixed(0) + '%"></i></div><p>' + esc(t.D.tip) + '</p>' +
       '<p><b>' + esc(t.D.ult) + '</b> (from level 3): ' + esc(t.D.ultTip) + '</p>' +
@@ -2039,10 +2042,10 @@ function squad(open){
   const tags = D => [D.base.air ? ["Hits flying"] : ["Ground only", 1], D.base.detect ? ["Sees cloaked"] : null, D.base.pierce ? ["Through armor"] : null].filter(Boolean).map(([t, no]) => '<span' + (no ? ' class="no"' : '') + '>' + t + '</span>').join("");
   el.innerHTML = '<div class="card"><button class="x" type="button" aria-label="Close">&#10005;</button><h2 id="sqT">YOUR SQUAD</h2>' +
     '<ol><li><b>1</b>Drag a defender onto the map and let go.</li><li><b>2</b>Start the wave. Each alien you stop pays Lightning.</li><li><b>3</b>Tap a defender to upgrade: Firepower or Control, then Elite.</li></ol>' +
-    '<h4>DEFENDERS</h4><div class="grid">' + KINDS.map(k => { const D = TW[k], pic = portrait(k, [0, 0]);
-      return '<div class="u">' + (pic ? '<img src="' + pic + '" alt="">' : '<span class="hb" style="--hc:#' + D.col.toString(16).padStart(6, "0") + '"></span>') + '<div><b>' + D.name + '</b><span class="c">' + LC + fmt(D.cost) + '</span><p>' + esc(D.tip) + '</p><div class="tags">' + tags(D) + '</div></div></div>'; }).join("") + '</div>' +
+    '<h4>DEFENDERS</h4><div class="grid">' + KINDS.map(k => { const D = TW[k];
+      return '<div class="u"><img class="hdi" src="' + headSrc(k) + '" alt="" style="--c:' + HEAD_COL[k] + '">' + '<div><b>' + D.name + '</b><span class="c">' + LC + fmt(D.cost) + '</span><p>' + esc(D.tip) + '</p><div class="tags">' + tags(D) + '</div></div></div>'; }).join("") + '</div>' +
     '<h4>HEROES &middot; THEY LEVEL UP AS YOU PLAY</h4><div class="grid">' + HKINDS.map(k => { const H = HEROES[k];
-      return '<div class="u"><span class="hb" style="--hc:#' + H.col.toString(16).padStart(6, "0") + '">' + H.short + '</span><div><b>' + H.name + '</b><span class="c">' + LC + fmt(H.cost) + '</span><p>' + esc(H.line) + ' ' + esc(H.tip) + '</p><div class="tags"><span>Level 3: ' + esc(H.ult) + '</span></div></div></div>'; }).join("") + '</div></div>';
+      return '<div class="u"><img class="hdi" src="' + headSrc(k) + '" alt="" style="--c:' + HEAD_COL[k] + '"><div><b>' + H.name + '</b><span class="c">' + LC + fmt(H.cost) + '</span><p>' + esc(H.line) + ' ' + esc(H.tip) + '</p><div class="tags"><span>Level 3: ' + esc(H.ult) + '</span></div></div></div>'; }).join("") + '</div></div>';
   el.classList.remove("hid"); el.querySelector(".x").onclick = () => squad(false); el.onclick = e => { if (e.target === el) squad(false); }; el.querySelector(".x").focus();
 }
 function finish(){

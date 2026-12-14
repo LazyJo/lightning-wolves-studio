@@ -237,3 +237,16 @@ Jo: "update the current maps to look wayy better, more real". `WORLD2` in swarmf
   .96, `touch-action: manipulation`), no pull-to-refresh/overscroll, no text inflation, `theme-color`. Zirka's bike: the wheels are
   their own nodes (`wheelF`/`wheelB`, spokes added) and roll by the distance he rides (`bike()` in render); `common.py` keeps any
   `wheel*` object separate and bakes rotation/scale on export. zirka.glb was rebuilt (never uploaded before, so same name).
+
+## Godot version (2026-12-14, Jo: "let's do Godot, only here first, not Steam")
+
+`games/swarmfall/` = a Godot 4.8 project (not deployed; `games/**` is in the Vercel skip list). Brief + reference
+analysis of the key art: `games/swarmfall/LOOK-BRIEF.md`. World kit from Blender: `games/swarmfall/blender/world_kit.py`
+(space trees, crystals, the Crystal Planet island with tall banded cliffs, round islets, a saucer city → `assets/world/`).
+Look test scene `scenes/look_test.tscn` (`scripts/look_test.gd`): island + rounded road with chevrons, 14k grass tufts,
+glowing violet space trees, crystals, waterfalls, cloud sea, ringed planet + light beam + saucer cities, the current
+character glbs. Shaders in `shaders/`. Tonemapper AgX (+ contrast 1.14, saturation 1.3): ACES/Filmic turned violet pink.
+Render here: Xvfb + Mesa (lavapipe/llvmpipe), `godot --path games/swarmfall --write-movie renders/x.png --fixed-fps 30
+--quit-after 12 -- shot=overview|hero|phone`. The Compatibility renderer (what a browser/phone gets) looks almost the
+same as Forward+ for this scene. Jo's priority: each character's look/expression right; little movement; the Steam
+action game comes later.

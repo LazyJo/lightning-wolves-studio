@@ -1,0 +1,16 @@
+; SWARMFALL (JAVEDA) in Godot 4.8 - look test first (2026-12-14). See LOOK-BRIEF.md.
+config_version=5
+
+[application]
+config/name="JAVEDA SWARMFALL"
+run/main_scene="res://scenes/look_test.tscn"
+config/features=PackedStringArray("4.8")
+
+[display]
+window/size/viewport_width=1600
+window/size/viewport_height=900
+
+[rendering]
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3

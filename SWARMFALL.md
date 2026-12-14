@@ -250,3 +250,18 @@ Render here: Xvfb + Mesa (lavapipe/llvmpipe), `godot --path games/swarmfall --wr
 --quit-after 12 -- shot=overview|hero|phone`. The Compatibility renderer (what a browser/phone gets) looks almost the
 same as Forward+ for this scene. Jo's priority: each character's look/expression right; little movement; the Steam
 action game comes later.
+
+## The look-test world in the browser game (2026-12-14, Jo: "you haven't updated the map ... with the space trees")
+
+The Godot look test's world is now in `swarmfall.html` itself, built in code (no new files to upload), on by default;
+`?world=2` = the rock look before it, `?world=1` = the old flat look. `W3` in the page. Per map look (`LEAF`, `GRASS`):
+- **Grass top** (ground shader, `tGrass` = a blade texture drawn on a canvas, tinted per look) with a darker band at the lip,
+  short green tufts everywhere off the road; the cyan cracks are off on grass; road edges cyan. Cliffs: a soil band under the
+  lip, warmer strata.
+- **Space trees** (`w2TreeGeo`: tube trunk splitting into 3-4 limbs, flat canopies of displaced puffy clumps; 3 variants,
+  instanced): violet on Crystal Planet, pink on Crater Cross; leaves glow from inside + a rim at grazing angles, sway in
+  the vertex shader (no CPU per frame). They stand on a wider grassy rim (`mesaSD` margin 3.0) and never inside
+  BOUNDS + .9, so they never cover a build spot. Fracture Falls: on its land blobs.
+- **Waterfalls** off the rim (`w2MesaFalls`, additive scrolling streaks), **islets** with a tree each (some pour a fall),
+  a **pink cloud sea** far below (2 fbm layers; 1 cheaper layer on Half/Off), **saucer cities** (one sends a light beam up),
+  the planet is the key art's **ringed purple** one; fewer drifting rocks.

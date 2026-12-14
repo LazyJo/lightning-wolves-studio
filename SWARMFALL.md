@@ -285,3 +285,26 @@ The Godot look test's world is now in `swarmfall.html` itself, built in code (no
 - **Not always trees** (Jo): each rim spot is a tree or a space-rock set (`w2RockSets`: a stacked rock spire with glowing
   veins + crystals at its foot, or a boulder with small rocks floating over it on a glow). Tree share per map: Crystal
   Planet 60 %, Fracture Falls 45 %, Crater Cross 30 %. Islets too (about half get a tree).
+
+## Effects + sounds per defender, path, hero and alien (2026-12-14, Jo: "all actions are the same ... different effects and different sounds for everything")
+Visual and audio only: **the rules are untouched.** The rules only append data to their events (the defender `t`, the alien kind),
+plus new events `gren`, `strip`, `tink`, `lay`, `boss`, `net`, `joUlt`. Effects code uses `Math.random`, never `rand()`.
+Proof: scratchpad `fx/sim.cjs` plays 30 waves with every path and both heroes. The per-wave kills, leaks, lives, Lightning, time and levels are
+**identical** before/after on plateau, falls and crater (`&aliens=3d`), with 0 effect errors.
+- **Engine** (`fxInit/fxStep`): 3 pools = 3 draw calls, all additive. Beams/bolts/lightning are 420 instanced boxes, rings + hexagon nets 120 + 48,
+  sparks 2,600 points with their own shader (velocity, gravity + ground bounce, colour over life). Effects setting: sparks ×1 / ×.55 / ×.22;
+  shake and screen flashes only at Full and never with reduced motion. A grenade still in the air when its slot is reused lands at once (its blast still shows).
+- **Looks:** Scout = cyan pulse beam / Ion = wider / Starbreaker = white star burst / Tractor-Gravity-Horizon = wavy purple beam + a ring pulling in.
+  Trooper = cream tracer + muzzle flash / Rapid thinner / Marksman = sniper streak + dust trail / Minigunner = orange tracers + falling brass;
+  grenades are lobbed: Flash = white flash + frost ring, Cluster = fireball + 3 small ones, Shock = electric blast + arcs. Laser = flickering pink beam
+  / Piercing = a line through / Lance = huge white-pink beam + shake; Melt = orange burning beam, flames, copper shards when the armour comes off;
+  Arc = jagged lightning hopping on; Storm Core = a bolt out of the sky + thunder + flash. Drones = green zaps / Hot Lasers + Hive = orange bolts /
+  Shock Darts + Stun Net = blue darts, a stun = a hexagon net / Disruptor = purple. Lazy Jo = gold bolts; Zero Effort = gold beams from the sky on
+  every alien + a shockwave. Zirka = neon tracers, rams burst, Plasma Drift road sparks, Neon Rush = a neon comet down the road.
+  Every frame: burning aliens flame, stunned ones have orbiting sparks, slowed ones frost motes, weakened ones a purple swirl.
+  Deaths in the alien's own colour: Skitter goo, Blob jelly splash, Shellback copper shards, Drone falling sparks, Brute dust ring + shake,
+  Phaser rising dissolve, Brood Mother egg burst, Queen rings + flash + big shake. Leak = red burst at the Core.
+- **Sounds** (`SND`, Web Audio, no files): every recipe is built from oscillators and filtered noise, panned to where it happens on screen,
+  with ±3.5% pitch variation, a 30-voice cap, a per-sound repeat limit and a compressor on the master. Levels (`SVOL`) were measured offline
+  into 3 bands (shots ~-23 dB, hits/deaths ~-19 dB, big moments ~-11 dB). Checks: scratchpad `fx/sounds.cjs` renders all 52 through the
+  game's own chain: none silent, none clipping, no errors; the reel is `fx/sound-reel.wav`. Pictures: `fx/shots.cjs`.

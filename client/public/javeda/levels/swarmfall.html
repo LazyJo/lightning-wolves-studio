@@ -1224,7 +1224,9 @@ function w2Props(){
     const y = d > 0 ? wHeight(x, z) : 0, k = i % 3; lists[k].push(D => { D.position.set(x, y - s*.12, z); D.rotation.set(r2()*.4, r2()*6.3, r2()*.4); D.scale.set(s*(.8 + r2()*.5), s*(.6 + r2()*.5), s*(.8 + r2()*.5)); });
     if (d < 0 && s > .3) WORLD.occ.push([x, z, s*1.9, .55]); if (lists[0].length + lists[1].length + lists[2].length > 260) break; }
   rocks.forEach((g, k) => placeAll(g, rockMat, lists[k], true));
-  if (W3){ WORLD.trees = w2TreeSpots(near); for (const [x, , z, s] of WORLD.trees) WORLD.occ.push([x, z, 2.2*s, .5]); }
+  if (W3){ const all = w2TreeSpots(near), tw = MAP_ID === "crater" ? .3 : W2F ? .45 : .6; WORLD.trees = []; WORLD.rocks = [];
+    all.forEach(p => { if (r2() < tw) WORLD.trees.push(p); else WORLD.rocks.push(p.concat(r2() < .55 ? 1 : 2)); });
+    for (const [x, , z, s] of all) WORLD.occ.push([x, z, 2.2*s, .5]); }
   // crystals: clusters on the rim, tall ones down in the canyon catching the light
   const cg = crystalGeo();
   LOOK.deco.forEach((col, k) => { const L = [], mat = new THREE.MeshStandardMaterial({ color:col, emissive:col, emissiveIntensity:.26, roughness:.12, metalness:.1, flatShading:true, envMapIntensity:.45, transparent:true, opacity:.92 }); WORLD.crys.push(mat);
@@ -1257,6 +1259,7 @@ function w2Step(dt){
   WORLD.time.value += dt; if (WORLD.sky) WORLD.sky.position.copy(cam.position); if (WORLD.rimFall) WORLD.rimFall.offset.y += dt*1.3;
   if (WORLD.drift) for (const [g, a, b, y, ph] of WORLD.drift){ g.rotation.y += a*dt; g.rotation.x += b*dt; g.position.y = y + Math.sin(WORLD.time.value*.3 + ph)*.25; }
   if (WORLD.planet) WORLD.planet.rotation.y += dt*.005;
+  if (WORLD.hover) for (const [m, y, ph, sp] of WORLD.hover){ m.position.y = y + Math.sin(WORLD.time.value*.7 + ph)*.18; m.rotation.y += sp*dt; m.rotation.x += sp*.3*dt; }
   if (WORLD.cities) for (const [o, y, ph] of WORLD.cities){ o.position.y = y + Math.sin(WORLD.time.value*.25 + ph)*.8; o.rotation.y += dt*.01; }
   if (WORLD.waterN){ WORLD.waterN[0].offset.x += dt*.012; WORLD.waterN[0].offset.y += dt*.02; }
   const p = WORLD.spores; if (p){ const a = p.geometry.attributes.position; for (let i = 0; i < a.count; i++){ let y = a.getY(i) + dt*(.18 + (i % 7)*.03); if (y > 6) y = 0; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(WORLD.time.value*.6 + i)*dt*.08); } a.needsUpdate = true; }
@@ -1519,7 +1522,7 @@ function w2Islets(trees){
       if (py > 0) cc.copy(gA).lerp(gB, vnoise(px*3 + x, pz*3)); else if (py > -.3) cc.copy(soil); else cc.copy(rock).lerp(deep, Math.min(1, -py/4)); const k = .8 + vnoise(px*4 + x, py*3 + z)*.4; col.set([cc.r*k, cc.g*k, cc.b*k], i*3); }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.receiveShadow = true; scene.add(m);
-    trees.push([x + (r2() - .5)*R*.4, y + .05, z + (r2() - .5)*R*.4, .45 + R*.2, r2()*6.3]);
+    const spot = [x + (r2() - .5)*R*.4, y + .05, z + (r2() - .5)*R*.4, .45 + R*.2, r2()*6.3]; if (r2() < .55) trees.push(spot); else (WORLD.rocks = WORLD.rocks || []).push([spot[0], spot[1], spot[2], .35 + R*.15, spot[4], r2() < .6 ? 1 : 2]);
     if (r2() < .6){ const a = r2()*6.283; w2Fall(x + Math.cos(a)*R*.97, y - .02, z + Math.sin(a)*R*.97, Math.atan2(Math.cos(a), Math.sin(a)), .45 + R*.15, 16); } } }
 // the cloud sea far below: soft lilac-pink clouds lit from underneath, space showing through the gaps; two layers drifting
 function w2Clouds(){
@@ -1561,6 +1564,34 @@ function w2Ring(planet){
   const g = new THREE.RingGeometry(92, 150, 128, 1), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++){ uv.setXY(i, (Math.hypot(p.getX(i), p.getY(i)) - 92)/58, .5); }
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(cv), transparent:true, side:THREE.DoubleSide, depthWrite:false, fog:false, blending:THREE.AdditiveBlending }));
   m.rotation.set(Math.PI/2 - .32, .15, 0); planet.add(m); }
+// space-rock set pieces on the rim (Jo: "not always trees, space rocks also good"): tall rock spires with crystals at their
+// feet, and boulders with small rocks floating above them on a faint glow
+function w2RockSets(spots){
+  if (!spots.length) return; let sd = 97; const r2 = () => (sd = (sd*9301 + 49297) % 233280)/233280, D = new THREE.Object3D();
+  const mat = new THREE.MeshStandardMaterial({ map:w2Tex("rock-albedo", .7), normalMap:w2Tex("rock-normal", .7), color:new THREE.Color(LOOK.tint).multiplyScalar(1.05).lerp(new THREE.Color(0xb39ad8), .35), roughness:.82, emissive:LOOK.deco[0], emissiveIntensity:.05 });
+  mat.onBeforeCompile = sh => { sh.uniforms.uV = { value:new THREE.Color(LOOK.crack) }; sh.uniforms.uTime = WORLD.time;
+    sh.vertexShader = "varying vec3 vRP;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvRP = position*3.0;");
+    sh.fragmentShader = "varying vec3 vRP; uniform vec3 uV; uniform float uTime;\nfloat h31(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7)))*43758.5453); }\nfloat vn3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }\n" +
+      sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nfloat vv = 1.0 - smoothstep(.0, .045, abs(vn3(vRP) - .5)); totalEmissiveRadiance += uV*vv*(.55 + .25*sin(uTime*1.2 + vRP.y));"); };   // glowing veins in the stone
+  const geos = [rockGeo(3.7, 2), rockGeo(6.1, 2), rockGeo(8.3, 1)], L = [[], [], []], cg = crystalGeo(), C = LOOK.deco.map(() => []), hov = [];
+  const cms = LOOK.deco.map(c => { const m = new THREE.MeshStandardMaterial({ color:c, emissive:c, emissiveIntensity:.3, roughness:.12, metalness:.1, flatShading:true, envMapIntensity:.45 }); WORLD.crys.push(m); return m; });
+  const glow = new THREE.MeshBasicMaterial({ color:LOOK.deco[1], transparent:true, opacity:.45, blending:THREE.AdditiveBlending, depthWrite:false });
+  for (const [x, y, z, s, a, kind] of spots){
+    if (kind === 1){ // a spire: two or three rocks stacked, leaning a little, crystals round its foot
+      let h = 0; for (let k = 0, n = 2 + (r2() < .5 ? 1 : 0); k < n; k++){ const w = s*(1.15 - k*.25), t = s*(1.9 + r2()*1.1)*(1 - k*.2), ox = (r2() - .5)*.25*k, oz = (r2() - .5)*.25*k;
+        L[k % 3].push([x + ox, y + h + t*.35, z + oz, w*(.8 + r2()*.3), t, w*(.8 + r2()*.3), (r2() - .5)*.25, a + k, (r2() - .5)*.25]); h += t*.62; }
+      for (let k = 0; k < 3; k++){ const b = a + k*2.1, c = Math.floor(r2()*3); C[c].push([x + Math.cos(b)*s*1.1, y, z + Math.sin(b)*s*1.1, s*(.5 + r2()*.4), b]); } }
+    else { // a boulder with rocks floating over it
+      L[2].push([x, y - s*.15, z, s*1.45, s*1.0, s*1.3, r2()*.3, a, r2()*.3]);
+      const ring = new THREE.Mesh(GEO.disc, glow); ring.rotation.x = -Math.PI/2; ring.position.set(x, y + s*.82, z); ring.scale.setScalar(s*1.1); scene.add(ring);
+      for (let k = 0, n = 2 + Math.floor(r2()*2); k < n; k++){ const m = new THREE.Mesh(geos[k % 3], mat), q = s*(.32 + r2()*.25); m.scale.set(q, q*.8, q); const by = y + s*(1.7 + k*.7 + r2()*.3);
+        m.position.set(x + (r2() - .5)*s*.8, by, z + (r2() - .5)*s*.8); m.castShadow = FX > 0; scene.add(m); hov.push([m, by, r2()*6.3, (r2() - .5)*.6]); }
+      if (r2() < .6){ const c = Math.floor(r2()*3); C[c].push([x + s*.7, y, z - s*.4, s*.4, a]); } } }
+  L.forEach((list, k) => { if (!list.length) return; const im = new THREE.InstancedMesh(geos[k], mat, list.length);
+    list.forEach(([x, y, z, sx, sy, sz, rx, ry, rz], i) => { D.position.set(x, y, z); D.rotation.set(rx, ry, rz); D.scale.set(sx, sy, sz); D.updateMatrix(); im.setMatrixAt(i, D.matrix); }); im.castShadow = FX > 0; im.receiveShadow = true; scene.add(im); });
+  C.forEach((list, c) => { if (!list.length) return; const im = new THREE.InstancedMesh(cg, cms[c], list.length);
+    list.forEach(([x, y, z, q, a], i) => { D.position.set(x, y - .05, z); D.rotation.set((r2() - .5)*.4, a, (r2() - .5)*.4); D.scale.setScalar(q); D.updateMatrix(); im.setMatrixAt(i, D.matrix); WORLD.glows.push([x, y + q*.6, z, LOOK.deco[c], q]); }); scene.add(im); });
+  WORLD.hover = hov; }
 function world2(sun){
   WORLD.on = true; $("cab").classList.add("w2");
   WORLD.occ = []; WORLD.glows = []; WORLD.crys = [];
@@ -1569,7 +1600,7 @@ function world2(sun){
   ground = w2Ground(w2Macro());
   if (W2F){ w2Water(); w2Underside(basinSD, (x, z) => wHeight(x, z), 15); w2RimFalls(); } else w2Underside(mesaSD, (x, z) => wHeight(x, z), 18);
   w2Space(); w2Spores(); w2Post();
-  if (W3){ const T = WORLD.trees || []; if (!W2F) w2MesaFalls(); w2Islets(T); w2Trees(T); w2Clouds(); w2Cities(); }
+  if (W3){ const T = WORLD.trees || []; if (!W2F) w2MesaFalls(); w2Islets(T); w2Trees(T); w2RockSets(WORLD.rocks || []); w2Clouds(); w2Cities(); }
   scene.background = new THREE.Color(0x03040b); scene.fog = null;
 }
 function buildWorld(){

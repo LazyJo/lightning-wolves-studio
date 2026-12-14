@@ -265,3 +265,6 @@ The Godot look test's world is now in `swarmfall.html` itself, built in code (no
 - **Waterfalls** off the rim (`w2MesaFalls`, additive scrolling streaks), **islets** with a tree each (some pour a fall),
   a **pink cloud sea** far below (2 fbm layers; 1 cheaper layer on Half/Off), **saucer cities** (one sends a light beam up),
   the planet is the key art's **ringed purple** one; fewer drifting rocks.
+- **Not always trees** (Jo): each rim spot is a tree or a space-rock set (`w2RockSets`: a stacked rock spire with glowing
+  veins + crystals at its foot, or a boulder with small rocks floating over it on a glow). Tree share per map: Crystal
+  Planet 60 %, Fracture Falls 45 %, Crater Cross 30 %. Islets too (about half get a tree).

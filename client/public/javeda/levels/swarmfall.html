@@ -1575,12 +1575,11 @@ function towerMesh(t){
     part(head, GEO.disc, GLOW(0xB04DFF, .16), 0, .03, 0, .6).rotation.x = -Math.PI/2; }
   else if (t.k === "zirka"){ part(head, GEO.cyl, wh, 0, .4, 0, .1, .8, .1); u.orb = part(head, GEO.oct, glow, 0, 1, 0, .24 + tier*.04); }
   if (u.orb) u.ob = u.orb.scale.x;
-  // what you bought: a bead for every tier, gold for FIREPOWER, cyan for CONTROL, a crown on an ELITE (a hero: a bead for each new look)
+  // what you bought: a bead for every tier, gold for FIREPOWER, cyan for CONTROL, a spinning halo on an ELITE (a hero: a bead for each new look)
   const bead = (i, c) => part(g, GEO.sph, LIT(c, 1), Math.cos(i/9*6.283)*.82, .3, Math.sin(i/9*6.283)*.82, .085);
   if (t.hero) for (let i = 0; i < tier; i++) bead(i*2, 0xFFC23A); else [0xFFC23A, 0x3FD8FF].forEach((c, p) => { for (let i = 0; i < t.up[p]; i++) bead(p*3 + i, c); });
   if (elite){ const cr = new THREE.Group(); cr.position.y = { scout:3.25, laser:2.7, drones:2.6 }[t.k] || 2.15; g.add(cr);   // (over the saucer, not inside its dome)
-    u.spin = cr; part(cr, GEO.tor, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .95), 0, 0, 0, .34).rotation.x = Math.PI/2;   // the ELITE crown
-    for (let i = 0; i < 6; i++) part(cr, GEO.cone, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .9), Math.cos(i*1.047)*.34, .1, Math.sin(i*1.047)*.34, .05, .2); }
+    u.spin = cr; part(cr, GEO.tor, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .95), 0, 0, 0, .34).rotation.x = Math.PI/2; }   // the ELITE halo (no crown spikes: Jo 2026-12-14)
   g.position.set(t.x, 0, t.z); return g;
 }
 // a picture of a defender as an upgrade makes it: rendered once into a small canvas, kept as an image
@@ -1606,9 +1605,10 @@ const UPI = (() => { const S = (d, fill) => '<svg viewBox="0 0 24 24" fill="' + 
     range:S('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>'), blast:S('<path d="M12 1l2.6 6.2L21 5l-3 6 5 3-6.4 1.2L17 22l-5-4.4L7 22l.4-6.8L1 14l5-3-3-6 6.4 2.2z"/>', 1),
     pierce:S('<path d="M2 12h17M14 6l6 6-6 6M8 7v10"/>'), fire:S('<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/>', 1),
     chain:S('<path d="M2 6l7 4-4 4 8 4 2-5 7 3"/>'), drone:S('<ellipse cx="12" cy="13" rx="9" ry="3.2"/><path d="M12 10V5M8 5h8"/>'),
-    stun:S('<path d="M12 2l2.9 6.5 7.1.7-5.4 4.8 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.7z"/>', 1), crown:S('<path d="M3 19L4.5 7l5 5L12 4l2.5 8 5-5L21 19z"/>', 1) }; })();
+    stun:S('<path d="M12 2l2.9 6.5 7.1.7-5.4 4.8 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.7z"/>', 1) }; })();
 const UP_IC = { "Twin Beams":"multi", "Ion Cannon":"dmg", "Tractor Beam":"slow", "Gravity Well":"slow", "Rapid Fire":"rate", "Marksman":"range", "Flash Grenades":"blast", "Cluster Grenades":"blast",
-  "Long Beam":"range", "Piercing Beam":"pierce", "Armor Melt":"fire", "Arc":"chain", "Third Drone":"drone", "Hot Lasers":"dmg", "Shock Darts":"slow", "Stun Net":"stun" };
+  "Long Beam":"range", "Piercing Beam":"pierce", "Armor Melt":"fire", "Arc":"chain", "Third Drone":"drone", "Hot Lasers":"dmg", "Shock Darts":"slow", "Stun Net":"stun",
+  "Starbreaker":"pierce", "Event Horizon":"slow", "Minigunner":"rate", "Shock Squad":"stun", "Lance":"pierce", "Storm Core":"chain", "Hive":"drone", "Disruptor":"stun" };   // no crown (Jo 2026-12-14)
 // the glTF models: their colours are linear, this page draws hex colours as they are, so they go back to sRGB
 const HERO_K = { jo:1, zirka:1 };
 function withGLTF(go){
@@ -1907,7 +1907,7 @@ function panel(){
     t.D.paths.forEach((pth, p) => { const tier = t.up[p]; if (!pick && !tier) return; const done = tier >= TIERS, nx = pth[1][Math.min(tier, TIERS - 1)], cost = upCost(t, p), el = tier >= TIERS - 1,
         pips = '<s class="on"></s>'.repeat(tier) + '<s></s>'.repeat(TIERS - tier), look = t.up.slice(); look[p] = Math.min(tier + 1, TIERS);   // the picture: the defender as this buys it
       h += '<button class="up' + (el ? ' elite' : '') + (done ? ' done' : '') + (panel.fresh === p && panel.t === t ? ' fresh' : '') + '" type="button" data-up="' + p + '"' + (cost == null || G.credits < cost ? " disabled" : "") + '>' +
-        '<span class="pic"><img alt="" src="' + upPic(t.k, p, look[p]) + '"><i class="ic">' + UPI[el ? "crown" : UP_IC[nx[0]] || "dmg"] + '</i></span>' +
+        '<span class="pic"><img alt="" src="' + upPic(t.k, p, look[p]) + '"><i class="ic">' + UPI[UP_IC[nx[0]] || "dmg"] + '</i></span>' +
         '<em>' + esc(pth[0]) + '<i class="seg">' + pips + '</i></em><strong>' + esc(nx[0]) + '</strong>' +
         (done ? '<span class="d">Fully grown: its Elite form</span><span class="cost">MAX</span>' : '<span class="d">' + esc(nx[2]) + '</span><span class="cost"><i class="coin"></i>' + nx[1] + '</span>') + '</button>'; });
     panel.fresh = -1;

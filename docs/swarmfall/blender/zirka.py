@@ -16,9 +16,14 @@ box((0, -.95, .7), (.04, .25, .14), BODY, rot=(math.radians(25), 0, 0))         
 for sx in (-1, 1):
     box((sx * .33, .1, .58), (.015, .7, .035), PURP, sub=0)                                              # neon strips
     box((sx * .25, -.1, .44), (.05, .55, .07), CHROME)                                                   # side covers
-for y in (.88, -.88):                                                                                   # the ring-wheels
-    tor((0, y, .44), .42, .075, PURP, rot=(0, math.pi / 2, 0)); tor((0, y, .44), .3, .03, BLUE, rot=(0, math.pi / 2, 0))
-    cyl((0, y, .44), .26, .12, BODY, rot=(0, math.pi / 2, 0)); cyl((0, y, .44), .1, .16, CHROME, rot=(0, math.pi / 2, 0))
+for y in (.88, -.88):                                    # the ring-wheels: own nodes ("wheelF/B", spin on X in the game), spokes so the spin shows
+    parts = [tor((0, y, .44), .42, .075, PURP, rot=(0, math.pi / 2, 0)), tor((0, y, .44), .3, .03, BLUE, rot=(0, math.pi / 2, 0)),
+             cyl((0, y, .44), .26, .12, BODY, rot=(0, math.pi / 2, 0)), cyl((0, y, .44), .1, .16, CHROME, rot=(0, math.pi / 2, 0))]
+    for k in range(3): parts.append(box((0, y, .44), (.07, .025, .29), BLUE, rot=(math.radians(k * 60), 0, 0), sub=0))
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in parts: o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join(); w = bpy.context.object; w.name = "wheelF" if y > 0 else "wheelB"
+    bpy.context.scene.cursor.location = (0, y, .44); bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
     box((0, y * .82, .5), (.08, .2, .05), CHROME, rot=(math.radians(-20 if y > 0 else 20), 0, 0))          # forks
 sph((0, 1.22, .66), (.1, .04, .06), BLUE)                                                                # headlight
 limb((-.34, .6, .98), (.34, .6, .98), .03, CHROME, ends=False)                                             # handlebars

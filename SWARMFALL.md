@@ -230,3 +230,10 @@ Jo: "update the current maps to look wayy better, more real". `WORLD2` in swarmf
   just above the water) with waterfalls pouring off the rim into space (`w2RimFalls`). The island hugs the board a bit more
   (1.6 margin) so space shows on phones too.
 - Gameplay, paths, pads and build zones are untouched; `?world=1` still shows the old look.
+- Skills review pass (2026-12-14, Jo: "use all skills"): crystals read as coloured gems again (env reflection 1.4 → .45,
+  emissive .26; they were blowing out white), bloom threshold .9 so only real lights bloom, moon 1.2 + a teal rim light from the
+  front-right for silhouettes. ACES tone mapping was tried (exposure 1.6 / 2.1) and dropped: it washed the board out. Half/Off
+  effects build the ground with half the grid. Phone feel: hover effects only on mouse devices, press feedback (`:active` scale
+  .96, `touch-action: manipulation`), no pull-to-refresh/overscroll, no text inflation, `theme-color`. Zirka's bike: the wheels are
+  their own nodes (`wheelF`/`wheelB`, spokes added) and roll by the distance he rides (`bike()` in render); `common.py` keeps any
+  `wheel*` object separate and bakes rotation/scale on export. zirka.glb was rebuilt (never uploaded before, so same name).

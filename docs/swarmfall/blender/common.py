@@ -57,8 +57,17 @@ def export_and_render(OUT, fname, views, target=(0, 0, .8), dist=7.2, root="Root
     for o in sc.objects:
         o.select_set(True); bpy.context.view_layer.objects.active = o
         for md in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=md.name)
-    bpy.ops.object.select_all(action="SELECT"); bpy.context.view_layer.objects.active = sc.objects[0]; bpy.ops.object.join()
-    ob = bpy.context.object; ob.name = root; print("TRIS", sum(len(p.vertices) - 2 for p in ob.data.polygons))
+    keep = [o for o in sc.objects if o.name.startswith("wheel")]                  # parts that move in the game stay their own nodes
+    bpy.ops.object.select_all(action="SELECT")
+    for o in keep: o.select_set(False)
+    bpy.context.view_layer.objects.active = [o for o in sc.objects if o not in keep][0]; bpy.ops.object.join()
+    ob = bpy.context.object; ob.name = root
+    for o in [ob] + keep:                                                        # bake rotation/scale: a spinning child must not shear
+        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True)
+    for o in keep: o.parent = ob; o.matrix_parent_inverse = ob.matrix_world.inverted(); o.select_set(True)
+    print("TRIS", sum(len(p.vertices) - 2 for o in [ob] + keep for p in o.data.polygons))
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, fname), export_format="GLB", use_selection=True, export_apply=True)
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = (*srgb(0x070b18), 1); w.node_tree.nodes["Background"].inputs[1].default_value = .6

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b18">
 <script src="../report.js"></script>
 <script src="../touch.js"></script>
 <script src="../sound.js"></script>
@@ -23,12 +24,14 @@ body{margin:0; background:var(--ink); color:var(--wh); overflow:hidden; font-fam
 #cab{position:fixed; inset:0}
 #cab.w2::after{content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(2,2,10,.5))}
 canvas{display:block; touch-action:none}
-button{font-family:inherit; color:inherit; cursor:pointer}
+button{font-family:inherit; color:inherit; cursor:pointer; touch-action:manipulation; transition:scale .1s ease-out}
+button:active:not(:disabled){scale:.96}
+html{-webkit-text-size-adjust:100%; overscroll-behavior:none} body{overscroll-behavior:none} #veil,#squad,body.side #shop{overscroll-behavior:contain}
 .hid{display:none!important}
 /* the top line: lives, Lightning (the money), the wave */
-#hud{position:fixed; left:0; right:0; top:0; z-index:3; display:flex; gap:8px; align-items:center; justify-content:center; padding:10px 12px; pointer-events:none; transition:opacity .3s}
+#hud{position:fixed; left:0; right:0; top:0; z-index:3; display:flex; gap:8px; align-items:center; justify-content:center; padding:10px 12px; pointer-events:none; transition:opacity .3s, visibility .3s}
 body.hub #hud{padding-top:62px}
-#hud.off, #bar.off{opacity:0; pointer-events:none}
+#hud.off, #bar.off{opacity:0; pointer-events:none; visibility:hidden}
 .stat{background:#111a33d9; border:1px solid var(--line); border-radius:10px; padding:5px 12px 4px; min-width:64px; text-align:center}
 .stat b{display:block; font:400 17px/1 var(--fd)}
 .stat span{font-size:10px; letter-spacing:.18em; color:var(--dim)}
@@ -71,8 +74,8 @@ body.hub #boss{top:116px}
 .tb.hero .cdw{position:absolute; left:0; right:0; bottom:0; height:0%; background:#b04dff44; pointer-events:none}
 @keyframes pulse{50%{box-shadow:0 0 4px #ffc23a44}}
 /* placing: where it goes, yes or no */
-#place{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--bar, 124px) + 6px); z-index:6; display:flex; gap:8px; align-items:center;
-  background:#111a33f2; border:1px solid var(--line); border-radius:14px; padding:8px 10px; max-width:94vw}
+#place{position:fixed; left:0; right:0; margin-inline:auto; width:max-content; box-sizing:border-box; bottom:calc(var(--bar, 124px) + 6px); z-index:6; display:flex; gap:8px; align-items:center;
+  background:#111a33f2; border:1px solid var(--line); border-radius:14px; padding:8px 10px; max-width:calc(100vw - 24px)}
 #place span{font-size:14px; letter-spacing:.06em; padding:0 4px}
 #place button{font:400 14px/1 var(--fd); border:0; border-radius:10px; padding:11px 14px}
 #placeOk{background:linear-gradient(180deg,#a8ffca,#3DFF8A 60%,#18c060); color:#03230f}
@@ -90,6 +93,7 @@ body.hub #boss{top:116px}
 .prow{display:flex; gap:8px; margin-top:8px}
 .prow button{flex:1; background:#1a2547; border:1px solid var(--line); border-radius:10px; font:700 14px/1 var(--fb); letter-spacing:.1em; padding:11px 6px}
 .prow .sell{color:#ffb0c8}
+.prow .sell.arm{background:#5a1430; color:#fff}
 .prow .ult{background:linear-gradient(180deg,#ffe08a,#FFC23A); color:#231300; border:0}
 .prow .ult:disabled{background:#1a2547; color:var(--dim)}
 .xpb{height:6px; border-radius:3px; background:#ffffff1f; overflow:hidden; margin:6px 0 8px}
@@ -122,7 +126,7 @@ body.side #next small{display:block; font:700 11px/1 var(--fb); letter-spacing:.
 body.side #spd, body.side #auto{flex:1 1 0}
 body.side #panel{left:calc(8px + env(safe-area-inset-left)); right:auto; top:var(--ptop,64px); bottom:auto; width:min(300px,42vw); max-height:calc(100% - var(--ptop,64px) - 10px); overflow-y:auto; margin:0; box-sizing:border-box;
   box-shadow:12px 0 32px #0008}
-body.side #place{left:calc((100% - var(--dock))/2); bottom:calc(12px + env(safe-area-inset-bottom))}
+body.side #place{right:var(--dock); max-width:calc(100vw - var(--dock) - 24px); bottom:calc(12px + env(safe-area-inset-bottom))}
 body.side #msg{right:var(--dock)}
 body.side #boss{left:calc((100% - var(--dock))/2)}
 @media (min-height:700px){ body.side{--dock:188px} body.side .tb{padding:14px 4px 12px} body.side .tb svg{width:40px; height:40px} body.side .tb.hero > i{font-size:19px; line-height:40px; height:40px}
@@ -204,7 +208,7 @@ body.side #boss{left:calc((100% - var(--dock))/2)}
    chunky buttons with a pressed-in bottom edge, rounder cards */
 #panel h3, .stat b, .tb.hero > i, .tgt span b, #choice h2, #choice button strong, #maps a b, #boss span{-webkit-text-stroke:3px var(--edge); paint-order:stroke fill; text-shadow:0 3px 0 var(--edge)}
 #panel h3{font-size:19px; text-transform:uppercase; letter-spacing:.01em; flex-wrap:wrap; row-gap:5px; padding-right:28px}
-#panel h3 small{white-space:nowrap} #panel .x{position:absolute; top:10px; right:10px}
+#panel h3 small{white-space:nowrap} #panel .x{position:absolute; top:2px; right:2px; min-width:44px; min-height:44px; display:grid; place-items:center}
 body.side #panel h3{font-size:17px}
 .stat{border-radius:14px; padding:4px 12px 5px; border-width:2px}
 .stat b{font-size:20px}
@@ -234,7 +238,7 @@ body.side #next small{font:600 12px/1 var(--fb); letter-spacing:.08em}
 #place, #panel, #choice button{box-shadow:0 10px 30px #0009}
 #place button, #go{box-shadow:inset 0 -4px 0 #0000005c, inset 0 2px 0 #ffffff66; border-radius:14px}
 #fxB{font:600 13px/1 var(--fb); color:var(--dim); background:#ffffff0d; border:1px solid var(--line); border-radius:999px; padding:8px 16px; margin-top:12px; cursor:pointer}
-#fxB:hover{color:#fff; border-color:#3FD8FF88}
+@media (hover:hover) and (pointer:fine){#fxB:hover{color:#fff; border-color:#3FD8FF88}}
 /* the home: map cards with a picture of the map, one big gold PLAY, Squad + Duel under it */
 #maps{width:min(440px,100%); gap:10px}
 #maps a{padding:6px 6px 10px; background:linear-gradient(180deg,#1a2547,#111a33); overflow:visible}
@@ -273,7 +277,7 @@ body.side #next small{font:600 12px/1 var(--fb); letter-spacing:.08em}
 #more button{flex:1; position:relative; display:flex; align-items:center; justify-content:center; gap:7px; font:400 16px/1 var(--fd); color:#fff; padding:12px 10px 13px;
   border-radius:16px; border:2px solid var(--line); background:linear-gradient(180deg,#1f2c55,#141d3a); box-shadow:inset 0 -3px 0 #0000004d; cursor:pointer;
   -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill}
-#more button:hover:not(:disabled){border-color:#3FD8FF88}
+@media (hover:hover) and (pointer:fine){#more button:hover:not(:disabled){border-color:#3FD8FF88}}
 #more button:disabled{color:#8d9bc4; cursor:default}
 #more em{position:absolute; top:-9px; right:-4px; font:600 11px/1 var(--fb); font-style:normal; letter-spacing:.05em; text-transform:uppercase; padding:4px 8px; border-radius:20px; background:var(--pk); color:#2a0018; -webkit-text-stroke:0}
 .mi{width:18px; height:18px; flex:0 0 18px; background:currentColor; -webkit-mask:var(--m) center/contain no-repeat; mask:var(--m) center/contain no-repeat}
@@ -309,7 +313,7 @@ body.side #threat{left:calc(50% - var(--dock,172px)/2)}
   font:500 15px/1.3 var(--fb); color:#fff; pointer-events:none; transition:left .25s, top .25s}
 #coach b{color:var(--gold)}
 #coach .n{display:block; font:600 11px/1 var(--fb); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-bottom:4px}
-#coach button{pointer-events:auto; float:right; margin:6px -4px -3px 8px; font:600 12px/1 var(--fb); color:var(--dim); background:none; border:0; padding:4px; cursor:pointer; text-decoration:underline}
+#coach button{pointer-events:auto; float:right; margin:-4px -14px -13px 4px; font:600 12px/1 var(--fb); color:var(--dim); background:none; border:0; padding:14px 14px; cursor:pointer; text-decoration:underline}
 @media (max-height:520px){
   #threat{top:8px; width:min(380px,calc(100vw - var(--dock,0px) - 24px)); padding:9px 10px; border-radius:18px}
   #threat .al{flex-basis:42px; height:42px} #threat .al::before, #threat .al::after{width:7px; height:8px}
@@ -340,8 +344,9 @@ body.side #threat{left:calc(50% - var(--dock,172px)/2)}
 #squad .tags span.no{background:#ff4f6a22; color:#ffa3b1}
 @media (max-width:520px){ #squad .grid{grid-template-columns:1fr} #squad ol{grid-template-columns:1fr} #squad ol li{display:flex; gap:10px; align-items:center} #squad ol li b{margin:0} }
 /* after a match: the battlefield stays behind a blur, one result card on it */
-#veil.end{justify-content:center; background:#070b18b3; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px)}
+#veil.end{justify-content:flex-start; background:#070b18b3; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px)}
 #veil.end > :is(.by,h1,.tag,#intro,#how,#maps,#diffs,#foot){display:none}
+#veil.end::before, #veil.end::after{content:""; flex:1 0 0}
 #res{width:min(440px,100%); padding:20px 16px 16px; border-radius:26px; border:2px solid var(--line); background:var(--glass); box-shadow:0 24px 70px #000b; animation:resIn .45s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes resIn{from{opacity:0; transform:translateY(20px) scale(.94)}}
 #res .rk{font:600 12px/1 var(--fb); letter-spacing:.2em; text-transform:uppercase; color:var(--dim)}
@@ -363,7 +368,7 @@ body.side #threat{left:calc(50% - var(--dock,172px)/2)}
 #res .medal span{text-align:left; font:600 12px/1.3 var(--fb); color:var(--dim)}
 #res .medal b{display:block; font:400 17px/1.1 var(--fd); color:#fff; -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill}
 #endB{display:block; width:100%; margin-top:2px; padding:12px 14px 13px; border-radius:16px; border:2px solid #c86bff; background:linear-gradient(180deg,#3a1d66,#1d1238); color:#fff; cursor:pointer; box-shadow:inset 0 -3px 0 #0000004d, 0 0 22px #b04dff44}
-#endB:hover{border-color:#e0a8ff}
+@media (hover:hover) and (pointer:fine){#endB:hover{border-color:#e0a8ff}}
 #endB b{display:block; font:400 18px/1 var(--fd); -webkit-text-stroke:2.5px var(--edge); paint-order:stroke fill}
 #endB span{display:block; font:500 12.5px/1.3 var(--fb); color:#d9c8f5; margin-top:5px}
 #res .tiles{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 10px}
@@ -405,9 +410,9 @@ body.side #threat{left:calc(50% - var(--dock,172px)/2)}
 .up .pic img{display:block; width:100%; height:100%; max-height:84px; object-fit:contain; filter:drop-shadow(0 3px 3px #0006)}
 .up .ic{position:absolute; right:-3px; bottom:-3px; width:24px; height:24px; border-radius:50%; background:var(--ue); border:2px solid #fff; display:grid; place-items:center; box-shadow:0 2px 4px #0006}
 .up .ic svg{width:14px; height:14px}
-.up em{grid-area:em; font:700 11px/1 var(--fb); letter-spacing:.07em; text-transform:uppercase; font-style:normal; color:#fff; opacity:.92; display:flex; align-items:center}
+.up em{grid-area:em; font:700 11px/1 var(--fb); letter-spacing:.07em; text-transform:uppercase; font-style:normal; color:#fff; display:flex; align-items:center; justify-self:start; background:var(--ue); border-radius:6px; padding:3px 6px}
 .up strong{grid-area:nm; display:block; margin:3px 0 2px; font:400 17px/1.05 var(--fd); color:#fff; -webkit-text-stroke:4px var(--ue); paint-order:stroke fill; text-shadow:0 3px 0 var(--ue)}
-.up .d{grid-area:ds; display:block; font:600 12.5px/1.2 var(--fb); color:#fff; text-shadow:0 1px 1px #0005}
+.up .d{grid-area:ds; display:block; font:600 12.5px/1.2 var(--fb); color:#fff; -webkit-text-stroke:3px var(--ue); paint-order:stroke fill}
 .up .cost{grid-area:co; justify-self:start; margin-top:6px; display:inline-flex; align-items:center; gap:5px; border-radius:20px; padding:4px 11px 4px 5px; background:#0a0f22d9;
   font:400 16px/1 var(--fd); color:var(--gold); box-shadow:inset 0 -2px 0 #000a}
 .up .coin{width:17px; height:17px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fffbe0,#ffc23a 45%,#c77800); box-shadow:inset 0 -1px 0 #8a5200, 0 0 6px #ffc23a88}
@@ -472,7 +477,7 @@ body.side #bar{background:linear-gradient(90deg,#070b18b3,#0a1022f2 26%); border
   <div class="stat" id="wvS"><i class="si"></i><div><b id="wv">0/30</b><span>WAVE</span></div></div>
 </div>
 <div id="boss" class="hid" data-i18n-skip><span id="bossN"></span><i><b id="bossB"></b></i></div>
-<div id="msg" data-i18n-skip></div>
+<div id="msg" role="status" aria-live="polite" data-i18n-skip></div>
 <div id="flash"></div>
 <div id="panel" class="hid" data-i18n-skip></div>
 <div id="place" class="hid" data-i18n-skip><span id="placeT"></span><button id="placeOk" type="button">Place</button><button id="placeNo" type="button" aria-label="Cancel">&#10005;</button></div>
@@ -1132,7 +1137,8 @@ function w2Macro(){
   return { macro:mk(out), road:mk(rc), X0, Z0, W, H };
 }
 function w2Ground(M){
-  const [X0, Z0, W, H, NX, NZ] = W2F ? [-16, -25, 32, 50, 192, 300] : [-15, -23, 30, 44, 180, 264], g = new THREE.PlaneGeometry(W, H, NX, NZ); g.rotateX(-Math.PI/2); g.translate(X0 + W/2, 0, Z0 + H/2);
+  const grid = W2F ? [-16, -25, 32, 50, 192, 300] : [-15, -23, 30, 44, 180, 264]; if (FX < 2){ grid[4] >>= 1; grid[5] >>= 1; }
+  const [X0, Z0, W, H, NX, NZ] = grid, g = new THREE.PlaneGeometry(W, H, NX, NZ); g.rotateX(-Math.PI/2); g.translate(X0 + W/2, 0, Z0 + H/2);
   const p = g.attributes.position, uv = g.attributes.uv, uv2 = new Float32Array(p.count*2);
   const sdA = new Float32Array(p.count), SDF = W2F ? basinSD : mesaSD;
   for (let i = 0; i < p.count; i++){ const x = p.getX(i), z = p.getZ(i); p.setY(i, wHeight(x, z)); sdA[i] = SDF(x, z); uv.setXY(i, x/4.5, -z/4.5); uv2[i*2] = (x - M.X0)/M.W; uv2[i*2 + 1] = 1 - (z - M.Z0)/M.H; }
@@ -1204,7 +1210,7 @@ function w2Props(){
   rocks.forEach((g, k) => placeAll(g, rockMat, lists[k], true));
   // crystals: clusters on the rim, tall ones down in the canyon catching the light
   const cg = crystalGeo();
-  LOOK.deco.forEach((col, k) => { const L = [], mat = new THREE.MeshStandardMaterial({ color:col, emissive:col, emissiveIntensity:.32, roughness:.08, metalness:.2, flatShading:true, envMapIntensity:1.4, transparent:true, opacity:.92 }); WORLD.crys.push(mat);
+  LOOK.deco.forEach((col, k) => { const L = [], mat = new THREE.MeshStandardMaterial({ color:col, emissive:col, emissiveIntensity:.26, roughness:.12, metalness:.1, flatShading:true, envMapIntensity:.45, transparent:true, opacity:.92 }); WORLD.crys.push(mat);
     for (let i = 0; i < 400 && L.length < 14; i++){ const x = -22 + r2()*44, z = -32 + r2()*62, d = topSD(x, z); if (near(x, z, 1.8) || (d < 0 && inBuild(x, z, .35)) || d > -.2) continue;
       const s = .55 + r2()*.6, y = -.05; L.push(D => { D.position.set(x, y, z); D.rotation.set((r2() - .5)*.3, r2()*6.3, (r2() - .5)*.3); D.scale.setScalar(s); });
       if (d < 0) WORLD.occ.push([x, z, s*1.2, .35]); WORLD.glows.push([x, y + s*.6, z, col, s]); }
@@ -1242,8 +1248,9 @@ function w2Lights(sun){
   sun.castShadow = FX > 0; sun.shadow.mapSize.set(FX === 2 ? 2048 : 1024, FX === 2 ? 2048 : 1024); const s = sun.shadow.camera; s.left = -20; s.right = 20; s.top = 27; s.bottom = -27; s.near = 1; s.far = 90;
   sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.position.set(-17, 21, -11); sun.target.position.set(0, 0, 0); scene.add(sun.target);
   ren.shadowMap.enabled = FX > 0; ren.shadowMap.type = THREE.PCFSoftShadowMap;
-  sun.intensity = 1.3; sun.color.setHex(0xe6eaff); WORLD.hemi.intensity = .42; WORLD.hemi.color.setHex(0xc8d2ff); WORLD.hemi.groundColor.setHex(0x1a1430);
-  const fill = new THREE.DirectionalLight(0x8a5cff, .35); fill.position.set(12, 10, 16); scene.add(fill); }
+  sun.intensity = 1.2; sun.color.setHex(0xe6eaff); WORLD.hemi.intensity = .42; WORLD.hemi.color.setHex(0xc8d2ff); WORLD.hemi.groundColor.setHex(0x1a1430);
+  const fill = new THREE.DirectionalLight(0x8a5cff, .35); fill.position.set(12, 10, 16); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0x4fd8ff, .45); rim.position.set(14, 3, 18); scene.add(rim); }   // the planet's light from below the horizon: a cool edge on everything
 function w2Post(){   // post.js: bloom + a soft studio environment for the crystals' reflections
   if (WORLD.postJs) return w2Bloom(); WORLD.postJs = 1;
   const s = document.createElement("script"); s.src = WTEX + "post.js"; s.onload = () => { WORLD.postJs = 2;
@@ -1252,7 +1259,7 @@ function w2Post(){   // post.js: bloom + a soft studio environment for the cryst
   document.head.appendChild(s); }
 function w2Bloom(){
   if (FX < 2 || WORLD.post || WORLD.postJs !== 2) return; try {
-      const C = new THREE.EffectComposer(ren); C.addPass(new THREE.RenderPass(scene, cam)); const b = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .6, .45, .8); C.addPass(b);
+      const C = new THREE.EffectComposer(ren); C.addPass(new THREE.RenderPass(scene, cam)); const b = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .6, .45, .9); C.addPass(b);
       C.addPass(new THREE.ShaderPass({ uniforms:{ tDiffuse:{ value:null } }, vertexShader:"varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }",
         fragmentShader:"uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb; float l = dot(x, vec3(.2126, .7152, .0722));" +
           "x = mix(vec3(l), x, .96); x = (x - .2)*1.08 + .2; x += vec3(.0, .002, .004)*(1.0 - smoothstep(.0, .4, l)) + vec3(.025, .012, -.012)*smoothstep(.35, 1.0, l); gl_FragColor = vec4(max(x, 0.0), c.a); }" }));
@@ -1270,7 +1277,7 @@ function w2Landmarks(rift, core){
   const dais = new THREE.Group(); core.add(dais);
   for (const [r, h, y] of [[2.55, .22, .11], [2.15, .2, .3]]){ const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r*1.04, h, 8), rm); c.position.y = y - .02; c.rotation.y = Math.PI/8; dais.add(c); }
   core.children.forEach(m => { if (m.geometry === GEO.cyl && m.material.color.getHex() === WHITE_M) m.scale.set(1.6, .4, 1.6); });
-  const cg = crystalGeo(), cm = new THREE.MeshStandardMaterial({ color:0x3FD8FF, emissive:0x3FD8FF, emissiveIntensity:.32, roughness:.08, metalness:.2, flatShading:true, envMapIntensity:1.4, transparent:true, opacity:.92 }); WORLD.crys.push(cm);
+  const cg = crystalGeo(), cm = new THREE.MeshStandardMaterial({ color:0x3FD8FF, emissive:0x3FD8FF, emissiveIntensity:.26, roughness:.12, metalness:.1, flatShading:true, envMapIntensity:.45, transparent:true, opacity:.92 }); WORLD.crys.push(cm);
   for (let i = 0; i < 6; i++){ const a = i/6*6.283 + .5, m = new THREE.Mesh(cg, cm); m.position.set(Math.cos(a)*2.25, .3, Math.sin(a)*2.25); m.scale.setScalar(.38 + (i % 3)*.08); m.rotation.set(Math.cos(a)*.35, i, -Math.sin(a)*.35); dais.add(m); }
   const cl = new THREE.PointLight(0x3FD8FF, 2.4, 10, 1.6); cl.position.set(0, 1.4, 0); core.add(cl); sh(core);
 }
@@ -1367,7 +1374,7 @@ function w2Space(){
   planet.add(atm); atm.scale.setScalar(1);
   // drifting rocks round the island, some with crystals
   const geos = [rockGeo(2.2), rockGeo(5.5), rockGeo(9.1)], mat = new THREE.MeshStandardMaterial({ map:w2Tex("rock-albedo", .7), normalMap:w2Tex("rock-normal", .7), color:new THREE.Color(LOOK.tint).multiplyScalar(.7), roughness:.9 });
-  const sdf = W2F ? basinSD : mesaSD, cg = crystalGeo(), cms = LOOK.deco.map(cl => { const m = new THREE.MeshStandardMaterial({ color:cl, emissive:cl, emissiveIntensity:.45, roughness:.1, metalness:.2, flatShading:true, envMapIntensity:1.4 }); WORLD.crys.push(m); return m; });
+  const sdf = W2F ? basinSD : mesaSD, cg = crystalGeo(), cms = LOOK.deco.map(cl => { const m = new THREE.MeshStandardMaterial({ color:cl, emissive:cl, emissiveIntensity:.35, roughness:.12, metalness:.1, flatShading:true, envMapIntensity:.45 }); WORLD.crys.push(m); return m; });
   WORLD.drift = [];
   for (let i = 0; i < 400 && WORLD.drift.length < (FX === 2 ? 46 : 30); i++){ const x0 = -40 + r2()*80, z0 = -50 + r2()*100, y = -3 - r2()*r2()*34, s = .3 + r2()*r2()*3.2;
     if (sdf(x0, z0) < 2 + s + Math.max(0, -y - 6)*-.4) continue;
@@ -1388,7 +1395,8 @@ function w2RimFalls(){
     const yaw = Math.atan2(x0 - cx, z0 - cz); m.position.set(x0 + Math.sin(yaw)*.9, -1.15 - h/2, z0 + Math.cos(yaw)*.9); m.rotation.order = "YXZ"; m.rotation.set(-.11, yaw, 0); scene.add(m); }
   WORLD.rimFall = tex; }
 function world2(sun){
-  WORLD.on = true; $("cab").classList.add("w2"); WORLD.occ = []; WORLD.glows = []; WORLD.crys = [];
+  WORLD.on = true; $("cab").classList.add("w2");
+  WORLD.occ = []; WORLD.glows = []; WORLD.crys = [];
   w2Lights(sun);
   w2Props();                                            // (first: they mark where the ground gets darker)
   ground = w2Ground(w2Macro());
@@ -1449,6 +1457,7 @@ const world = { sm:{}, falls:false, water:null, fallTex:null, pads:[], im:{}, ey
 // Zirka and his bike: st = the look (0..4), ghost = a holographic rider
 function bikeMesh(st, ghost){ const g = new THREE.Group();
   if (MODELS.zirka && !ghost){ const m = MODELS.zirka.clone(); m.scale.setScalar(.78); m.rotation.y = Math.PI; m.position.y = -.12; g.add(m);   // the Blender model (its front is -z)
+    g.userData.wheels = []; m.traverse(o => { if (/^wheel/.test(o.name)) g.userData.wheels.push(o); });        // its own wheel nodes: they turn as he rides
     if (st >= 3) part(g, GEO.box, GLOW(0xB04DFF, .55), 0, .5, -1.5, .18, .1, 1.5);
     if (st >= 4) for (const sx of [-1, 1]){ const w = part(g, GEO.box, GLOW(0xd070ff, .4), sx*.6, .8, -.5, .8, .03, .5); w.rotation.z = sx*.5; w.rotation.y = -sx*.5; }
     return g; }
@@ -1762,7 +1771,9 @@ function render(dt){
     // the defenders
     let di = 0, bi = 0, ti = 0;
     const bike = (r, st, ghost, rush) => { let m = world.bikes[bi]; const key = st + (ghost ? "g" : "r") + (MODELS.zirka ? "m" : ""); if (!m || m.userData.key !== key){ if (m) scene.remove(m); m = world.bikes[bi] = bikeMesh(st, ghost); m.userData.key = key; scene.add(m); } bi++; m.visible = true;
-      posAt(rush ? G.rush.s : r.zs, P); const dir = rush ? -1 : (r.zdir || 1); m.position.set(P.x, .2, P.z); m.rotation.y = Math.atan2(P.dx*dir, P.dz*dir); m.scale.setScalar(rush ? 1.5 : 1); };
+      posAt(rush ? G.rush.s : r.zs, P); const dir = rush ? -1 : (r.zdir || 1); m.position.set(P.x, .2, P.z); m.rotation.y = Math.atan2(P.dx*dir, P.dz*dir); m.scale.setScalar(rush ? 1.5 : 1);
+      const W = m.userData.wheels; if (W){ const lp = m.userData.lp, d = lp ? Math.hypot(P.x - lp.x, P.z - lp.z) : 0; m.userData.lp = { x:P.x, z:P.z };   // roll as far as he moved
+        if (d < 2) for (const w of W) w.rotation.x -= d/(.33*(rush ? 1.5 : 1)); } };
     for (const tw of G.towers){
       if (tw.dirty || !tw.mesh){ if (tw.mesh) scene.remove(tw.mesh); tw.mesh = towerMesh(tw); if (WORLD.on) tw.mesh.traverse(o => { if (o.isMesh && !o.material.transparent) o.castShadow = true; }); scene.add(tw.mesh); tw.dirty = false; }
       if (tw.pop > 0){ tw.pop = Math.max(0, tw.pop - dt); const q = 1 - tw.pop/.7; tw.mesh.scale.set(1 + Math.sin(q*Math.PI*2.5)*.3*(1 - q), 1 + Math.sin(q*Math.PI*2.5 + 1.2)*.3*(1 - q), 1 + Math.sin(q*Math.PI*2.5)*.3*(1 - q)); } else if (tw.mesh.scale.x !== 1) tw.mesh.scale.setScalar(1);
@@ -1914,7 +1925,8 @@ function wire(){
     const u = e.target.closest("[data-up]"); if (u){ if (upgrade(t, +u.dataset.up)) panel.fresh = +u.dataset.up; else sfx.no(); panel(); return; }
     if (e.target.closest("[data-ult]")){ if (ultimate(t.k)){ G.sel = null; $("panel").classList.add("hid"); } return; }
     const md = e.target.closest("[data-mode]"); if (md){ const M = ["first", "strong", "last"]; t.mode = M[(M.indexOf(t.mode) + +md.dataset.mode + M.length) % M.length]; panel(); return; }
-    if (e.target.closest("[data-sell]")){ (G.gone = G.gone || []).push(t); sell(t); G.sel = null; $("panel").classList.add("hid"); } });
+    const sb = e.target.closest("[data-sell]"); if (sb && t.up.some(Boolean) && !(+sb.dataset.arm > performance.now())){ sb.dataset.arm = performance.now() + 2500; sb.classList.add("arm"); sb.textContent = "TAP AGAIN TO SELL"; setTimeout(() => { if (sb.isConnected){ sb.classList.remove("arm"); sb.innerHTML = "SELL +" + LC + Math.round(t.spent*SELL); } }, 2500); return; }
+    if (sb){ (G.gone = G.gone || []).push(t); sell(t); G.sel = null; $("panel").classList.add("hid"); } });
   $("choice").addEventListener("click", e => { const b = e.target.closest("[data-br]"); if (!b || !G.choose) return; chooseBranch(G.choose, b.dataset.br); $("choice").classList.add("hid"); hudKey = ""; });
   $("next").onclick = () => { audioInit(); if (!radioOn){ radioOn = true; nextSong(); } if (!G.towers.length){ say("PLACE A DEFENDER FIRST", "drag one onto the map", 1.8, "x"); return; } startWave(); hudKey = ""; };
   $("spd").onclick = () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; hudKey = ""; };
@@ -2035,7 +2047,7 @@ function squad(open){
 }
 function finish(){
   const won = G.phase === "won", endl = G.endless, v = $("veil"), best = bestGet(), hp = Math.max(0, Math.ceil(G.hp)), stars = starsFor(won, hp);
-  const sc = score(), newBest = !(best.score >= sc); if (newBest){ best.score = sc; best.wave = G.wave; } if (won) best.wins = (best.wins || 0) + 1;
+  const sc = score(), hadBest = best.score > 0, newBest = !(best.score >= sc); if (newBest){ best.score = sc; best.wave = G.wave; } if (won) best.wins = (best.wins || 0) + 1;
   const mb = mapRec(best, MAP_ID); mb.wave = Math.max(mb.wave || 0, won || endl ? LAST : G.wave - 1); mb.score = Math.max(mb.score || 0, sc);
   const newMedal = won && !mb.med[G.diff], nightOpen = won && G.diff === "veteran" && !canNightmare(mb); if (won) mb.med[G.diff] = Math.max(mb.med[G.diff] || 0, stars);
   const endBest = endl && !(mb.endless >= G.wave - 1); if (endl) mb.endless = Math.max(mb.endless || 0, G.wave - 1);
@@ -2046,7 +2058,7 @@ function finish(){
   const air = G.towers.some(t => t.st.air), see = G.towers.some(t => t.st.detect);
   const tip = won ? "That was the test build. <b>Tell Jo what you think.</b>" :
     !air ? "Flying aliens went straight over your Troopers: a <b>Scout Saucer</b>, a <b>Laser Turret</b> or a <b>Drone Station</b> hits them." :
-    G.wave >= 11 && !see ? "Cloaked aliens walked straight past: a <b>Drone Station</b>, a <b>hero</b> or a <b>Scanner</b> sees them." :
+    G.wave >= 11 && !see ? "Cloaked aliens walked straight past: a <b>Drone Station</b> or a <b>hero</b> sees them." :
     "Place your defenders at the bends, where the road stays in reach longest, and <b>finish their upgrades</b>: one strong defender beats three weak ones.";
   const hs = HKINDS.filter(k => G.heroes[k]).map(k => '<span style="--hc:#' + HEROES[k].col.toString(16).padStart(6, "0") + '">' + HEROES[k].name + ' &middot; Lv ' + G.heroes[k].lvl + '</span>').join("");
   const r = $("res"), D = DIFFS[G.diff]; r.className = won || endl ? "won" : "lost";
@@ -2056,7 +2068,7 @@ function finish(){
          : endl ? '<div class="pl big">Lasted until wave <b>' + G.wave + '</b>' + (endBest ? ' <em>Endless best</em>' : ' &middot; best ' + mb.endless) + '</div>'
          : '<div class="prog" aria-hidden="true"><i style="--p:' + Math.round((G.wave - 1)/LAST*100) + '%"></i></div><div class="pl">Fell on wave ' + G.wave + ' of ' + LAST + '</div>') +
     '<div class="tiles"><div><i class="si kl"></i><p><b>' + fmt(G.kills) + '</b><span>Aliens stopped</span></p></div><div><i class="si hp"></i><p><b>' + hp + '/' + CORE + '</b><span>Lives left</span></p></div>' +
-    '<div><i class="si wv"></i><p><b>' + (won ? LAST : G.wave) + '</b><span>Wave</span></p></div><div><i class="si sc"></i><p><b>' + fmt(sc) + '</b><span>Score</span></p>' + (newBest ? '<em>New best</em>' : '') + '</div></div>' +
+    '<div><i class="si wv"></i><p><b>' + (won ? LAST : G.wave) + '</b><span>Wave</span></p></div><div><i class="si sc"></i><p><b>' + fmt(sc) + '</b><span>Score</span></p>' + (newBest && hadBest ? '<em>New best</em>' : '') + '</div></div>' +
     (hs ? '<div class="heroes">' + hs + '</div>' : '') + (won ? '<button id="endB" type="button"><b>Keep going: Endless</b><span>The swarm never stops. Lightning pays a bit less every wave.</span></button>' : endl ? '' : '<div class="tip"><span>' + tip + '</span></div>');
   r.classList.remove("hid"); $("go").textContent = "Play again"; $("more").classList.remove("hid"); if (HUB) $("home").classList.remove("hid");
   $("squadB").innerHTML = '<i class="mi sq"></i>Maps'; $("squadB").onclick = () => location.reload(); $("duelB").classList.add("hid");

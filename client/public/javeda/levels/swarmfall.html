@@ -544,7 +544,7 @@ const GLTF_JS = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/
 const MODELS = {};
 // the 8 ELITE forms (Blender, 2026-12-13): one model per defender + path, loaded only once an Elite is built (or its picture is needed).
 // Test switch ?elites=3d until Jo has seen them and uploaded them; the shapes in towerMesh stand in until one has loaded.
-const ELITES3D = Q.get("elites") === "3d", EL_WANT = {};
+const ELITES3D = Q.get("elites") !== "0", EL_WANT = {};   // the Blender Elites (Jo OK 2026-12-14); ?elites=0 = the code-built ones
 const eliteKey = t => "e_" + t.k + (t.up[0] >= TIERS ? "fp" : "ct");
 let S = { started:false, t:0, done:false, fail:false, end:-1, why:"" };     // what report.js reads of a run
 

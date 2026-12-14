@@ -180,7 +180,7 @@ model exists.
   (`HERO_K`): no environment map here, so full metal rendered near black. They show once Jo has uploaded both (until then, or if one fails to load, the old shapes stay, no error)
   (`node scripts/upload-media.js media-uploads/javeda/swarmfall/lazy-jo.glb media-uploads/javeda/swarmfall/zirka.glb`).
   A changed model goes up under a new file name (the bucket caches a year).
-- **Real Elite forms (2026-12-13, test switch `?elites=3d`, waiting for Jo's OK):** 8 Blender models, one per defender + path, in the
+- **Real Elite forms (2026-12-13, on since Jo's OK 2026-12-14):** 8 Blender models, one per defender + path, in the
   style of Jo's references (`docs/swarmfall/ref-*.webp`: glossy white/silver armour, dark joints, a glowing lens/visor, the path
   colour as the glow): Starbreaker / Event Horizon (Scout), Minigunner / Shock Squad (Trooper), Lance / Storm Core (Laser),
   Hive / Disruptor (Drones). Files `elite-<scout|trooper|laser|drones>-<fp|ct>.glb` (4-12k tris, 130-340 KB) staged in
@@ -189,8 +189,9 @@ model exists.
   The game (`wantElite`) fetches one only when that Elite is built or its picture is drawn, swaps materials by name (`glow*` = the
   game's path-colour glow, `halo*` = see-through glow, `glowHot` = white-hot, `white` = the toy white; others keep theirs, metal capped
   at .3), and reads node names: `spin<X|Y|Z>[n]<speed×10>` turn (barrels, cages, dishes, orbits), `orb` pulses on a shot. The code elite
-  base + crown stay. Until a model has loaded (or without the switch) the code-built Elite stays. After Jo's OK: upload
-  (`node scripts/upload-media.js` + the 8 explicit `media-uploads/javeda/swarmfall/elite-*.glb` paths) and flip `ELITES3D` on by default.
+  base + crown stay. Until a model has loaded (or without the switch) the code-built Elite stays. **Jo OK'd them 2026-12-14: `ELITES3D` is on by default** (`?elites=0` = the code-built ones). Jo uploads
+  them (`node scripts/upload-media.js` + the 8 explicit `media-uploads/javeda/swarmfall/elite-*.glb` paths); until then the code-built
+  Elite shows (a missing file is a 400 from Supabase; tested, no errors).
 - **Difficulties, medals, Crater Cross, Endless (2026-12-13):** a chip row under the map cards picks **Cadet** (150 lives, 1000
   Lightning, aliens x0.75), **Defender** (100 / 800 / x1, the old tuning), **Veteran** (50 / 700 / x1.3) or **Nightmare** (1 life,
   650, x1.55; opens on a map once it's won there on Veteran). Saved in `javeda.swarmfall.diff` (`?diff=` wins), applied when the

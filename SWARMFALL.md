@@ -86,6 +86,17 @@ x 3 tiers), Lazy Jo + Zirka as heroes (levels 1-20, a choice at 10, an ultimate 
 `skitter.glb`, checked identical to the staged files. The bucket caches them for a year: a changed model goes up under
 a new name (`skitter-v2.glb`) and `MODEL_FILES` points at it.
 
+**The rest of the swarm in 3D (2026-12-14, Jo: "start with the 3D aliens"), test switch `?aliens=3d`, waiting for Jo's OK:**
+seven Blender models in the Skitter's family (`docs/swarmfall/blender/aliens.py <kind> <outdir>`; faces -Y, centre at the origin,
+~unit radius, feet at z -0.92): Blob (see-through jelly with two curled Skitters inside, ~5k tris), Shellback (banded shell,
+~7k), Swarm Drone (wasp, ~4k), Brute (knuckle-walker, ~5k), Phaser (stilt stalker with phase rings, ~3.5k), Brood Mother
+(egg sac, ~7k), Swarm Queen (~9k, horns swept back, no crown). Staged in `media-uploads/javeda/swarmfall/aliens/<kind>.glb`
+(Supabase `media/javeda/swarmfall/aliens/`); without the switch, or until uploaded, the old shapes stay. `swarmModel` reads the
+material names: `Body*` tinted per alien (the Blob's at 80 % opacity), `Eye*`/`Spike*`/`Glow*` unlit, `Shell*` = armour (its
+instances go to zero scale once `e.armor` is 0, so a stripped Shellback/Queen loses its plates; `ShellGlow`/`ShellSpike` glow
+and drop with it), `WingL`/`WingR` beat around their inner edge (`smSet`); the old shell/wing overlays are skipped for models.
+Prompt for Jo's GPT "Astra" to draw its own versions to compare: `docs/swarmfall/astra-aliens-prompt.md`.
+
 Blender (bpy) in the session, the render → critique → fix loop (`GAME-TOOLS.md`, "3D assets with Claude"). Models ship as
 small `.glb` in Supabase `media/javeda/swarmfall/` (Jo uploads with `node scripts/upload-media.js`), never in `client/public`.
 No Hunyuan3D for anything published (its licence excludes the EU).

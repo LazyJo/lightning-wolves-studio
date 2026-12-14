@@ -551,7 +551,10 @@ const SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/um
 const MODEL_BASE = "https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media/javeda/swarmfall/";
 // Lazy Jo's hover chair + Zirka's hoverbike (Blender, 2026-12-13): only with ?heroes=3d until Jo has seen them and uploaded them
 const HEROES3D = Q.get("heroes") !== "0";   // Jo OK'd the models 2026-12-13; ?heroes=0 = the old shapes (a model that fails to load falls back to them too)
-const MODEL_FILES = Object.assign({ scout:"scout-saucer.glb", skitter:"skitter.glb" }, HEROES3D ? { jo:"lazy-jo.glb", zirka:"zirka.glb" } : {});
+// the rest of the swarm in 3D (Blender, 2026-12-14, the Skitter's family): test switch ?aliens=3d until Jo has seen them and uploaded them
+const ALIENS3D = Q.get("aliens") === "3d", ALIEN_KINDS = ["blob", "shell", "drone", "brute", "phase", "brood", "queen"];
+const MODEL_FILES = Object.assign({ scout:"scout-saucer.glb", skitter:"skitter.glb" }, HEROES3D ? { jo:"lazy-jo.glb", zirka:"zirka.glb" } : {},
+  ALIENS3D ? Object.fromEntries(ALIEN_KINDS.map(k => [k, "aliens/" + k + ".glb"])) : {});
 const GLTF_JS = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js", GLTF_SRI = "sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E";
 const MODELS = {};
 // the 8 ELITE forms (Blender, 2026-12-13): one model per defender + path, loaded only once an Elite is built (or its picture is needed).
@@ -1848,15 +1851,28 @@ function loadModels(){
 }
 // a swarm kind with a model: one instanced mesh per material of it (glowing parts unlit), replacing the sphere + eyes + spikes
 const colAttr = () => new THREE.InstancedBufferAttribute(new Float32Array(CAP*3).fill(1), 3);
+// Shell* parts are its armour (gone once a defender strips it), WingL/WingR flap around their inner edge; a soft one (the Blob) is see-through jelly
 function swarmModel(k, root){
-  if (!scene || world.sm[k]) return; root.updateMatrixWorld(true); const parts = [];
-  root.traverse(o => { if (!o.isMesh) return; const m = o.material, glow = /eye|spike|glow/i.test(m.name || ""), tint = /body/i.test(m.name || "");
+  if (!scene || world.sm[k]) return; root.updateMatrixWorld(true); const parts = [], T = ET[k];
+  root.traverse(o => { if (!o.isMesh) return; const m = o.material, n = m.name || "", glow = /eye|spike|glow/i.test(n), tint = /body/i.test(n);
+    const see = T.cloak ? .62 : T.soft ? .8 : 1;
     const mat = glow ? new THREE.MeshBasicMaterial({ color:(m.emissive && m.emissive.getHex() ? m.emissive : m.color).clone() })
-      : tint ? new THREE.MeshStandardMaterial({ color:0xffffff, roughness:.3, metalness:.1, emissive:0x3a1060, emissiveIntensity:.35, transparent:!!ET[k].cloak, opacity:ET[k].cloak ? .62 : 1 }) : m;
-    const im = new THREE.InstancedMesh(o.geometry.clone().applyMatrix4(o.matrixWorld), mat, CAP); im.count = 0; im.frustumCulled = false; if (tint) im.instanceColor = colAttr();
-    scene.add(im); parts.push({ m:im, tint }); });
+      : tint ? new THREE.MeshStandardMaterial({ color:0xffffff, roughness:T.soft ? .15 : .3, metalness:.1, emissive:0x3a1060, emissiveIntensity:.35, transparent:see < 1, opacity:see }) : m;
+    const g = o.geometry.clone().applyMatrix4(o.matrixWorld), im = new THREE.InstancedMesh(g, mat, CAP); im.count = 0; im.frustumCulled = false; if (tint) im.instanceColor = colAttr();
+    const p = { m:im, tint, armor:/shell/i.test(n) }, wing = /^wing([lr])/i.exec(n);
+    if (wing){ g.computeBoundingBox(); const b = g.boundingBox, sd = wing[1].toLowerCase() === "l" ? -1 : 1;   // hinge = the edge next to the body
+      p.flap = sd; p.hinge = new THREE.Vector3(sd < 0 ? b.max.x : b.min.x, (b.min.y + b.max.y)/2, (b.min.z + b.max.z)/2); }
+    scene.add(im); parts.push(p); });
   world.sm[k] = parts; world.im[k].visible = false;
 }
+const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0), FLAP_M = new THREE.Matrix4(), FLAP_T = new THREE.Matrix4();
+function smSet(sm, i, e, now){   // one alien's matrix into every part of its model
+  for (const p of sm){
+    if (p.armor && e.armor <= 0){ p.m.setMatrixAt(i, ZERO_M); continue; }
+    if (p.flap){ const a = Math.sin(now*34 + e.ph)*.55*-p.flap, h = p.hinge;   // wings beat around the hinge
+      FLAP_M.makeTranslation(h.x, h.y, h.z).multiply(FLAP_T.makeRotationZ(a)).multiply(FLAP_T.makeTranslation(-h.x, -h.y, -h.z));
+      p.m.setMatrixAt(i, FLAP_T.multiplyMatrices(world.D.matrix, FLAP_M)); continue; }
+    p.m.setMatrixAt(i, world.D.matrix); } }
 function droneMesh(){ const g = new THREE.Group(); part(g, GEO.sph, MESH(WHITE_M), 0, 0, 0, .25, .09, .25); part(g, GEO.sph, LIT(0xffffff, .9), 0, -.03, 0, .1); return g; }
 function line(x0, y0, z0, x1, y1, z1, col, w, life){ const L = world.lines[world.li = (world.li + 1) % world.lines.length], m = L.m, dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, len = Math.hypot(dx, dy, dz) || .01;
   m.position.set((x0 + x1)/2, (y0 + y1)/2, (z0 + z1)/2); m.scale.set(w, w, len); m.lookAt(x1, y1, z1); m.material.color.setHex(col); m.material.opacity = .95; m.visible = true; L.t = 0; L.T = life; }
@@ -1970,14 +1986,14 @@ function render(dt){
     const n = {}; for (const k in ET) n[k] = 0; let ne = 0, ns = 0, nsh = 0, nw = 0, nf = 0, nh = 0, boss = null;
     for (const e of G.enemies){ if (!e.alive) continue; const T = e.T, im = world.im[e.k], sm = world.sm[e.k], i = n[e.k]; if (i >= CAP) continue; n[e.k]++;
       const r = T.r, bob = Math.sin(t*7 + e.ph), sq = T.soft ? .16 : .06, lift = T.fly ? FLY + Math.sin(t*3 + e.ph)*.12 : 0, y = lift + r*.92 + (T.fly ? 0 : Math.abs(bob)*.08*(e.stun > 0 ? 0 : 1)), hd = Math.atan2(e.dx, e.dz);
-      D.rotation.set(0, hd, 0); D.position.set(e.x, y, e.z); D.scale.set(r*(1 - bob*sq), r*(.9 + bob*sq), r*(1.08 - bob*sq)); D.updateMatrix(); if (sm) for (const p of sm) p.m.setMatrixAt(i, D.matrix); else im.setMatrixAt(i, D.matrix);
+      D.rotation.set(0, hd, 0); D.position.set(e.x, y, e.z); D.scale.set(r*(1 - bob*sq), r*(.9 + bob*sq), r*(1.08 - bob*sq)); D.updateMatrix(); if (sm) smSet(sm, i, e, now); else im.setMatrixAt(i, D.matrix);
       C1.setHex(T.col).multiplyScalar(sm ? .32 : .3); if (e.flash > 0) C1.lerp(WHITE, .8); else if (T.cloak && e.seen <= 0) C1.lerp(DIMC, .75); else if (e.burnT > 0) C1.lerp(HOT, .35); else if (e.slow > 0 || e.stun > 0) C1.lerp(ICE, .4); if (sm){ for (const p of sm) if (p.tint) p.m.setColorAt(i, C1); } else im.setColorAt(i, C1);
       const sx = -e.dz, sz = e.dx;
       if (!sm && ne < CAP*3 - 2) for (const sd of [-1, 1]){ D.position.set(e.x + e.dx*r*.74 + sx*sd*r*.36, y + r*.22, e.z + e.dz*r*.74 + sz*sd*r*.36); D.scale.setScalar(r*.23); D.updateMatrix(); world.eyes.setMatrixAt(ne++, D.matrix); }
       for (let j = 0; j < (sm ? 0 : T.spikes || 0) && ns < CAP*4; j++){ const many = T.spikes > 2, a = many ? j/T.spikes*6.283 : 0, off = many ? r*.5 : 0, back = many ? 0 : -r*.15 - j*r*.3;
         D.rotation.set(0, 0, 0); D.position.set(e.x + e.dx*back + Math.cos(a)*off, y + r*(many ? .85 : 1.02), e.z + e.dz*back + Math.sin(a)*off); D.scale.set(r*.2, r*.6, r*.2); D.updateMatrix(); world.spikes.setMatrixAt(ns++, D.matrix); }
-      if (e.armor > 0 && nsh < CAP){ D.rotation.set(-.25, hd, 0); D.position.set(e.x - e.dx*r*.12, y + r*.05, e.z - e.dz*r*.12); D.scale.set(r*1.12, r*1.05, r*1.18); D.updateMatrix(); world.shells.setMatrixAt(nsh++, D.matrix); }
-      if (T.fly){ const fl = Math.sin(now*34 + e.ph)*.6; for (const sd of [-1, 1]) if (nw < CAP*2){ D.rotation.set(0, hd, sd*fl); D.position.set(e.x + sx*sd*r*1.15, y + r*.5, e.z + sz*sd*r*1.15); D.scale.set(r*1.1, r*.07, r*.6); D.updateMatrix(); world.wings.setMatrixAt(nw++, D.matrix); }
+      if (e.armor > 0 && !sm && nsh < CAP){ D.rotation.set(-.25, hd, 0); D.position.set(e.x - e.dx*r*.12, y + r*.05, e.z - e.dz*r*.12); D.scale.set(r*1.12, r*1.05, r*1.18); D.updateMatrix(); world.shells.setMatrixAt(nsh++, D.matrix); }
+      if (T.fly){ const fl = Math.sin(now*34 + e.ph)*.6; if (!sm) for (const sd of [-1, 1]) if (nw < CAP*2){ D.rotation.set(0, hd, sd*fl); D.position.set(e.x + sx*sd*r*1.15, y + r*.5, e.z + sz*sd*r*1.15); D.scale.set(r*1.1, r*.07, r*.6); D.updateMatrix(); world.wings.setMatrixAt(nw++, D.matrix); }
         if (nf < CAP){ D.rotation.set(-Math.PI/2, 0, 0); D.position.set(e.x, .06, e.z); D.scale.setScalar(r*.9); D.updateMatrix(); world.shade.setMatrixAt(nf++, D.matrix); } }
       if (nh < CAP && !(T.cloak && e.seen <= 0)){ D.rotation.set(-Math.PI/2, 0, 0); D.position.set(e.x, .04, e.z); D.scale.setScalar(r*(T.boss ? 1.8 : 2.2)); D.updateMatrix(); world.halo.setMatrixAt(nh++, D.matrix); }
       if (T.boss && (!boss || e.hp > boss.hp)) boss = e; }

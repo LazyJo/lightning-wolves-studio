@@ -95,6 +95,12 @@ seven Blender models in the Skitter's family (`docs/swarmfall/blender/aliens.py 
 material names: `Body*` tinted per alien (the Blob's at 80 % opacity), `Eye*`/`Spike*`/`Glow*` unlit, `Shell*` = armour (its
 instances go to zero scale once `e.armor` is 0, so a stripped Shellback/Queen loses its plates; `ShellGlow`/`ShellSpike` glow
 and drop with it), `WingL`/`WingR` beat around their inner edge (`smSet`); the old shell/wing overlays are skipped for models.
+**Own colours per alien** (Jo, same day: "we don't have to use the same color for all enemies"): orange eyes stay on all
+(the family), the rest differs - Skitter violet, Blob magenta jelly + cyan spots, Shellback gunmetal + copper plates + amber,
+Drone amber wasp with dark stripes + red stinger, Brute crimson + bone-yellow spikes, Phaser deep cyan + icy rings, Brood
+Mother indigo + orange eggs + cyan spikes, Queen magenta-plum + obsidian armour + hot pink. `LOOK` in aliens.py (glows baked
+in the model), `ALIEN_LOOK` in the game (`body` = tint of the model x `BODY_K`, `col` = warning card + old shapes); both only
+with `?aliens=3d`.
 Prompt for Jo's GPT "Astra" to draw its own versions to compare: `docs/swarmfall/astra-aliens-prompt.md`.
 
 Blender (bpy) in the session, the render → critique → fix loop (`GAME-TOOLS.md`, "3D assets with Claude"). Models ship as

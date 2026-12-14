@@ -30,9 +30,20 @@ def mat(name, hexcol, rough=.35, metal=0., emit=None, estr=0., coat=0., alpha=1.
         except Exception: pass
     return m
 
-BODY  = mat("Body", 0x2B0F4A, .32, coat=.7)
+# each alien its own colours (Jo 2026-12-14: "we don't have to use the same color for all enemies"); the orange eyes stay = the family.
+# body = the same dark albedo the game tints it with (ALIEN_LOOK in swarmfall.html), acc = its glow (spikes, spots, seams)
+LOOK = { "blob":  dict(body=0x8a1a5e, acc=0x6ff0ff),   # magenta jelly, cyan spots
+         "shell": dict(body=0x2c3444, acc=0xffa63a),   # gunmetal, copper plates, amber seams
+         "drone": dict(body=0x9a6a08, acc=0xff3a2a),   # amber wasp, dark stripes, red stinger
+         "brute": dict(body=0x7a1018, acc=0xffc040),   # crimson, bone-yellow spikes, lava cracks
+         "phase": dict(body=0x1a6a88, acc=0xbff6ff),   # deep cyan ghost, icy rings
+         "brood": dict(body=0x1c2470, acc=0x5fe0ff),   # indigo, orange eggs, cyan spikes
+         "queen": dict(body=0x7a1050, acc=0xff4fa8) }  # magenta-plum, obsidian armour, hot pink
+L = LOOK[KIND]; ACC = L["acc"]
+def accent(name, estr=2.2, rough=.35): return mat(name, ACC, rough, emit=ACC, estr=estr)
+BODY  = mat("Body", L["body"], .32, coat=.7)
 EYE   = mat("Eye", 0xFF7A1A, .3, emit=0xFF5A00, estr=3.2)
-SPIKE = mat("Spike", 0xFF4FA8, .35, emit=0xFF2E96, estr=2.2)
+SPIKE = accent("Spike")
 TOOTH = mat("Tooth", 0xF4EEFC, .4)
 PUPIL = mat("Pupil", 0x12051f, .2)
 
@@ -81,7 +92,7 @@ def leg(s, hip, knee, foot, r=.1, m=BODY, tip=SPIKE):
 # ---------------------------------------------------------------- the seven aliens
 def blob():
     # BLOB: a jelly sack with two curled Skitters inside (it splits into 2 when popped); soft, wobbly, goofy grin
-    JELLY = mat("Body", 0x3a1466, .12, coat=1., trans=.55)
+    JELLY = mat("Body", L["body"], .12, coat=1., trans=.55)
     EMB = mat("Embryo", 0x12041f, .4)
     b = sphere((0, 0, -.12), (1.0, .98, .8), JELLY, 32, 18); bumpy(b, .07, .45)
     sphere((0, .05, .45), (.62, .6, .32), JELLY, 24, 12)                   # a soft top lobe
@@ -94,7 +105,7 @@ def blob():
         for k in range(3): cone(c + Vector((s * .15, -.1 + k * .14, -.08)), c + Vector((s * .28, -.2 + k * .14, -.2)), .035, .015, EMB, 5)
     # face: two big eyes high on the front, a wide grin with stubby teeth
     eyes(.34, -.86, .2, .25, .16, .29, tilt=.3, brow=False)
-    torus((0, -.93, -.2), .3, .04, mat("GlowMouth", 0xFF4FA8, .4, emit=0xFF2E96, estr=1.6), rot=(math.radians(80), 0, 0), maj=20, mn=6, scale=(.75, .32, 1))
+    torus((0, -.93, -.2), .3, .04, accent("GlowMouth", 1.6, .4), rot=(math.radians(80), 0, 0), maj=20, mn=6, scale=(.75, .32, 1))
     for x in (-.2, -.07, .07, .2): cone((x, -.95, -.14), (x, -.97, -.24), .045, 0, TOOTH, 5)
     # glowing pink spots on the dome
     for x, y, z, r in ((-.45, .15, .5, .1), (.4, .3, .48, .12), (0, .55, .5, .09), (.15, -.2, .68, .07), (-.25, .62, .25, .08), (.62, -.1, .2, .07)):
@@ -106,9 +117,9 @@ def blob():
 
 def shell():
     # SHELLBACK: a low armoured beetle, banded shell (the armour: it falls off when a defender strips it), horned head plate
-    SH = mat("Shell", 0x3a3054, .28, .25, coat=.8)
-    SEAM = mat("ShellGlow", 0xFF4FA8, .4, emit=0xFF2E96, estr=1.8)       # ShellGlow / ShellSpike: glow, and gone with the armour
-    STUD = mat("ShellSpike", 0xFF4FA8, .35, emit=0xFF2E96, estr=2.2)
+    SH = mat("Shell", 0x9a5420, .3, .3, coat=.8)                       # copper plates
+    SEAM = accent("ShellGlow", 1.8, .4)       # ShellGlow / ShellSpike: glow, and gone with the armour
+    STUD = accent("ShellSpike")
     b = sphere((0, .05, -.32), (.78, .98, .5), BODY, 24, 12); bumpy(b, .03, .3)
     sphere((0, -.82, -.28), (.42, .36, .32), BODY, 18, 10)                  # head
     eyes(.2, -1.1, -.22, .13, .08, .14, tilt=.4, brow=False)
@@ -129,9 +140,10 @@ def shell():
 
 def drone():
     # SWARM DRONE: a wasp that flies over the road - big compound eyes, glowing striped abdomen, stinger, two pairs of wings
-    WL = mat("WingL", 0xC9A6FF, .2, emit=0x8a4dff, estr=.5, alpha=.45)
-    WR = mat("WingR", 0xC9A6FF, .2, emit=0x8a4dff, estr=.5, alpha=.45)
-    STR = mat("Glow", 0xFF4FA8, .4, emit=0xFF2E96, estr=1.8)
+    WL = mat("WingL", 0xFFE8B0, .2, emit=0x8a6a20, estr=.3, alpha=.4)
+    WR = mat("WingR", 0xFFE8B0, .2, emit=0x8a6a20, estr=.3, alpha=.4)
+    STR = mat("Stripe", 0x140c06, .4)                                   # wasp stripes
+    RIM = accent("Glow", 1.6, .4)
     sphere((0, -.12, .02), (.38, .4, .36), BODY, 18, 10)                     # thorax
     sphere((0, -.58, .06), (.32, .28, .3), BODY, 18, 10)                     # head
     for s in (-1, 1):                                                       # compound eyes wrap the head
@@ -142,8 +154,8 @@ def drone():
     # the abdomen: three segments going back and down, each with a glowing band
     for i, (y, z, r) in enumerate(((.38, -.04, .3), (.68, -.12, .26), (.94, -.22, .19))):
         sphere((0, y, z), (r * 1.05, r * 1.25, r), BODY, 16, 9, rot=(math.radians(-14), 0, 0))
-        torus((0, y + .02, z), r * .98, .035, STR, rot=(math.radians(76), 0, 0), maj=18, mn=5)
-    cone((0, 1.1, -.3), (0, 1.36, -.42), .08, 0, mat("Spike", 0xFF4FA8, .35, emit=0xFF2E96, estr=2.2), 8)
+        torus((0, y + .02, z), r * 1.0, .06, STR, rot=(math.radians(76), 0, 0), maj=18, mn=5)
+    cone((0, 1.1, -.3), (0, 1.36, -.42), .08, 0, SPIKE, 8)
     # dangling legs
     for s in (-1, 1):
         for y, back in ((-.3, -.15), (-.08, 0), (.12, .2)):
@@ -152,11 +164,11 @@ def drone():
     for s, W in ((-1, WL), (1, WR)):
         sphere((s * .82, -.18, .42), (.62, .22, .025), W, 16, 6, rot=(math.radians(4), 0, s * math.radians(-12)))
         sphere((s * .7, .14, .36), (.48, .17, .02), W, 14, 6, rot=(0, 0, s * math.radians(16)))
-        torus((s * .82, -.18, .42), 1, .018, STR, rot=(0, 0, s * math.radians(-12)), maj=20, mn=4, scale=(.62, .22, 1))   # glowing rim
+        torus((s * .82, -.18, .42), 1, .018, RIM, rot=(0, 0, s * math.radians(-12)), maj=20, mn=4, scale=(.62, .22, 1))   # glowing rim
 
 def brute():
     # BRUTE: a hulking knuckle-walker - huge shoulders, small sunk head with tusks, three big back spikes, glowing cracks
-    CRACK = mat("Glow", 0xFF6A3D, .4, emit=0xFF4A1A, estr=2.0)
+    CRACK = mat("Glow", 0xFF6A3D, .4, emit=0xFF4A1A, estr=2.0)          # lava cracks
     t = sphere((0, .05, .02), (.82, .72, .62), BODY, 24, 14, rot=(math.radians(-12), 0, 0)); bumpy(t, .05, .35)   # torso
     for s in (-1, 1):
         sh = sphere((s * .6, -.25, .3), (.46, .46, .42), BODY, 18, 10); bumpy(sh, .04, .3)                          # shoulders
@@ -182,7 +194,7 @@ def brute():
 
 def phase():
     # PHASER: a slim stalker on stilt legs that slips in and out of sight - phase rings, one tall dorsal fin, long tail
-    RING = mat("Glow", 0xC9B0FF, .3, emit=0xA88CFF, estr=2.0)
+    RING = accent("Glow", 2.0, .3)
     b = sphere((0, .05, .12), (.34, .7, .32), BODY, 20, 12, rot=(math.radians(-8), 0, 0))
     sphere((0, -.6, .3), (.22, .28, .2), BODY, 16, 10, rot=(math.radians(-20), 0, 0))     # neck
     sphere((0, -.9, .36), (.2, .32, .16), BODY, 16, 10, rot=(math.radians(-8), 0, 0))     # long head
@@ -207,7 +219,7 @@ def phase():
 def brood():
     # BROOD MOTHER (boss): a spider-mother with a huge egg sac full of glowing eggs - she lays Skitters as she walks
     EGG = mat("GlowEgg", 0xFF8A3D, .3, emit=0xFF6A1A, estr=2.4)
-    VEIN = mat("Glow", 0xFF4FA8, .4, emit=0xFF2E96, estr=1.6)
+    VEIN = accent("Glow", 1.6, .4)
     sac = sphere((0, .38, .12), (.82, .84, .74), BODY, 36, 20); bumpy(sac, .05, .35)       # the egg sac
     sphere((0, -.42, -.08), (.5, .48, .42), BODY, 24, 14)                                 # cephalothorax
     sphere((0, -.82, .0), (.34, .3, .3), BODY, 20, 12)                                    # head
@@ -241,11 +253,11 @@ def brood():
 def queen():
     # THE SWARM QUEEN (boss): tall and regal, upright armoured torso on a long segmented abdomen, two scythe arms,
     # two horns swept straight back (no crown), folded wings. Shoulder + back plates are her armour.
-    SH = mat("Shell", 0x3a2a52, .26, .25, coat=.9)
-    BAND = mat("Glow", 0xFF4FA8, .4, emit=0xFF2E96, estr=1.8)
+    SH = mat("Shell", 0x1c1226, .22, .3, coat=.9)                      # obsidian armour
+    BAND = accent("Glow", 1.8, .4)
     MEM = mat("Membrane", 0x4a2a7a, .25, emit=0x3a1a70, estr=.2, alpha=.45)
-    HORN = mat("Horn", 0x2a1840, .25, coat=.9)
-    STUD = mat("ShellSpike", 0xFF4FA8, .35, emit=0xFF2E96, estr=2.2)
+    HORN = mat("Horn", 0x1c1226, .22, coat=.9)
+    STUD = accent("ShellSpike")
     # abdomen: four segments trailing back on the ground, banded glow
     for i, (y, z, r) in enumerate(((.25, -.4, .5), (.6, -.5, .46), (.92, -.6, .38), (1.18, -.7, .27))):
         a = sphere((0, y, z), (r * 1.1, r * .9, r * .8), BODY, 22, 12); bumpy(a, .025, .3)
@@ -309,8 +321,8 @@ def light(name, kind, loc, energy, col, size=2, at=(0, 0, 0)):
     o.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 light("Key", "AREA", (3.5, -4.5, 4.5), 700, (1, .95, .92), 3)
 light("Fill", "AREA", (-4.5, -2.5, 1.5), 160, srgb(0xB09FFF), 4)
-light("Rim", "AREA", (-1.5, 4.5, 3.0), 900, srgb(0xFF4FA8), 3)
-light("Rim2", "AREA", (3, 3.5, 1.5), 500, srgb(0xB04DFF), 3)
+light("Rim", "AREA", (-1.5, 4.5, 3.0), 900, srgb(0xD8D0FF), 3)
+light("Rim2", "AREA", (3, 3.5, 1.5), 500, srgb(0x9FC0FF), 3)
 bpy.ops.mesh.primitive_circle_add(vertices=64, radius=12, fill_type="NGON", location=(0, 0, -.92))
 bpy.context.object.data.materials.append(mat("Floor", 0x1a3a24, .7))
 cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 55

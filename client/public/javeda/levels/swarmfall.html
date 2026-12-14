@@ -620,6 +620,11 @@ const ET = {
   queen:  { name:"THE SWARM QUEEN", hp:1200, sp:.85, pay:0, leak:100, r:1.7, col:0xc02a8a, boss:true, armor:3, spawn:["skitter", 6, 4], spawn2:["phase", 2, 9], spikes:7 }
 };
 for (const k in ET) ET[k].xp = ET[k].boss ? 40 : Math.max(1, ET[k].hp/6);
+// with the 3D aliens each kind has its own colours (Jo 2026-12-14: "we don't have to use the same color for all enemies"):
+// col = the bright colour (warning card, the old shapes), body = the model's dark albedo (aliens.py LOOK); orange eyes stay on all
+const ALIEN_LOOK = { blob:{ col:0xe0409a, body:0x8a1a5e }, shell:{ col:0x6a7a98, body:0x2c3444 }, drone:{ col:0xf0b020, body:0x9a6a08 },
+  brute:{ col:0xd8303a, body:0x7a1018 }, phase:{ col:0x40c8e8, body:0x1a6a88 }, brood:{ col:0x4a5aec, body:0x1c2470 }, queen:{ col:0xc02a8a, body:0x7a1050 } };
+if (ALIENS3D) for (const k in ALIEN_LOOK) Object.assign(ET[k], ALIEN_LOOK[k]);
 const BOSS_HP = .6;
 const hpMul = (w, boss) => (1 + .22*(w - 1) + (w > 6 ? .008*(w - 6)*(w - 6) : 0) + (w > 18 && !boss ? .05*(w - 18)*(w - 18) : 0))*(w > 12 ? 1 + .05*(w - 12) : 1);
 // a wave: groups of [kind, how many, seconds between, seconds before the first]
@@ -1857,7 +1862,7 @@ function swarmModel(k, root){
   root.traverse(o => { if (!o.isMesh) return; const m = o.material, n = m.name || "", glow = /eye|spike|glow/i.test(n), tint = /body/i.test(n);
     const see = T.cloak ? .62 : T.soft ? .8 : 1;
     const mat = glow ? new THREE.MeshBasicMaterial({ color:(m.emissive && m.emissive.getHex() ? m.emissive : m.color).clone() })
-      : tint ? new THREE.MeshStandardMaterial({ color:0xffffff, roughness:T.soft ? .15 : .3, metalness:.1, emissive:0x3a1060, emissiveIntensity:.35, transparent:see < 1, opacity:see }) : m;
+      : tint ? new THREE.MeshStandardMaterial({ color:0xffffff, roughness:T.soft ? .15 : .3, metalness:.1, emissive:T.body || 0x3a1060, emissiveIntensity:T.body ? .22 : .35, transparent:see < 1, opacity:see }) : m;
     const g = o.geometry.clone().applyMatrix4(o.matrixWorld), im = new THREE.InstancedMesh(g, mat, CAP); im.count = 0; im.frustumCulled = false; if (tint) im.instanceColor = colAttr();
     const p = { m:im, tint, armor:/shell/i.test(n) }, wing = /^wing([lr])/i.exec(n);
     if (wing){ g.computeBoundingBox(); const b = g.boundingBox, sd = wing[1].toLowerCase() === "l" ? -1 : 1;   // hinge = the edge next to the body
@@ -1865,6 +1870,7 @@ function swarmModel(k, root){
     scene.add(im); parts.push(p); });
   world.sm[k] = parts; world.im[k].visible = false;
 }
+const BODY_K = .6;   // how much of a 3D alien's own colour shows under the game's lights
 const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0), FLAP_M = new THREE.Matrix4(), FLAP_T = new THREE.Matrix4();
 function smSet(sm, i, e, now){   // one alien's matrix into every part of its model
   for (const p of sm){
@@ -1987,7 +1993,7 @@ function render(dt){
     for (const e of G.enemies){ if (!e.alive) continue; const T = e.T, im = world.im[e.k], sm = world.sm[e.k], i = n[e.k]; if (i >= CAP) continue; n[e.k]++;
       const r = T.r, bob = Math.sin(t*7 + e.ph), sq = T.soft ? .16 : .06, lift = T.fly ? FLY + Math.sin(t*3 + e.ph)*.12 : 0, y = lift + r*.92 + (T.fly ? 0 : Math.abs(bob)*.08*(e.stun > 0 ? 0 : 1)), hd = Math.atan2(e.dx, e.dz);
       D.rotation.set(0, hd, 0); D.position.set(e.x, y, e.z); D.scale.set(r*(1 - bob*sq), r*(.9 + bob*sq), r*(1.08 - bob*sq)); D.updateMatrix(); if (sm) smSet(sm, i, e, now); else im.setMatrixAt(i, D.matrix);
-      C1.setHex(T.col).multiplyScalar(sm ? .32 : .3); if (e.flash > 0) C1.lerp(WHITE, .8); else if (T.cloak && e.seen <= 0) C1.lerp(DIMC, .75); else if (e.burnT > 0) C1.lerp(HOT, .35); else if (e.slow > 0 || e.stun > 0) C1.lerp(ICE, .4); if (sm){ for (const p of sm) if (p.tint) p.m.setColorAt(i, C1); } else im.setColorAt(i, C1);
+      if (sm && T.body) C1.setHex(T.body).multiplyScalar(BODY_K); else C1.setHex(T.col).multiplyScalar(sm ? .32 : .3); if (e.flash > 0) C1.lerp(WHITE, .8); else if (T.cloak && e.seen <= 0) C1.lerp(DIMC, .75); else if (e.burnT > 0) C1.lerp(HOT, .35); else if (e.slow > 0 || e.stun > 0) C1.lerp(ICE, .4); if (sm){ for (const p of sm) if (p.tint) p.m.setColorAt(i, C1); } else im.setColorAt(i, C1);
       const sx = -e.dz, sz = e.dx;
       if (!sm && ne < CAP*3 - 2) for (const sd of [-1, 1]){ D.position.set(e.x + e.dx*r*.74 + sx*sd*r*.36, y + r*.22, e.z + e.dz*r*.74 + sz*sd*r*.36); D.scale.setScalar(r*.23); D.updateMatrix(); world.eyes.setMatrixAt(ne++, D.matrix); }
       for (let j = 0; j < (sm ? 0 : T.spikes || 0) && ns < CAP*4; j++){ const many = T.spikes > 2, a = many ? j/T.spikes*6.283 : 0, off = many ? r*.5 : 0, back = many ? 0 : -r*.15 - j*r*.3;

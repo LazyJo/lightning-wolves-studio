@@ -15,3 +15,6 @@ dist/
 
 # Blender render package for the merch intro (Jo extracts it here; frames stay local)
 blender-city/
+
+# Python bytecode (Blender scripts)
+__pycache__/

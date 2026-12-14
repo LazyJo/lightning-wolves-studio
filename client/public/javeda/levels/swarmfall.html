@@ -558,6 +558,10 @@ const MODELS = {};
 // Test switch ?elites=3d until Jo has seen them and uploaded them; the shapes in towerMesh stand in until one has loaded.
 const ELITES3D = Q.get("elites") !== "0", EL_WANT = {};   // the Blender Elites (Jo OK 2026-12-14); ?elites=0 = the code-built ones
 const eliteKey = t => "e_" + t.k + (t.up[0] >= TIERS ? "fp" : "ct");
+// the defenders v2 (Jo's upgrade sheets, 2026-12-14): one Blender model per step (base, Firepower 1-2-Elite, Control 1-2-Elite),
+// fetched the first time that step is on the map. Test switch ?defs=2 until Jo has seen them; the models above stand in until one has loaded.
+const DEFS2 = Q.get("defs") === "2", DEF_WANT = {}, DEF_KINDS = { scout:1, trooper:1, laser:1, drones:1 };
+const defKey = t => "d_" + t.k + "-" + (t.up[0] ? "f" + t.up[0] : t.up[1] ? "c" + t.up[1] : "0");
 let S = { started:false, t:0, done:false, fail:false, end:-1, why:"" };     // what report.js reads of a run
 
 /* ---------------- the map: one road from the portal to the Planetary Core ---------------- */
@@ -1460,7 +1464,7 @@ function buildWorld(){
   world.ghost = part(scene, GEO.cyl, GLOW(0x3FD8FF, .5), 0, .5, 0, .8, 1, .8); world.ghost.visible = false;
 }
 const CAP = 280;
-const world = { sm:{}, falls:false, water:null, fallTex:null, pads:[], im:{}, eyes:null, spikes:null, shells:null, wings:null, shade:null, D:null, lines:[], rings:[], trail:[], li:0, ri:0, reach:null, ghost:null, riftRing:null, coreGlow:null, coreRing:null, bikes:[], drones:[], deco:0 };
+const world = { sm:{}, falls:false, water:null, fallTex:null, pads:[], im:{}, eyes:null, spikes:null, shells:null, wings:null, shade:null, D:null, lines:[], rings:[], trail:[], li:0, ri:0, reach:null, ghost:null, riftRing:null, coreGlow:null, coreRing:null, bikes:[], drones:[], dr2:{}, deco:0 };
 // Zirka and his bike: st = the look (0..4), ghost = a holographic rider
 function bikeMesh(st, ghost){ const g = new THREE.Group();
   if (MODELS.zirka && !ghost){ const m = MODELS.zirka.clone(); m.scale.setScalar(.78); m.rotation.y = Math.PI; m.position.y = -.12; g.add(m);   // the Blender model (its front is -z)
@@ -1498,8 +1502,14 @@ function towerMesh(t){
     for (let i = 0; i < 6; i++){ const a = i/6*6.283 + .52; part(g, GEO.box, LIT(pc, .9), Math.cos(a)*.98, .3, Math.sin(a)*.98, .14, .1, .14).rotation.y = -a; } }
   else { part(g, GEO.cyl, dk, 0, .12, 0, .8, .24, .8); part(g, GEO.tor, LIT(col, .9), 0, .25, 0, .78).rotation.x = Math.PI/2; }
   const head = new THREE.Group(); head.position.y = elite ? .3 : .24; head.scale.setScalar(1.22); g.add(head); u.head = head;
-  const EK = elite && ELITES3D ? eliteKey(t) : null, EM = EK && MODELS[EK]; if (EK && !EM) wantElite(EK);
-  if (EM){ // the Blender ELITE: the trooper/laser turn with their aim (head), the saucer floats and faces it, the station stands still
+  const DK = DEFS2 && DEF_KINDS[t.k] ? defKey(t) : null, DM = DK && MODELS[DK]; if (DK && !DM) wantDef(DK);
+  const EK = !DM && elite && ELITES3D ? eliteKey(t) : null, EM = EK && MODELS[EK]; if (EK && !EM) wantElite(EK);
+  if (DM){ // the v2 model of this exact step: it turns with its aim (the saucer floats and faces it); orb pulses on a shot, spin* parts turn
+    const m = DM.clone(); let par = head;
+    if (t.k === "scout"){ const s = new THREE.Group(); s.position.y = 1.05; head.add(s); u.float = s; u.fy = 1.05; u.turn = 0; u.face = true; m.rotation.y = Math.PI; par = s; part(head, GEO.disc, GLOW(col, .16), 0, .03, 0, .6).rotation.x = -Math.PI/2; }
+    par.add(m);
+    m.traverse(o => { const r = /^spin([XYZ])(n?)(\d+)/.exec(o.name); if (r) u.spins.push({ o, a:r[1].toLowerCase(), v:(r[2] ? -1 : 1)*r[3]/10 }); if (/^orb/.test(o.name) && !u.orb) u.orb = o; }); }
+  else if (EM){ // the Blender ELITE: the trooper/laser turn with their aim (head), the saucer floats and faces it, the station stands still
     const m = EM.clone(); let par = head;
     if (t.k === "scout"){ const s = new THREE.Group(); s.position.y = 1.05; head.add(s); u.float = s; u.fy = 1.05; u.turn = 0; u.face = true; m.rotation.y = Math.PI; par = s; part(head, GEO.disc, GLOW(col, .16), 0, .03, 0, .6).rotation.x = -Math.PI/2; }
     par.add(m); m.traverse(o => { const r = /^spin([XYZ])(n?)(\d+)/.exec(o.name); if (r) u.spins.push({ o, a:r[1].toLowerCase(), v:(r[2] ? -1 : 1)*r[3]/10 }); if (/^orb/.test(o.name) && !u.orb) u.orb = o; }); }
@@ -1575,10 +1585,10 @@ function towerMesh(t){
     part(head, GEO.disc, GLOW(0xB04DFF, .16), 0, .03, 0, .6).rotation.x = -Math.PI/2; }
   else if (t.k === "zirka"){ part(head, GEO.cyl, wh, 0, .4, 0, .1, .8, .1); u.orb = part(head, GEO.oct, glow, 0, 1, 0, .24 + tier*.04); }
   if (u.orb) u.ob = u.orb.scale.x;
-  // what you bought: a bead for every tier, gold for FIREPOWER, cyan for CONTROL, a spinning halo on an ELITE (a hero: a bead for each new look)
+  // what you bought: a bead for every tier, gold for FIREPOWER, cyan for CONTROL, a spinning halo on an ELITE (not on a v2 model: its Elite form shows it; a hero: a bead for each new look)
   const bead = (i, c) => part(g, GEO.sph, LIT(c, 1), Math.cos(i/9*6.283)*.82, .3, Math.sin(i/9*6.283)*.82, .085);
   if (t.hero) for (let i = 0; i < tier; i++) bead(i*2, 0xFFC23A); else [0xFFC23A, 0x3FD8FF].forEach((c, p) => { for (let i = 0; i < t.up[p]; i++) bead(p*3 + i, c); });
-  if (elite){ const cr = new THREE.Group(); cr.position.y = { scout:3.25, laser:2.7, drones:2.6 }[t.k] || 2.15; g.add(cr);   // (over the saucer, not inside its dome)
+  if (elite && !DM){ const cr = new THREE.Group(); cr.position.y = { scout:3.25, laser:2.7, drones:2.6 }[t.k] || 2.15; g.add(cr);   // (over the saucer, not inside its dome)
     u.spin = cr; part(cr, GEO.tor, GLOW(t.up[0] ? 0xFFC23A : 0x3FD8FF, .95), 0, 0, 0, .34).rotation.x = Math.PI/2; }   // the ELITE halo (no crown spikes: Jo 2026-12-14)
   g.position.set(t.x, 0, t.z); return g;
 }
@@ -1615,6 +1625,18 @@ function withGLTF(go){
   if (THREE.GLTFLoader) return go();
   if (withGLTF.q) return withGLTF.q.push(go); withGLTF.q = [go];
   const s = document.createElement("script"); s.src = GLTF_JS; s.integrity = GLTF_SRI; s.crossOrigin = "anonymous"; s.onload = () => withGLTF.q.forEach(f => f()); document.head.appendChild(s);
+}
+function wantDef(key){   // a v2 defender step: its glows stay their own colour (lit, for the bloom), metal* parts reflect the sky
+  if (DEF_WANT[key]) return; DEF_WANT[key] = 1;
+  withGLTF(() => new THREE.GLTFLoader().load(MODEL_BASE + "defenders/" + key.slice(2) + ".glb", gl => {
+    const lit = {}, halo = {};
+    gl.scene.traverse(o => { if (!o.isMesh) return; const m = o.material, n = m.name || "";
+      if (/^(glow|halo)/.test(n)){ const c = (m.emissive && m.emissive.getHex() ? m.emissive : m.color).clone().convertLinearToSRGB().getHex();
+        o.material = /^halo/.test(n) ? (halo[n + c] = halo[n + c] || GLOW(c, /Shield/.test(n) ? .14 : .35)) : (lit[c] = lit[c] || MESH(0, { emissive:c, emissiveIntensity:1 })); return; }   // emissive only: the exact colour (LIT would push orange to yellow)
+      if (m.color) m.color.convertLinearToSRGB(); if (m.emissive) m.emissive.convertLinearToSRGB();
+      if (/^metal/.test(n)){ m.envMapIntensity = .45; WORLD.crys.push(m); if (WORLD.env){ m.envMap = WORLD.env; m.needsUpdate = true; } else if (!WORLD2){ m.metalness = Math.min(m.metalness, .35); m.roughness = Math.max(m.roughness, .3); } } });
+    MODELS[key] = gl.scene; const k = key.slice(2).split("-")[0]; if (G) for (const t of G.towers) if (t.k === k) t.dirty = true;
+  }, undefined, () => {}));
 }
 function wantElite(key){   // an Elite model, fetched the first time it's needed; its glows become the game's own path-colour glow
   if (!ELITES3D || EL_WANT[key]) return; EL_WANT[key] = 1;
@@ -1776,7 +1798,7 @@ function render(dt){
     for (const [m, c] of [[world.eyes, ne], [world.spikes, ns], [world.shells, nsh], [world.wings, nw], [world.shade, nf], [world.halo, nh]]){ m.count = c; m.instanceMatrix.needsUpdate = true; }
     $("boss").classList.toggle("hid", !boss); if (boss){ $("bossN").textContent = boss.T.name; $("bossB").style.width = clamp(boss.hp/boss.max*100, 0, 100).toFixed(1) + "%"; }
     // the defenders
-    let di = 0, bi = 0, ti = 0;
+    let di = 0, bi = 0, ti = 0; const d2n = {};
     const bike = (r, st, ghost, rush) => { let m = world.bikes[bi]; const key = st + (ghost ? "g" : "r") + (MODELS.zirka ? "m" : ""); if (!m || m.userData.key !== key){ if (m) scene.remove(m); m = world.bikes[bi] = bikeMesh(st, ghost); m.userData.key = key; scene.add(m); } bi++; m.visible = true;
       posAt(rush ? G.rush.s : r.zs, P); const dir = rush ? -1 : (r.zdir || 1); m.position.set(P.x, .2, P.z); m.rotation.y = Math.atan2(P.dx*dir, P.dz*dir); m.scale.setScalar(rush ? 1.5 : 1);
       const W = m.userData.wheels; if (W){ const lp = m.userData.lp, d = lp ? Math.hypot(P.x - lp.x, P.z - lp.z) : 0; m.userData.lp = { x:P.x, z:P.z };   // roll as far as he moved
@@ -1786,11 +1808,16 @@ function render(dt){
       if (tw.pop > 0){ tw.pop = Math.max(0, tw.pop - dt); const q = 1 - tw.pop/.7; tw.mesh.scale.set(1 + Math.sin(q*Math.PI*2.5)*.3*(1 - q), 1 + Math.sin(q*Math.PI*2.5 + 1.2)*.3*(1 - q), 1 + Math.sin(q*Math.PI*2.5)*.3*(1 - q)); } else if (tw.mesh.scale.x !== 1) tw.mesh.scale.setScalar(1);
       const u = tw.mesh.userData; if (tw.k === "trooper" || tw.k === "laser") u.head.rotation.y = tw.aim; if (u.spin) u.spin.rotation.y += dt*2; if (u.spins) for (const sp of u.spins) sp.o.rotation[sp.a] += dt*sp.v; if (u.orb) u.orb.scale.setScalar(u.ob*(1 + Math.sin(now*9 + tw.x)*.14));
       if (u.float){ u.float.position.y = u.fy + Math.sin(now*2 + tw.x)*.07; if (u.face) u.float.rotation.y = tw.aim + Math.PI; else u.float.rotation.y += dt*u.turn; }
-      for (const d of tw.dr){ let m = world.drones[di]; if (!m){ m = world.drones[di] = droneMesh(); scene.add(m); } di++; m.visible = true; m.position.set(d.x, (d.tgt && d.tgt.T.fly ? FLY + .5 : 1.5) + Math.sin(now*5 + d.ang)*.1, d.z); m.rotation.y = now*4; m.children[1].material.color.setHex(tw.D.col); m.children[1].material.emissive.setHex(tw.D.col); }
+      const dk = DEFS2 && tw.k === "drones" ? "d_drone-" + (tw.up[0] ? "f" : tw.up[1] ? "c" : "0") : null; if (dk && !MODELS[dk]) wantDef(dk);   // the v2 drone of its path
+      for (const d of tw.dr){ let m;
+        if (dk && MODELS[dk]){ const pool = world.dr2[dk] = world.dr2[dk] || [], j = d2n[dk] = (d2n[dk] || 0) + 1; m = pool[j - 1]; if (!m){ m = pool[j - 1] = MODELS[dk].clone(); m.scale.setScalar(1.2); scene.add(m); } }
+        else { m = world.drones[di]; if (!m){ m = world.drones[di] = droneMesh(); scene.add(m); } di++; m.children[1].material.color.setHex(tw.D.col); m.children[1].material.emissive.setHex(tw.D.col); }
+        m.visible = true; m.position.set(d.x, (d.tgt && d.tgt.T.fly ? FLY + .5 : 1.5) + Math.sin(now*5 + d.ang)*.1, d.z); m.rotation.y = dk ? Math.atan2((d.tgt ? d.tgt.x : tw.x) - d.x, (d.tgt ? d.tgt.z : tw.z) - d.z) : now*4; }
       if (tw.k === "zirka"){ const st = stage(tw.lvl); bike(tw, st, false, !!G.rush); for (const r of tw.riders) bike(r, st, true, false);
         if (tw.st.trail) for (let s = tw.s0; s <= tw.s1 && ti < world.trail.length; s += 1.1){ const m = world.trail[ti++]; posAt(s, P); m.visible = true; m.position.set(P.x, .08, P.z); m.scale.setScalar(.75 + Math.sin(now*6 + s)*.12); m.material.opacity = .26 + Math.sin(now*9 + s*2)*.1; } }
     }
     for (let i = di; i < world.drones.length; i++) world.drones[i].visible = false;
+    for (const k in world.dr2) world.dr2[k].forEach((m, i) => { if (i >= (d2n[k] || 0)) m.visible = false; });
     for (let i = bi; i < world.bikes.length; i++) world.bikes[i].visible = false;
     for (let i = ti; i < world.trail.length; i++) world.trail[i].visible = false;
     if (G.gone){ for (const tw of G.gone) if (tw.mesh) scene.remove(tw.mesh); G.gone = null; }

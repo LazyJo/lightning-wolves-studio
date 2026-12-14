@@ -1859,6 +1859,9 @@ function viewStep(dt){
 // the heads (Jo 2026-12-14): one picture per thing you place, from Jo's own art; the frame is ours
 const HEAD = { jo:"lazy-jo", zirka:"zirka", scout:"scout", trooper:"trooper", laser:"laser", drones:"drones" }, HEAD_COL = { jo:"#FFC23A", zirka:"#B04DFF", scout:"#3FD8FF", trooper:"#7C9BFF", laser:"#C060FF", drones:"#3DF08C" };
 const headSrc = k => WTEX + "heads/" + HEAD[k] + ".webp", head = k => '<span class="hd"><img alt="" src="' + headSrc(k) + '" decoding="async"></span>';
+// the upgrade pictures from Jo's sheets (path p: 0 Firepower / 1 Control, n: 1, 2, 3 = Elite); the 3D portrait until a defender has its sheet
+const UP_ART = { scout:true };
+const upPic = (k, p, n) => UP_ART[k] ? WTEX + "heads/up/" + k + "-" + "fc"[p] + n + ".webp" : portrait(k, p ? [0, n] : [n, 0]);
 function buildShop(){
   $("shop").innerHTML = HKINDS.map(k => '<button class="tb hero" type="button" data-k="' + k + '" aria-label="' + HEROES[k].name + '" style="--c:' + HEAD_COL[k] + '">' + head(k) + '<i style="color:#' + HEROES[k].col.toString(16) + '">' + HEROES[k].short + '</i><b></b><span class="cdw"></span></button>').join("") +
     KINDS.map(k => '<button class="tb" type="button" data-k="' + k + '" aria-label="' + TW[k].name + '" style="--c:' + HEAD_COL[k] + '">' + head(k) + '<em>' + TW[k].short + '</em><b>' + LC + TW[k].cost + '</b></button>').join("");
@@ -1904,7 +1907,7 @@ function panel(){
     t.D.paths.forEach((pth, p) => { const tier = t.up[p]; if (!pick && !tier) return; const done = tier >= TIERS, nx = pth[1][Math.min(tier, TIERS - 1)], cost = upCost(t, p), el = tier >= TIERS - 1,
         pips = '<s class="on"></s>'.repeat(tier) + '<s></s>'.repeat(TIERS - tier), look = t.up.slice(); look[p] = Math.min(tier + 1, TIERS);   // the picture: the defender as this buys it
       h += '<button class="up' + (el ? ' elite' : '') + (done ? ' done' : '') + (panel.fresh === p && panel.t === t ? ' fresh' : '') + '" type="button" data-up="' + p + '"' + (cost == null || G.credits < cost ? " disabled" : "") + '>' +
-        '<span class="pic"><img alt="" src="' + portrait(t.k, look) + '"><i class="ic">' + UPI[el ? "crown" : UP_IC[nx[0]] || "dmg"] + '</i></span>' +
+        '<span class="pic"><img alt="" src="' + upPic(t.k, p, look[p]) + '"><i class="ic">' + UPI[el ? "crown" : UP_IC[nx[0]] || "dmg"] + '</i></span>' +
         '<em>' + esc(pth[0]) + '<i class="seg">' + pips + '</i></em><strong>' + esc(nx[0]) + '</strong>' +
         (done ? '<span class="d">Fully grown: its Elite form</span><span class="cost">MAX</span>' : '<span class="d">' + esc(nx[2]) + '</span><span class="cost"><i class="coin"></i>' + nx[1] + '</span>') + '</button>'; });
     panel.fresh = -1;

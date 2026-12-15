@@ -347,6 +347,7 @@ database), so the `javeda_levels` row did not need to change.
 
 The **True Fans** buttons (follow row, the Level 14 "Become a True Fan" card, the album card and every
 level page) now open Lazy Jo's Universe (`LINKS.universe` = `/lazyjo/?src=javeda`) instead of EVEN.
+**Own this song (2026-12-15):** every song level's end screen has one button first in `#outs`, in the song's cover colours: cover + "Own this song" + title + price (`€0.99+` = pay what you want). It links to `/lazyjo/?single=<id>&own=1&src=javeda-own`: the Universe skips the email gate for that visit (doesn't mark the device as a fan; Stripe takes the email) and flies straight to the song with Buy ready. `javeda/own.js` (loaded by every level, in the service worker shell) reads `/javeda/own-songs.json`, made at build time from `src/lazyjo/singles.json` by a plugin in `client/vite.config.ts`: a song with `forSale: false` gets no button by itself, so it appears once its WAV is up; I'm Lost (the gift) gets "Free gift · with any song you buy". Level file name = Universe id (`OWN_LEVEL` maps zirkas-ride → somebody; hyperdrive/swarmfall have none). Not in the store apps. Words in all 10 languages (i18n-levels.js + lang/*.js).
 **Zirka's packs (2026-12-07):** every Poké-Monde mystery pack holds Lazy Jo's French JAVEDA card; its QR opens
 `/javeda/?src=poke-monde&key=ZIRKA-7K3Q`. The hub keeps the key for the visit (sessionStorage `javeda.packKey`, removed from the
 address), shows Zirka's welcome sheet (`#packSheet`: log in, then `javeda_redeem`) and gives **5 song keys** (not the Pass: Jo

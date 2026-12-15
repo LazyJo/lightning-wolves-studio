@@ -316,6 +316,7 @@ saved by `markFan(email)`), `POST /api/lazyjo/room/link` emails a 6-digit code +
 (HMAC of email|expiry|code, 15 min; non-buyers get one that never verifies), `POST /api/lazyjo/room/verify` turns challenge + code into the
 1-year room key. No auto-login from the gate's email alone: it isn't proof of ownership and the room holds a private photo.
 "My room" is a gold dot in the sky (engine `onRoomScreen`, top left), not a HUD button.
+JAVEDA's **Own this song** button (every level's end screen, `javeda/own.js`) opens `/lazyjo/?single=<id>&own=1`: no email gate, straight to Buy (JAVEDA.md).
 JAVEDA's **True Fans** buttons link to the Universe (`/lazyjo/?src=javeda`, a plain link); JAVEDA
 Pass codes still come from EVEN ("No code? EVEN"), and store-app builds hide both (see JAVEDA.md).
 

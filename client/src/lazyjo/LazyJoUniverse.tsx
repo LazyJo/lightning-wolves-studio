@@ -76,6 +76,7 @@ export default function LazyJoUniverse() {
   const [deliveryPanel, setDeliveryPanel] = useState(false);
   const deliveryStarted = useRef(false);
   const deepLink = useRef<string | null>(null);
+  const [owning, setOwning] = useState<Single | null>(null);
 
   // the list of uploaded music-video clips (an uploaded clip wins over the YouTube embed)
   const [, setClipsReady] = useState(false);
@@ -95,7 +96,12 @@ export default function LazyJoUniverse() {
     }
     else if (outcome === "cancelled") setPurchase({ cancelled: true });
     const single = p.get("single");
-    if (single && singleById.has(single)) deepLink.current = single;
+    if (single && singleById.has(single)) {
+      deepLink.current = single;
+      // JAVEDA's "Own this song" (?own=1): straight to the song with Buy ready, no email form first (Stripe asks for
+      // the email at checkout). Only this visit: the device isn't marked as a fan.
+      if (p.get("own") === "1") setOwning(singleById.get(single) || null);
+    }
     // fan list links: ?join=1 opens the sign-up; confirm / unsubscribe come back here
     if (p.get("join") === "1") setJoinOpen(true);
     const joined = p.get("joined");
@@ -235,6 +241,11 @@ export default function LazyJoUniverse() {
         deepLink.current = null;
         setTimeout(() => void e.open(id), 1600);
       }
+    } else if (deepLink.current) {
+      // no 3D on this device: the song's player straight away (the list stays behind it)
+      const s = singleById.get(deepLink.current);
+      deepLink.current = null;
+      if (s) setSelected(s);
     }
   }, []);
 
@@ -431,7 +442,9 @@ export default function LazyJoUniverse() {
         </a>
       )}
 
-      {phase === "intro" && <IntroScreen ready={ready} onEnter={enter} joined={joined} onJoined={() => setJoined(true)} />}
+      {phase === "intro" && (
+        <IntroScreen ready={ready} onEnter={enter} joined={joined} onJoined={() => setJoined(true)} opening={owning} />
+      )}
 
       {traveling === "arrive" && (
         <div className="lj-travel" role="status">

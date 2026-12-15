@@ -4,11 +4,47 @@
 
 export class CheckoutUnavailableError extends Error {}
 
+// Where this visit came from (?src= on the link, kept for the visit): goes with the checkout, so the creator panel
+// can show what the links sell ('javeda-own' = JAVEDA's "Own this song" button).
+const SRC_KEY = "lj-src";
+export function rememberSource(src: string | null): void {
+  if (!src || !/^[a-z0-9][a-z0-9_-]{0,23}$/.test(src)) return;
+  try {
+    sessionStorage.setItem(SRC_KEY, src);
+  } catch {
+    /* private mode: the purchase just isn't tied to a link */
+  }
+}
+function visitSource(): string | undefined {
+  try {
+    return sessionStorage.getItem(SRC_KEY) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** JAVEDA's "Own this song" opened this song: counted once per song per visit (never blocks anything). */
+export function countOwnTap(singleId: string): void {
+  const k = "lj-own-tap:" + singleId;
+  try {
+    if (sessionStorage.getItem(k)) return;
+    sessionStorage.setItem(k, "1");
+  } catch {
+    /* counted anyway */
+  }
+  fetch("/api/lazyjo/own-tap", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ singleId }),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 export async function startSingleCheckout(singleId: string, amountCents: number): Promise<void> {
   const res = await fetch("/api/lazyjo/checkout", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ singleId, amountCents }),
+    body: JSON.stringify({ singleId, amountCents, src: visitSource() }),
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 503 || res.status === 404) {

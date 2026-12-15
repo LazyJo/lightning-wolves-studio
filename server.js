@@ -554,14 +554,19 @@ async function recordLazyjoPurchase(session) {
   if (!supabase || session?.metadata?.kind !== 'lazyjo-single' || session.payment_status !== 'paid') return none;
   const email = (session.customer_details?.email || session.customer_email || '').trim().toLowerCase();
   if (!email) return none;
-  const { error } = await supabase.from('lazyjo_purchases').insert({
+  const row = {
     session_id: session.id,
     email,
     single_id: session.metadata.singleId,
     amount_cents: session.amount_total ?? null,
     currency: session.currency || null,
     payment_intent: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id || null,
-  });
+  };
+  // where the buyer came from (the checkout's src, e.g. 'javeda-own' = JAVEDA's "Own this song" button);
+  // until supabase-javeda-own-counter.sql has run there's no src column: save the purchase without it
+  const src = /^[a-z0-9][a-z0-9_-]{0,23}$/.test(session.metadata?.src || '') ? session.metadata.src : null;
+  let { error } = await supabase.from('lazyjo_purchases').insert(src ? { ...row, src } : row);
+  if (error && src && (error.code === '42703' || error.code === 'PGRST204')) ({ error } = await supabase.from('lazyjo_purchases').insert(row));
   if (error && error.code !== '23505') { // 23505: already recorded (the other path got there first)
     if (error.code !== '42P01') console.error('lazyjo purchase not recorded:', error.message); // 42P01: table not created yet
     return none;
@@ -898,10 +903,22 @@ app.post('/api/lazyjo/room/verify', (req, res) => {
   res.json({ ok: true, token: lazyjoRoomToken(claims.e) });
 });
 
+// JAVEDA's "Own this song" button opened the Universe on a song (the page sends it once per song per visit).
+// Counted in javeda_own_days (supabase-javeda-own-counter.sql) for the creator panel; never fails the page.
+app.post('/api/lazyjo/own-tap', async (req, res) => {
+  const id = req.body?.singleId;
+  const single = typeof id === 'string' ? lazyjoSingle(id) : null;
+  if (single && supabase) {
+    const { error } = await supabase.rpc('javeda_own_tap', { p_single: single.id });
+    if (error && error.code !== 'PGRST202' && error.code !== '42883') console.error('own tap not counted:', error.message);
+  }
+  res.status(204).end();
+});
+
 app.post('/api/lazyjo/checkout', async (req, res) => {
   if (!stripe) return res.status(503).json({ error: 'Checkout is not configured yet' });
   try {
-    const { singleId, amountCents } = req.body || {};
+    const { singleId, amountCents, src } = req.body || {};
     const single = typeof singleId === 'string' ? lazyjoSingle(singleId) : null;
     if (!single) return res.status(404).json({ error: 'Unknown single' });
     if (single.forSale === false) return res.status(409).json({ error: 'This song isn’t for sale yet' });
@@ -923,6 +940,8 @@ app.post('/api/lazyjo/checkout', async (req, res) => {
       kind: 'lazyjo-single',
       singleId: single.id,
       amountCents: String(amount),
+      // where the visit came from (?src= on the Universe link): 'javeda-own' = JAVEDA's "Own this song" button
+      ...(typeof src === 'string' && /^[a-z0-9][a-z0-9_-]{0,23}$/.test(src) ? { src } : {}),
     };
 
     const session = await stripe.checkout.sessions.create({

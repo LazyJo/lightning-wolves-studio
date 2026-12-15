@@ -1521,6 +1521,11 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
       <div class="ptiles" id="plGuests"></div>
       <p class="small" id="plGuestNote"></p>
     </div>
+    <div class="hid" id="plOwnBox">
+      <h4 class="plh">Own this song</h4>
+      <div class="ptiles" id="plOwn" data-i18n-skip></div>
+      <p class="small" id="plOwnNote" data-i18n-skip></p>
+    </div>
     <div class="hid" id="plLinksBox">
       <h4 class="plh">Where visitors come from</h4>
       <div class="ptiles" id="plLinks" data-i18n-skip></div>
@@ -4890,6 +4895,7 @@ async function openPlayers(){
       "\"Saw the pop-up\" counts installs from 15 November 2026.";
   }
   listPlayers();
+  ownStats(tile);
   // the links (?src=...): its own question, so a database that hasn't got it yet just says so
   const lk = await sb.rpc("javeda_link_stats").then(r => r, e => ({ error:e }));
   $("plLinksBox").classList.remove("hid");
@@ -4899,6 +4905,32 @@ async function openPlayers(){
   const day = x => new Date(x + "T12:00:00").toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
   $("plLinks").innerHTML = (lk.data.links || []).map(l => tile(l.people, esc(LNAME[l.src] || l.src), "+" + fmt(l.week) + " this week<br>" + fmt(l.clicks) + (l.clicks === 1 ? " click" : " clicks") + "<br>" + fmt(l.fresh) + " new to JAVEDA<br>" + fmt(l.played) + " of them played<br>" + fmt(l.accounts) + " made an account" + (LNAME[l.src] ? "<br>?src=" + esc(l.src) : ""))).join("");
   $("plLinkNote").innerHTML = ((lk.data.links || []).length ? "The big number is phones that came by that link (a phone counts once per link). Counted since " + day(lk.data.since) + ". Instagram and TikTok open a link in their own browser: somebody who later opens JAVEDA in Safari or Chrome by themselves is a visitor without a link there. " : "No visits by a link yet. ") + how;
+}
+// "Own this song" (the button at the end of every level, own.js): per song, how many taps opened it in Lazy Jo's
+// Universe and how many bought in that visit, with the money (supabase-javeda-own-counter.sql). Its own question, so a
+// database without it just says so.
+async function ownStats(tile){
+  const [st, names] = await Promise.all([
+    sb.rpc("javeda_own_stats").then(r => r, e => ({ error:e })),
+    fetch("own-songs.json").then(r => r.ok ? r.json() : null).catch(() => null)]);
+  $("plOwnBox").classList.remove("hid");
+  if (st.error || !st.data){
+    $("plOwn").innerHTML = "";
+    $("plOwnNote").innerHTML = st.error && netErr(st.error) ? "No internet." : "Not counting yet: run <b>supabase-javeda-own-counter.sql</b> in Supabase once.";
+    return;
+  }
+  const songs = st.data.songs || [], money = c => "\u20ac" + (c / 100).toFixed(2);
+  const title = id => (names && names.songs && names.songs[id] && names.songs[id].t) || id;
+  const sum = k => songs.reduce((n, x) => n + (x[k] || 0), 0);
+  const day = x => new Date(x + "T12:00:00").toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
+  const sub = x => "+" + fmt(x.week) + " this week<br>" + fmt(x.bought) + " bought" + (x.week_bought ? " (+" + fmt(x.week_bought) + " this week)" : "") + "<br>" + money(x.cents);
+  $("plOwn").innerHTML = songs.length
+    ? tile(sum("taps"), "All songs", sub({ week:sum("week"), bought:sum("bought"), week_bought:sum("week_bought"), cents:sum("cents") })) +
+      songs.map(x => tile(x.taps, esc(title(x.single_id)), sub(x))).join("")
+    : "";
+  $("plOwnNote").innerHTML = (songs.length ? "The big number is taps: someone tapped the button and the song opened in your Universe (once per song per visit). " +
+    "Bought = paid in that same visit, refunds left out. " + (st.data.since ? "Counted since " + day(st.data.since) + ". " : "")
+    : "No taps yet. ") + "The button shows only on songs that are for sale, never in the Google Play or App Store apps.";
 }
 function listPlayers(){
   const q = $("plFind").value.trim().toLowerCase();

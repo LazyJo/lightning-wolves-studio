@@ -9,7 +9,7 @@ import Tracklist from "./ui/Tracklist";
 import PurchaseResult from "./ui/PurchaseResult";
 import GalaxyPanel from "./ui/GalaxyPanel";
 import JoinPanel from "./ui/JoinPanel";
-import { fetchDownload, type DownloadResult } from "./shop";
+import { countOwnTap, fetchDownload, rememberSource, type DownloadResult } from "./shop";
 import { roomCount, saveRoom } from "./room/roomStore";
 import { isFan, markFan } from "./fanGate";
 import VideoScreen from "./ui/VideoScreen";
@@ -95,12 +95,16 @@ export default function LazyJoUniverse() {
       setJoined(true);
     }
     else if (outcome === "cancelled") setPurchase({ cancelled: true });
+    rememberSource(p.get("src"));
     const single = p.get("single");
     if (single && singleById.has(single)) {
       deepLink.current = single;
       // JAVEDA's "Own this song" (?own=1): straight to the song with Buy ready, no email form first (Stripe asks for
       // the email at checkout). Only this visit: the device isn't marked as a fan.
-      if (p.get("own") === "1") setOwning(singleById.get(single) || null);
+      if (p.get("own") === "1") {
+        setOwning(singleById.get(single) || null);
+        countOwnTap(single);
+      }
     }
     // fan list links: ?join=1 opens the sign-up; confirm / unsubscribe come back here
     if (p.get("join") === "1") setJoinOpen(true);

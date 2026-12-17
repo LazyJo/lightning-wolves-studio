@@ -885,6 +885,11 @@ button.sp-gift:hover{transform:translateY(-3px); border-color:#ffd60a99; box-sha
 #cpGifts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
 .chrl{margin:0; padding-left:20px; display:grid; gap:8px; color:var(--dim); font-size:14.5px}
 .chrl b{color:var(--ink)}
+/* how scores and points work (Jo 2026-12-17) */
+.howlink{display:block; margin:-4px 0 10px; font-size:13px}
+.how h4{margin:14px 0 8px; font:700 12px/1 var(--cond); letter-spacing:.25em; text-transform:uppercase; color:var(--beam)}
+.how h4:first-of-type{margin-top:4px}
+.howex{margin-top:12px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.06); color:var(--ink); font-size:14px; line-height:1.45}
 /* the creator's panel */
 .ca-top{display:flex; flex-wrap:wrap; gap:6px}
 .ca-f{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; padding:12px; border:1px solid var(--line); border-radius:12px; background:#ffffff05}
@@ -1145,6 +1150,7 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
 
   <section aria-labelledby="hBoard">
     <h2 id="hBoard">Scoreboard</h2>
+    <button class="switch howlink" type="button" data-how>How scores and points work</button>
     <div class="join hid" id="boardJoin">
       <div><b>Want your name up here?</b> The scoreboard is for players with an account. It's free: your scores go on the board, you earn points, and your progress is saved on every phone and computer.</div>
       <div class="small">Playing as a guest, your progress stays on this phone only.</div>
@@ -1632,6 +1638,32 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
       <li>Season events (their board, prizes, picture, badge and the advent calendar) are for players who've cleared 14 of the 28 songs.</li>
       <li id="chrGoal">The Monthly starts once JAVEDA has 100 downloads and 30 accounts, the Super once it has 50 accounts.</li>
     </ul>
+  </div>
+</div>
+
+<!-- how scores and points work, in plain words (Jo 2026-12-17); the numbers are javeda_levels' in supabase-javeda-schema.sql -->
+<div class="sheet hid" id="howSheet" role="dialog" aria-modal="true" aria-labelledby="hwT">
+  <div class="card how">
+    <button class="x" type="button" data-close aria-label="Close">&times;</button>
+    <h3 id="hwT">Scores and points</h3>
+    <h4>Your score</h4>
+    <ul class="chrl">
+      <li>Your score is what you make in one level. Every song is a different game, so every level counts in its own way.</li>
+      <li>Your best score in a level goes on that level's board. Beat it to climb.</li>
+      <li>Stars show how good a run was: 1 star for a clear, 2 for half a great run, 3 for a great run.</li>
+    </ul>
+    <h4>Your points</h4>
+    <ul class="chrl">
+      <li>Points go on your account and add up over every level. You get them by playing, never by streaming.</li>
+      <li>Every run: up to 40 points for your score.</li>
+      <li>Clear the level: +50 to +100.</li>
+      <li>The first time you clear it: +300 to +600 more.</li>
+      <li>Online 1v1: +25 for a win, +5 for a draw.</li>
+      <li>Endless, remixes and HYPERDRIVE: points only when you beat your own best.</li>
+      <li>Double points weekends pay every run double.</li>
+      <li>The Points board ranks everyone by all the points they ever earned. Spend points on profile pictures: that never costs you your place.</li>
+    </ul>
+    <p class="howex">Example: your first clear of Level 1 with a score of 2,500 gives 25 + 50 + 300 = 375 points.</p>
   </div>
 </div>
 
@@ -4237,12 +4269,30 @@ async function saveRun(r, quiet){
     setTimeout(() => toast('<img class="tp" src="' + pic(d.event.picture) + '" alt=""> <span>New picture</span> <b>' + esc(a ? a.name : d.event.picture) + '</b>', 6000), 6500); }
   if (r.flawless && r.cleared) sb.rpc("javeda_flawless_add", { p_level:lv.id }).then(() => loadBadges(true), () => loadBadges(true)); else loadBadges(true);
   if (d.album_complete) finale();
-  else if (!quiet) toast("<b>+" + fmt(d.earned) + (d.earned === 1 ? " point" : " points") + "</b>" + (d.double ? " &middot; &#9889; x2" : "") + (r.cleared ? " &middot; " + starNote(lv.id) : "") +
-    (unlocks ? " · " + unlocks : "") + (d.first_clear ? " · first clear!" : ""), r.cleared ? 5500 : 4500);
+  else if (!quiet){ const why = pointsWhy(lv, r, d);
+    toast("<b>+" + fmt(d.earned) + (d.earned === 1 ? " point" : " points") + "</b>" + (d.double ? " &middot; &#9889; x2" : "") + why + (r.cleared ? " &middot; " + starNote(lv.id) : "") +
+    (unlocks ? " · " + unlocks : "") + (d.first_clear && !why ? " · first clear!" : ""), r.cleared ? 6500 : 4500); }
   if (r.cleared && !quiet) offerShare({ kind:"level", lv, score:d.score, head:d.first_clear ? "First clear" : d.new_best ? "New best" : "Cleared",
     stars:starsOf(lv.id, { cleared:true, best:d.score }) });
   return d;
 }
+/* where a run's points came from (Jo 2026-12-17: "make it understandable"): the score's share, the clear, the first clear.
+   The numbers per level come from javeda_levels (public), read once; shown only when they add up to what the server gave. */
+let LVPTS = null;
+function loadLvPts(){
+  if (LVPTS || !sb) return;
+  sb.from("javeda_levels").select("id,score_per_point,clear_points,first_clear_points,endless").then(({ data }) => {
+    if (data) { LVPTS = {}; for (const l of data) LVPTS[l.id] = l; } }, () => {});
+}
+function pointsWhy(lv, r, d){
+  const L = LVPTS && LVPTS[lv.id];
+  if (!L || L.endless || !L.score_per_point) return "";
+  const x = d.double ? 2 : 1, sc = Math.min(40, Math.floor((d.score || 0) / L.score_per_point)) * x,
+    cl = (r.cleared ? L.clear_points : 0) * x, fc = (d.first_clear ? L.first_clear_points : 0) * x;
+  if (sc + cl + fc !== d.earned || !(cl || fc)) return "";
+  return " · " + fmt(sc) + " from your score" + (cl ? " · +" + fmt(cl) + " for clearing it" : "") + (fc ? " · +" + fmt(fc) + " first clear" : "");
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-how]")) openSheet("howSheet"); });
 async function saveEndless(lv, r, quiet){
   const was = (progress[lv.id] || {}).best || 0, score = r.score | 0, unit = lv.ultimate ? " m" : "";
   if (!signedIn()){
@@ -5868,7 +5918,7 @@ if (location.hash === "#app"){ history.replaceState(null, "", location.pathname 
     planCents = cfg.javedaPlanCents || null;
   } catch(e){}
   if (!sb){ progress = { ...guest.progress }; unlocks = new Set(guest.unlocks || []); renderAll(); return; }
-  window.JAVEDA_REPORT(); flushReports(); flushRunLog();
+  window.JAVEDA_REPORT(); flushReports(); flushRunLog(); loadLvPts();
   // the live catalogue wins over the built-in copy, so prices can change without a deploy
   sb.from("javeda_avatars").select("*").order("sort").then(({ data }) => { if (data && data.length) AVATARS = data; });
   // who wears the supporter badge (nothing breaks if the database part isn't there yet)

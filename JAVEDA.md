@@ -274,6 +274,11 @@ scoreboard shows as offline.
   a first-clear bonus (300 to 600), +25 for an online win; Endless and Remix only for a new best. Clearing the whole album once
   is about 27,000. `points` is what's left to spend, `points_earned` is everything ever earned and is what the Points board shows,
   so buying a picture doesn't cost you your place.
+  **Explained to players (2026-12-17, Jo: "make it understandable"):** "How scores and points work" under the Scoreboard
+  heading opens `#howSheet` (score vs points, stars, the per-run numbers, an example), in all 10 languages; after a run the
+  points toast shows where they came from ("25 from your score · +50 for clearing it · +300 first clear"): `pointsWhy` in the
+  hub reads `javeda_levels` once (public) and only shows it when the parts add up to the server's `earned`. Change a level's
+  `clear_points` / `first_clear_points` ranges and the sheet's "+50 to +100" / "+300 to +600" lines must follow.
 - **Profile pictures** (100, sheet tabs Yours / Points / Levels / Daily): 4 free, 30 bought with points (`javeda_buy_avatar`, 1,000 to 25,000:
   215,500 for all, so the album pays for about the first 12), 39 earned by levels (`unlock`: `song:N` every part of a song, `parts:N`, `remix:N`, `endless:N`, `album`),
   27 earned by the daily challenge (`days:N`, `streak:N` in a row, `wins:N` a finished day first with at least 2 players, `podium:N` top 3 with at least 4).

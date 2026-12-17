@@ -421,6 +421,24 @@ redemption: the query in the 2026-12-11 session (by test email: unlocks via 'key
 - Workflow: brand rules before code; test as its own step —
   Playwright screenshots at 1440 and 375, check links/menus/forms/keyboard, *then* fix.
 
+## Jo's reference videos (2026-12-17: "add it in your brain")
+
+Four short-form videos Jo sent as lessons (transcribed in the session, not stored):
+- **Reel format that works** (an "AI skills" countdown reel + a dark "most installed Claude skill" reel): a bold claim or counter in the
+  first second ("10/10", a big number), word-by-word captions with one highlighted word, a UI card or visual per point, fast cuts, and a
+  **comment-keyword CTA** ("comment LIBRARY and I'll send it") because comments push the algorithm. Use this for Jo's daily reels and
+  Planet/product videos; a keyword CTA (e.g. "comment JAVEDA") only with Jo's OK, he answers the comments/DMs himself.
+- **Skills directory** (Vercel's `skills` / find-skills, `npx skills find <query>`): a search engine for agent skills. Fine to search
+  it, but every skill is still vetted before install (see Design skills). The install counts in the video are its own claims.
+- **Games with AI + money** (Unreal MCP + Fab/MetaHuman, Roblox Studio, three.js): we're three.js (JAVEDA, SWARMFALL, the
+  Universe). The three ways the video gives to make money: sell the game, get views with "I built this with AI" content → brand
+  deals, platform payouts. Build videos of our own games are content too.
+- **Not for us:** removing AI watermarks, finding where a photo was taken (locating people), cloning paid apps, and using AI to
+  cheat at poker/blackjack on real-money sites (against their rules, accounts and winnings get seized). Do the honest version:
+  break down competitors' ads from screenshots, find people asking for music where the site allows it (no spam), help Jo get his
+  own address/phone off data-broker sites (he sends the requests). And the cheating video is a reminder: JAVEDA's prize
+  challenges (Supers) need server-side score sanity checks, because the same screen-reading tools can play our games.
+
 ## Future games
 
 `GAME-TOOLS.md`: tools Jo flagged for new games/levels (Jolt Physics, Recast Navigation, meshoptimizer, FastNoise2, Material Maker, …)

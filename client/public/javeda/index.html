@@ -1278,7 +1278,7 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
       <li>your scores on the leaderboards and your 1v1 record</li>
     </ul>
     <p class="hid" id="dlPass">Your JAVEDA Pass goes too.</p>
-    <p class="small">If you also use this login for the Lightning Wolves Studio or the Wolf Hub, the login itself stays and only your JAVEDA player goes.</p>
+    <p class="small">If you also use this login elsewhere on lightningwolves.studio, the login itself stays and only your JAVEDA player goes.</p>
     <div class="err" id="dlErr"></div>
     <div style="display:flex; gap:8px; flex-wrap:wrap">
       <button class="btn" type="button" data-close>Keep my account</button>
@@ -1292,7 +1292,7 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
   <div class="card">
     <button class="x" type="button" data-close aria-label="Close">&times;</button>
     <h3 id="lgT">Log in</h3>
-    <p>Your Lightning Wolves account: the same one as the Wolf Hub. Your guest progress comes with you.</p>
+    <p>Save your progress on every phone and computer and get your name on the scoreboard. Your guest progress comes with you.</p>
     <button class="btn hid" id="lgGoogle" type="button">Continue with Google</button>
     <div class="or hid" id="lgOr">OR</div>
     <label class="f" id="lgEmailRow">Email <input class="in" id="lgEmail" type="email" autocomplete="email"></label>
@@ -3754,7 +3754,7 @@ $("pfNews").onchange = async () => {
 };
 $("pfOut").onclick = async () => { await sb.auth.signOut(); closeSheet("profile"); };
 /* ---- delete my account: asked a second time, then javeda_delete_account. The whole login goes - or only the JAVEDA
-   player, when the login is also used for the Studio or the Wolf Hub. Logged out here either way. ---- */
+   player, when the login is also used elsewhere on the site. Logged out here either way. ---- */
 $("pfDel").onclick = () => {
   if (!navigator.onLine){ $("pfErr").textContent = "Deleting your account needs the internet."; return; }
   closeSheet("profile"); $("dlErr").textContent = ""; $("dlPass").classList.toggle("hid", !pass); openSheet("delSheet");
@@ -3771,7 +3771,7 @@ $("dlGo").onclick = async () => {
   closeSheet("delSheet");
   // only this phone: the login may be gone already, and a Studio login stays logged in elsewhere
   await sb.auth.signOut({ scope:"local" }).catch(() => {});
-  toast(data && data.deleted === "javeda" ? "Your JAVEDA player is deleted. Your Lightning Wolves login stays, because you also use it for the Studio or the Wolf Hub." : "Your account is deleted.", 7000);
+  toast(data && data.deleted === "javeda" ? "Your JAVEDA player is deleted. Your login stays, because you also use it elsewhere on lightningwolves.studio." : "Your account is deleted.", 7000);
 };
 
 /* ---- login sheet ---- */

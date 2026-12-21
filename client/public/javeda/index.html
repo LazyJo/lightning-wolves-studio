@@ -647,6 +647,23 @@ html[data-season="summer"]{ --blue:#f08a24 } html[data-season="halloween"]{ --bl
 .acn .btn.gold{width:100%; padding:16px; font-size:17px; margin-top:4px; box-shadow:0 8px 24px #e0a41a55}
 .acn .no{background:none; border:0; color:var(--mute); font:700 13px/1 var(--cond); letter-spacing:.16em; text-transform:uppercase; padding:6px; justify-self:center; cursor:pointer}
 .acn .fine{font-size:12.5px !important; color:var(--mute) !important; margin-top:-4px}
+/* 50 downloads (msShow): the crowd photo on top, the number, then the Monthly coming soon */
+.ms{padding:0; gap:0; width:min(420px,100%); overflow-x:hidden; background:radial-gradient(120% 70% at 50% 40%, #2b1d63 0%, var(--deep) 70%); border-color:#5a45b8; box-shadow:0 20px 60px #000a, 0 0 0 1px #ffffff08 inset}
+.ms .x{z-index:2; background:#0b1736cc; backdrop-filter:blur(6px)}
+.ms-pic{position:relative; aspect-ratio:7/4; overflow:hidden}
+.ms-pic img{display:block; width:100%; height:100%; object-fit:cover}
+.ms-pic::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 45%, #1c1446 100%)}
+.ms-body{display:grid; gap:12px; padding:0 20px 16px; text-align:center; margin-top:-42px; position:relative}
+.ms-num{font:800 84px/.9 var(--cond); letter-spacing:-.02em; color:var(--gold); text-shadow:0 3px 0 #b3410e, 0 0 34px #ffb02e66}
+.ms h3{font-size:26px; color:var(--ink); text-wrap:balance; margin:0}
+.ms-body > p{font-size:15px; color:var(--dim); text-wrap:balance; margin:0}
+.ms-next{display:grid; gap:4px; background:#0b1736cc; border:1px solid #67e8f955; border-radius:12px; padding:12px 14px}
+.ms-next .ms-k{font:700 11px/1 var(--cond); letter-spacing:.3em; text-transform:uppercase; color:#9fe8ff}
+.ms-next b{font:800 19px/1.15 var(--cond); letter-spacing:.02em; color:#fff}
+.ms-next > span:last-child{font-size:14px; color:var(--dim); text-wrap:balance}
+.ms .btn.gold{width:100%; padding:16px; font-size:17px; margin-top:2px; box-shadow:0 8px 24px #e0a41a55}
+.ms .no{background:none; border:0; color:var(--mute); font:700 13px/1 var(--cond); letter-spacing:.16em; text-transform:uppercase; padding:6px; justify-self:center; cursor:pointer}
+@media (max-height:640px){ .ms-pic{aspect-ratio:2/1} .ms-num{font-size:64px} }
 /* the fan cards (fanShow): a song on Spotify or its video, Discord, Instagram, merch, True Fans, the album done */
 .fan{text-align:center; gap:12px; padding:24px 20px 16px; width:min(420px,100%); background:radial-gradient(120% 55% at 50% 0%, var(--ft, #2b1d63) 0%, var(--deep) 60%); border-color:var(--fe, #5a45b8); box-shadow:0 20px 60px #000a}
 .fan.fdc{--ft:#2a2f7a; --fe:#5865f2} .fan.fig{--ft:#5a1d4f; --fe:#d62976} .fan.fmg{--ft:#4a3208; --fe:#ffd60a99} .fan.fev{--ft:#5a1036; --fe:#ff3d8b} .fan.ffin{--ft:#5b1d8a; --fe:#ffd60a99}
@@ -1354,6 +1371,28 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
     <p class="fine">Free: just an email and a password.</p>
     <button class="no" id="anNo" type="button">Not now</button>
     <button class="no hid" id="anPlay" type="button">Play Level 1 first</button>
+  </div>
+</div>
+
+<!-- 50 downloads (msShow, Jo 2026-12-21): once a device, with the Monthly coming soon; a guest gets Create a free account -->
+<div class="sheet hid" id="msSheet" role="dialog" aria-modal="true" aria-labelledby="msT">
+  <div class="card ms">
+    <button class="x" type="button" data-close aria-label="Close">&times;</button>
+    <div class="ms-pic"><img src="fans/50-downloads.webp" alt="" width="840" height="480" decoding="async"></div>
+    <div class="ms-body">
+      <div class="ms-num" aria-hidden="true" data-i18n-skip>50</div>
+      <h3 id="msT"><span>We hit 50 downloads</span> <span aria-hidden="true">&#128293;</span></h3>
+      <p>50 of you put JAVEDA on your phone. Thank you, for real.</p>
+      <div class="ms-next">
+        <span class="ms-k">Coming soon</span>
+        <b>The monthly challenges</b>
+        <span>One song, a board of its own and prizes for the top three.</span>
+      </div>
+      <p class="ms-guest hid" id="msGuest">You need a free account to play them. Make yours now and be ready.</p>
+      <button class="btn gold" id="msGo" type="button">Let's go</button>
+      <button class="no hid" id="msShare" type="button">Share JAVEDA</button>
+      <button class="no hid" id="msNo" type="button">Not now</button>
+    </div>
   </div>
 </div>
 
@@ -5689,7 +5728,7 @@ const acnBusy = () => document.body.classList.contains("playing") || !!document.
 const acnMay = (s, g) => g.on ? !s.open : !(s.n > 0) || (s.n === 1 && Date.now() - (s.at || 0) >= 7 * 864e5);
 // true: it's up; null: something else is open, try later; false: not for this player, or not now
 function acnShow(link){
-  if (!acnFor()) return false;
+  if (!acnFor() || (msVisit && !link)) return false;
   const s = acnGet(), g = chGoal();
   if (!link && !acnMay(s, g)) return false;
   if (acnBusy()) return null;
@@ -5727,6 +5766,42 @@ function acnLink(){
   const go = () => { const g = chGoal(); if ((g.ac == null || g.dl == null) && tries++ < 16) return void setTimeout(go, 300); if (acnShow(true) === null) setTimeout(() => acnShow(true), 2500); };
   go();
 }
+/* ---- 50 downloads (Jo, 2026-12-21): once a device, when the downloads count has really passed 50 and the challenges
+   aren't open yet. With an account: thanks + the Monthly coming soon (Let's go, Share). A guest: the same + Create a free
+   account (and the account card above waits for another visit). Never during a run or over another sheet, never offline,
+   never with a pack key waiting. ?ms50 shows it again (to check it). ---- */
+const MS_KEY = "javeda.ms.dl50", MS_AT = 50;
+let msVisit = false;
+function msShow(force){
+  let seen = false; try { seen = localStorage.getItem(MS_KEY) === "1"; } catch(e){}
+  if ((seen && !force) || navigator.onLine === false || packKey()) return false;
+  const g = chGoal();
+  if (!force && (g.on || g.dl == null || g.dl < MS_AT)) return false;
+  if (acnBusy()) return null;
+  const guest = !signedIn();
+  $("msGuest").classList.toggle("hid", !guest);
+  $("msGo").textContent = guest ? "Create a free account" : "Let's go";
+  $("msNo").classList.toggle("hid", !guest);
+  $("msShare").classList.toggle("hid", guest || !navigator.share);
+  try { localStorage.setItem(MS_KEY, "1"); } catch(e){}
+  if (guest) msVisit = true;
+  openSheet("msSheet"); return true;
+}
+// after the page's numbers come in (the challenges a moment after the account), and again while something else is open
+function msBoot(){
+  const force = /[?&]ms50\b/.test(location.search);
+  let tries = 0;
+  const go = () => {
+    if (!force && chal == null && tries < 12){ tries++; return void setTimeout(go, 1500); }
+    const r = msShow(force);
+    if (r === null && tries++ < 60) setTimeout(go, 4000);
+  };
+  setTimeout(go, 2500);
+}
+$("msGo").onclick = () => { const guest = !signedIn(); closeSheet("msSheet"); if (guest) openLogin(true); };
+$("msNo").onclick = () => closeSheet("msSheet");
+$("msShare").onclick = async () => { try { await navigator.share({ title:"JAVEDA · The playable album by Lazy Jo", text:window.JAVEDA_T ? JAVEDA_T("JAVEDA hit 50 downloads. Play the album by Lazy Jo:") : "JAVEDA hit 50 downloads. Play the album by Lazy Jo:", url:SHARE_URL }); } catch(e){} };
+
 $("anGo").onclick = () => { acnCount("create"); closeSheet("acNudge"); openLogin(true); };
 $("anNo").onclick = () => closeSheet("acNudge");
 $("anPlay").onclick = () => { closeSheet("acNudge"); play("lvl1"); };
@@ -5932,7 +6007,7 @@ if (location.hash === "#app"){ history.replaceState(null, "", location.pathname 
   if (!signedIn() && packKey()) openPack();
   if (RECOVERY && session) openNewPassword();
   onlineStart(cfg); setTimeout(chatPeek, 4000);
-  acnBoot(); fanBoot(); if (STANDALONE) appSeen("open");
+  msBoot(); acnBoot(); fanBoot(); if (STANDALONE) appSeen("open");
   linkFlush(); linkDid("account");
   pushSync(); pushAuto();
   sb.auth.onAuthStateChange((_e, s) => {

@@ -941,6 +941,15 @@ const S = [
   // the account card (in the app, for guests)
   ["JAVEDA challenges", "JAVEDA-uitdagingen", "Défis JAVEDA", "Retos de JAVEDA"],
   ["Join the challenges", "Doe mee aan de uitdagingen", "Rejoins les défis", "Únete a los retos"],
+  // 50 downloads (msSheet)
+  ["We hit 50 downloads", "We hebben 50 downloads", "On a atteint 50 téléchargements", "Llegamos a 50 descargas"],
+  ["50 of you put JAVEDA on your phone. Thank you, for real.", "50 van jullie zetten JAVEDA op hun telefoon. Echt bedankt.", "Vous êtes 50 à avoir mis JAVEDA sur votre téléphone. Merci, vraiment.", "50 personas ya tienen JAVEDA en su móvil. Gracias, de verdad."],
+  ["The monthly challenges", "De maandelijkse uitdagingen", "Les défis mensuels", "Los retos mensuales"],
+  ["One song, a board of its own and prizes for the top three.", "Eén nummer, een eigen scorebord en prijzen voor de top drie.", "Un morceau, son propre classement et des prix pour le top trois.", "Una canción, su propia clasificación y premios para los tres primeros."],
+  ["You need a free account to play them. Make yours now and be ready.", "Je hebt een gratis account nodig om mee te spelen. Maak het nu en wees er klaar voor.", "Il te faut un compte gratuit pour y jouer. Crée le tien maintenant et sois prêt.", "Necesitas una cuenta gratis para jugarlos. Créala ya y prepárate."],
+  ["Let's go", "Kom op", "C'est parti", "¡Vamos!"],
+  ["Share JAVEDA", "Deel JAVEDA", "Partager JAVEDA", "Compartir JAVEDA"],
+  ["JAVEDA hit 50 downloads. Play the album by Lazy Jo:", "JAVEDA heeft 50 downloads. Speel het album van Lazy Jo:", "JAVEDA a atteint 50 téléchargements. Joue l'album de Lazy Jo :", "JAVEDA llegó a 50 descargas. Juega el álbum de Lazy Jo:"],
   ["The challenges are open", "De uitdagingen zijn begonnen", "Les défis sont ouverts", "Los retos ya están abiertos"],
   ["The Monthly and the Super: one song, a board of their own and prizes for the top three. You need a free account to play them.", "De maanduitdaging en de Superuitdaging: één nummer, een eigen scorebord en prijzen voor de top drie. Je hebt een gratis account nodig om mee te spelen.", "Le défi du mois et le Super défi : une chanson, un classement rien qu'à eux et des prix pour les trois premiers. Il te faut un compte gratuit pour y jouer.", "El reto mensual y el Super reto: una canción, una clasificación propia y premios para los tres primeros. Necesitas una cuenta gratis para jugarlos."],
   ["The Monthly and the Super: one song, a board of their own and prizes for the top three. Create a free account to join.", "De maanduitdaging en de Superuitdaging: één nummer, een eigen scorebord en prijzen voor de top drie. Maak een gratis account om mee te doen.", "Le défi du mois et le Super défi : une chanson, un classement rien qu'à eux et des prix pour les trois premiers. Crée un compte gratuit pour participer.", "El reto mensual y el Super reto: una canción, una clasificación propia y premios para los tres primeros. Crea una cuenta gratis para participar."],

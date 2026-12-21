@@ -617,6 +617,13 @@ html[data-season="summer"]{ --blue:#f08a24 } html[data-season="halloween"]{ --bl
    purple saucer, gold), their board, the halls of fame, the rules, a Super's gift, and the creator's panel */
 .daily.monthly{border-color:#67e8f966; background:radial-gradient(90% 120% at 100% 0%,#67e8f92e,transparent 60%),radial-gradient(70% 100% at 0% 100%,#2f8fe026,transparent 60%),var(--panel)}
 .daily.monthly .dl{color:#9fe8ff}
+.chnews{margin:10px 0 0; font-size:14px; color:var(--dim)}
+.chnews.on{color:#9fe8ff}
+.chnews .btn{border-color:#67e8f966}
+/* Let's go from the 50 downloads pop-up */
+.daily.monthly.ms-hi{box-shadow:0 0 0 2px #67e8f9, 0 0 32px #67e8f966}
+.ms-hi .evcount .tag, .ms-hi [data-friends], .ms-hi .chnews .btn{box-shadow:0 0 0 2px #ffd60a, 0 0 18px #ffd60a88}
+@media (prefers-reduced-motion:no-preference){ .daily.monthly.ms-hi{animation:msHi 1.2s ease-in-out 3} @keyframes msHi{50%{box-shadow:0 0 0 2px #67e8f9, 0 0 56px #67e8f9aa}} }
 .daily.monthly .dt{background:linear-gradient(180deg,#fff,#9fe8ff 55%,#3fc8e8); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 0 10px #67e8f955)}
 .daily .dl2, .chsub{font:700 12.5px/1.35 var(--cond); letter-spacing:.06em; color:var(--dim)}
 .chp{list-style:none; margin:0; padding:0; display:grid; gap:5px}
@@ -2670,6 +2677,10 @@ function chWinners(c){
   return '<div class="chwin">' + c.winners.map(w => '<span class="p' + w.place + '"><img src="' + pic(w.avatar) + '" alt=""><b>#' + w.place + '</b>' +
     '<span class="nm" data-i18n-skip>' + esc(w.username || "-") + '</span><em>' + fmt(w.score) + '</em></span>').join("") + '</div>';
 }
+// the Monthly still locked: a signed-in player can ask for an email when it opens (javeda_set_news; Jo 2026-12-21)
+const chNews = g => g.on || !signedIn() ? '' : news
+  ? '<p class="chnews on"><span aria-hidden="true">&#10003;</span> <span>We\'ll email you when it opens.</span></p>'
+  : '<p class="chnews"><button class="btn small" type="button" data-chnews="1"><span aria-hidden="true">&#128276;</span> <span>Tell me when it opens</span></button></p>';
 // the Monthly: the daily's card, in cyan
 function monthlyCard(){
   const g = chGoal(), c = chOf("monthly"), lv = c && levelById(c.level);
@@ -2677,14 +2688,14 @@ function monthlyCard(){
     '<span class="dt">' + (g.on ? 'Coming soon' : '&#128274; Opens at ' + fmt(g.nd) + ' downloads and ' + fmt(g.na) + ' accounts') + '</span>' +
     '<p class="dd">One song\'s endless for a whole month. The best score wins a gift card; the top three win prizes and a picture only winners get.</p>' +
     chPrizeList(null, "monthly") + (g.on ? '' : chFirst("monthly")) +
-    '<div class="row">' + (g.on ? '<span class="tag">The next one is on its way</span><span class="btns"></span>' : chCounts(g) + '<span class="btns">' + chGrow() + '</span>') + '</div>' + chLinks(null) + '</article>';
+    '<div class="row">' + (g.on ? '<span class="tag">The next one is on its way</span><span class="btns"></span>' : chCounts(g) + '<span class="btns">' + chGrow() + '</span>') + '</div>' + chNews(g) + chLinks(null) + '</article>';
   const [st, btn] = chMe(c, lv, g);
   return '<article class="daily monthly"><span class="dl"><span>Monthly challenge</span><span data-i18n-skip> &middot; ' + esc(chMonth(c.starts_at)) + '</span></span>' +
     '<span class="dt"><span data-i18n-skip>' + esc(c.title || chSong(lv)) + '</span></span>' +
     '<span class="dl2">' + chWhere(c, lv) + '</span>' +
     (c.state === "over" ? chWinners(c) : chPrizeList(c, "monthly")) + chBar(c) + chLocked(c, lv) +
     (g.on ? '' : '<p class="dd">&#128274; Opens at ' + fmt(g.nd) + ' downloads and ' + fmt(g.na) + ' accounts</p>') +
-    '<div class="row">' + (g.on ? st : chCounts(g)) + '<span class="btns">' + (g.on ? btn : chGrow()) + '</span></div>' + chLinks(c) + '</article>';
+    '<div class="row">' + (g.on ? st : chCounts(g)) + '<span class="btns">' + (g.on ? btn : chGrow()) + '</span></div>' + chNews(g) + chLinks(c) + '</article>';
 }
 // the Super: its own look - the night sky, Lazy Jo's purple saucer, gold
 const SP_UFO = '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="spHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d5ff"/><stop offset=".5" stop-color="#9a4dff"/><stop offset="1" stop-color="#4c1aa8"/></linearGradient>' +
@@ -4150,6 +4161,7 @@ for (const id of ["now", "nowMore"]) $(id).addEventListener("click", e => {
   if (b.dataset.play || b.dataset.pass !== undefined) playOrPass(e);
   else if (b.dataset.daily) play(daily.level, { daily:true });
   else if (b.dataset.friends) openFriends();
+  else if (b.dataset.chnews) chNewsOn(b);
   else if (b.dataset.weekly && weekly && weekly.on !== false) play(weekly.level, { weekly:true });
   else if (b.dataset.getapp) openAppSheet();
   else if (b.dataset.bell) pushSave({ daily:true, beaten:!!(pushWish && pushWish.beaten), chat:pushChat(pushWish) }).then(ok => { if (ok){ toast("We'll tell you when the next challenge is up."); renderNow(); } });
@@ -5799,7 +5811,22 @@ function msBoot(){
   };
   setTimeout(go, 2500);
 }
-$("msGo").onclick = () => { const guest = !signedIn(); closeSheet("msSheet"); if (guest) openLogin(true); };
+// Let's go: to the Monthly card - its counts, Invite and "Tell me when it opens" light up for a few seconds
+$("msGo").onclick = () => {
+  const guest = !signedIn(); closeSheet("msSheet");
+  if (guest) return void openLogin(true);
+  setTimeout(() => {
+    const el = document.querySelector("#nowMore .daily.monthly"); if (!el) return;
+    el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"center" });
+    el.classList.add("ms-hi"); setTimeout(() => el.classList.remove("ms-hi"), 5000);
+  }, 200);
+};
+async function chNewsOn(b){
+  b.disabled = true;
+  const { error } = await sb.rpc("javeda_set_news", { p_on:true }).then(r => r, e => ({ error:e }));
+  if (error){ b.disabled = false; toast(netErr(error) ? "No internet. Try again when you're online." : error.message); return; }
+  news = true; toast("We'll email you when the Monthly opens."); renderNow();
+}
 $("msNo").onclick = () => closeSheet("msSheet");
 $("msShare").onclick = async () => { try { await navigator.share({ title:"JAVEDA · The playable album by Lazy Jo", text:window.JAVEDA_T ? JAVEDA_T("JAVEDA hit 50 downloads. Play the album by Lazy Jo:") : "JAVEDA hit 50 downloads. Play the album by Lazy Jo:", url:SHARE_URL }); } catch(e){} };
 

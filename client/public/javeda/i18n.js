@@ -941,6 +941,10 @@ const S = [
   // the account card (in the app, for guests)
   ["JAVEDA challenges", "JAVEDA-uitdagingen", "Défis JAVEDA", "Retos de JAVEDA"],
   ["Join the challenges", "Doe mee aan de uitdagingen", "Rejoins les défis", "Únete a los retos"],
+  // the Monthly: email me when it opens
+  ["Tell me when it opens", "Laat het me weten als hij opent", "Préviens-moi quand il ouvre", "Avísame cuando abra"],
+  ["We'll email you when it opens.", "We mailen je zodra hij opent.", "On t'envoie un e-mail dès qu'il ouvre.", "Te enviaremos un e-mail cuando abra."],
+  ["We'll email you when the Monthly opens.", "We mailen je zodra de maandchallenge opent.", "On t'envoie un e-mail dès que le défi mensuel ouvre.", "Te enviaremos un e-mail cuando abra el reto mensual."],
   // 50 downloads (msSheet)
   ["We hit 50 downloads", "We hebben 50 downloads", "On a atteint 50 téléchargements", "Llegamos a 50 descargas"],
   ["50 of you put JAVEDA on your phone. Thank you, for real.", "50 van jullie zetten JAVEDA op hun telefoon. Echt bedankt.", "Vous êtes 50 à avoir mis JAVEDA sur votre téléphone. Merci, vraiment.", "50 personas ya tienen JAVEDA en su móvil. Gracias, de verdad."],

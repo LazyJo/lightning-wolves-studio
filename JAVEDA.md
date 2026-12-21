@@ -289,7 +289,10 @@ scoreboard shows as offline.
   (`chGoal().dl`) has reached `MS_AT` = 50 and the Monthly isn't open yet; not on a pack link, not offline, waits while a level or sheet is open.
   Picture `fans/50-downloads.webp` (Jo + crowd) at the bottom, so the crowd points up at the message (Jo). Everyone: "We hit 50 downloads 🔥" + "Coming soon: the monthly challenges". Signed in:
   "Let's go" + Share JAVEDA; a guest: "You need a free account to play them" + **Create a free account** (opens the login) + Not now, and the
-  account nudge (`acnShow`) waits for the next visit. `?ms50` shows it again on this device (preview). Next milestone: copy the block with a new key.
+  account nudge (`acnShow`) waits for the next visit. **Let's go** (signed in) scrolls to the Monthly card and lights up its counts, Invite and
+  "Tell me when it opens" (`chNews`: while the Monthly is locked, a signed-in player without news gets the button = `javeda_set_news` on,
+  then "We'll email you when it opens."). Jo: no "practise" button, the month itself is enough practice. When the Monthly opens,
+  send the news email to everyone with news on. `?ms50` shows it again on this device (preview). Next milestone: copy the block with a new key.
 - **Rows that slide** (`class="hs"`: the scoreboard tabs, its level numbers on a phone and parts, the creator row): one line, soft edge where there is more; a phone swipes, a computer rolls the wheel or drags. Fill a box holding them with `hsPut`, so they stay where they were slid to.
 - **Stars** (only in the hub, nothing in the database): every scoring game counts differently, so a score alone
   says little. A cleared part gets 1 star, 2 at half a great run and 3 for a great run (`GREAT` in the hub, one

@@ -645,15 +645,16 @@ html[data-season="summer"]{ --blue:#f08a24 } html[data-season="halloween"]{ --bl
 .acn .ticks li{font:600 14px/1.3 var(--ui); color:var(--ink); display:flex; gap:9px; align-items:center}
 .acn .ticks li::before{content:"\2713"; flex:none; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font:700 12px/1 var(--ui); color:#062a1a; background:var(--good)}
 .acn .btn.gold{width:100%; padding:16px; font-size:17px; margin-top:4px; box-shadow:0 8px 24px #e0a41a55}
-.acn .no{background:none; border:0; color:var(--mute); font:700 13px/1 var(--cond); letter-spacing:.16em; text-transform:uppercase; padding:6px; justify-self:center; cursor:pointer}
+.acn .no{background:none; border:0; color:var(--mute); font:700 13px/1 var(--cond); letter-spacing:.16em; text-transform:uppercase; padding:6px; justify-self:center; cursor:pointer; text-shadow:0 1px 6px #000}
 .acn .fine{font-size:12.5px !important; color:var(--mute) !important; margin-top:-4px}
 /* 50 downloads (msShow): the crowd photo on top, the number, then the Monthly coming soon */
 .ms{padding:0; gap:0; width:min(420px,100%); overflow-x:hidden; background:radial-gradient(120% 70% at 50% 40%, #2b1d63 0%, var(--deep) 70%); border-color:#5a45b8; box-shadow:0 20px 60px #000a, 0 0 0 1px #ffffff08 inset}
-.ms .x{z-index:2; background:#0b1736cc; backdrop-filter:blur(6px)}
+.ms .x{z-index:3; background:#0b1736cc; backdrop-filter:blur(6px)}
 .ms-pic{position:relative; aspect-ratio:7/4; overflow:hidden}
 .ms-pic img{display:block; width:100%; height:100%; object-fit:cover}
-.ms-pic::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 45%, #1c1446 100%)}
-.ms-body{display:grid; gap:12px; padding:0 20px 16px; text-align:center; margin-top:-42px; position:relative}
+.ms-pic{margin-top:-18px; pointer-events:none}
+.ms-pic::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, var(--deep) 0%, #0b1433b3 22%, transparent 55%)}
+.ms-body{display:grid; gap:12px; padding:30px 20px 6px; text-align:center; position:relative; z-index:1}
 .ms-num{font:800 84px/.9 var(--cond); letter-spacing:-.02em; color:var(--gold); text-shadow:0 3px 0 #b3410e, 0 0 34px #ffb02e66}
 .ms h3{font-size:26px; color:var(--ink); text-wrap:balance; margin:0}
 .ms-body > p{font-size:15px; color:var(--dim); text-wrap:balance; margin:0}
@@ -663,7 +664,7 @@ html[data-season="summer"]{ --blue:#f08a24 } html[data-season="halloween"]{ --bl
 .ms-next > span:last-child{font-size:14px; color:var(--dim); text-wrap:balance}
 .ms .btn.gold{width:100%; padding:16px; font-size:17px; margin-top:2px; box-shadow:0 8px 24px #e0a41a55}
 .ms .no{background:none; border:0; color:var(--mute); font:700 13px/1 var(--cond); letter-spacing:.16em; text-transform:uppercase; padding:6px; justify-self:center; cursor:pointer}
-@media (max-height:640px){ .ms-pic{aspect-ratio:2/1} .ms-num{font-size:64px} }
+@media (max-height:700px){ .ms-pic{aspect-ratio:5/2} .ms-num{font-size:64px} .ms-body{padding-top:22px} }
 /* the fan cards (fanShow): a song on Spotify or its video, Discord, Instagram, merch, True Fans, the album done */
 .fan{text-align:center; gap:12px; padding:24px 20px 16px; width:min(420px,100%); background:radial-gradient(120% 55% at 50% 0%, var(--ft, #2b1d63) 0%, var(--deep) 60%); border-color:var(--fe, #5a45b8); box-shadow:0 20px 60px #000a}
 .fan.fdc{--ft:#2a2f7a; --fe:#5865f2} .fan.fig{--ft:#5a1d4f; --fe:#d62976} .fan.fmg{--ft:#4a3208; --fe:#ffd60a99} .fan.fev{--ft:#5a1036; --fe:#ff3d8b} .fan.ffin{--ft:#5b1d8a; --fe:#ffd60a99}
@@ -1374,11 +1375,10 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
   </div>
 </div>
 
-<!-- 50 downloads (msShow, Jo 2026-12-21): once a device, with the Monthly coming soon; a guest gets Create a free account -->
+<!-- 50 downloads (msShow, Jo 2026-12-21; picture at the bottom so the crowd points up at it): once a device, with the Monthly coming soon; a guest gets Create a free account -->
 <div class="sheet hid" id="msSheet" role="dialog" aria-modal="true" aria-labelledby="msT">
   <div class="card ms">
     <button class="x" type="button" data-close aria-label="Close">&times;</button>
-    <div class="ms-pic"><img src="fans/50-downloads.webp" alt="" width="840" height="480" decoding="async"></div>
     <div class="ms-body">
       <div class="ms-num" aria-hidden="true" data-i18n-skip>50</div>
       <h3 id="msT"><span>We hit 50 downloads</span> <span aria-hidden="true">&#128293;</span></h3>
@@ -1393,6 +1393,7 @@ body:not(.playing) .sharechip{top:auto; left:auto; right:16px; bottom:max(84px, 
       <button class="no hid" id="msShare" type="button">Share JAVEDA</button>
       <button class="no hid" id="msNo" type="button">Not now</button>
     </div>
+    <div class="ms-pic" aria-hidden="true"><img src="fans/50-downloads.webp" alt="" width="840" height="480" decoding="async"></div>
   </div>
 </div>
 

@@ -287,7 +287,7 @@ scoreboard shows as offline.
 - **The QR code** points at `/javeda/#app`, which opens the "Put JAVEDA on your phone" sheet at once. Keep that address working: the code is printed on things. An Android phone that can install gets a one-tap button in the sheet, the moment it says so.
 - **50 downloads pop-up** (`#msSheet`, `msShow`/`msBoot`, Jo 2026-12-21): once per device (`javeda.ms.dl50`), when the challenge goal
   (`chGoal().dl`) has reached `MS_AT` = 50 and the Monthly isn't open yet; not on a pack link, not offline, waits while a level or sheet is open.
-  Picture `fans/50-downloads.webp` (Jo + crowd). Everyone: "We hit 50 downloads 🔥" + "Coming soon: the monthly challenges". Signed in:
+  Picture `fans/50-downloads.webp` (Jo + crowd) at the bottom, so the crowd points up at the message (Jo). Everyone: "We hit 50 downloads 🔥" + "Coming soon: the monthly challenges". Signed in:
   "Let's go" + Share JAVEDA; a guest: "You need a free account to play them" + **Create a free account** (opens the login) + Not now, and the
   account nudge (`acnShow`) waits for the next visit. `?ms50` shows it again on this device (preview). Next milestone: copy the block with a new key.
 - **Rows that slide** (`class="hs"`: the scoreboard tabs, its level numbers on a phone and parts, the creator row): one line, soft edge where there is more; a phone swipes, a computer rolls the wheel or drags. Fill a box holding them with `hsPut`, so they stay where they were slid to.

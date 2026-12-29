@@ -1,34 +1,26 @@
-// Pictures and clips for the new homepage (Home.tsx). Public files by path, big videos from the Supabase `media` bucket.
-// The design preview swaps this module for one with the files inlined, so keep every asset the page uses in here.
+// Pictures and clips for the homepage (Home.tsx). Public files by path, videos from the Supabase `media` bucket.
+// The design preview swaps this module for one that points at its own copies, so every file the page uses goes through here.
 import { media } from "../lib/media";
 
 export const A = {
-  logo: "/merch/logo-wide.png",
-  wolfMark: "/merch/wolf-mark.png",
-  // TODO before going live: a short loop of the live show (the full clip is ~10 MB) - stage it in media-uploads/, Jo uploads it
-  live: media("wolves/lazy-jo-performance.mp4"),
-  livePoster: "/merch/lazy-jo-hero.webp",
-  joWolf: media("wolves/lazy-jo-wolf-card.mp4"),
-  joWolfPoster: "/LightningWolfYellowTransparentBG.png",
-  javedaIcon: "/javeda/icons/icon-any-512.png",
-  cover: "/lazyjo/covers/s09-get-what-i-want.webp",
-  tee: "/merch/products/stay-up-photo/front.webp",
-  pouch: "/merch/products/poke-monde/front.webp",
-  spaceWide: "/merch/zirka/space-wide.webp",
-  spaceTall: "/merch/zirka/space-tall.webp",
-  wolves: {
-    orange: media("wolves/wolf-orange.mp4"),
-    blue: media("wolves/wolf-white-blue.mp4"),
-    green: media("wolves/wolf-green.mp4"),
-    red: media("wolves/wolf-red.mp4"),
+  /** the three wolves behind the title (same mark, each artist's colour) */
+  wolves: { "lazy-jo": "/LightningWolfYellowTransparentBG.png", zirka: "/LightningWolfPurpleTransparentBG.png", rosakay: "/LightningWolfOrangeTransparentBG.png" } as Record<string, string>,
+  mark: "/merch/wolf-mark.png",
+  /** Lazy Jo's music-video mix: 7 cuts of 2.4 s (scripts/upload-home-reel.js on Jo's PC); wide for screens, tall for phones */
+  reel: { wide: media("home/lazy-jo-reel-wide.mp4"), tall: media("home/lazy-jo-reel-tall.mp4"), poster: "/home/reel-poster.webp", posterTall: "/home/reel-poster-tall.webp" },
+  album: "/javeda/fans/album.jpg",
+  joinPhoto: "/merch/city/stage-red.webp",
+  merch: { hoodie: "/merch/products/stay-up-hoodie/back.webp", varsity: "/merch/products/stay-up-varsity/front.webp", photo: "/merch/products/stay-up-photo/front.webp" } as Record<string, string>,
+  cover: (file: string) => file,
+  /** the 30 s loops already in the bucket (the Universe's video screens) = the Videos card's previews */
+  clips: {
+    live: media("wolves/lazy-jo-performance.mp4"),
+    "rollercoaster": media("lazyjo/videos/rollercoaster-mwubftsn.mp4"), "feel-like-that": media("lazyjo/videos/feel-like-that-mwubfy8z.mp4"),
+    "la-vibe": media("lazyjo/videos/la-vibe-mwucv7i6.mp4"), "peace-inside": media("lazyjo/videos/peace-inside-mwubg9dt.mp4"),
+    "stay-up": media("lazyjo/videos/stay-up-mwubgdex.mp4"), "fall-in-love-again": media("lazyjo/videos/fall-in-love-again-mwubgg3m.mp4"),
   } as Record<string, string>,
-  wolfPosters: {} as Record<string, string>,
-  levels: {
-    "la-vibe": "/home/levels/lv-la-vibe.webp",
-    "zirkas-ride": "/home/levels/lv-zirkas-ride.webp",
-    "space-kid": "/home/levels/lv-space-kid.webp",
-    "stay-up": "/home/levels/lv-stay-up.webp",
-    "true-fighter": "/home/levels/lv-true-fighter.webp",
-    "real-love": "/home/levels/lv-real-love.webp",
-  } as Record<string, string>,
+  /** a still per video (thumbnails + the player's first frame) */
+  poster: (id: string) => `/home/v/${id}.webp`,
+  /** design preview: links open the live site in a new tab, forms don't send */
+  preview: false,
 };

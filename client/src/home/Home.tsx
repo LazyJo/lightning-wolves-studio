@@ -41,10 +41,10 @@ const ARTISTS = [
   { id: "rosakay", name: "Rosakay", rgb: "240,130,16", open: false },
 ];
 
-/** the reel: 6 cuts of CUT seconds, in this order (Jo 2026-12-30: no live clip, it isn't HD) */
+/** the reel: 7 cuts of CUT seconds, in this order */
 const CUT = 2.4;
 const REEL = [
-  { id: "stay-up", title: "Stay Up" }, { id: "la-vibe", title: "LA Vibe" },
+  { id: "live", title: "Live" }, { id: "stay-up", title: "Stay Up" }, { id: "la-vibe", title: "LA Vibe" },
   { id: "feel-like-that", title: "Feel Like That" }, { id: "peace-inside", title: "Peace Inside" },
   { id: "fall-in-love-again", title: "Fall In Love Again" }, { id: "rollercoaster", title: "Rollercoaster" },
 ];
@@ -54,6 +54,7 @@ const VIDEOS = [
   { id: "stay-up", title: "Stay Up", yt: "4XSHt9UaoD4" }, { id: "la-vibe", title: "LA Vibe", yt: "EFxrVS2EFXQ" },
   { id: "fall-in-love-again", title: "Fall In Love Again", yt: "_OcgGxtTYEk" }, { id: "peace-inside", title: "Peace Inside", yt: "RDpj1UPAL8E" },
   { id: "feel-like-that", title: "Feel Like That", yt: "jSx8Krl7kMw" }, { id: "rollercoaster", title: "Rollercoaster", yt: "4Wy0-a5CMYg" },
+  { id: "live", title: "Live on stage", yt: null },
 ];
 
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;

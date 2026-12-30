@@ -239,6 +239,110 @@ export default function MerchOrdersTab({ accessToken }: { accessToken: string | 
           </ul>
         )}
       </div>
+
+      <PrintersPanel accessToken={accessToken} />
+    </div>
+  );
+}
+
+/* ---------- Printers (2026-12-30): who prints each piece, where, and the other printers Printify has for it ---------- */
+
+interface Money { cents: number; currency: string }
+interface PrinterOption { id: number; title: string; country: string | null; city: string | null; eu: boolean; days: string | null; shipBE: Money | null; shipUS: Money | null }
+interface PrinterRow {
+  id: string; title: string; visible: boolean; region: "US" | "EU" | null; product: string; brandModel: string;
+  printer: PrinterOption; costCents: number | null; priceCents: number | null; options: PrinterOption[];
+}
+
+const flag = (cc: string | null) => (cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "🏳️");
+const usd = (m: Money | null) => (m ? new Intl.NumberFormat(undefined, { style: "currency", currency: m.currency }).format(m.cents / 100) : "–");
+
+function PrintersPanel({ accessToken }: { accessToken: string | null }) {
+  const [rows, setRows] = useState<PrinterRow[] | null>(null);
+  const [cur, setCur] = useState("eur");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const load = useCallback(async () => {
+    if (!accessToken) return;
+    setError(null); setLoading(true);
+    try {
+      const r = await fetch("/api/merch/admin/printers", { headers: { Authorization: `Bearer ${accessToken}` } });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) setError(d.error || `Could not load (${r.status})`);
+      else if (!d.connected) setError("Printify isn’t connected (PRINTIFY_API_TOKEN missing).");
+      else { setRows(d.products || []); setCur(d.currency || "eur"); }
+    } finally { setLoading(false); }
+  }, [accessToken]);
+
+  return (
+    <div className="rounded-2xl border border-wolf-border bg-wolf-card p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg text-white">Printers</h3>
+          <p className="max-w-2xl text-sm text-wolf-muted">
+            Who prints each piece and where. A parcel printed outside the EU pays an EU customs fee and takes longer, so European buyers
+            should get a piece printed in Europe: make an <span className="text-white">[EU]</span> copy of it in Printify with a 🇪🇺 printer
+            below (same price, colours and sizes) and the shop sends EU orders there by itself.
+          </p>
+        </div>
+        <button onClick={() => void load()} disabled={loading}
+          className="flex items-center gap-1.5 rounded-lg border border-wolf-border px-3 py-2 text-sm text-wolf-muted hover:text-white disabled:opacity-50">
+          {loading ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <RefreshCw size={14} aria-hidden />} {rows ? "Refresh" : "Check printers"}
+        </button>
+      </div>
+      {error && <p className="rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm text-red-300">{error}</p>}
+      {!rows && !error && !loading && <p className="text-sm text-wolf-muted">Press “Check printers” (it asks Printify, takes a few seconds).</p>}
+      {rows && rows.length === 0 && <p className="text-sm text-wolf-muted">No products in the Printify store.</p>}
+      {rows && rows.length > 0 && (
+        <ul className="space-y-3">
+          {rows.map((p) => {
+            const euHere = p.printer.eu;
+            const euOptions = p.options.filter((o) => o.eu);
+            return (
+              <li key={p.id} className="rounded-xl border border-wolf-border/70 bg-wolf-surface/60 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-white">{p.title} {!p.visible && <span className="text-xs text-wolf-muted">(hidden)</span>}</p>
+                    <p className="text-xs text-wolf-muted">{p.product}{p.brandModel ? ` · ${p.brandModel}` : ""}</p>
+                  </div>
+                  <div className="text-sm sm:text-right">
+                    <p className="text-white">{flag(p.printer.country)} {p.printer.title}</p>
+                    <p className="text-xs text-wolf-muted">
+                      {[p.printer.city, p.printer.country].filter(Boolean).join(", ") || "location unknown"}
+                      {p.costCents != null && p.priceCents != null && <> · Printify charges {money(p.costCents, cur)} · you sell at {money(p.priceCents, cur)}</>}
+                    </p>
+                  </div>
+                </div>
+                <p className={`mt-2 text-xs ${euHere ? "text-emerald-300" : p.region === "US" ? "text-sky-200" : "text-wolf-gold"}`}>
+                  {euHere ? "Prints in the EU: good for European buyers."
+                    : p.region === "US" ? "US copy: prints for buyers in the USA and Canada."
+                    : euOptions.length ? `Prints outside the EU. ${euOptions.length} printer${euOptions.length === 1 ? "" : "s"} in the EU can make this product (below).`
+                    : "Prints outside the EU, and Printify has no EU printer for this exact product: pick a similar product that has one."}
+                </p>
+                <details className="mt-2 text-xs text-wolf-muted">
+                  <summary className="cursor-pointer select-none hover:text-white">All {p.options.length} printers for this product</summary>
+                  <div className="mt-2 overflow-x-auto">
+                    <table className="w-full min-w-[520px] text-left">
+                      <thead><tr className="text-wolf-muted"><th className="py-1 pr-3 font-normal">Printer</th><th className="py-1 pr-3 font-normal">Where</th><th className="py-1 pr-3 font-normal">Makes it in</th><th className="py-1 pr-3 font-normal">Ship to 🇧🇪</th><th className="py-1 font-normal">Ship to 🇺🇸</th></tr></thead>
+                      <tbody>
+                        {p.options.map((o) => (
+                          <tr key={o.id} className={`border-t border-wolf-border/40 ${o.id === p.printer.id ? "text-white" : ""}`}>
+                            <td className="py-1 pr-3">{o.title}{o.id === p.printer.id && " ← now"}</td>
+                            <td className="py-1 pr-3">{flag(o.country)} {[o.city, o.country].filter(Boolean).join(", ")}{o.eu && " · EU"}</td>
+                            <td className="py-1 pr-3">{o.days || "–"}</td>
+                            <td className="py-1 pr-3">{usd(o.shipBE)}</td>
+                            <td className="py-1">{usd(o.shipUS)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

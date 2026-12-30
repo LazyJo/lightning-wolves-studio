@@ -248,13 +248,15 @@ export default function MerchOrdersTab({ accessToken }: { accessToken: string | 
 /* ---------- Printers (2026-12-30): who prints each piece, where, and the other printers Printify has for it ---------- */
 
 interface Money { cents: number; currency: string }
-interface PrinterOption { id: number; title: string; country: string | null; city: string | null; eu: boolean; days: string | null; shipBE: Money | null; shipUS: Money | null }
+interface PrinterOption { id: number; title: string; country: string | null; city: string | null; madeIn?: string[] | null; eu: boolean; days: string | null; shipBE: Money | null; shipUS: Money | null }
 interface PrinterRow {
   id: string; title: string; visible: boolean; region: "US" | "EU" | null; product: string; brandModel: string;
   printer: PrinterOption; costCents: number | null; priceCents: number | null; options: PrinterOption[];
 }
 
-const flag = (cc: string | null) => (cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "🏳️");
+/** "made in CN" when Printify's catalogue says where it produces, else the company's address */
+const madeIn = (o: { madeIn?: string[] | null; country: string | null; city?: string | null }) =>
+  o.madeIn && o.madeIn.length ? `made in ${o.madeIn.join(", ")}${o.country && !o.madeIn.includes(o.country) ? ` (office ${o.country})` : ""}` : [o.city, o.country].filter(Boolean).join(", ") || "location unknown";
 const usd = (m: Money | null) => (m ? new Intl.NumberFormat(undefined, { style: "currency", currency: m.currency }).format(m.cents / 100) : "–");
 
 function PrintersPanel({ accessToken }: { accessToken: string | null }) {
@@ -281,7 +283,7 @@ function PrintersPanel({ accessToken }: { accessToken: string | null }) {
           <h3 className="text-lg text-white">Printers</h3>
           <p className="max-w-2xl text-sm text-wolf-muted">
             Who prints each piece and where. A parcel printed outside the EU pays an EU customs fee and takes longer, so European buyers
-            should get a piece printed in Europe: make an <span className="text-white">[EU]</span> copy of it in Printify with a 🇪🇺 printer
+            should get a piece printed in Europe: make an <span className="text-white">[EU]</span> copy of it in Printify with a printer that makes it in the EU
             below (same price, colours and sizes) and the shop sends EU orders there by itself.
           </p>
         </div>
@@ -307,9 +309,9 @@ function PrintersPanel({ accessToken }: { accessToken: string | null }) {
                     <p className="text-xs text-wolf-muted">{p.product}{p.brandModel ? ` · ${p.brandModel}` : ""}</p>
                   </div>
                   <div className="text-sm sm:text-right">
-                    <p className="text-white">{flag(p.printer.country)} {p.printer.title}</p>
+                    <p className="text-white">{p.printer.title}</p>
                     <p className="text-xs text-wolf-muted">
-                      {[p.printer.city, p.printer.country].filter(Boolean).join(", ") || "location unknown"}
+                      {madeIn(p.printer)}
                       {p.costCents != null && p.priceCents != null && <> · Printify charges {money(p.costCents, cur)} · you sell at {money(p.priceCents, cur)}</>}
                     </p>
                   </div>
@@ -324,12 +326,12 @@ function PrintersPanel({ accessToken }: { accessToken: string | null }) {
                   <summary className="cursor-pointer select-none hover:text-white">All {p.options.length} printers for this product</summary>
                   <div className="mt-2 overflow-x-auto">
                     <table className="w-full min-w-[520px] text-left">
-                      <thead><tr className="text-wolf-muted"><th className="py-1 pr-3 font-normal">Printer</th><th className="py-1 pr-3 font-normal">Where</th><th className="py-1 pr-3 font-normal">Makes it in</th><th className="py-1 pr-3 font-normal">Ship to 🇧🇪</th><th className="py-1 font-normal">Ship to 🇺🇸</th></tr></thead>
+                      <thead><tr className="text-wolf-muted"><th className="py-1 pr-3 font-normal">Printer</th><th className="py-1 pr-3 font-normal">Made in</th><th className="py-1 pr-3 font-normal">Makes it in</th><th className="py-1 pr-3 font-normal">Ship to 🇧🇪</th><th className="py-1 font-normal">Ship to 🇺🇸</th></tr></thead>
                       <tbody>
                         {p.options.map((o) => (
                           <tr key={o.id} className={`border-t border-wolf-border/40 ${o.id === p.printer.id ? "text-white" : ""}`}>
                             <td className="py-1 pr-3">{o.title}{o.id === p.printer.id && " ← now"}</td>
-                            <td className="py-1 pr-3">{flag(o.country)} {[o.city, o.country].filter(Boolean).join(", ")}{o.eu && " · EU"}</td>
+                            <td className="py-1 pr-3">{madeIn(o)}{o.eu && " · EU"}</td>
                             <td className="py-1 pr-3">{o.days || "–"}</td>
                             <td className="py-1 pr-3">{usd(o.shipBE)}</td>
                             <td className="py-1">{usd(o.shipUS)}</td>
@@ -349,7 +351,7 @@ function PrintersPanel({ accessToken }: { accessToken: string | null }) {
 }
 
 /* search Printify's catalogue for products that a printer in the EU makes (default: all-over-print shirts + jerseys) */
-interface EuMatch { blueprint: number; title: string; brandModel: string; image: string | null; printers: { id: number; title: string; country: string | null; city: string | null }[] }
+interface EuMatch { blueprint: number; title: string; brandModel: string; image: string | null; printers: { id: number; title: string; country: string | null; city: string | null; madeIn?: string[] | null }[] }
 function FindEu({ accessToken }: { accessToken: string | null }) {
   const [q, setQ] = useState("");
   const [res, setRes] = useState<{ searched: number; matches: EuMatch[] } | null>(null);
@@ -388,7 +390,7 @@ function FindEu({ accessToken }: { accessToken: string | null }) {
                 <div className="min-w-0 text-xs">
                   <p className="text-sm text-white">{m.title}</p>
                   <p className="text-wolf-muted">{m.brandModel} · Printify #{m.blueprint}</p>
-                  <p className="mt-1 text-emerald-300">{m.printers.map((p) => `${p.title} (${p.country})`).join(", ")}</p>
+                  <p className="mt-1 text-emerald-300">{m.printers.map((p) => `${p.title} (${madeIn(p)})`).join(", ")}</p>
                 </div>
               </li>
             ))}

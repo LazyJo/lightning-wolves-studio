@@ -2061,6 +2061,27 @@ const VERSUS = [
   { id:"lvl28hockey", num:28, online:"hockey", title:"Hockey 1v1", src:"levels/go.html?hub=1&online=hockey" }
 ];
 const ALL = [...LEVELS, ...ENDLESS, ULT, ...VERSUS];
+// Levels behind the release goal (release-goal.json, Jo 2026-12-30): they stay out of LEVELS - no counts, no album, no
+// marathon, no daily - until the goal is reached (GET /api/release-goal says reached) and then join for everyone, so
+// Levels 29 and 30 open together. A creator has them from the start, to test. Before that the list shows one locked
+// card. Their javeda_levels rows (supabase-javeda-lvl29.sql) go in the database only then, or "the whole album" counts
+// would change for everyone the day the file runs.
+const GOAL_LEVELS = [
+  { id:"lvl29", num:29, title:"STAY UP (AFRO SOUL)", requires:"lvl28", goal:"back-again", src:"levels/stay-up-afro-soul.html?hub=1",
+    ds:"The savanna at sunset. Savanna Leap: hop a lion cub to the sun past the herds, the rivers and the elephants - keep moving and your points multiply.",
+    art:"radial-gradient(16% 16% at 50% 46%, #fff1c8, #ffc46a 55%, transparent 72%), linear-gradient(0deg, transparent 0 30%, #2c1509 30% 34%, transparent 34%), linear-gradient(90deg, #e8b23a 0 8%, #17110c 8% 10%, #1f8a4c 10% 16%, #c8321e 16% 22%, transparent 22%), linear-gradient(180deg,#3a1626 0,#d2602c 45%,#f0a25a 66%,#9c6a30 70%)" }
+];
+let goalLevelsIn = false;
+const goalOpen = () => { try { return creator || !!(relGoal && relGoal.reached && relGoal.song === "back-again"); } catch(e){ return false; } };   // (both are declared further down)
+// true when they've just joined (the caller redraws)
+function syncGoalLevels(){
+  if (goalLevelsIn || !goalOpen()) return false;
+  goalLevelsIn = true;
+  for (const lv of GOAL_LEVELS) if (!LEVELS.includes(lv)){ LEVELS.push(lv); ALL.push(lv); }
+  SONGS_N = [...new Set(LEVELS.map(l => l.num))];
+  MARATHON = LEVELS.filter(l => !l.part);
+  return true;
+}
 const levelById = id => ALL.find(l => l.id === id);
 const lvName = l => l.ultimate || l.online ? l.title : "Level " + l.num + (l.remix ? " Remix" : l.endless ? (LEVELS.filter(m => m.num === l.num).length > 1 ? " Part " + l.part : "") + " ∞" : l.part ? " Part " + l.part : "");
 // "Next level" always means the next song: from a Part 2, the song after its Part 1
@@ -2340,7 +2361,7 @@ function needText(lv){
   return "Finish " + where + " first";
 }
 const cleared = id => !!(progress[id] && progress[id].cleared);
-const SONGS_N = [...new Set(LEVELS.map(l => l.num))];
+let SONGS_N = [...new Set(LEVELS.map(l => l.num))];
 // a song is cleared when all its parts are; the album when every part of every song is
 const songDone = n => LEVELS.every(l => l.num !== n || cleared(l.id));
 // season events (the event card, the advent calendar, the event board) are for players who've cleared 14 of the 28 songs
@@ -2356,7 +2377,7 @@ function continueLevel(){
   return LEVELS.slice(last + 1).find(todo) || LEVELS.find(todo) || null;
 }
 // the album marathon: Part 1 of every song, back to back. Score = songs x 1,000,000 + the level scores / 10
-const MARATHON = LEVELS.filter(l => !l.part);
+let MARATHON = LEVELS.filter(l => !l.part);
 const marathonScore = (songs, total) => songs * 1e6 + Math.min(999999, Math.floor(total / 10));
 const marathonText = v => Math.floor(v / 1e6) + "/" + MARATHON.length + " songs &middot; " + fmt((v % 1e6) * 10);
 
@@ -2407,6 +2428,7 @@ function fitMe(){ const p = $("mePts"); p.classList.remove("tight"); if (p.scrol
 addEventListener("resize", () => requestAnimationFrame(fitMe));
 // where you are in the album and the way back in - or, once it's all cleared, the finale - and today's challenge
 function renderNow(){
+  if (syncGoalLevels()) renderLevels();
   const songs = SONGS_N.filter(songDone).length, parts = LEVELS.filter(l => cleared(l.id)).length, nx = continueLevel();
   const st = starTotal(), stars = st ? '<em class="stt">&#9733; ' + st + ' of ' + LEVELS.length * 3 + ' stars</em>' : '';
   const crt = creator ? '<div class="crt"><div class="hs"><span>Creator</span><button class="btn small" data-reports="1">Reports' + (reportsOpen ? '<span class="nb">' + reportsOpen + '</span>' : '') + '</button><button class="btn small" data-players="1">Players &amp; downloads</button><button class="btn small" data-ufans="1">Universe fans</button><button class="btn small" data-stats="1">Where players get stuck</button>' +
@@ -3090,7 +3112,7 @@ const GREAT = {
   lvl13:20000, lvl14:39000, lvl15:95000, lvl16:125000, lvl17:33000, lvl17b:90000, lvl18:125000, lvl18b:230000, lvl19:40000,
   lvl20:34000, lvl21:42000, lvl21b:40000, lvl22:75000, lvl22b:28000, lvl22c:26000, lvl23:55000, lvl23b:85000,
   lvl23c:31000, lvl24:20000, lvl25:55000, lvl25b:14000, lvl25c:37000, lvl25d:18000, lvl26:45000, lvl26b:18000,
-  lvl27:30000, lvl27b:7500, lvl28:38000, lvl28b:55000
+  lvl27:30000, lvl27b:7500, lvl28:38000, lvl28b:55000, lvl29:30000
 };
 // a part's stars from its progress (or from one run: { cleared, best })
 function starsOf(id, p){
@@ -3152,6 +3174,7 @@ function remixButton(num){
 }
 // one row per song: its number, its world, and its parts side by side
 function renderLevels(){
+  syncGoalLevels();
   const songs = new Map();
   for (const lv of LEVELS){ if (!songs.has(lv.num)) songs.set(lv.num, []); songs.get(lv.num).push(lv); }
   const pad = n => String(n).padStart(2, "0");
@@ -3171,7 +3194,12 @@ function renderLevels(){
   });
   // Level 1 has its own spot under the videos (where everyone starts); the list goes on from Level 2
   $("levels1").innerHTML = cards[0] || "";
-  const html = cards.slice(1).join("") +
+  // the next songs, locked behind the release goal: one card until it's reached
+  const goalSoon = goalLevelsIn ? "" : GOAL_LEVELS.filter(l => !l.part).map(lv => '<article class="song locked goal" style="--art:' + lv.art + '">' +
+    '<div class="head"><span class="tr" aria-hidden="true">' + pad(lv.num) + '</span><span class="no">Level ' + lv.num + ' &middot; &#128274; Locked</span>' +
+    '<span class="ti long">' + esc(lv.title) + '</span><p class="ds">' + esc(lv.ds) + '</p>' +
+    '<p class="ds gl">Opens for everyone when the Back Again goal is reached - together with Level 30.</p></div></article>').join("");
+  const html = cards.slice(1).join("") + goalSoon +
   (comingSoon() ? '<article class="song soon"><span class="tr" aria-hidden="true">&hellip;</span><div><span class="no">' + comingSoon() + '</span>' +
     '<p class="ds">One per song on the album. Coming as the songs come.</p></div></article>' : '');
   $("levels").innerHTML = html;

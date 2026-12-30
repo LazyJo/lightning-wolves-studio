@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../report.js"></script>
+<script src="../own.js" defer></script>
+<script src="../touch.js"></script>
+<script src="../sound.js"></script>
+<script src="../i18n-levels.js" defer></script>
+<script src="../i18n.js" defer></script>
+<meta name="theme-color" content="#2a1608">
+<title>STAY UP (AFRO SOUL)</title>
+<style>
+@font-face{font-family:"LJ Display";src:url(data:font/woff2;base64,__FONT_DISPLAY__) format("woff2");font-weight:900;font-display:block}
+@font-face{font-family:"LJ Text";src:url(data:font/woff2;base64,__FONT_TEXT__) format("woff2");font-weight:600;font-display:block}
+:root{color-scheme:dark; --gold:#e8b23a; --gold2:#ffd36b; --sun:#e8742a; --brown:#2a1608; --green:#1f8a4c; --red:#c8321e; --cream:#fff3dc;
+  --kente:repeating-linear-gradient(90deg,#e8b23a 0 22px,#17110c 22px 26px,#1f8a4c 26px 38px,#ffd36b 38px 43px,#c8321e 43px 57px,#17110c 57px 61px,#e8b23a 61px 80px,#1f8a4c 80px 90px,#17110c 90px 94px,#c8321e 94px 106px)}
+*{box-sizing:border-box}
+html,body{height:100%; margin:0; overflow:hidden; background:var(--brown); color:var(--cream); font-family:"LJ Text",system-ui,sans-serif; font-weight:600;
+  -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; overscroll-behavior:none; touch-action:none}
+#stage, #stage canvas{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none}
+.disp{font-family:"LJ Display","Arial Black",system-ui,sans-serif; font-weight:900}
+button{font:inherit; color:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+.hid{display:none!important}
+
+/* HUD */
+#hud{position:fixed; left:0; right:0; top:0; z-index:3; pointer-events:none; display:flex; justify-content:space-between; align-items:flex-start;
+  padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 70px) 34px calc(env(safe-area-inset-left) + 16px);
+  background:linear-gradient(180deg,#2a1608b8,#2a160840 60%,transparent); transition:opacity .4s}
+#hud.off{opacity:0}
+#score{font-family:"LJ Display",sans-serif; font-weight:900; font-size:30px; line-height:1; color:#fff6e6; letter-spacing:.01em; text-shadow:0 2px 0 #2a1608, 0 0 14px #2a1608}
+.lbl{font-size:11px; letter-spacing:.22em; color:#ffe0a8; margin-top:3px}
+#hearts{display:flex; gap:4px; margin-top:7px}
+#hearts i{display:block; width:21px; height:19px}
+#hearts svg{width:100%; height:100%; display:block; overflow:visible}
+#hearts .f path{fill:#e0306a; stroke:#ffd0dc; stroke-width:1.2; filter:drop-shadow(0 0 4px #e0306a88)}
+#hearts .e path{fill:#2a160899; stroke:#ffd0dc88; stroke-width:1.4}
+#hearts.hit{animation:hurt .5s}
+@keyframes hurt{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.sunbox{text-align:right}
+#time{font-family:"LJ Display",sans-serif; font-size:18px; line-height:1; color:#fff3c8; text-shadow:0 0 10px #2a1608}
+#sunbar{width:92px; height:6px; border-radius:3px; background:#2a1608aa; margin:6px 0 0 auto; overflow:hidden; box-shadow:0 0 0 1px #ffd36b44}
+#sunfill{display:block; height:100%; background:linear-gradient(90deg,#c8321e,#e8742a,#ffd36b); transform-origin:left; border-radius:3px}
+#mute{position:fixed; z-index:8; top:calc(env(safe-area-inset-top) + 8px); right:calc(env(safe-area-inset-right) + 10px); width:48px; height:48px; border-radius:50%;
+  border:1.5px solid #ffd36b66; background:#2a1608a8; display:grid; place-items:center; cursor:pointer; padding:0}
+#mute svg{width:22px; height:22px; fill:none; stroke:#ffd36b; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+#mute .x{display:none} #mute.off .x{display:inline} #mute.off .w{display:none}
+#mute:focus-visible, #play:focus-visible, #again:focus-visible{outline:2px solid #ffe08a; outline-offset:3px}
+
+/* keep-moving streak: the multiplier + how long until it drops */
+#flow{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 18px); transform:translateX(-50%); z-index:3; pointer-events:none; text-align:center; transition:opacity .4s}
+#flow.off{opacity:0}
+#mult{display:block; min-height:30px; font-family:"LJ Display",sans-serif; font-size:26px; line-height:30px; letter-spacing:.04em; color:#fff6e6; text-shadow:0 0 14px #e8742a, 0 2px 0 #2a1608; transition:color .2s}
+#mult.hot{color:#ffd36b}
+#mult.up{animation:mu .4s ease-out}
+@keyframes mu{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+#flow .fbar{width:120px; height:6px; margin:4px auto 0; border-radius:3px; background:#2a160899; box-shadow:0 0 0 1px #ffd36b33; overflow:hidden}
+#flow .fbar i{display:block; height:100%; width:100%; transform-origin:left; background:linear-gradient(90deg,#e8742a,#ffd36b)}
+#flow .fl{font-family:"LJ Text",sans-serif; font-size:11px; letter-spacing:.18em; color:#fff3dc; margin-top:5px; text-shadow:0 0 6px #2a1608}
+@media (prefers-reduced-motion:reduce){ #mult.up{animation:none} }
+
+#msg{position:fixed; left:0; right:0; top:26%; z-index:3; pointer-events:none; text-align:center; font-family:"LJ Display",sans-serif; font-size:clamp(26px,7.5vw,46px);
+  letter-spacing:.04em; color:#fff6e6; text-shadow:0 0 24px #e8742a, 0 2px 0 #2a1608; opacity:0; transform:translateY(8px) scale(.96); transition:opacity .25s, transform .25s}
+#msg.on{opacity:1; transform:none}
+#msg.g{color:#ffd36b} #msg.x{color:#ffb0a0}
+#msg small{display:block; font-family:"LJ Text",sans-serif; font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:#fff3dc; margin-top:6px; text-shadow:0 0 6px #2a1608, 0 0 14px #2a1608}
+#pops{position:fixed; inset:0; z-index:3; pointer-events:none; overflow:hidden}
+.pop{position:absolute; transform:translate(-50%,-50%); font-family:"LJ Display",sans-serif; font-size:15px; color:#fff3dc; white-space:nowrap; text-shadow:0 1px 0 #2a1608, 0 0 8px #2a1608; animation:up .9s ease-out forwards}
+.pop.g{color:#ffd36b; font-size:17px}
+@keyframes up{0%{opacity:0; transform:translate(-50%,-30%) scale(.8)}15%{opacity:1; transform:translate(-50%,-60%) scale(1.05)}100%{opacity:0; transform:translate(-50%,-190%) scale(1)}}
+#flash{position:fixed; inset:0; z-index:2; pointer-events:none; opacity:0}
+
+/* start + end */
+.veil{position:fixed; inset:0; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; text-align:center; gap:12px;
+  padding:24px calc(env(safe-area-inset-right) + 22px) calc(env(safe-area-inset-bottom) + 34px) calc(env(safe-area-inset-left) + 22px);
+  background:linear-gradient(180deg, transparent 0%, transparent 34%, #2a160899 52%, #2a1608ee 72%, #1a0d05 100%)}
+.kick{font-size:12px; letter-spacing:.38em; color:#ffe0a8; text-shadow:0 0 8px #2a1608}
+.veil h1{margin:0; font-family:"LJ Display",sans-serif; font-weight:900; font-size:clamp(52px,16vw,96px); line-height:.9; letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff1b8 0%,#ffd36b 38%,#e8b23a 62%,#a8650f 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 3px 0 #2a1608) drop-shadow(0 0 22px #e8742a77)}
+.sub{font-size:15px; letter-spacing:.42em; color:#ffd36b; margin-top:-4px; padding-left:.42em}
+.band{width:min(320px,78vw); height:10px; border-radius:2px; background:var(--kente); box-shadow:0 0 0 1px #2a1608, 0 0 18px #e8b23a33; margin:4px 0}
+.game{font-family:"LJ Display",sans-serif; font-size:20px; letter-spacing:.14em; color:#fff3dc}
+.how{margin:0; max-width:34ch; font-size:16px; line-height:1.4; color:#fff0dc}
+.how b{color:#ffd36b; font-weight:600}
+.big{font-family:"LJ Display",sans-serif; font-size:22px; letter-spacing:.12em; color:#2a1608; border:0; border-radius:999px; padding:0 54px; min-height:60px; cursor:pointer;
+  background:linear-gradient(180deg,#ffe9a0,#ffd36b 45%,#e8a12a); box-shadow:0 0 0 2px #2a1608, 0 0 0 3.5px #ffd36b88, 0 8px 30px #e8742a66; margin-top:6px}
+.big:active{transform:scale(.97)}
+.note{font-size:12px; letter-spacing:.18em; color:#ffe0a8b0; text-transform:uppercase}
+.adk{position:absolute; width:34px; height:34px; opacity:.55}
+#card .stats{display:flex; gap:20px; justify-content:center; margin:2px 0 2px}
+#card .stats div{min-width:64px}
+#card .stats b{display:block; font-family:"LJ Display",sans-serif; font-size:24px; color:#fff3dc; font-weight:900}
+#card .stats span{font-size:11px; letter-spacing:.18em; color:#ffe0a8}
+#endScore{font-family:"LJ Display",sans-serif; font-size:clamp(54px,15vw,84px); line-height:1; color:#ffd36b; text-shadow:0 3px 0 #2a1608, 0 0 26px #e8742a88}
+#endTitle{margin:0; font-size:18px; font-weight:600; color:#fff3dc}
+/* after the song: the song, the merch, the fans - plain links, same rule as every JAVEDA level */
+#outs{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:380px}
+#outs a{font-size:13px; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; padding:9px 12px; border-radius:6px; border:1.5px solid; pointer-events:auto}
+#outs .spot{color:#4ade80; border-color:#1db95499; background:#1db9541c}
+#outs .merch{color:#ffd60a; border-color:#ffd60a80; background:#ffd60a14}
+#outs .even{color:#ff7ac2; border-color:#ff3d8b80; background:#ff3d8b14}
+#outs .disc{color:#b9c2ff; border-color:#7b8cff80; background:#5865f214}
+#outs .yt{color:#ff9a9a; border-color:#ff4d4d80; background:#ff000014}
+#home{font-size:13px; letter-spacing:.16em; text-transform:uppercase; text-decoration:none; color:#ffd36b; padding:8px 20px; border-radius:6px; border:1.5px solid #ffd36b99; background:#ffd36b14}
+#outs a:focus-visible, #home:focus-visible{outline:2px solid #ffe08a; outline-offset:3px}
+body.hub #mute{display:none}
+#stBonus{font-size:13px; color:#ffd36b; letter-spacing:.06em; min-height:16px}
+@media (min-width:900px){
+  .veil{align-items:flex-start; justify-content:center; text-align:left; padding-left:calc(7vw + env(safe-area-inset-left)); padding-bottom:6vh;
+    background:linear-gradient(90deg,#1a0d05f2 0%,#2a1608d9 26%,#2a160866 44%,transparent 60%)}
+  .sub{padding-left:0} .how{max-width:30ch; font-size:17px} #card .stats{justify-content:flex-start} #outs{justify-content:flex-start}
+  #score{font-size:34px} }
+@media (max-height:560px){ .veil{gap:7px; padding-bottom:16px} .veil h1{font-size:46px} .how{font-size:14px} .big{min-height:50px} }
+@media (prefers-reduced-motion:reduce){ #msg{transition:none} .pop{animation-duration:.01s} }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud" class="off">
+  <div><div id="score">0</div><div class="lbl">SCORE</div><div id="hearts"></div></div>
+  <div class="sunbox"><div id="time">80s</div><div id="sunbar"><i id="sunfill"></i></div><div class="lbl">TILL SUNSET</div></div>
+</div>
+<button id="mute" type="button" aria-label="Mute sound" aria-pressed="false">
+  <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ffd36b33"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
+<div id="flow" class="off"><span id="mult"></span><div class="fbar"><i id="flowfill"></i></div><div class="fl">KEEP MOVING</div></div>
+<div id="msg"></div>
+<div id="pops"></div>
+<div id="flash"></div>
+
+<div id="veil" class="veil">
+  <div class="kick">LAZY JO · LEVEL 29</div>
+  <h1>STAY UP</h1>
+  <div class="sub">AFRO SOUL</div>
+  <div class="band"></div>
+  <div class="game">SAVANNA LEAP</div>
+  <p class="how" id="how"><b>Tap</b> to hop toward the sun, <b>swipe</b> to dodge. Keep moving and your points multiply, up to <b>×5</b>.</p>
+  <button id="play" class="big" type="button">PLAY</button>
+  <div class="note">Sound on · 80 seconds · 3 hearts</div>
+</div>
+
+<div id="card" class="veil hid" role="dialog" aria-label="Result">
+  <div class="kick" id="endKick">SUNSET</div>
+  <div id="endScore">0</div>
+  <p id="endTitle"></p>
+  <div class="band"></div>
+  <div class="stats">
+    <div><b id="stRows">0</b><span>ROWS</span></div>
+    <div><b id="stBeat">×1</b><span>BEST STREAK</span></div>
+    <div><b id="stRings">0</b><span>GOLD RINGS</span></div>
+  </div>
+  <div id="stBonus"></div>
+  <button id="again" class="big" type="button">PLAY AGAIN</button>
+  <div id="outs">
+    <a class="spot" data-link="spotify" target="_blank" rel="noopener">&#127911; Lazy Jo &middot; Spotify</a>
+    <a class="merch" data-link="merch" target="_blank" rel="noopener">&#128085; Merch</a>
+    <a class="even" data-link="universe" target="_blank" rel="noopener" data-i18n-skip>&#128156; True Fans</a>
+    <a class="disc" data-link="discord" target="_blank" rel="noopener">&#128172; Discord</a>
+    <a class="yt" data-link="youtube" target="_blank" rel="noopener">&#9654;&#65039; YouTube</a>
+  </div>
+  <a id="home" data-link="home" target="_blank" rel="noopener">&#8962; Home</a>
+</div>
+<script>
+if (!matchMedia("(pointer:coarse)").matches) document.getElementById("how").innerHTML = "<b>&uarr;</b> hops toward the sun, <b>&larr; &rarr; &darr;</b> dodge. Keep moving and your points multiply, up to <b>&times;5</b>.";
+</script>
+<script>__BUNDLE__</script>
+</body>
+</html>

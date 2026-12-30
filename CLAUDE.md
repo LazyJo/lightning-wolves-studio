@@ -212,7 +212,13 @@ page (open.spotify.com/artist/1gxwDVgOKYnTA3iq2CjLtM) and Jo confirms it** befor
 (`confirmed: true` turns the bars on). Counts from `since`: each song buyer once (Universe + homepage Music shop) + each paid merch
 order x5 (Jo). `GET /api/release-goal` (server.js, 60 s cache); reaching it writes `lazyjo-masters/goal/<song>.json` (stays reached)
 and emails Jo. Bars: JAVEDA hub card (`goalCard()`, 10 languages) + Universe pill (`ui/GoalBar.tsx`, bottom right, under the top
-buttons on phones). **Pop-up every 2 days** per device until reached, then once "goal reached" (JAVEDA: fan card `goal`, `goalDue()`, never in store apps; Universe: `GoalPop`, `lj-goal-pop`/`lj-goal-won`, not for visitors arriving to buy). `?goal=N` previews bars + pop-up with made-up numbers. Level 30's game still has to be built (after Jo picks Level 29's).
+buttons on phones). **Pop-up every 2 days** per device until reached, then once "goal reached" (JAVEDA: fan card `goal`, `goalDue()`, never in store apps; Universe: `GoalPop`, `lj-goal-pop`/`lj-goal-won`, not for visitors arriving to buy). `?goal=N` previews bars + pop-up with made-up numbers. **Level 29 = Savanna Leap** (Jo 2026-12-30): `javeda/levels/stay-up-afro-soul.html` (one file, three.js bundled; source in
+`javeda-src/stay-up-afro-soul/`: edit game.js/audio.js/shell.html, then `bash javeda-src/stay-up-afro-soul/build.sh`), lion cub hops to the sun, keep-moving streak up to x5 (the song has no beat),
+sundown finale (kopje, roar, giant sun). **Locked until the Back Again goal is reached** so 29 + 30 open together: `GOAL_LEVELS` in
+javeda/index.html stay out of `LEVELS` (no counts/album/marathon) until `/api/release-goal` says reached (creators always have it), one locked
+card meanwhile. **`supabase-javeda-lvl29.sql` runs only then** (the goal email reminds Jo): javeda_levels feeds every "whole album" count.
+Music = the 30 s Apple preview looped (`SONG_URL` in audio.js) until Jo has the full file -> then `media/javeda/lvl29.mp3`. Its texts are English
+only so far (add them to i18n-levels.js + lang/*.js before the goal opens). Level 30's game still has to be built.
 
 ## LAZY JO UNIVERSE (`/lazyjo/`)
 

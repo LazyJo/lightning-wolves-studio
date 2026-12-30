@@ -1197,7 +1197,8 @@ async function releaseGoalState() {
     const to = process.env.CONTACT_EMAIL || process.env.MERCH_NOTIFY_EMAIL;
     if (!claim.error && to) lazyjoSendEmails([{ to, subject: `Goal reached: ${g.title} can drop`, html: lazyjoEmailHtml({
       eyebrow: 'JAVEDA · Lazy Jo', heading: `${count} of ${g.goal}: you hit the goal`,
-      paragraphs: [`${buyers} song buyer${buyers === 1 ? '' : 's'} and ${merch} merch order${merch === 1 ? '' : 's'} since ${g.since.slice(0, 10)}.`, `Level ${g.level} is open. Time to post ${lazyjoEsc(g.title)} on Spotify.`] }) }])
+      paragraphs: [`${buyers} song buyer${buyers === 1 ? '' : 's'} and ${merch} merch order${merch === 1 ? '' : 's'} since ${g.since.slice(0, 10)}.`, `Level ${g.level} is open. Time to post ${lazyjoEsc(g.title)} on Spotify.`,
+        `JAVEDA: the levels behind this goal open now. Run supabase-javeda-lvl29.sql in the Supabase SQL editor once, so their scores save.`] }) }])
       .catch((e) => console.error('release goal email:', e.message));
   }
   const data = { ...base, count, buyers, merch, reached: !!reachedAt, reachedAt };

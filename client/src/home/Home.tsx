@@ -394,7 +394,13 @@ export default function Home() {
 
   useEffect(() => { const pop = () => { setView(readView()); setCard(null); }; addEventListener("popstate", pop); return () => removeEventListener("popstate", pop); }, []);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t); }, [toast]);
-  useEffect(() => { document.title = view === "jo" ? "Lazy Jo · Lightning Wolves" : "Lightning Wolves"; }, [view]);
+  useEffect(() => {
+    document.title = view === "jo" ? "Lazy Jo · Lightning Wolves" : "Lightning Wolves";
+    // Lazy Jo's page is its own page for Google (it's in the sitemap), so it gets its own canonical address
+    const url = "https://lightningwolves.studio/" + (view === "jo" ? "?a=lazy-jo" : "");
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", url);
+  }, [view]);
 
   const go = (v: "pack" | "jo") => {
     const u = new URL(location.href);

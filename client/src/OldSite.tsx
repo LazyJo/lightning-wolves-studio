@@ -7,6 +7,10 @@ import "./globals.css";
 
 // the old site is dark: the phone's status bar follows it
 document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#0a0a0c");
+// hidden: Google shouldn't list the old site (it isn't in the sitemap or robots.txt either, so the address isn't advertised)
+const noindex = document.createElement("meta");
+noindex.name = "robots"; noindex.content = "noindex";
+document.head.appendChild(noindex);
 
 export default function OldSite() {
   return (

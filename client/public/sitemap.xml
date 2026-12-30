@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://lightningwolves.studio/</loc></url>
-  <url><loc>https://lightningwolves.studio/javeda/</loc><lastmod>2026-11-06</lastmod></url>
+  <url><loc>https://lightningwolves.studio/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://lightningwolves.studio/?a=lazy-jo</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://lightningwolves.studio/javeda/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://lightningwolves.studio/lazyjo/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://lightningwolves.studio/javeda/privacy.html</loc></url>
 </urlset>

@@ -202,6 +202,10 @@ Studio checkout and the billing portal return to `/invincible-wolf/`. Contact fo
 `lazyjo-masters/contact/*.json` + emailed to `CONTACT_EMAIL` or `MERCH_NOTIFY_EMAIL`, Reply = sender). The HD mix behind
 LAZY JO = `media/home/lazy-jo-reel-{wide,tall}.mp4` (6 cuts, no live clip: Jo), made + uploaded by Jo with
 `scripts/upload-home-reel.js` (repo on his PC: `C:\Users\joeri\Desktop\lightning-wolves-studio`). Design preview: scratchpad `home2/`.
+**Google (2026-12-30):** `client/public/sitemap.xml` = `/`, `/?a=lazy-jo` (Home sets its own canonical), `/javeda/`, `/lazyjo/`,
+JAVEDA privacy. Not listed: `/invincible-wolf` (OldSite adds `noindex`, kept out of robots.txt so the address isn't advertised),
+`/lazyjo/room/` (noindex), **`/merch` stays `noindex`** until Jo has seen orders print and ship (Jo). JAVEDA counts as done (Jo);
+store apps only once it has ~100 players.
 
 ## LAZY JO UNIVERSE (`/lazyjo/`)
 

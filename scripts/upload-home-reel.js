@@ -6,7 +6,6 @@
  *   home/lazy-jo-reel-wide.mp4   1920×1080, the 7 cuts of 2.4 s behind the giant LAZY JO (screens)
  *   home/lazy-jo-reel-tall.mp4   1080×1920, the same cuts for phones
  *   home/videos/<id>-1080.mp4    a 30 s 1080p clip with sound, for the videos that aren't on YouTube
- *                                (the live show); the music videos play in full from YouTube in HD
  *   home/videos/<id>-poster.jpg  a 1280×720 still per video (the Videos card before you press play)
  *
  * Step 1 (look first):   node scripts/upload-home-reel.js "L:\Lazy Jo\Lightning Wolves\Lazy Jo\MUSIC\6 - Music Videos"
@@ -15,7 +14,6 @@
  *   → uploads media-uploads/home/ to the public Supabase bucket `media` (same paths).
  *
  * Options:  --start "LA Vibe=1:57"   the moment a cut starts (default: the song's clip moment from the Universe)
- *           --live "<file>"          Jo's live show in HD (default: the 848×478 performance clip already online)
  *           --dry-run                only show which file goes with which video
  *           --out <dir>              write somewhere else than media-uploads/home/ (testing)
  *
@@ -34,12 +32,12 @@ const OUT = (() => { const i = process.argv.indexOf('--out'); return i > 0 ? pat
 const MEDIA = 'https://wjvvkffroujkhbisxnab.supabase.co/storage/v1/object/public/media/';
 const VIDEO_EXT = /\.(mp4|mov|m4v|mkv|webm|avi)$/i;
 // the reel, in this order (keep in step with REEL in client/src/home/Home.tsx)
-const REEL = ['live', 'stay-up', 'la-vibe', 'feel-like-that', 'peace-inside', 'fall-in-love-again', 'rollercoaster'];
+const REEL = ['stay-up', 'la-vibe', 'feel-like-that', 'peace-inside', 'fall-in-love-again', 'rollercoaster'];
 const CUT = 2.4;
 // videos without a YouTube upload get a 1080p clip (keep in step with VIDEOS in Home.tsx)
-const NO_YOUTUBE = ['live'];
+const NO_YOUTUBE = []; // every video in the reel is on YouTube now (Jo 2026-12-30: live clip out, not HD)
 // the moments Jo picked for the Universe's clips (CLAUDE.md), used unless --start says otherwise
-const PICKED = { rollercoaster: 41, 'la-vibe': 117, 'fall-in-love-again': 30, live: 4 };
+const PICKED = { rollercoaster: 41, 'la-vibe': 117, 'fall-in-love-again': 30 };
 
 const norm = (s) => String(s).toLowerCase().replace(VIDEO_EXT, '')
   .replace(/[([](official|music|video|clip|lyric|visuali[sz]er|4k|hd|1080p?|720p?|final|master)[^)\]]*[)\]]/g, '')
@@ -91,6 +89,7 @@ async function upload() {
   const files = [];
   const walk = (d) => fs.readdirSync(d).forEach((f) => { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : files.push(p); });
   walk(OUT);
+  let failed = 0;
   for (const f of files) {
     const rel = 'home/' + path.relative(OUT, f).split(path.sep).join('/');
     process.stdout.write(`Uploading ${rel} (${(fs.statSync(f).size / 1048576).toFixed(1)} MB)… `);
@@ -98,7 +97,9 @@ async function upload() {
       contentType: f.endsWith('.jpg') ? 'image/jpeg' : 'video/mp4', upsert: true, cacheControl: '31536000',
     });
     console.log(error ? `failed: ${error.message}` : 'done');
+    if (error) failed++;
   }
+  if (failed) { console.error(`\n${failed} of ${files.length} files failed (the reason is on each line above). Run --upload again.`); process.exit(1); }
   console.log('\nUploaded. The new homepage picks them up (it is not on the live site until you promote it).');
 }
 
@@ -106,14 +107,14 @@ async function upload() {
   if (process.argv.includes('--upload')) return upload();
   const dir = process.argv[2];
   if (!dir || dir.startsWith('--') || !fs.existsSync(dir)) {
-    console.error('Usage: node scripts/upload-home-reel.js "<folder with the music videos>" [--start "Title=m:ss"] [--live "<file>"] [--dry-run]\n   then: node scripts/upload-home-reel.js --upload');
+    console.error('Usage: node scripts/upload-home-reel.js "<folder with the music videos>" [--start "Title=m:ss"] [--dry-run]\n   then: node scripts/upload-home-reel.js --upload');
     process.exit(1);
   }
   const files = fs.readdirSync(dir).filter((f) => VIDEO_EXT.test(f));
   const songs = catalog.singles.map((s) => ({ s, key: norm(s.title) }));
   const stripNum = (f) => norm(f.replace(/^\s*\d{1,2}\s*[-_.)]?\s*/, ''));
   const src = {};
-  for (const id of REEL.filter((x) => x !== 'live')) {
+  for (const id of REEL) {
     const song = songs.find((x) => x.s.id === id); if (!song) continue;
     // exact title first, then a file that starts/ends with it (and isn't a longer title, e.g. Stay Up vs Stay Up 2)
     const hit = files.find((f) => stripNum(f) === song.key) || files.find((f) => {
@@ -124,19 +125,12 @@ async function upload() {
   }
   const ffmpeg = findFfmpeg();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-home-'));
-  const live = arg('--live');
-  if (live && fs.existsSync(live)) src.live = live;
-  else if (!process.argv.includes('--dry-run')) {
-    process.stdout.write('No --live file: using the performance clip already online (848×478)… ');
-    const r = await fetch(MEDIA + 'wolves/lazy-jo-performance.mp4');
-    if (r.ok) { const f = path.join(tmp, 'live.mp4'); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); src.live = f; console.log('ok'); } else console.log(`failed (${r.status})`);
-  }
   const starts = { ...PICKED };
   for (const s of catalog.singles) if (s.youtube && Number.isFinite(s.youtube.start) && !(s.id in starts)) starts[s.id] = s.youtube.start;
   for (const a of args('--start')) {
     const [t, v] = a.split('=');
     const song = songs.find((x) => x.key === norm(t) || x.s.id === t.trim());
-    const id = /^live$/i.test(t.trim()) ? 'live' : song?.s.id;
+    const id = song?.s.id;
     if (!id || !/^\d+(:\d+){0,2}(\.\d+)?$/.test((v || '').trim())) { console.error(`--start "${a}": unknown video or time (use "Title=m:ss")`); process.exit(1); }
     starts[id] = toSec(v.trim());
   }
@@ -148,11 +142,13 @@ async function upload() {
   if (!ffmpeg) { console.error('\nffmpeg not found. Run this once in this folder, then try again:\n  npm.cmd install --no-save ffmpeg-static'); process.exit(1); }
 
   fs.mkdirSync(path.join(OUT, 'videos'), { recursive: true });
+  // start clean, so a file from an earlier run (e.g. the old live clip) is never uploaded
+  for (const d of [OUT, path.join(OUT, 'videos')]) for (const f of fs.readdirSync(d)) if (/\.(mp4|jpg)$/i.test(f)) fs.unlinkSync(path.join(d, f));
   const crops = {};
   for (const id of REEL) {
     const d = duration(ffmpeg, src[id]);
     // the reel cut starts a few seconds into the picked moment
-    let s = (starts[id] ?? 30) + (id === 'live' ? 0 : 4);
+    let s = (starts[id] ?? 30) + 4;
     if (d && s + 30 > d) s = Math.max(0, Math.floor(d - 30));
     starts[id] = s;
     // only this cut's own 2.4 s: a longer look can run into a shot without bars and miss them

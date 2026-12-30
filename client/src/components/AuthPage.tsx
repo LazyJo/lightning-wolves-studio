@@ -56,7 +56,7 @@ export default function AuthPage({ onBack, onSuccess, nextLabel }: Props) {
       }
       try {
         const { error } = await sb.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/?reset=1`,
+          redirectTo: `${window.location.origin}/invincible-wolf/?reset=1`,
         });
         if (error) throw error;
         setInfo("Check your inbox for a reset link.");
@@ -96,7 +96,7 @@ export default function AuthPage({ onBack, onSuccess, nextLabel }: Props) {
           password,
           options: {
             data: { name },
-            emailRedirectTo: `${window.location.origin}/`,
+            emailRedirectTo: `${window.location.origin}/invincible-wolf/`,
           },
         });
         if (error) throw error;
@@ -119,7 +119,7 @@ export default function AuthPage({ onBack, onSuccess, nextLabel }: Props) {
     }
     const { error } = await sb.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/` },
+      options: { redirectTo: `${window.location.origin}/invincible-wolf/` },
     });
     if (error) {
       setError(

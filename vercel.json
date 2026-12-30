@@ -38,6 +38,14 @@
     {
       "source": "/merch",
       "destination": "/merch/index.html"
+    },
+    {
+      "source": "/invincible-wolf",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/invincible-wolf/(.*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [

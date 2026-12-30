@@ -306,7 +306,7 @@ function LinksCard({ onClose }: { onClose: () => void }) {
 const TOPICS = ["Bookings", "Press", "My album as a game", "Something else"];
 function ContactCard({ onClose }: { onClose: () => void }) {
   const [topic, setTopic] = useState(TOPICS[0]);
-  const [f, setF] = useState({ name: "", email: "", msg: "" });
+  const [f, setF] = useState({ name: "", email: "", msg: "", website: "" });
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const send = async (e: React.FormEvent) => {
     e.preventDefault(); setState("busy");
@@ -331,6 +331,8 @@ function ContactCard({ onClose }: { onClose: () => void }) {
             <label className="hm-field"><span className="hm-sr">Email</span><input type="email" required autoComplete="email" autoCapitalize="none" placeholder="you@email.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
           </div>
           <label className="hm-field is-area"><span className="hm-sr">Message</span><textarea required rows={4} placeholder={topic === "My album as a game" ? "Your artist name, the album and a link to it" : "Your message"} value={f.msg} onChange={(e) => setF({ ...f, msg: e.target.value })} /></label>
+          {/* spam trap: people never see or fill this */}
+          <input className="hm-sr" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} />
           <button className="hm-btn is-ink is-block" disabled={state === "busy"}>{state === "busy" ? "Sending…" : "Send"}</button>
           {state === "error" && <p className="hm-small hm-warn">That didn't go through. Try again in a moment.</p>}
         </form>
@@ -344,7 +346,9 @@ function useTheme(): [Theme, () => void] {
   const [t, setT] = useState<Theme>(() => (store.get("lw-home-theme") === "dark" ? "dark" : "light"));
   useEffect(() => {
     store.set("lw-home-theme", t);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "dark" ? "#07080d" : "#f3f3f1");
+    const bg = t === "dark" ? "#07080d" : "#f3f3f1";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
+    if (!A.preview) { document.documentElement.style.background = bg; document.body.style.background = bg; }
   }, [t]);
   return [t, () => setT((x) => (x === "dark" ? "light" : "dark"))];
 }

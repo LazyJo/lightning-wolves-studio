@@ -433,8 +433,8 @@ app.post('/api/create-checkout-session', async (req, res) => {
       subscription_data: {
         metadata: { userId: user.id, tier },
       },
-      success_url: `${origin}/?checkout=success&tier=${tier}`,
-      cancel_url:  `${origin}/?checkout=cancelled`,
+      success_url: `${origin}/invincible-wolf/?checkout=success&tier=${tier}`,
+      cancel_url:  `${origin}/invincible-wolf/?checkout=cancelled`,
       allow_promotion_codes: true,
     });
 
@@ -1102,7 +1102,7 @@ async function lazyjoSendEmails(messages) {
       to: [m.to],
       subject: m.subject,
       html: m.html,
-      ...(process.env.LAZYJO_EMAIL_REPLY_TO ? { reply_to: process.env.LAZYJO_EMAIL_REPLY_TO } : {}),
+      ...(m.replyTo ? { reply_to: m.replyTo } : process.env.LAZYJO_EMAIL_REPLY_TO ? { reply_to: process.env.LAZYJO_EMAIL_REPLY_TO } : {}),
       ...(m.unsubscribeUrl
         ? { headers: { 'List-Unsubscribe': `<${m.unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }
         : {}),
@@ -1121,6 +1121,53 @@ async function lazyjoSendEmails(messages) {
   }
   return { sent, error: null };
 }
+
+// Homepage Contact form (Jo 2026-12-30: "email to my inbox"). Each message is kept in the private bucket
+// (lazyjo-masters/contact/<time>.json, so nothing is lost if email fails) and mailed to CONTACT_EMAIL, else
+// MERCH_NOTIFY_EMAIL (the inbox the merch orders go to), with Reply going straight to the sender.
+const CONTACT_TOPICS = new Set(['Bookings', 'Press', 'My album as a game', 'Something else']);
+const contactHits = new Map();
+app.post('/api/contact', async (req, res) => {
+  try {
+    const { name, email, msg, topic, website } = req.body || {};
+    if (website) return res.json({ ok: true }); // honeypot
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const now = Date.now();
+    const hits = (contactHits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+    if (hits.length >= 5) return res.status(429).json({ error: 'Too many messages. Try again in a few minutes.' });
+    contactHits.set(ip, [...hits, now]);
+    const cleanName = String(name || '').trim().slice(0, 80);
+    const cleanEmail = String(email || '').trim().toLowerCase().slice(0, 200);
+    const cleanMsg = String(msg || '').trim().slice(0, 5000);
+    const cleanTopic = CONTACT_TOPICS.has(topic) ? topic : 'Something else';
+    if (!cleanName || !cleanMsg) return res.status(400).json({ error: 'Add your name and a message.' });
+    if (!LAZYJO_EMAIL_RE.test(cleanEmail)) return res.status(400).json({ error: 'That email doesn’t look right.' });
+    const record = { at: new Date(now).toISOString(), topic: cleanTopic, name: cleanName, email: cleanEmail, msg: cleanMsg };
+
+    let kept = false;
+    if (supabase) {
+      const key = `contact/${record.at.replace(/[:.]/g, '-')}-${Math.random().toString(36).slice(2, 8)}.json`;
+      const { error } = await supabase.storage.from(LAZYJO_BUCKET).upload(key, Buffer.from(JSON.stringify(record, null, 2)), { contentType: 'application/json', upsert: false });
+      if (error) console.error('contact: keep failed', error.message); else kept = true;
+    }
+    const to = process.env.CONTACT_EMAIL || process.env.MERCH_NOTIFY_EMAIL;
+    let mailed = false;
+    if (to) {
+      const body = lazyjoEsc(cleanMsg).replace(/\n/g, '<br>');
+      const html = lazyjoEmailHtml({
+        eyebrow: 'Lightning Wolves · Contact', heading: `${cleanTopic}: ${cleanName}`,
+        paragraphs: [`From ${cleanName} &lt;${lazyjoEsc(cleanEmail)}&gt;`, body, 'Hit Reply to answer them.'],
+      });
+      const { error } = await lazyjoSendEmails([{ to, subject: `[Contact] ${cleanTopic} from ${cleanName}`, html, replyTo: cleanEmail }]);
+      if (error) console.error('contact: mail failed', error); else mailed = true;
+    }
+    if (!kept && !mailed) return res.status(503).json({ error: 'Messages can’t be sent right now. Try again later.' });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('contact error', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
 
 // Lightning Wolves Merch: Printify + Stripe + Resend (lib/merch.js). The webhook below calls merchShop.onPaid.
 const merchShop = require('./lib/merch')(app, {
@@ -1380,7 +1427,7 @@ app.post('/api/create-portal-session', async (req, res) => {
 
     const portal = await stripe.billingPortal.sessions.create({
       customer: profile.stripe_customer_id,
-      return_url: origin,
+      return_url: `${origin}/invincible-wolf/`, // the old site (Studio) lives there since the new homepage took /
     });
     res.json({ url: portal.url });
   } catch (err) {

@@ -71,17 +71,10 @@ function dressFromBuiltIn() {
   }
 }
 /** the shop's order (Jo 2026-12-02), by title: these first in this order, anything else after them in Printify's order */
-const SHOP_ORDER = ["Stay Up Baseball Jersey", "Stay Up Photo Tee", "Stay Up Varsity Tee", "Stay Up Hoodie"];
+const SHOP_ORDER = ["Stay Up Photo Tee", "Stay Up Varsity Tee", "Stay Up Hoodie"];
 const rank = (p: Product) => { const i = SHOP_ORDER.indexOf(p.title); return i < 0 ? SHOP_ORDER.length : i; };
 /** our own words for a Printify product, by its shop title (Printify's own copy is generic) */
 const COPY: Record<string, Partial<Product>> = {
-  // the button-up baseball jersey (Jo 2026-12-30): Printify #593, only printer = Subliminator, made in China -> slower than the rest
-  "Stay Up Baseball Jersey": {
-    tag: "New", tone: "#1c1430",
-    blurb: "STAY UP in college letters right across the buttons, LAZY JO above it, the saucer below. On the back: Keep on going, can't stop.",
-    details: ["Real button-up baseball jersey, white buttons", "Medium-weight polyester, 230 g/m², dries fast", "Printed all over, just for you"],
-    ships: "Printed to order, usually 2–3 weeks to arrive",
-  },
   "Stay Up Hoodie": {
     tag: "New", tone: "#1b1726",
     blurb: "STAY UP big on the back with the saucer and LAZY JO, the same piece small on the chest. Black, heavy and warm.",

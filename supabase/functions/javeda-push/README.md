@@ -14,7 +14,10 @@ How it fits together:
    today's challenge (`javeda_push_daily_due`), and the chat ones (`javeda_push_chat_take`: someone reacted to your
    message or @mentioned you - one message a player, at most one an hour, a mention after 15 minutes, none at night;
    the queue is `javeda_push_chat_queue`, filled by triggers on `javeda_chat_reacts` and `javeda_chat`).
-4. **The service worker** (`client/public/javeda/sw.js`) shows the message; a tap opens JAVEDA on that board.
+4. **News, once a phone** (`NEWS` in index.ts): deploying sends nothing; `supabase-javeda-push-news.sql` switches one on
+   (`javeda_settings.news_id` + `news_at`) and the next runs send it to every phone that had notifications on, 10:00-20:59 on its clock, for 3 days.
+   A new one: add its words to `NEWS` under a new id, deploy, then `UPDATE javeda_settings SET news_id = '<id>', news_at = now() WHERE id;`.
+5. **The service worker** (`client/public/javeda/sw.js`) shows the message; a tap opens JAVEDA on that board.
 
 The secrets are in `L:\Lazy Jo\Lightning Wolves\GAME\.env.javeda-push.local` (never in the repo). The public VAPID
 key is also in index.html (`VAPID`) — the two must match, or no phone gets anything.

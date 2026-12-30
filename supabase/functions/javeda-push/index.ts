@@ -132,6 +132,27 @@ const W = {
     tw: "建立免費帳號，參加每月挑戰和超級挑戰，前三名有獎品。",
   },
 };
+// news, once a phone (switched on in SQL: supabase-javeda-push-news.sql). Its own words in every language, Portuguese too.
+type Words = Record<"en" | "nl" | "fr" | "es" | "de" | "it" | "tr" | "ja" | "zh" | "tw" | "pt", string>;
+const NEWS: Record<string, { url: string; title: Words; body: Words }> = {
+  // 50 downloads (Jo, 2026-12-30): the tap opens JAVEDA with the 50-downloads card (?ms50 shows it even if seen)
+  dl50: { url: "/javeda/?ms50",
+    title: { en: "JAVEDA hit 50 downloads 🔥", nl: "JAVEDA heeft 50 downloads 🔥", fr: "JAVEDA a passé les 50 téléchargements 🔥",
+      es: "JAVEDA llegó a 50 descargas 🔥", de: "JAVEDA hat 50 Downloads 🔥", it: "JAVEDA ha superato i 50 download 🔥",
+      tr: "JAVEDA 50 indirmeyi geçti 🔥", ja: "JAVEDAが50ダウンロード突破🔥", zh: "JAVEDA 下载量突破 50 🔥", tw: "JAVEDA 下載量突破 50 🔥",
+      pt: "O JAVEDA passou os 50 downloads 🔥" },
+    body: { en: "50 of you put JAVEDA on your phone. Thank you, for real. Tap to see what's coming next.",
+      nl: "50 van jullie zetten JAVEDA op hun telefoon. Echt bedankt. Tik om te zien wat er nu komt.",
+      fr: "Vous êtes 50 à avoir mis JAVEDA sur votre téléphone. Merci, vraiment. Touche pour voir la suite.",
+      es: "50 de vosotros habéis puesto JAVEDA en el móvil. Gracias de verdad. Toca para ver lo que viene.",
+      de: "50 von euch haben JAVEDA aufs Handy geholt. Danke, ehrlich. Tipp, um zu sehen, was als Nächstes kommt.",
+      it: "In 50 avete messo JAVEDA sul telefono. Grazie davvero. Tocca per vedere cosa arriva.",
+      tr: "50 kişi JAVEDA'yı telefonuna yükledi. Gerçekten teşekkürler. Sırada ne var, görmek için dokun.",
+      ja: "50人がJAVEDAをスマホに入れてくれました。本当にありがとう。次に来るものをタップでチェック。",
+      zh: "已经有 50 人把 JAVEDA 装进手机。真心感谢！点开看看接下来有什么。",
+      tw: "已經有 50 人把 JAVEDA 裝進手機。真心感謝！點開看看接下來有什麼。",
+      pt: "50 de vocês puseram o JAVEDA no telemóvel. Obrigado, a sério. Toca para veres o que vem aí." } },
+};
 const L = (s: Sub): Lang => (["en", "nl", "fr", "es", "de", "it", "tr", "ja", "zh", "tw"].includes(s.lang) ? s.lang : "en");
 const LOCALE = { en: "en-GB", nl: "nl-BE", fr: "fr-BE", es: "es-ES", it: "it-IT", tr: "tr-TR", ja: "ja-JP", zh: "zh-CN", tw: "zh-TW" };
 // "Level 3" - in Chinese "第3关" / "第3關"
@@ -215,6 +236,18 @@ Deno.serve(async req => {
     return acct.open ? { title: W.acctOpen[l], body: W.acctOpenBody[l], url: "/javeda/#join", tag: "javeda-acct" }
       : { title: W.acct[l], body: W.acctBody[l](f(acct.accounts), f(acct.need)), url: "/javeda/#join", tag: "javeda-acct" };
   }, 12 * 3600);
+
+  // once a phone: news from Jo. NEWS holds the words; javeda_settings.news_id + news_at (SQL) switch one on, so deploying
+  // this alone sends nothing. Every phone that had notifications on before news_at, in the daytime on its clock, for 3 days.
+  const { data: news, error: e5 } = await db.rpc("javeda_push_news_due", { p_known: Object.keys(NEWS) });
+  if (e5) out.news = { skipped: e5.message.slice(0, 120) };
+  else if (news && NEWS[news.id]) {
+    const n = NEWS[news.id];
+    out.news = { id: news.id, ...(await sendAll((news.subs ?? []) as Sub[], s => {
+      const l = (s.lang in n.title ? s.lang : "en") as keyof typeof n.title;
+      return { title: n.title[l], body: n.body[l], url: n.url, tag: "javeda-news" };
+    }, 24 * 3600)) };
+  }
 
   return json(out);
 });

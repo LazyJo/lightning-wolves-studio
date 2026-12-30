@@ -2215,6 +2215,38 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.javeda_push_acct_due() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.javeda_push_acct_due() TO service_role;
+
+-- news, once a phone (supabase-javeda-push-news.sql switches one on: javeda_settings.news_id + news_at; words in the edge function)
+ALTER TABLE javeda_settings ADD COLUMN IF NOT EXISTS news_id TEXT;
+ALTER TABLE javeda_settings ADD COLUMN IF NOT EXISTS news_at TIMESTAMPTZ;
+ALTER TABLE javeda_push ADD COLUMN IF NOT EXISTS news_sent TEXT;
+
+CREATE OR REPLACE FUNCTION public.javeda_push_news_due(p_known TEXT[])
+RETURNS JSON
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $$
+DECLARE
+  nid TEXT;
+  nat TIMESTAMPTZ;
+  subs JSON;
+BEGIN
+  SELECT news_id, news_at INTO nid, nat FROM javeda_settings WHERE id;
+  IF nid IS NULL OR nat IS NULL OR NOT (nid = ANY(p_known)) OR now() < nat OR now() > nat + interval '3 days' THEN RETURN NULL; END IF;
+  WITH due AS (
+    UPDATE javeda_push s SET news_sent = nid
+    WHERE s.news_sent IS DISTINCT FROM nid AND s.created_at <= nat
+      AND javeda_push_awake(s.tz)
+      AND extract(hour FROM now() AT TIME ZONE coalesce(s.tz, 'Europe/Brussels')) BETWEEN 10 AND 20
+    RETURNING s.endpoint, s.p256dh, s.auth, s.lang
+  )
+  SELECT json_agg(json_build_object('endpoint', endpoint, 'p256dh', p256dh, 'auth', auth, 'lang', lang)) INTO subs FROM due;
+  IF subs IS NULL THEN RETURN NULL; END IF;
+  RETURN json_build_object('id', nid, 'subs', subs);
+END;
+$$;
+REVOKE ALL ON FUNCTION public.javeda_push_news_due(TEXT[]) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.javeda_push_news_due(TEXT[]) TO service_role;
+
 -- the account card (fn-acctpush2.sql): which installs saw it / tapped Create, and since when it's live; the notification
 -- also goes to each new phone with no account, 2 days after it said yes, at 19:00 on its clock ('open' once the challenges are)
 ALTER TABLE javeda_app_devices ADD COLUMN IF NOT EXISTS card_shown INT NOT NULL DEFAULT 0;      -- times the card came up

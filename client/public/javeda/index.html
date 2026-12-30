@@ -5902,6 +5902,8 @@ function msBoot(){
   const go = () => {
     if (!force && chal == null && tries < 12){ tries++; return void setTimeout(go, 1500); }
     const r = msShow(force);
+    // from the 50-downloads notification (/javeda/?ms50): shown, so out of the address bar (a reload doesn't repeat it)
+    if (r && force) try { history.replaceState(null, "", location.pathname + location.search.replace(/[?&]ms50\b/, "").replace(/^&/, "?") + location.hash); } catch(e){}
     if (r === null && tries++ < 60) setTimeout(go, 4000);
   };
   setTimeout(go, 2500);

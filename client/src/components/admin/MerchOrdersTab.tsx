@@ -293,6 +293,7 @@ function PrintersPanel({ accessToken }: { accessToken: string | null }) {
       {error && <p className="rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm text-red-300">{error}</p>}
       {!rows && !error && !loading && <p className="text-sm text-wolf-muted">Press “Check printers” (it asks Printify, takes a few seconds).</p>}
       {rows && rows.length === 0 && <p className="text-sm text-wolf-muted">No products in the Printify store.</p>}
+      <FindEu accessToken={accessToken} />
       {rows && rows.length > 0 && (
         <ul className="space-y-3">
           {rows.map((p) => {
@@ -346,3 +347,55 @@ function PrintersPanel({ accessToken }: { accessToken: string | null }) {
     </div>
   );
 }
+
+/* search Printify's catalogue for products that a printer in the EU makes (default: all-over-print shirts + jerseys) */
+interface EuMatch { blueprint: number; title: string; brandModel: string; image: string | null; printers: { id: number; title: string; country: string | null; city: string | null }[] }
+function FindEu({ accessToken }: { accessToken: string | null }) {
+  const [q, setQ] = useState("");
+  const [res, setRes] = useState<{ searched: number; matches: EuMatch[] } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const run = async () => {
+    if (!accessToken) return;
+    setError(null); setLoading(true);
+    try {
+      const r = await fetch(`/api/merch/admin/printers/find?q=${encodeURIComponent(q.trim())}`, { headers: { Authorization: `Bearer ${accessToken}` } });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) setError(d.error || `Could not search (${r.status})`);
+      else if (!d.connected) setError("Printify isn’t connected (PRINTIFY_API_TOKEN missing).");
+      else setRes(d);
+    } finally { setLoading(false); }
+  };
+  return (
+    <div className="mb-5 rounded-xl border border-wolf-border/70 bg-black/20 p-4">
+      <p className="text-sm text-white">Find printers in the EU</p>
+      <p className="mb-3 text-xs text-wolf-muted">Searches Printify’s catalogue. Empty = all-over-print shirts and jerseys. Or type e.g. “jersey”, “hoodie”, “cap”.</p>
+      <form onSubmit={(e) => { e.preventDefault(); void run(); }} className="flex flex-wrap gap-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="all-over-print shirts + jerseys" aria-label="What to search"
+          className="min-w-0 flex-1 rounded-lg border border-wolf-border bg-wolf-surface px-3 py-2 text-base text-white outline-none sm:text-sm" />
+        <button type="submit" disabled={loading} className="flex items-center gap-1.5 rounded-lg border border-wolf-border px-3 py-2 text-sm text-wolf-muted hover:text-white disabled:opacity-50">
+          {loading ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Search size={14} aria-hidden />} Find EU printers
+        </button>
+      </form>
+      {error && <p className="mt-3 text-sm text-red-300">{error}</p>}
+      {res && (
+        <div className="mt-3">
+          <p className="text-xs text-wolf-muted">{res.matches.length} of {res.searched} matching products have a printer in the EU.</p>
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+            {res.matches.map((m) => (
+              <li key={m.blueprint} className="flex gap-3 rounded-lg border border-wolf-border/60 bg-wolf-surface/60 p-2">
+                {m.image ? <img src={m.image} alt="" loading="lazy" className="h-16 w-16 flex-none rounded-md bg-white object-contain" /> : <span className="h-16 w-16 flex-none rounded-md bg-wolf-border/40" />}
+                <div className="min-w-0 text-xs">
+                  <p className="text-sm text-white">{m.title}</p>
+                  <p className="text-wolf-muted">{m.brandModel} · Printify #{m.blueprint}</p>
+                  <p className="mt-1 text-emerald-300">{m.printers.map((p) => `${p.title} (${p.country})`).join(", ")}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+

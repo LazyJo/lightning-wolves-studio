@@ -14,6 +14,8 @@ export interface Colour {
 
 export interface Product {
   id: string;
+  /** a US/EU pair: the US copy's Printify id (lib/merch.js publicList) */
+  twin?: string;
   title: string;
   brand: Brand;
   garment: Garment;
@@ -90,7 +92,7 @@ function withCutout(p: Product): Product {
 }
 export function setLiveProducts(list: Product[]) {
   if (!Object.keys(LOOKS).length) dressFromBuiltIn();
-  const dressed = list.map((p) => withCutout({ ...p, ...(COPY[p.title] || {}), ...(LOOKS[p.id] || {}) })).map((p, i) => ({ p, i }))
+  const dressed = list.map((p) => withCutout({ ...p, ...(COPY[p.title] || {}), ...(LOOKS[p.id] || (p.twin && LOOKS[p.twin]) || {}) })).map((p, i) => ({ p, i }))
     .sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p);
   PRODUCTS.splice(0, PRODUCTS.length, ...dressed, ...BUILT_IN.filter((p) => p.maker));
 }

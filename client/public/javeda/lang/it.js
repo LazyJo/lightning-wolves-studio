@@ -1558,6 +1558,8 @@ S: {
 "Double points all week on this song and its endless.":"Punti doppi per tutta la settimana su questa canzone e sulla sua modalità infinita.",
 "Make it public · together":"Rendiamola pubblica · insieme",
 "Goal reached":"Obiettivo raggiunto",
+"CHAMPION":"CAMPIONE",
+"IN THE LEAD":"IN TESTA",
 "supporters":"sostenitori",
 "When enough of you own a song, the next level opens for everyone and the song comes out on Spotify, Apple Music and every streaming platform.":"Quando abbastanza di voi avranno una canzone, il livello successivo si apre per tutti e la canzone esce su Spotify, Apple Music e tutte le piattaforme di streaming.",
 "You did it! The new level opens now and the song comes out on Spotify, Apple Music and every streaming platform soon.":"Ce l'avete fatta! Il nuovo livello si apre ora e la canzone esce presto su Spotify, Apple Music e tutte le piattaforme di streaming.",

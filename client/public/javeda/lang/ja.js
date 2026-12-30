@@ -1558,6 +1558,8 @@ S: {
 "Double points all week on this song and its endless.":"今週はずっと、この曲とそのエンドレスでポイント2倍。",
 "Make it public · together":"公開しよう · みんなで",
 "Goal reached":"目標達成",
+"CHAMPION":"チャンピオン",
+"IN THE LEAD":"首位",
 "supporters":"サポーター",
 "When enough of you own a song, the next level opens for everyone and the song comes out on Spotify, Apple Music and every streaming platform.":"十分な人数が曲を手に入れると、次のレベルがみんなに開放され、曲がSpotify、Apple Musicほか全ての配信サービスで公開されます。",
 "You did it! The new level opens now and the song comes out on Spotify, Apple Music and every streaming platform soon.":"やったね！新しいレベルが今開放され、曲はまもなくSpotify、Apple Musicほか全ての配信サービスで公開されます。",

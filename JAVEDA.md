@@ -452,3 +452,5 @@ The server agrees once `supabase-javeda-events-14.sql` has run (also appended to
 Prizes stay as they were: #1 a discount code for Lazy Jo's merch shop (Lazy Jo adds it with `javeda_event_codes`), the top 3
 a key each, 5 days played = the event's saucer picture, 5 clears = its badge, the second weekend pays double points.
 Home order (same day): today's challenge, then Continue, then Start here, then the rest (`#now` / `#nowMore`).
+
+**#1 looks (Jo 2026-12-30):** the Points board's #1 gets the "Lightning" row (`champRow()`, css `.board li.one`: gold+cyan light runs round the row, pulsing picture, "⚡ CHAMPION"); a Monthly challenge's #1 gets the "Champion card" stage above its list (`champCard()`, css `.champ`: gold rays, spinning gold ring, crown, sparkles; "#1 · IN THE LEAD" while it runs, "#1 · CHAMPION" when over; the list goes on from #2 via `boardRows(..., start)`). Other boards keep the plain #1 (Jo: only Points). Both words are in all 11 languages.

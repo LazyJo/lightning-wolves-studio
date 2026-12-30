@@ -231,6 +231,8 @@ S: {
 "Double points all week on this song and its endless.":"Bütün hafta bu şarkıda ve sonsuz modunda çift puan.",
 "Make it public · together":"Yayına al · birlikte",
 "Goal reached":"Hedefe ulaşıldı",
+"CHAMPION":"ŞAMPİYON",
+"IN THE LEAD":"LİDER",
 "supporters":"destekçi",
 "When enough of you own a song, the next level opens for everyone and the song comes out on Spotify, Apple Music and every streaming platform.":"Yeterince kişi bir şarkıya sahip olduğunda sonraki seviye herkese açılır ve şarkı Spotify, Apple Music ve tüm dijital platformlarda yayınlanır.",
 "You did it! The new level opens now and the song comes out on Spotify, Apple Music and every streaming platform soon.":"Başardınız! Yeni seviye şimdi açılıyor ve şarkı yakında Spotify, Apple Music ve tüm dijital platformlarda yayınlanacak.",

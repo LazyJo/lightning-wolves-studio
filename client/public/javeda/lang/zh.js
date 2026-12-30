@@ -1558,6 +1558,8 @@ S: {
 "Double points all week on this song and its endless.":"本周内，这首歌和它的无尽模式都得双倍积分。",
 "Make it public · together":"公开发行 · 一起",
 "Goal reached":"目标达成",
+"CHAMPION":"冠军",
+"IN THE LEAD":"领先",
 "supporters":"支持者",
 "When enough of you own a song, the next level opens for everyone and the song comes out on Spotify, Apple Music and every streaming platform.":"当足够多的人拥有一首歌时，下一关将向所有人开放，这首歌也将在 Spotify、Apple Music 和所有流媒体平台上线。",
 "You did it! The new level opens now and the song comes out on Spotify, Apple Music and every streaming platform soon.":"你们做到了！新关卡现在开放，这首歌即将在 Spotify、Apple Music 和所有流媒体平台上线。",

@@ -339,6 +339,8 @@ const S = [
   ["Song of the week", "Nummer van de week", "Chanson de la semaine", "Canción de la semana"],
   ["Make it public · together", "Maak het publiek · samen", "Rendons-le public · ensemble", "Hagámoslo público · juntos"],
   ["Goal reached", "Doel bereikt", "Objectif atteint", "Meta alcanzada"],
+  ["CHAMPION", "KAMPIOEN", "CHAMPION", "CAMPEÓN"],
+  ["IN THE LEAD", "AAN KOP", "EN TÊTE", "EN CABEZA"],
   ["supporters", "supporters", "soutiens", "apoyos"],
   ["When enough of you own a song, the next level opens for everyone and the song comes out on Spotify, Apple Music and every streaming platform.", "Als genoeg van jullie een nummer hebben, gaat het volgende level voor iedereen open en komt het nummer uit op Spotify, Apple Music en elk streamingplatform.", "Quand assez d'entre vous possèdent un morceau, le niveau suivant s'ouvre pour tout le monde et le morceau sort sur Spotify, Apple Music et toutes les plateformes de streaming.", "Cuando suficientes de vosotros tengáis una canción, el siguiente nivel se abre para todos y la canción sale en Spotify, Apple Music y todas las plataformas de streaming."],
   ["You did it! The new level opens now and the song comes out on Spotify, Apple Music and every streaming platform soon.", "Gelukt! Het nieuwe level gaat nu open en het nummer komt binnenkort uit op Spotify, Apple Music en elk streamingplatform.", "Vous l'avez fait ! Le nouveau niveau s'ouvre maintenant et le morceau sort bientôt sur Spotify, Apple Music et toutes les plateformes de streaming.", "¡Lo lograsteis! El nuevo nivel se abre ahora y la canción sale pronto en Spotify, Apple Music y todas las plataformas de streaming."],

@@ -507,3 +507,22 @@
   .mu-fc { transition: none; }
   .hm-pill.is-zap { animation: none; }
 }
+
+/* ---------- the pack page's menu sits in the top bar (Jo 2026-12-30); an artist's page keeps its menu at the bottom ---------- */
+.hm-menu.is-top {
+  top: 0; bottom: auto; height: 64px; z-index: 6; flex-wrap: nowrap; pointer-events: none;
+  padding: env(safe-area-inset-top, 0px) 76px 0; animation-name: hm-drop;
+}
+.hm-menu.is-top > * { pointer-events: auto; }
+.hm-pack .hm-stage { inset: 64px 0 48px; }
+@keyframes hm-drop { from { opacity: 0; transform: translateY(-8px); } }
+/* too narrow for one row between the logo and the day/night button: the menu drops under them */
+@media (max-width: 980px) {
+  .hm-menu.is-top { top: calc(56px + env(safe-area-inset-top, 0px)); height: auto; padding: 0 16px; flex-direction: column; gap: 2px; }
+  .hm-menu.is-top .hm-sep { display: none; }
+  .hm-pack .hm-stage { top: 150px; bottom: 40px; }
+}
+@media (max-width: 560px) {
+  .hm-pack .hm-stage { top: 140px; bottom: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .hm-menu.is-top { animation: none; } }

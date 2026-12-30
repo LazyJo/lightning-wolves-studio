@@ -424,7 +424,7 @@ export default function Home() {
             </div>
             <h1 className="hm-title"><span>Lightning</span><span>Wolves</span></h1>
           </div>
-          <nav className="hm-menu" aria-label="Lightning Wolves">
+          <nav className="hm-menu is-top" aria-label="Lightning Wolves">
             <div className="hm-artists" onMouseLeave={() => setHot(null)}>
               <span className="hm-menu-l">Artists</span>
               {ARTISTS.map((a) => (

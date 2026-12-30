@@ -6,7 +6,7 @@ export const A = {
   /** the three wolves behind the title (same mark, each artist's colour) */
   wolves: { "lazy-jo": "/LightningWolfYellowTransparentBG.png", zirka: "/LightningWolfPurpleTransparentBG.png", rosakay: "/LightningWolfOrangeTransparentBG.png" } as Record<string, string>,
   mark: "/merch/wolf-mark.png",
-  /** Lazy Jo's music-video mix: 7 cuts of 2.4 s (scripts/upload-home-reel.js on Jo's PC); wide for screens, tall for phones */
+  /** Lazy Jo's music-video mix: 6 cuts of 2.4 s (scripts/upload-home-reel.js on Jo's PC); wide for screens, tall for phones */
   reel: { wide: media("home/lazy-jo-reel-wide.mp4"), tall: media("home/lazy-jo-reel-tall.mp4"), poster: "/home/reel-poster.webp", posterTall: "/home/reel-poster-tall.webp" },
   album: "/javeda/fans/album.jpg",
   joinPhoto: "/merch/city/stage-red.webp",

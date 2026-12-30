@@ -190,6 +190,19 @@ SBP_TOKEN=<token> node scripts/run-wolf-hub-migration.js
 Lazy Jo (yellow), Zirka (purple), Rosakay (orange), Drippydesigns (white/blue),
 Shiteux (green), Hendrik Vits (red). 5+ locked slots. See `client/src/data/wolves.ts`.
 
+## Homepage (`/`) and the old site (`/invincible-wolf`)
+
+**Since 2026-12-30 `lightningwolves.studio/` is the new homepage** (`client/src/home/`: white studio / night mode, giant
+LIGHTNING WOLVES, menu in the top bar; Lazy Jo's page `?a=lazy-jo` with the HD music-video mix, Music cover wall with
+pay-what-you-want buy, Shop with the Merch bag, Videos (YouTube HD), pixel UFO → Play JAVEDA). `client/src/main.tsx` picks:
+`/` = Home (own small bundle, no globals.css), `/invincible-wolf` = the old site (`OldSite.tsx` → `App.tsx`: Studio, Wolf Hub,
+Map, Versus, sign-in, **admin**), hidden and not linked (Jo's bookmark). Old links on `/` are forwarded: `?wolf=lazy-jo` →
+`?a=lazy-jo`; other `?wolf=`, `?challenge=`, `?checkout=`, `?reset`, `?code`, sign-in hashes → the old site. Sign-in emails,
+Studio checkout and the billing portal return to `/invincible-wolf/`. Contact form = `POST /api/contact` (kept in
+`lazyjo-masters/contact/*.json` + emailed to `CONTACT_EMAIL` or `MERCH_NOTIFY_EMAIL`, Reply = sender). The HD mix behind
+LAZY JO = `media/home/lazy-jo-reel-{wide,tall}.mp4` (6 cuts, no live clip: Jo), made + uploaded by Jo with
+`scripts/upload-home-reel.js` (repo on his PC: `C:\Users\joeri\Desktop\lightning-wolves-studio`). Design preview: scratchpad `home2/`.
+
 ## LAZY JO UNIVERSE (`/lazyjo/`)
 
 **JAVEDA and the LAZY JO UNIVERSE are two separate products — never mix them.**

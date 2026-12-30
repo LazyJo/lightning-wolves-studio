@@ -1169,6 +1169,46 @@ app.post('/api/contact', async (req, res) => {
   }
 });
 
+// The release goal (Jo 2026-12-30): the next song (Back Again = JAVEDA Level 30) opens when enough people buy.
+// Goal = 10% of Jo's Spotify monthly listeners rounded down to tens (141 -> 10, 222 -> 20, 1000 -> 100); Claude checks the
+// number on his public Spotify page and Jo confirms it before it goes in client/src/data/release-goal.json (`confirmed`).
+// Counts from `since`: every song buyer once (Universe + the homepage Music shop, lazyjo_purchases, not refunded) and every
+// paid merch order as `merchCounts` (5). Once reached it stays reached (a marker in the private bucket) and Jo gets an email.
+// JAVEDA's hub and the Universe read GET /api/release-goal (a data link only, no shared code).
+const RELEASE_GOAL = (() => { try { return require('./client/src/data/release-goal.json'); } catch { return null; } })();
+let releaseGoalCache = { at: 0, data: null };
+async function releaseGoalState() {
+  const g = RELEASE_GOAL;
+  if (!g || !g.confirmed) return { on: false };
+  if (releaseGoalCache.data && Date.now() - releaseGoalCache.at < 60000) return releaseGoalCache.data;
+  const base = { on: true, song: g.song, title: g.title, level: g.level, cover: g.cover, goal: g.goal, merchCounts: g.merchCounts || 5 };
+  if (!supabase) return { ...base, count: 0, buyers: 0, merch: 0, reached: false };
+  const marker = `goal/${g.song}.json`;
+  const done = await supabase.storage.from(LAZYJO_BUCKET).download(marker).then((r) => r.data ? r.data.text() : null).then((t) => t && JSON.parse(t)).catch(() => null);
+  const { data: rows } = await supabase.from('lazyjo_purchases').select('email').is('refunded_at', null).gte('created_at', g.since).limit(100000);
+  const buyers = new Set((rows || []).map((r) => String(r.email).toLowerCase())).size;
+  const { data: files } = await supabase.storage.from(LAZYJO_BUCKET).list('merch-orders', { limit: 1000 });
+  const merch = (files || []).filter((f) => f.name.endsWith('.json') && f.created_at && f.created_at >= g.since).length;
+  const count = buyers + merch * base.merchCounts;
+  let reachedAt = done && done.reachedAt || null;
+  if (!reachedAt && count >= g.goal) {
+    reachedAt = new Date().toISOString();
+    const claim = await supabase.storage.from(LAZYJO_BUCKET).upload(marker, Buffer.from(JSON.stringify({ reachedAt, count, goal: g.goal })), { contentType: 'application/json', upsert: false });
+    const to = process.env.CONTACT_EMAIL || process.env.MERCH_NOTIFY_EMAIL;
+    if (!claim.error && to) lazyjoSendEmails([{ to, subject: `Goal reached: ${g.title} can drop`, html: lazyjoEmailHtml({
+      eyebrow: 'JAVEDA · Lazy Jo', heading: `${count} of ${g.goal}: you hit the goal`,
+      paragraphs: [`${buyers} song buyer${buyers === 1 ? '' : 's'} and ${merch} merch order${merch === 1 ? '' : 's'} since ${g.since.slice(0, 10)}.`, `Level ${g.level} is open. Time to post ${lazyjoEsc(g.title)} on Spotify.`] }) }])
+      .catch((e) => console.error('release goal email:', e.message));
+  }
+  const data = { ...base, count, buyers, merch, reached: !!reachedAt, reachedAt };
+  releaseGoalCache = { at: Date.now(), data };
+  return data;
+}
+app.get('/api/release-goal', async (_req, res) => {
+  try { res.set('Cache-Control', 'public, max-age=30').json(await releaseGoalState()); }
+  catch (e) { console.error('release goal:', e.message); res.json({ on: false }); }
+});
+
 // Lightning Wolves Merch: Printify + Stripe + Resend (lib/merch.js). The webhook below calls merchShop.onPaid.
 const merchShop = require('./lib/merch')(app, {
   get stripe() { return stripe; }, get supabase() { return supabase; }, bucket: LAZYJO_BUCKET,

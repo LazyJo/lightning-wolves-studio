@@ -888,3 +888,51 @@ a { color: var(--lj-cyan); }
 }
 .lj-room-dot-label small { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; background: #f5c518; color: #1a1400; font: 800 10.5px var(--lj-body); }
 .lj-room-dot:hover .lj-room-dot-label, .lj-room-dot:focus-visible .lj-room-dot-label { border-color: #ffcf5c; box-shadow: 0 0 16px rgba(245, 197, 24, 0.4); }
+
+/* release goal pill (ui/GoalBar.tsx): bottom right, gold = a release, not the song's own colours */
+.lj-goal { position: absolute; right: clamp(16px, 3vw, 32px); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 11;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px; transition: opacity .35s, transform .45s var(--lj-ease); }
+.lj-goal.is-hidden { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.lj-goal-pill { display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 7px; border-radius: 999px; cursor: pointer; color: #fff;
+  background: rgba(10, 12, 24, .72); border: 1px solid rgba(245, 197, 24, .45); box-shadow: 0 0 22px rgba(245, 197, 24, .18);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  animation: lj-goal-in .9s .9s var(--lj-ease) both; font-family: var(--lj-body); }
+.lj-goal-pill:active { transform: scale(.97); }
+.lj-goal-pill img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(245, 197, 24, .6); }
+.lj-goal-body { display: flex; flex-direction: column; gap: 6px; min-width: 128px; text-align: left; }
+.lj-goal-label { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 236, 170, .8); white-space: nowrap; }
+.lj-goal-label b { color: #fff; font-weight: 700; }
+.lj-goal-bar { position: relative; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.lj-goal-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, #f0a400, #f5c518, #fff4b8);
+  box-shadow: 0 0 10px rgba(245, 197, 24, .8); transform-origin: left; animation: lj-goal-fill 1.6s 1.3s cubic-bezier(.2, .8, .2, 1) both; overflow: hidden; }
+.lj-goal-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.75) 50%, transparent 70%);
+  transform: translateX(-100%); animation: lj-goal-shine 3s 3s ease-in-out infinite; }
+.lj-goal-num { font-family: var(--lj-display, inherit); font-size: 20px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.lj-goal-num small { font-size: 12px; color: rgba(255, 236, 170, .7); font-weight: 600; }
+.lj-goal.is-won .lj-goal-pill { border-color: #f5c518; box-shadow: 0 0 30px rgba(245, 197, 24, .45); }
+.lj-goal-card { width: min(300px, calc(100vw - 32px)); padding: 16px; border-radius: 16px; background: rgba(10, 12, 24, .88);
+  border: 1px solid rgba(245, 197, 24, .4); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff;
+  font-family: var(--lj-body); animation: lj-goal-pop .35s var(--lj-ease) both; transform-origin: bottom right; }
+.lj-goal-eyebrow { margin: 0 0 6px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #f5c518; }
+.lj-goal-text { margin: 0; font-size: 14px; line-height: 1.45; }
+.lj-goal-small { margin: 8px 0 0; font-size: 12px; color: rgba(255, 255, 255, .6); }
+.lj-goal-acts { display: flex; gap: 8px; margin-top: 12px; }
+.lj-goal-btn { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; cursor: pointer;
+  font: 700 12px/1 var(--lj-body); letter-spacing: .12em; text-transform: uppercase; color: #fff; text-decoration: none;
+  background: transparent; border: 1px solid rgba(255, 255, 255, .3); touch-action: manipulation; }
+.lj-goal-btn.is-gold { background: #f5c518; border-color: #f5c518; color: #120d00; }
+@keyframes lj-goal-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes lj-goal-fill { from { transform: scaleX(0); } }
+@keyframes lj-goal-shine { 60%, 100% { transform: translateX(100%); } }
+@keyframes lj-goal-pop { from { opacity: 0; transform: scale(.94) translateY(6px); } }
+@media (max-width: 560px) { .lj-goal-body { min-width: 104px; } .lj-goal-label { font-size: 9px; letter-spacing: .1em; } }
+@media (prefers-reduced-motion: reduce) { .lj-goal-pill, .lj-goal-bar i, .lj-goal-bar i::after, .lj-goal-card { animation: none; } }
+/* phones: the bottom belongs to the hint and the song card, so the pill sits under the top buttons and its card opens below it */
+@media (max-width: 700px) {
+  .lj-goal { bottom: auto; top: calc(max(16px, env(safe-area-inset-top)) + 58px); flex-direction: column-reverse; align-items: flex-end; }
+  .lj-goal.is-hidden { transform: translateY(-12px); }
+  .lj-goal-card { transform-origin: top right; }
+  .lj-goal-pill { padding: 5px 12px 5px 5px; gap: 8px; }
+  .lj-goal-pill img { width: 30px; height: 30px; }
+  .lj-goal-num { font-size: 17px; }
+}

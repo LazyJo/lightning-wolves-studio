@@ -584,6 +584,18 @@ html:has(body.playing), body.playing{overflow:hidden; overscroll-behavior:none}
 .daily.weekly{border-color:#ffd60a66; background:radial-gradient(90% 120% at 100% 0%,#ffd60a2e,transparent 60%),radial-gradient(70% 100% at 0% 100%,#f0a40026,transparent 60%),var(--panel)}
 .daily.weekly .dl{color:#ffe08a}
 .daily.weekly .last{font-size:12.5px; color:var(--mute)}
+.daily.goalc{border-color:#ffd60a66; background:radial-gradient(90% 120% at 100% 0%,#ffd60a2e,transparent 60%),radial-gradient(70% 100% at 0% 100%,#ff3d8b24,transparent 60%),var(--panel)}
+.goalc .dl{color:#ffe08a} .goalc .dl, .goalc .dt{padding-right:70px}
+.goalc .gcov{position:absolute; top:14px; right:14px; width:58px; height:58px; border-radius:8px; object-fit:cover; box-shadow:0 0 0 1px #ffd60a55,0 6px 18px #0008}
+.gbar{height:12px; border-radius:999px; background:#ffffff14; overflow:hidden; box-shadow:inset 0 0 0 1px #ffd60a33}
+.gbar i{display:block; height:100%; width:var(--p); min-width:12px; border-radius:inherit; background:linear-gradient(90deg,#f0a400,#ffd60a,#fff4b8); box-shadow:0 0 14px #ffd60a88; position:relative; overflow:hidden; transform-origin:left}
+.gbar i::after{content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,#ffffffa0 50%,transparent 70%); transform:translateX(-100%); animation:gshine 2.8s ease-in-out infinite}
+.goalc.anim .gbar i{animation:gfill 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gfill{from{transform:scaleX(0)}}
+@keyframes gshine{60%,100%{transform:translateX(100%)}}
+.gnum{display:flex; align-items:baseline; gap:8px} .gnum b{font:400 26px/1 var(--display); color:#fff} .gnum span{font:700 11px/1 var(--cond); letter-spacing:.2em; text-transform:uppercase; color:var(--dim)}
+.goalc.won{border-color:#ffd60a; box-shadow:0 0 0 1px #ffd60a55,0 0 28px #ffd60a33}
+@media (prefers-reduced-motion: reduce){ .gbar i::after, .goalc.anim .gbar i{animation:none} }
 /* season events: the event card, the advent calendar, a prize */
 html[data-season="winter"]{ --blue:#5ab8f0 } html[data-season="valentine"]{ --blue:#e8508c } html[data-season="spring"]{ --blue:#2fbf86 }
 html[data-season="summer"]{ --blue:#f08a24 } html[data-season="halloween"]{ --blue:#e8761c }
@@ -2433,7 +2445,7 @@ function renderNow(){
   $("now").classList.toggle("daily-first", !!dc);
   hsPut($("now"), dc + html);
   // the rest (prizes, events, song of the week, monthly, the Super) comes after Start here
-  const more = prizeCards() + (evLock ? "" : eventCard()) + adventCard() + songWeekCard() + (evLock ? eventCard() : "") + monthlyCard() + superCard();
+  const more = goalCard() + prizeCards() + (evLock ? "" : eventCard()) + adventCard() + songWeekCard() + (evLock ? eventCard() : "") + monthlyCard() + superCard();
   hsPut($("nowMore"), more); $("nowMore").hidden = !more;
 }
 // today's challenge: one song's Part 1 for everyone, a board of its own that starts empty every day
@@ -2453,6 +2465,30 @@ function dailyCard(){
 // the song of the week (javeda_song_week, Jo 2026-11-14; it replaced the weekly tournament): one song from Monday to
 // Sunday, double points on every part of it, its endless and its remix. No board, no prize. Not there yet: the way
 // there (and, on the website, the Pass)
+/* ---- the release goal (Jo 2026-12-30): the next song (Level 30, Back Again) opens when enough people own a song - each buyer
+   once, a merch order five times (GET /api/release-goal, server.js; goal = 10% of Jo's Spotify listeners, confirmed by Jo).
+   ?goal=N previews the card with N supporters (made-up, nothing saved). No buy links in the store apps. ---- */
+let relGoal = null, goalAnimDone = false;
+const GOAL_PREVIEW = (() => { const v = new URLSearchParams(location.search).get("goal"); return v != null && /^\d{1,4}$/.test(v) ? +v : null; })();
+function loadGoal(){
+  if (GOAL_PREVIEW != null){ relGoal = { on:true, title:"Back Again", level:30, cover:"/lazyjo/covers/s03-back-again.webp", goal:10, count:GOAL_PREVIEW, reached:GOAL_PREVIEW >= 10 }; renderNow(); return; }
+  fetch("/api/release-goal").then(r => r.ok ? r.json() : null).then(d => { if (d && d.on && d.goal > 0){ relGoal = d; renderNow(); } }).catch(() => {});
+}
+function goalCard(){
+  const g = relGoal; if (!g || !g.on) return "";
+  const n = Math.min(g.count || 0, g.goal), pct = n / g.goal * 100, anim = !goalAnimDone; goalAnimDone = true;
+  const buy = STORE || g.reached ? "" : '<span class="btns"><a class="btn small" href="/merch?src=javeda-goal" target="_blank" rel="noopener">Merch</a>' +
+    '<a class="btn gold small" href="/lazyjo/?src=javeda-goal" target="_blank" rel="noopener">Own a song</a></span>';
+  return '<article class="daily goalc' + (g.reached ? ' won' : '') + (anim ? ' anim' : '') + '">' +
+    (g.cover ? '<img class="gcov" src="' + esc(g.cover) + '" alt="" loading="lazy">' : '') +
+    '<span class="dl">' + (g.reached ? 'Goal reached' : 'Next song &middot; we open it together') + '</span>' +
+    '<span class="dt">Level ' + g.level + ' &middot; ' + esc(g.title) + '</span>' +
+    '<div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + g.goal + '" aria-valuenow="' + n + '"><i style="--p:' + pct.toFixed(1) + '%"></i></div>' +
+    '<div class="gnum"><b data-i18n-skip>' + fmt(n) + ' / ' + fmt(g.goal) + '</b><span>supporters</span></div>' +
+    '<p class="dd">' + (g.reached ? 'You did it! The new level opens now and the song drops on Spotify soon.' : 'When enough of you own a song, the next level opens for everyone and the song drops on Spotify.') + '</p>' +
+    (g.reached ? '' : '<p class="dl2">Each buyer counts once. A merch order counts five times.</p>') +
+    (buy ? '<div class="row">' + buy + '</div>' : '') + '</article>';
+}
 function songWeekCard(){
   const p1 = songWeek && levelById(songWeek.level); if (!p1) return "";
   const parts = LEVELS.filter(l => l.num === p1.num), go = parts.find(l => isOpen(l) && !cleared(l.id)) || parts.find(l => isOpen(l));
@@ -2996,7 +3032,7 @@ async function loadWeekly(){
   renderNow(); if (boardTab === "weekly"){ renderTabs(); renderBoard(); }
 }
 async function loadDaily(){
-  loadWeekly(); loadSongWeek(); loadEvent(); loadChallenges();
+  loadWeekly(); loadSongWeek(); loadEvent(); loadChallenges(); loadGoal();
   if (!sb) return;
   const { data } = await sb.rpc("javeda_daily");
   if (!data || !levelById(data.level)) return;
@@ -3193,7 +3229,7 @@ function renderTabs(){
   const kind = boardKind(boardTab), pad = n => String(n).padStart(2, "0");
   if (kind === "level" || kind === "endless") lastBoard[kind] = boardTab;
   const cdot = chatDot.n && kind !== "chat" ? '<span class="cdot' + (chatDot.by ? ' gold' : '') + '" aria-label="New messages"></span>' : "";
-  $("tabs").innerHTML = [["points", "Points"], ["chat", "&#128172; Chat" + cdot], ["1v1", "Online"], ["level", "Levels"], ["endless", "Endless &#8734;", "g"], ["ult", ULT.title], ["daily", "Daily"], ["weekly", "&#127942; Weekly", "g"], ["marathon", "Marathon", "g"]].concat(evNow && evNow.on !== false && evOpen() ? [["event", EV[evNow.kind].e + " " + EV[evNow.kind].tab, "ev"]] : []).filter(([k]) => k !== "weekly" || !weeklyLocked()).map(([k, t, c]) =>
+  $("tabs").innerHTML = [["points", "Points"], ["chat", "&#128172; Chat" + cdot], ["level", "Levels"], ["1v1", "Online"], ["endless", "Endless &#8734;", "g"], ["ult", ULT.title], ["daily", "Daily"], ["weekly", "&#127942; Weekly", "g"], ["marathon", "Marathon", "g"]].concat(evNow && evNow.on !== false && evOpen() ? [["event", EV[evNow.kind].e + " " + EV[evNow.kind].tab, "ev"]] : []).filter(([k]) => k !== "weekly" || !weeklyLocked()).map(([k, t, c]) =>
     '<button role="tab" type="button" data-kind="' + k + '"' + (c ? ' class="' + c + '"' : '') + ' aria-selected="' + (k === kind) + '">' + t + '</button>').join("");
   requestAnimationFrame(hsAll);
   const el = $("etabs"); el.classList.toggle("gold", kind === "endless" || kind === "marathon");
@@ -6021,7 +6057,7 @@ if (location.hash === "#app"){ history.replaceState(null, "", location.pathname 
     passCents = cfg.javedaPassCents || null;
     planCents = cfg.javedaPlanCents || null;
   } catch(e){}
-  if (!sb){ progress = { ...guest.progress }; unlocks = new Set(guest.unlocks || []); renderAll(); return; }
+  if (!sb){ progress = { ...guest.progress }; unlocks = new Set(guest.unlocks || []); renderAll(); loadGoal(); return; }
   window.JAVEDA_REPORT(); flushReports(); flushRunLog(); loadLvPts();
   // the live catalogue wins over the built-in copy, so prices can change without a deploy
   sb.from("javeda_avatars").select("*").order("sort").then(({ data }) => { if (data && data.length) AVATARS = data; });

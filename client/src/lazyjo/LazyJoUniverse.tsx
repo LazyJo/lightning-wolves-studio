@@ -4,6 +4,7 @@ import { SINGLES, fullTitle, singleById, themeStyle, type Single } from "./catal
 import { sound } from "./audio";
 import IntroScreen from "./ui/IntroScreen";
 import Hud from "./ui/Hud";
+import GoalBar from "./ui/GoalBar";
 import PlayerPanel from "./ui/PlayerPanel";
 import Tracklist from "./ui/Tracklist";
 import PurchaseResult from "./ui/PurchaseResult";
@@ -490,6 +491,7 @@ export default function LazyJoUniverse() {
 
       {galaxyOpen && <GalaxyPanel onClose={closeGalaxy} />}
 
+      {phase === "flying" && <GoalBar hidden={!!selected || !!traveling || galaxyOpen || listOpen || joinOpen} onPickSong={() => setListOpen(true)} />}
       {joinOpen && <JoinPanel onClose={() => setJoinOpen(false)} />}
 
       {toast && (

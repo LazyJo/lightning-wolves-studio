@@ -206,6 +206,13 @@ LAZY JO = `media/home/lazy-jo-reel-{wide,tall}.mp4` (6 cuts, no live clip: Jo), 
 JAVEDA privacy. Not listed: `/invincible-wolf` (OldSite adds `noindex`, kept out of robots.txt so the address isn't advertised),
 `/lazyjo/room/` (noindex), **`/merch` stays `noindex`** until Jo has seen orders print and ship (Jo). JAVEDA counts as done (Jo);
 store apps only once it has ~100 players.
+**Release goal (Jo 2026-12-30):** the next song (Back Again = JAVEDA Level 30) opens when enough people buy. Goal = 10% of Jo's
+Spotify monthly listeners rounded down to tens (141 -> 10, 222 -> 20, 1000 -> 100): **Claude reads the number on his public Spotify
+page (open.spotify.com/artist/1gxwDVgOKYnTA3iq2CjLtM) and Jo confirms it** before it goes in `client/src/data/release-goal.json`
+(`confirmed: true` turns the bars on). Counts from `since`: each song buyer once (Universe + homepage Music shop) + each paid merch
+order x5 (Jo). `GET /api/release-goal` (server.js, 60 s cache); reaching it writes `lazyjo-masters/goal/<song>.json` (stays reached)
+and emails Jo. Bars: JAVEDA hub card (`goalCard()`, 10 languages) + Universe pill (`ui/GoalBar.tsx`, bottom right, under the top
+buttons on phones). `?goal=N` previews both with made-up numbers. Level 30's game still has to be built (after Jo picks Level 29's).
 
 ## LAZY JO UNIVERSE (`/lazyjo/`)
 

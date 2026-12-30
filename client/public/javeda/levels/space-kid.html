@@ -141,7 +141,8 @@ body.gold #veil h1{text-shadow:0 0 24px #ffb000}
    red flying car (her with the curls, waving; him in the dark hood and the chain) - and Jo's saucer
    (the red dome with the "L", the white beam). Jo picked three, so the song has three parts:
    PART 1 · PLANET MATCH: swap two planets side by side to line up three of a colour; they burst, new
-   ones fall in, chains multiply. Reach each stage's score before the time's up.
+   ones fall in, chains multiply. Reach each stage's score within its moves (no clock, Jo 2026-12-30:
+   the old clock asked ~55 matches in 14 s by the end).
    PART 2 · RAINBOW SORT (?part=2): lift the top planet of a glass tube, drop it on the same colour or
    into an empty tube - one colour to a tube. Each mix is solved before you get it.
    PART 3 · STAR PEAKS (?part=3): the solitaire - play a free card one higher or one lower than the
@@ -167,6 +168,7 @@ function section(t){
 const STINT = BAR * 8;                        // endless: one window
 const TURN = BAR * 12;                        // remix: one game's turn
 const HEARTS = 3;
+const MATCH_MOVES = 16;                       // Planet Match: swaps per stage (a swap that bursts nothing comes back free)
 
 const Q = new URLSearchParams(location.search);
 
@@ -427,7 +429,7 @@ const fmt0 = n => Math.max(0, Math.round(n)).toLocaleString("en");
 
 /* ---------------- PART 1 · PLANET MATCH ---------------- */
 // Swap two planets side by side to line up three or more of a colour; they burst, the ones above drop,
-// new ones fall in, chains multiply. Reach each stage's score before the time's up.
+// new ones fall in, chains multiply. Reach each stage's score within its moves - no clock.
 const BOARD = canvasTex(512, 512, (x, w) => { x.fillStyle = "rgba(18,7,48,.9)"; x.fillRect(0, 0, w, w); const c = w*1.02/7.6;
   for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++){ x.fillStyle = (i + j) % 2 ? "rgba(120,92,240,.17)" : "rgba(120,92,240,.09)"; x.beginPath(); x.roundRect(w/2 + (i - 3)*c - c*.45, w/2 + (j - 3)*c - c*.45, c*.9, c*.9, 13); x.fill(); } });
 const FRAME = canvasTex(256, 256, (x, w) => { x.strokeStyle = "#ffc83a"; x.lineWidth = 5; x.shadowColor = "#ffb030"; x.shadowBlur = 20; for (let i = 0; i < 3; i++) x.strokeRect(14.3, 14.3, w - 28.6, w - 28.6); });
@@ -448,17 +450,17 @@ const PM = {
     if (REMIX) for (const b of this.burst) b.material.opacity = 0;
     this.fill(t0 + BAR); },
   L(t){ return this.L0 + (this.L1 - this.L0)*clamp((t - this.t0)/(this.t1 - this.t0), 0, 1); },
-  info(){ const s = this.st; return fmt0(S.score - s.base0) + " / " + fmt0(s.target) + " · STAGE " + (s.stage + 1); },
+  info(){ const s = this.st; return fmt0(S.score - s.base0) + " / " + fmt0(s.target) + " · MOVES " + s.moves + " · STAGE " + (s.stage + 1); },
   pos(c, r){ return new THREE.Vector3((c - 3)*1.02, (r - 3)*1.02, 0); },
   piece(k, c, r, fromY){ const o = planetPiece(k); o.userData.c = c; o.userData.r = r; o.position.copy(this.pos(c, fromY == null ? r : fromY)); this.board.add(o); this.pool.push(o); return o; },
-  fill(t){ const s = this.st, N = this.N; s.kinds = s.stage < 1 ? 5 : 6;
+  fill(t){ const s = this.st, N = this.N; s.kinds = s.stage < 3 ? 5 : 6;
     for (const p of this.pool) this.board.remove(p); this.pool = [];
     this.grid = [...Array(N)].map(() => Array(N).fill(null));
     for (let c = 0; c < N; c++) for (let r = 0; r < N; r++){ let k, n = 0;
       do k = Math.floor(rnd(s.k++*3.3)*s.kinds); while (n++ < 20 && ((c >= 2 && this.grid[c - 1][r].userData.k === k && this.grid[c - 2][r].userData.k === k) || (r >= 2 && this.grid[c][r - 1].userData.k === k && this.grid[c][r - 2].userData.k === k)));
       this.grid[c][r] = this.piece(k, c, r, r + 8); }
     if (!this.anyMove()) return this.fill(t);
-    s.base0 = S.score; s.target = Math.min(5000, 1800 + s.stage*450); s.allow = 15.5*(1.1 - .15*clamp(this.L(t), 0, 1.4)); s.deadline = t + s.allow; s.phase = "fall"; s.phaseT = .5; s.chain = 0; s.sel = null; },
+    s.base0 = S.score; s.target = Math.min(2600, 1000 + s.stage*200); s.moves = MATCH_MOVES; s.phase = "fall"; s.phaseT = .5; s.chain = 0; s.sel = null; },
   press(cx, cy){ const hit = rayAt(cx, cy, this.pool); this.drag = { o:hit ? owner(hit.object, this.pool) : null, cx, cy, used:false }; },
   move(cx, cy){ const d = this.drag; if (!d || d.used || !d.o) return; const dx = cx - d.cx, dy = cy - d.cy;
     if (Math.hypot(dx, dy) > 24){ d.used = true; const c = d.o.userData.c + (Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0), r = d.o.userData.r + (Math.abs(dx) > Math.abs(dy) ? 0 : -Math.sign(dy));
@@ -470,7 +472,7 @@ const PM = {
     const [ac, ar, bc, br] = [a.userData.c, a.userData.r, b.userData.c, b.userData.r];
     this.grid[ac][ar] = b; this.grid[bc][br] = a; a.userData.c = bc; a.userData.r = br; b.userData.c = ac; b.userData.r = ar;
     s.beatSwap = onBeat(S.t); s.chain = 0; s.pair = [a, b];
-    if (this.matches().size){ s.phase = "swap"; s.phaseT = .16; sfx.slide(); } else { s.phase = "back"; s.phaseT = .16; } },
+    if (this.matches().size){ s.moves = Math.max(0, s.moves - 1); s.phase = "swap"; s.phaseT = .16; sfx.slide(); } else { s.phase = "back"; s.phaseT = .16; } },
   matches(){ const N = this.N, out = new Set(), g = this.grid;
     for (let r = 0; r < N; r++){ let run = 1; for (let c = 1; c <= N; c++){ if (c < N && g[c][r] && g[c - 1][r] && g[c][r].userData.k === g[c - 1][r].userData.k) run++; else { if (run >= 3) for (let i = c - run; i < c; i++) out.add(g[i][r]); run = 1; } } }
     for (let c = 0; c < N; c++){ let run = 1; for (let r = 1; r <= N; r++){ if (r < N && g[c][r] && g[c][r - 1] && g[c][r].userData.k === g[c][r - 1].userData.k) run++; else { if (run >= 3) for (let i = r - run; i < r; i++) out.add(g[c][i]); run = 1; } } }
@@ -480,7 +482,7 @@ const PM = {
       const a = g[c][r], b = g[c2][r2]; g[c][r] = b; g[c2][r2] = a; const ok = this.matches().size > 0; g[c][r] = a; g[c2][r2] = b; if (ok) return [a, b]; }
     return null; },
   pop(t){ const s = this.st, m = this.matches();
-    if (!m.size){ s.phase = "idle"; if (!s.nextAt && !this.anyMove()){ say("NO MOVES", "new planets", .8); const left = s.deadline - t, base = s.base0; this.fill(t); s.base0 = base; s.deadline = t + Math.max(BAR*2, left); } return; }
+    if (!m.size){ s.phase = "idle"; if (!s.nextAt && !this.anyMove()){ say("NO MOVES", "new planets", .8); const left = s.moves, base = s.base0, target = s.target; this.fill(t); s.base0 = base; s.target = target; s.moves = left; } return; }
     s.chain++; const mult = (s.beatSwap ? 2 : 1)*(hookNow(t) ? 2 : 1)*s.chain, n = m.size*30*mult; S.score += n; s.popped += m.size; s.got++; sfx.good(s.chain);
     let i = 0; for (const o of m){ const b = this.burst[i++ % this.burst.length]; b.position.copy(o.position); b.material.color.setHex(RAINBOW[o.userData.k]); b.material.opacity = 1; b.scale.setScalar(1.6);
       this.grid[o.userData.c][o.userData.r] = null; this.board.remove(o); this.pool.splice(this.pool.indexOf(o), 1); s.last = o.position.clone(); }
@@ -489,13 +491,13 @@ const PM = {
       let add = 0; while (col.length < this.N){ const r = col.length; col.push(this.piece(Math.floor(rnd(s.k++*3.3)*s.kinds), c, r, this.N + add++)); }
       col.forEach((o, r) => { this.grid[c][r] = o; o.userData.c = c; o.userData.r = r; }); }
     s.phase = "fall"; s.phaseT = .3;
-    if (!s.nextAt && S.score - s.base0 >= s.target){ s.stages++; s.stage++; sfx.big(); const bonus = 500 + Math.round(Math.max(0, s.deadline - t)*40); S.score += bonus; say("STAGE CLEAR", "+" + fmt(bonus) + " · the next one", 1.2, "g"); s.nextAt = t + BEAT*2; } },
+    if (!s.nextAt && S.score - s.base0 >= s.target){ s.stages++; s.stage++; sfx.big(); const bonus = 500 + s.moves*80; S.score += bonus; say("STAGE CLEAR", "+" + fmt(bonus) + " · the next one", 1.2, "g"); s.nextAt = t + BEAT*2; } },
   update(dt, t){ const s = this.st;
     if (s.nextAt && t > s.nextAt){ s.nextAt = 0; this.fill(t); }
     if (s.phaseT > 0){ s.phaseT -= dt; if (s.phaseT <= 0){
       if (s.phase === "swap" || s.phase === "fall") this.pop(t);
       else if (s.phase === "back"){ const [a, b] = s.pair, [ac, ar] = [a.userData.c, a.userData.r]; this.grid[ac][ar] = b; this.grid[b.userData.c][b.userData.r] = a; a.userData.c = b.userData.c; a.userData.r = b.userData.r; b.userData.c = ac; b.userData.r = ar; s.phase = "idle"; sfx.bad(); } } }
-    if (!s.nextAt && t > s.deadline){ if (hurt("OUT OF TIME", "Swap two planets side by side so three or more of a colour line up - and reach the stage's score before the time's up.")) return; this.fill(t); }
+    if (!s.nextAt && s.moves <= 0 && s.phase === "idle" && s.phaseT <= 0){ if (hurt("OUT OF MOVES", "Swap two planets side by side so three or more of a colour line up - and reach the stage's score within its moves.")) return; this.fill(t); }
   },
   render(dt, t){ const s = this.st, beat = onBeat(t), portrait = cam.aspect < .8;
     for (const o of this.pool){ o.position.lerp(this.pos(o.userData.c, o.userData.r), Math.min(1, dt*14)); o.rotation.y += dt*.8; o.scale.setScalar(s.sel === o ? 1.18 + (beat ? .06 : 0) : 1); }
@@ -859,8 +861,8 @@ $("intro").innerHTML = "Deep space from the cover - the rainbow across it, the b
   (REMIX ? " <b>The remix:</b> Planet Match, Rainbow Sort and Star Peaks, 12 bars each, and round again, harder every lap. A finished lap gives a heart back."
     : [" <b>Part 1 · Planet Match:</b> little planets in the rainbow's colours.", " <b>Part 2 · Rainbow Sort:</b> glass tubes, the planets mixed up in them.", " <b>Part 3 · Star Peaks:</b> three peaks of cards in front of the rainbow."][PART - 1]) +
   (ENDLESS ? " <b>Endless:</b> it never stops - harder every 8 bars, a heart back every 24." : "");
-$("how").innerHTML = REMIX ? "<b>Planet Match:</b> swap two planets side by side - three or more of a colour in a line burst. Reach the stage's score before the time's up. <b>Rainbow Sort:</b> tap a tube to lift its top planet, tap another to drop it - on the same colour or into an empty tube, one colour to a tube. <b>Star Peaks:</b> tap a free card one higher or one lower than the pile's top card. Stuck? Tap the deck. When a game's turn is up you finish what you're on, then the next one comes in." : [
-  "<b>Drag</b> a planet onto the one next to it (or tap one, then the other) to swap them - three or more of a colour in a line burst, new ones fall in, chains multiply. Reach the stage's score before the time's up. Swapped <b>on the beat</b> it counts double; double again in the hooks. Out of time costs a heart (3).",
+$("how").innerHTML = REMIX ? "<b>Planet Match:</b> swap two planets side by side - three or more of a colour in a line burst. Reach the stage's score within its moves. <b>Rainbow Sort:</b> tap a tube to lift its top planet, tap another to drop it - on the same colour or into an empty tube, one colour to a tube. <b>Star Peaks:</b> tap a free card one higher or one lower than the pile's top card. Stuck? Tap the deck. When a game's turn is up you finish what you're on, then the next one comes in." : [
+  "<b>Drag</b> a planet onto the one next to it (or tap one, then the other) to swap them - three or more of a colour in a line burst, new ones fall in, chains multiply. Reach the stage's score within its moves. Swapped <b>on the beat</b> it counts double; double again in the hooks. Out of time costs a heart (3).",
   "<b>Tap</b> a tube to lift its top planet, <b>tap</b> another to drop it - on the same colour or into an empty tube, four to a tube. One colour in every tube and the rainbow lights up; the next mix has another colour. Moves <b>on the beat</b> count double. Out of time costs a heart (3).",
   "<b>Tap</b> a free card one higher or one lower than the pile's top card (an ace goes on a king and a two) - the cards it uncovers turn over. Stuck? <b>Tap the deck.</b> Streaks count more and more; <b>on the beat</b> double. Clear the three peaks for a big bonus. Out of time costs a heart (3)."][PART - 1];
 if (!HUB){

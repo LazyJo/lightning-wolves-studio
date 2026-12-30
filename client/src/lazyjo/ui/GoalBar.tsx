@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { gt } from "./goalI18n";
 
 /* The release goal (Jo 2026-12-30): the next song opens when enough people own a song - each buyer once, a merch order five
    times. Numbers from GET /api/release-goal (server.js; goal = 10% of Jo's Spotify listeners, confirmed by Jo). A small pill
@@ -36,27 +37,27 @@ function GoalPop({ g, onClose, onPickSong }: { g: Goal; onClose(): void; onPickS
   return (
     <div className="lj-gp" role="dialog" aria-modal="true" aria-labelledby="lj-gp-t" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={`lj-gp-card ${g.reached ? "is-won" : ""}`}>
-        <button className="lj-gp-x" onClick={onClose} aria-label="Close">&times;</button>
-        <p className="lj-goal-eyebrow">{g.reached ? "Goal reached" : "Make it public · together"}</p>
+        <button className="lj-gp-x" onClick={onClose} aria-label={gt("Close")}>&times;</button>
+        <p className="lj-goal-eyebrow">{gt(g.reached ? "Goal reached" : "Make it public · together")}</p>
         {g.cover && <div className="lj-gp-cover"><img src={g.cover} alt="" /><span>LVL {g.level}</span></div>}
         <h2 id="lj-gp-t" className="lj-gp-title">{g.title}</h2>
         <div className="lj-gp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={g.goal} aria-valuenow={n}><i style={{ width: `${Math.max(pct, 4)}%` }} /></div>
-        <p className="lj-gp-num"><b>{n}</b> / {g.goal} <span>supporters</span></p>
+        <p className="lj-gp-num"><b>{n}</b> / {g.goal} <span>{gt("supporters")}</span></p>
         <p className="lj-goal-text">
           {g.reached
-            ? `You did it! ${g.title} comes out on Spotify, Apple Music and every streaming platform soon, and JAVEDA's Level ${g.level} opens for everyone.`
-            : `When ${g.goal} people own a song, ${g.title} comes out on Spotify, Apple Music and every streaming platform, and JAVEDA's Level ${g.level} opens for everyone.`}
+            ? gt("You did it! {title} comes out on Spotify, Apple Music and every streaming platform soon, and JAVEDA's Level {level} opens for everyone.", { title: g.title, level: g.level })
+            : gt("When {goal} people own a song, {title} comes out on Spotify, Apple Music and every streaming platform, and JAVEDA's Level {level} opens for everyone.", { goal: g.goal, title: g.title, level: g.level })}
         </p>
         {g.reached ? (
-          <div className="lj-goal-acts"><button className="lj-goal-btn is-gold" onClick={onClose}>Yes!</button></div>
+          <div className="lj-goal-acts"><button className="lj-goal-btn is-gold" onClick={onClose}>{gt("Yes!")}</button></div>
         ) : (
           <>
-            <p className="lj-goal-small">Each buyer counts once. A merch order counts five times.</p>
+            <p className="lj-goal-small">{gt("Each buyer counts once. A merch order counts five times.")}</p>
             <div className="lj-goal-acts">
-              <button className="lj-goal-btn is-gold" onClick={() => { onClose(); onPickSong(); }}>Pick a song</button>
-              <a className="lj-goal-btn" href="/merch?src=lazyjo-goal" target="_blank" rel="noopener">Merch</a>
+              <button className="lj-goal-btn is-gold" onClick={() => { onClose(); onPickSong(); }}>{gt("Pick a song")}</button>
+              <a className="lj-goal-btn" href="/merch?src=lazyjo-goal" target="_blank" rel="noopener">{gt("Merch")}</a>
             </div>
-            <button className="lj-gp-later" onClick={onClose}>Not now</button>
+            <button className="lj-gp-later" onClick={onClose}>{gt("Not now")}</button>
           </>
         )}
       </div>
@@ -92,26 +93,26 @@ export default function GoalBar({ hidden, onPickSong }: { hidden: boolean; onPic
     <div className={`lj-goal ${hidden ? "is-hidden" : ""} ${g.reached ? "is-won" : ""} ${open ? "is-open" : ""}`}>
       {open && (
         <div className="lj-goal-card" id="lj-goal-card">
-          <p className="lj-goal-eyebrow">{g.reached ? "Goal reached" : "Make it public, together"}</p>
+          <p className="lj-goal-eyebrow">{gt(g.reached ? "Goal reached" : "Make it public, together")}</p>
           <p className="lj-goal-text">
             {g.reached
-              ? `You did it! ${g.title} comes out on Spotify, Apple Music and every streaming platform soon, and JAVEDA's Level ${g.level} opens for everyone.`
-              : `When ${g.goal} people own a song, ${g.title} comes out on Spotify, Apple Music and every streaming platform, and JAVEDA's Level ${g.level} opens for everyone.`}
+              ? gt("You did it! {title} comes out on Spotify, Apple Music and every streaming platform soon, and JAVEDA's Level {level} opens for everyone.", { title: g.title, level: g.level })
+              : gt("When {goal} people own a song, {title} comes out on Spotify, Apple Music and every streaming platform, and JAVEDA's Level {level} opens for everyone.", { goal: g.goal, title: g.title, level: g.level })}
           </p>
-          {!g.reached && <p className="lj-goal-small">Each buyer counts once. A merch order counts five times.</p>}
+          {!g.reached && <p className="lj-goal-small">{gt("Each buyer counts once. A merch order counts five times.")}</p>}
           {!g.reached && (
             <div className="lj-goal-acts">
-              <button className="lj-goal-btn is-gold" onClick={() => { setOpen(false); onPickSong(); }}>Pick a song</button>
-              <a className="lj-goal-btn" href="/merch?src=lazyjo-goal" target="_blank" rel="noopener">Merch</a>
+              <button className="lj-goal-btn is-gold" onClick={() => { setOpen(false); onPickSong(); }}>{gt("Pick a song")}</button>
+              <a className="lj-goal-btn" href="/merch?src=lazyjo-goal" target="_blank" rel="noopener">{gt("Merch")}</a>
             </div>
           )}
         </div>
       )}
       <button className="lj-goal-pill" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="lj-goal-card"
-        aria-label={`${g.title}: ${n} of ${g.goal} supporters. ${open ? "Close" : "How it works"}`}>
+        aria-label={`${gt("{title}: {n} of {goal} supporters.", { title: g.title, n, goal: g.goal })} ${gt(open ? "Close" : "How it works")}`}>
         {g.cover && <img src={g.cover} alt="" width={36} height={36} />}
         <span className="lj-goal-body">
-          <span className="lj-goal-label">{g.reached ? "Going public" : "Make it public"} · <b>{g.title}</b></span>
+          <span className="lj-goal-label">{gt(g.reached ? "Going public" : "Make it public")} · <b>{g.title}</b></span>
           <span className="lj-goal-bar"><i style={{ width: `${Math.max(pct, 4)}%` }} /></span>
         </span>
         <span className="lj-goal-num">{n}<small>/{g.goal}</small></span>

@@ -55,7 +55,7 @@ export default function Tracklist({ open, inline, onClose, onPick, coverFor, onJ
                       <small>from</small> {formatPrice(s.priceCents)}
                     </>
                   ) : (
-                    <small>soon</small>
+                    <small>unavailable</small>
                   )}
                 </span>
               </button>

@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 /* The pixel UFO in Lazy Jo's top bar (Jo 2026-12-30: "a cool cute animation of an UFO shooting aliens just like
    Oublie-moi but in pixel style, ending up into the Play JAVEDA button"). Jo's blue saucer from the Oublie-moi level
    (cyan dome, yellow lights round the rim) as 8-bit sprites: it flies in from the left, zaps the little aliens hopping
-   along the bar, then dives into the Play JAVEDA button, which flashes. Plays when the page opens, then every ~20 s.
+   along the bar, then dives into the Play JAVEDA button, which flashes. Plays when the page opens, then again 10 s after each landing (Jo: "every 10 seconds").
    Off with reduced motion. The canvas never takes clicks. */
 
 const PX = 3; // one sprite pixel = 3 css px
@@ -70,7 +70,7 @@ export function PixelUfo({ target, onLand }: { target: React.RefObject<HTMLEleme
       if (ufo.x < cruiseEnd) { ufo.x += Math.max(1.6, (cruiseEnd + 50) / 260); ufo.y = H / 2 - 14 + Math.sin(t * 5) * 3; }
       else if (!landed) {
         ufo.x += (G.x - 18 - ufo.x) * 0.16; ufo.y += (G.y - 10 - ufo.y) * 0.16; ufo.s = Math.max(0, ufo.s - 0.045);
-        if (ufo.s <= 0.05) { landed = true; land.current(); wait = now + 20000; for (let i = 0; i < 14; i++) { const ang = (i / 14) * Math.PI * 2; bits.push({ x: G.x, y: G.y, vx: Math.cos(ang) * 2.2, vy: Math.sin(ang) * 1.4, col: i % 2 ? "#ffd60a" : "#5fd8ff", life: 1 }); } }
+        if (ufo.s <= 0.05) { landed = true; land.current(); wait = now + 10000; for (let i = 0; i < 14; i++) { const ang = (i / 14) * Math.PI * 2; bits.push({ x: G.x, y: G.y, vx: Math.cos(ang) * 2.2, vy: Math.sin(ang) * 1.4, col: i % 2 ? "#ffd60a" : "#5fd8ff", life: 1 }); } }
       }
       // shoot the next alien in range
       const next = aliens.find((a) => !a.dead && a.x > ufo.x + 30);

@@ -6,7 +6,7 @@
  *   home/lazy-jo-reel-wide.mp4   1920×1080, the 7 cuts of 2.4 s behind the giant LAZY JO (screens)
  *   home/lazy-jo-reel-tall.mp4   1080×1920, the same cuts for phones
  *   home/videos/<id>-1080.mp4    a 30 s 1080p clip with sound, for the videos that aren't on YouTube
- *                                (Rollercoaster, the live show); the others play in full from YouTube in HD
+ *                                (the live show); the music videos play in full from YouTube in HD
  *   home/videos/<id>-poster.jpg  a 1280×720 still per video (the Videos card before you press play)
  *
  * Step 1 (look first):   node scripts/upload-home-reel.js "L:\Lazy Jo\Lightning Wolves\Lazy Jo\MUSIC\6 - Music Videos"
@@ -37,7 +37,7 @@ const VIDEO_EXT = /\.(mp4|mov|m4v|mkv|webm|avi)$/i;
 const REEL = ['live', 'stay-up', 'la-vibe', 'feel-like-that', 'peace-inside', 'fall-in-love-again', 'rollercoaster'];
 const CUT = 2.4;
 // videos without a YouTube upload get a 1080p clip (keep in step with VIDEOS in Home.tsx)
-const NO_YOUTUBE = ['rollercoaster', 'live'];
+const NO_YOUTUBE = ['live'];
 // the moments Jo picked for the Universe's clips (CLAUDE.md), used unless --start says otherwise
 const PICKED = { rollercoaster: 41, 'la-vibe': 117, 'fall-in-love-again': 30, live: 4 };
 

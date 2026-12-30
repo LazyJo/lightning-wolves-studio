@@ -454,7 +454,8 @@ export default function MerchApp() {
       if (dead || !j || !Array.isArray(j.products)) return;
       if (Array.isArray(j.countries) && j.countries.length) setCountries(j.countries);
       if (j.live && j.products.length) { setLiveProducts(j.products); setLive(true); setVersion((v) => v + 1);
-        setLinesRaw((ls) => ls.filter((l) => byId(l.id))); }
+        // re-read the saved bag: before the live list arrived only the built-in ids were known, so live pieces were left out
+        setLinesRaw(() => { try { const v = JSON.parse(store.get(CART) || "[]"); return Array.isArray(v) ? v.filter((l: Line) => byId(l.id)) : []; } catch { return []; } }); }
     }).catch(() => {});
     return () => { dead = true; };
   }, []);

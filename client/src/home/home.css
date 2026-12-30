@@ -373,3 +373,137 @@
 @media (prefers-reduced-motion: reduce) {
   .hm *, .hm *::before, .hm *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+
+/* ---------- Music: the wall of covers + the covers lined up (Music.tsx) ---------- */
+.mu {
+  position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+  animation: hm-fade 260ms ease-out both; overscroll-behavior: contain;
+}
+.mu-top {
+  position: relative; z-index: 3; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right)) 0 max(22px, env(safe-area-inset-left));
+  background: linear-gradient(var(--bg) 60%, transparent);
+}
+.mu-top-r { display: flex; align-items: center; gap: 8px; }
+.mu-top .hm-btn.mu-sm { height: 36px; padding: 0 14px; font-size: 12.5px; margin: 0; }
+.mu-wall { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; outline: none; }
+.mu-wall:active { cursor: grabbing; }
+.mu-layer { position: absolute; left: 0; top: 0; will-change: transform; }
+.mu-tile { position: absolute; display: block; text-align: left; -webkit-touch-callout: none; }
+.mu-tile img { display: block; object-fit: cover; border-radius: 4px; background: var(--chip); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.45); transition: transform 220ms var(--ease); -webkit-user-drag: none; pointer-events: none; }
+.mu-tile span { display: block; margin-top: 8px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) and (pointer: fine) { .mu-tile:hover img { transform: translateY(-3px) scale(1.03); } }
+.mu-hint {
+  position: absolute; z-index: 3; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0;
+  padding: 9px 16px; border-radius: 99px; background: var(--card); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--line);
+  font-size: 12px; font-weight: 500; color: var(--ink-2); white-space: nowrap; pointer-events: none; animation: hm-up 500ms var(--ease) 400ms both;
+}
+.mu-stage { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(28px, env(safe-area-inset-bottom)); animation: hm-fade 300ms ease-out both; }
+.mu-back { display: inline-flex; align-items: center; gap: 8px; height: 36px; margin: 0 0 0 max(16px, env(safe-area-inset-left)); padding: 0 14px 0 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+@media (hover: hover) and (pointer: fine) { .mu-back:hover { background: var(--chip); } }
+.mu-flow { position: relative; perspective: 1100px; overflow: hidden; touch-action: pan-y; cursor: grab; display: grid; align-items: center; -webkit-user-select: none; user-select: none; }
+.mu-flow-in { position: relative; transform-style: preserve-3d; }
+.mu-fc {
+  position: absolute; left: 50%; top: 0; translate: -50% 0;
+  transition: transform 520ms var(--ease), opacity 300ms; transform-style: preserve-3d; -webkit-box-reflect: below 2px linear-gradient(transparent 62%, rgba(255, 255, 255, 0.22));
+}
+.mu-fc img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 3px; box-shadow: 0 30px 50px -26px rgba(0, 0, 0, 0.55); pointer-events: none; -webkit-user-drag: none; }
+.hm.is-dark .mu-fc { -webkit-box-reflect: below 2px linear-gradient(transparent 62%, rgba(255, 255, 255, 0.12)); }
+.mu-fc:not(.is-mid) img { filter: brightness(0.94); }
+.mu-info { width: min(560px, calc(100% - 40px)); margin: 6px auto 0; text-align: center; animation: hm-up 420ms var(--ease) both; }
+.mu-title { margin: 0; font-family: var(--wide); font-weight: 700; font-size: clamp(20px, 3vw, 30px); letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.1; }
+.mu-meta { margin: 8px 0 16px; font-size: 12.5px; color: var(--mute); letter-spacing: 0.02em; }
+.mu-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.mu-acts .hm-btn.is-ghost { margin-top: 0; }
+.mu-play { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--card); transition: transform 120ms var(--ease); }
+.mu-play:active { transform: scale(0.93); }
+.mu-play.is-on { background: var(--gold); color: #0b0b0d; }
+.mu-gift { font-size: 13px; font-weight: 600; padding: 0 14px; height: 44px; display: inline-flex; align-items: center; border-radius: 99px; background: var(--chip); }
+.mu-buy { margin: 18px auto 0; padding: 18px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 20px 40px -26px rgba(0, 0, 0, 0.3); text-align: left; animation: hm-up 320ms var(--ease) both; }
+.mu-tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mu-tiers button { position: relative; height: 54px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; transition: box-shadow 160ms, background-color 160ms; }
+.mu-tiers button small { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+.mu-tiers button.on { box-shadow: inset 0 0 0 2px var(--ink); background: var(--chip); }
+.mu-amt { display: flex; align-items: center; gap: 8px; margin-top: 10px; height: 48px; padding: 0 16px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--ink); font-weight: 600; }
+.mu-amt input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
+.mu-amt em { font-style: normal; font-size: 12px; font-weight: 500; color: var(--mute); }
+.mu-buy .hm-btn.is-block { margin-top: 14px; }
+.mu-landed { position: relative; width: min(460px, 100%); padding: 30px 26px 26px; text-align: center; }
+.mu-yours { margin: 0 0 18px; font-family: var(--wide); font-weight: 700; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink); }
+.mu-landed-art { position: relative; width: 200px; aspect-ratio: 1; margin: 0 auto 20px; }
+.mu-landed-art .hm-disc { left: 22%; }
+.mu-landed .mu-acts { margin-top: 6px; }
+.mu-landed .mu-acts .hm-btn { height: 44px; }
+.mu-landed-x { position: absolute; top: 14px; right: 14px; }
+
+/* ---------- Shop: buy on the page (Shop.tsx) ---------- */
+.sh-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; min-height: 40px; }
+.sh-lede { font-size: 13.5px; color: var(--ink-2); }
+.sh-back { height: 36px; padding: 0 12px; margin-left: -12px; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.sh-bagbtn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-weight: 600; flex: none; }
+.sh-bagbtn b { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center; background: var(--ink); color: var(--card); font-size: 11px; }
+@media (hover: hover) and (pointer: fine) { .sh-back:hover, .sh-bagbtn:hover { background: var(--chip); } }
+.sh-piece { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; animation: hm-up 320ms var(--ease) both; }
+.sh-pic { aspect-ratio: 1; border-radius: 20px; background: radial-gradient(circle at 50% 40%, var(--bg-hi), var(--chip) 75%); display: grid; place-items: center; overflow: hidden; }
+.sh-pic img { width: 82%; height: 82%; object-fit: contain; filter: drop-shadow(0 26px 22px rgba(0, 0, 0, 0.22)); }
+.sh-price { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.sh-label { margin: 6px 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
+.sh-sizes { display: flex; flex-wrap: wrap; gap: 8px; }
+.sh-sizes button { min-width: 48px; height: 42px; padding: 0 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); font-size: 13.5px; font-weight: 600; transition: box-shadow 140ms, background-color 140ms; }
+.sh-sizes button.on { box-shadow: inset 0 0 0 2px var(--ink); background: var(--chip); }
+.sh-sizes button:disabled { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; }
+.sh-row { display: flex; gap: 10px; margin-top: 16px; }
+.sh-add { flex: 1; }
+.sh-qty { display: inline-flex; align-items: center; height: 48px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); }
+.sh-qty button { width: 40px; height: 100%; font-size: 18px; }
+.sh-qty span { min-width: 18px; text-align: center; font-weight: 600; font-size: 14px; }
+.sh-qty.small { height: 32px; margin-top: 6px; }
+.sh-qty.small button { width: 30px; font-size: 15px; }
+.sh-added { margin: 12px 0 0; font-size: 13px; font-weight: 500; color: var(--ink); animation: hm-up 260ms var(--ease) both; }
+.sh-link { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.sh-empty { padding: 30px 0; text-align: center; }
+.sh-lines { list-style: none; margin: 0; padding: 0; }
+.sh-lines li { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sh-lines img { width: 64px; height: 64px; object-fit: contain; border-radius: 12px; background: var(--chip); }
+.sh-lt strong { display: block; font-size: 14px; font-weight: 600; }
+.sh-lt em { display: block; font-style: normal; font-size: 12.5px; color: var(--mute); }
+.sh-lp { font-weight: 600; font-size: 14px; }
+.sh-foot { margin-top: 16px; }
+.sh-total { display: flex; justify-content: space-between; margin: 0 0 12px; font-size: 15px; }
+.sh-country { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; font-size: 13px; color: var(--ink-2); }
+.sh-country select { height: 40px; padding: 0 12px; border-radius: 12px; border: 0; box-shadow: inset 0 0 0 1px var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+
+/* ---------- Videos: HD poster + play ---------- */
+.hm-poster { position: absolute; inset: 0; display: block; width: 100%; }
+.hm-poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 600ms var(--ease); }
+.hm-bigplay { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.94); color: #0b0b0d; box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.5); transition: transform 160ms var(--ease); }
+.hm-poster:active .hm-bigplay { transform: scale(0.94); }
+.hm-hd { position: absolute; top: 14px; left: 14px; padding: 4px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@media (hover: hover) and (pointer: fine) { .hm-poster:hover img { transform: scale(1.02); } .hm-poster:hover .hm-bigplay { transform: scale(1.06); } }
+.hm-player video[controls] { object-fit: contain; }
+
+/* ---------- the pixel UFO in Lazy Jo's top bar (Ufo.tsx) ---------- */
+.hm-ufo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; image-rendering: pixelated; }
+.hm-jo .hm-top > :not(.hm-ufo) { position: relative; z-index: 1; }
+.hm-pill.is-zap { animation: hm-zap 700ms var(--ease) both; }
+@keyframes hm-zap {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 197, 24, 0.9); }
+  25% { transform: scale(1.12); background: var(--gold); color: #0b0b0d; }
+  100% { transform: scale(1); box-shadow: 0 0 0 16px rgba(245, 197, 24, 0); }
+}
+
+@media (max-width: 760px) {
+  .mu-top { padding-left: max(18px, env(safe-area-inset-left)); }
+  .mu-top .hm-card-t { font-size: 14px; }
+  .mu-top .hm-btn.mu-sm { padding: 0 11px; font-size: 12px; }
+  .sh-piece { grid-template-columns: 1fr; gap: 16px; }
+  .sh-pic { aspect-ratio: 4 / 3; }
+  .mu-tiers button { height: 50px; font-size: 14px; }
+}
+@media (max-width: 430px) {
+  .mu-top-r .mu-sm:first-child:not(:last-child):nth-last-child(3) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mu-fc { transition: none; }
+  .hm-pill.is-zap { animation: none; }
+}

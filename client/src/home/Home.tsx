@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { SINGLES, JOIN_CONSENT_TEXT } from "../lazyjo/catalog";
+import { JOIN_CONSENT_TEXT } from "../lazyjo/catalog";
+import { saveRoom, roomToken } from "../lazyjo/room/roomStore";
 import { A } from "./assets";
+import { MusicView, Landed, type Delivery } from "./Music";
+import { ShopView } from "./Shop";
+import { PixelUfo } from "./Ufo";
 import "./home.css";
 
 /* The homepage (Jo 2026-12-29, after his reference video of an album site that is "one screen"):
@@ -53,15 +57,6 @@ const VIDEOS = [
   { id: "live", title: "Live on stage", yt: null },
 ];
 
-const PRODUCTS = [
-  { id: "6b103cdd2f092f163c07ab13", title: "Stay Up Hoodie", cents: 5500, img: "hoodie" },
-  { id: "6b0ef161d32c4af46c0ba557", title: "Stay Up Varsity Tee", cents: 4000, img: "varsity" },
-  { id: "6b0ef161d32c4af46c0ba556", title: "Stay Up Photo Tee", cents: 4500, img: "photo" },
-];
-
-const ALBUM = SINGLES.filter((s) => s.track != null).sort((a, b) => (a.track ?? 0) - (b.track ?? 0));
-const NEW_SINGLES = SINGLES.filter((s) => s.track == null).reverse();
-const euro = (c: number) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100);
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 
@@ -189,90 +184,35 @@ function Sheet({ title, onClose, children, size = "", label }: { title: ReactNod
   );
 }
 
-/* ---------- Music: JAVEDA + the new singles ---------- */
-function MusicCard({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<"album" | "singles">("album");
-  const [playing, setPlaying] = useState<string | null>(null);
-  const [err, setErr] = useState(false);
-  const audio = useRef<HTMLAudioElement | null>(null);
-  useEffect(() => () => { audio.current?.pause(); }, []);
-  const toggle = (id: string, url: string | null) => {
-    if (!url) return;
-    if (!audio.current) { audio.current = new Audio(); audio.current.addEventListener("ended", () => setPlaying(null)); audio.current.addEventListener("error", () => { setErr(true); setPlaying(null); }); }
-    const a = audio.current;
-    if (playing === id) { a.pause(); setPlaying(null); return; }
-    setErr(false); a.src = url; a.currentTime = 0; void a.play().catch(() => setErr(true)); setPlaying(id);
-  };
-  return (
-    <Sheet title="JAVEDA" label="Music" onClose={onClose} size="is-wide">
-      <div className="hm-music">
-        <div className="hm-album">
-          <div className="hm-sleeve"><span className={`hm-disc ${playing ? "is-spin" : ""}`} aria-hidden="true"><img src={A.album} alt="" /></span><img className="hm-cover" src={A.album} alt="JAVEDA album cover" /></div>
-          <p className="hm-meta">Album · {ALBUM.length} songs · playable</p>
-          <div className="hm-actions">
-            <a className="hm-btn is-ink" href={LINKS.javeda} {...ext}><Icon name="play" size={16} />Play the album</a>
-            <a className="hm-round" href={LINKS.spotify} {...NEW_TAB} aria-label="Lazy Jo on Spotify"><Icon name="spotify" /></a>
-            <a className="hm-round" href={LINKS.youtube} {...NEW_TAB} aria-label="Lazy Jo on YouTube"><Icon name="youtube" /></a>
-            <a className="hm-round" href={LINKS.universe} {...ext} aria-label="Own the songs in Lazy Jo's Universe"><Icon name="record" /></a>
-          </div>
-          <p className="hm-small">JAVEDA is an album you play: every song is a level.</p>
-        </div>
-        <div className="hm-tracks">
-          <div className="hm-tabs" role="tablist">
-            <button role="tab" aria-selected={tab === "album"} className={tab === "album" ? "on" : ""} onClick={() => setTab("album")}>Album</button>
-            <button role="tab" aria-selected={tab === "singles"} className={tab === "singles" ? "on" : ""} onClick={() => setTab("singles")}>New singles</button>
-          </div>
-          {tab === "album" ? (
-            <ol className="hm-list">
-              {ALBUM.map((s) => (
-                <li key={s.id}>
-                  <button className={`hm-row ${playing === s.id ? "is-on" : ""}`} onClick={() => toggle(s.id, s.previewUrl)} aria-label={`${playing === s.id ? "Pause" : "Play"} ${s.title}`}>
-                    <span className="hm-n">{playing === s.id ? <span className="hm-eq" aria-hidden="true"><i /><i /><i /></span> : s.track}</span>
-                    <span className="hm-tt">{s.title}</span>
-                    <span className="hm-pp"><Icon name={playing === s.id ? "pause" : "play"} size={14} /></span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <ul className="hm-list">
-              {NEW_SINGLES.map((s) => (
-                <li key={s.id}>
-                  <a className="hm-row" href={LINKS.single(s.id)} {...ext}>
-                    {s.cover ? <img className="hm-thumb" src={A.cover(s.cover)} alt="" loading="lazy" /> : <span className="hm-thumb" />}
-                    <span className="hm-tt">{s.title}</span>
-                    <span className="hm-yr">{s.year}</span>
-                    <span className="hm-pp"><Icon name="arrow" size={14} /></span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-          {err && <p className="hm-small hm-warn">That song won't play here. Open the album to hear it.</p>}
-        </div>
-      </div>
-    </Sheet>
-  );
-}
-
-/* ---------- Videos ---------- */
+/* ---------- Videos (Jo 2026-12-30: "all HD premium") ----------
+   The full videos play from YouTube in HD; before you press play the player shows an HD still. A video without a YouTube
+   upload plays its 1080p clip (scripts/upload-home-reel.js on Jo's PC), or the old 720p loop until that exists. */
 function VideosCard({ onClose }: { onClose: () => void }) {
   const [cur, setCur] = useState(VIDEOS[0]);
-  const [full, setFull] = useState(false);
-  const pick = (v: typeof VIDEOS[number]) => { setCur(v); setFull(false); };
+  const [on, setOn] = useState(false);
+  const [low, setLow] = useState(false);
+  const pick = (v: typeof VIDEOS[number]) => { setCur(v); setOn(false); setLow(false); };
+  const yt = cur.yt && !A.preview;
   return (
     <Sheet title="Videos" label="Music videos" onClose={onClose} size="is-wide">
       <div className="hm-player">
-        {full && cur.yt && !A.preview
-          ? <iframe src={`https://www.youtube-nocookie.com/embed/${cur.yt}?autoplay=1&rel=0&playsinline=1`} title={cur.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-          : <video key={cur.id} src={A.clips[cur.id]} poster={A.poster(cur.id)} autoPlay muted loop playsInline controls preload="metadata" />}
+        {on && yt
+          ? <iframe src={`https://www.youtube-nocookie.com/embed/${cur.yt}?autoplay=1&rel=0&playsinline=1&modestbranding=1&vq=hd1080`} title={cur.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+          : on
+            ? <video key={cur.id + (low ? "l" : "h")} src={low || A.preview ? A.clips[cur.id] : A.hd(cur.id)} onError={() => setLow(true)} autoPlay playsInline controls />
+            : (
+              <button className="hm-poster" onClick={() => setOn(true)} aria-label={`Play ${cur.title}`}>
+                <img key={cur.id} src={A.posterHd(cur.id)} onError={(e) => { const i = e.currentTarget; if (!i.dataset.low) { i.dataset.low = "1"; i.src = A.poster(cur.id); } }} alt="" />
+                <span className="hm-bigplay"><Icon name="play" size={30} /></span>
+                <span className="hm-hd">HD</span>
+              </button>
+            )}
       </div>
       <div className="hm-player-cap">
-        <div><strong>{cur.title}</strong><span>{cur.yt ? "Official video" : cur.id === "live" ? "Lazy Jo live" : "Official video · clip"}</span></div>
-        {cur.yt && !full && (A.preview
-          ? <a className="hm-btn is-light" href={`https://www.youtube.com/watch?v=${cur.yt}`} {...NEW_TAB}><Icon name="youtube" size={16} />Watch the full video</a>
-          : <button className="hm-btn is-light" onClick={() => setFull(true)}><Icon name="youtube" size={16} />Watch the full video</button>)}
+        <div><strong>{cur.title}</strong><span>{cur.yt ? "Official video · full · HD" : cur.id === "live" ? "Lazy Jo live · HD" : "Official video · HD clip"}</span></div>
+        {cur.yt && <a className="hm-btn is-light" href={`https://www.youtube.com/watch?v=${cur.yt}`} {...NEW_TAB}><Icon name="youtube" size={16} />On YouTube</a>}
       </div>
+      {A.preview && on && <p className="hm-small">In this preview a short low-res clip plays. On the site the full video plays in HD.</p>}
       <div className="hm-thumbs">
         {VIDEOS.map((v) => (
           <button key={v.id} className={`hm-vt ${v.id === cur.id ? "on" : ""}`} onClick={() => pick(v)} aria-pressed={v.id === cur.id}>
@@ -285,36 +225,16 @@ function VideosCard({ onClose }: { onClose: () => void }) {
   );
 }
 
-/* ---------- Shop ---------- */
+/* ---------- Shop: buy right here (Shop.tsx) ---------- */
 function ShopCard({ onClose }: { onClose: () => void }) {
-  const [price, setPrice] = useState<Record<string, number>>({});
-  useEffect(() => {
-    if (A.preview) return;
-    fetch("/api/merch/products").then((r) => (r.ok ? r.json() : null)).then((d) => {
-      if (!d?.products) return;
-      const m: Record<string, number> = {};
-      for (const p of d.products as { id: string; priceCents: number }[]) m[p.id] = p.priceCents;
-      setPrice(m);
-    }).catch(() => {});
-  }, []);
   return (
     <Sheet title="Shop" label="Shop" onClose={onClose} size="is-wide">
-      <div className="hm-shop">
-        {PRODUCTS.map((p) => (
-          <a key={p.id} className="hm-prod" href={LINKS.product(p.id)} {...ext}>
-            <span className="hm-prod-img"><img src={A.merch[p.img]} alt="" loading="lazy" /></span>
-            <span className="hm-prod-t">{p.title}</span>
-            <span className="hm-prod-p">{euro(price[p.id] ?? p.cents)}</span>
-            <span className="hm-btn is-ink is-block">View</span>
-          </a>
-        ))}
-      </div>
+      <ShopView />
       <a className="hm-strip" href={LINKS.universe} {...ext}>
         <Icon name="record" size={22} />
-        <span><strong>Own the records</strong>Every song in Lazy Jo's Universe, from €0.99</span>
+        <span><strong>Own the records</strong>Every song, from €0.99, in Music or in Lazy Jo's Universe</span>
         <Icon name="arrow" size={18} />
       </a>
-      <a className="hm-btn is-ghost is-block" href={LINKS.joMerch} {...ext}>Open the full shop</a>
     </Sheet>
   );
 }
@@ -440,6 +360,34 @@ export default function Home() {
   const [hot, setHot] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [musicAt, setMusicAt] = useState<string | null>(null);
+  // back from Stripe after buying a song in Music (?purchase=success&session_id=): the record lands here
+  const [landed, setLanded] = useState<Delivery | "loading" | { error: string } | null>(() => (new URLSearchParams(location.search).get("purchase") === "success" ? "loading" : null));
+  useEffect(() => {
+    const q = new URLSearchParams(location.search), sid = q.get("session_id");
+    if (q.get("music") != null) { setMusicAt(q.get("music")); setCard("music"); }
+    if (q.get("purchase") !== "success" || !sid) return;
+    let tries = 0;
+    const load = () => fetch(`/api/lazyjo/download?session_id=${encodeURIComponent(sid)}`).then(async (r) => {
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 402 && tries++ < 5) { setTimeout(load, 1500); return; } // the payment is still settling
+      if (!r.ok) { setLanded({ error: d.error || "Something went wrong" }); return; }
+      saveRoom(d.roomToken, d.records); setLanded(d as Delivery);
+    }).catch(() => setLanded({ error: "No connection" }));
+    load();
+    const u = new URL(location.href); ["purchase", "session_id", "music"].forEach((k) => u.searchParams.delete(k));
+    try { history.replaceState(null, "", u); } catch { /* sandboxed preview */ }
+  }, []);
+  // a song bought here: Stripe, then back to this page (server.js: back = 'home')
+  const buy = useCallback(async (s: { id: string }, cents: number) => {
+    if (A.preview) { setToast("In this preview checkout doesn't open. On the site this goes to Stripe."); return; }
+    try {
+      const r = await fetch("/api/lazyjo/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ singleId: s.id, amountCents: cents, src: "home", back: "home" }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.url) { location.assign(d.url); return; }
+      setToast(d.error || "Checkout didn't open. Try again in a minute.");
+    } catch { setToast("No connection. Try again."); }
+  }, []);
 
   useEffect(() => { const pop = () => { setView(readView()); setCard(null); }; addEventListener("popstate", pop); return () => removeEventListener("popstate", pop); }, []);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t); }, [toast]);
@@ -500,12 +448,13 @@ export default function Home() {
         <JoPage theme={theme} flip={flip} back={() => go("pack")} open={setCard} card={card} />
       )}
 
-      {card === "music" && <MusicCard onClose={close} />}
+      {card === "music" && <MusicView onClose={() => { setMusicAt(null); close(); }} onBuy={buy} hasRoom={!!roomToken()} startId={musicAt} />}
       {card === "videos" && <VideosCard onClose={close} />}
       {card === "shop" && <ShopCard onClose={close} />}
       {card === "join" && <JoinCard onClose={close} />}
       {card === "links" && <LinksCard onClose={close} />}
       {card === "contact" && <ContactCard onClose={close} />}
+      {landed && <Landed d={landed} onClose={() => setLanded(null)} />}
       {toast && <div className="hm-toast" role="status">{toast}</div>}
       {intro && <Intro onDone={endIntro} />}
     </div>
@@ -531,6 +480,9 @@ function JoPage({ theme, flip, back, open, card }: { theme: Theme; flip: () => v
   // pause the reel behind a card (saves the phone's battery, the card may play its own sound)
   useEffect(() => { const v = vid.current; if (!v) return; if (card) v.pause(); else void v.play().catch(() => {}); }, [card]);
   const seek = (i: number) => { const v = vid.current; if (v) { v.currentTime = i * CUT + 0.05; void v.play().catch(() => {}); } };
+  const pill = useRef<HTMLAnchorElement>(null);
+  const [zap, setZap] = useState(0);
+  const onLand = useCallback(() => setZap((z) => z + 1), []);
   const menu: { id: CardId; label: string }[] = [{ id: "music", label: "Music" }, { id: "videos", label: "Videos" }, { id: "shop", label: "Shop" }, { id: "join", label: "Join" }, { id: "links", label: "Links" }];
   return (
     <section className="hm-jo" aria-label="Lazy Jo">
@@ -538,8 +490,9 @@ function JoPage({ theme, flip, back, open, card }: { theme: Theme; flip: () => v
         <button className="hm-back" onClick={back}><Icon name="back" size={18} /><span>Lightning Wolves</span></button>
         <div className="hm-top-r">
           <button className="hm-mode" onClick={flip} aria-label={theme === "dark" ? "Day mode" : "Night mode"}><Icon name={theme === "dark" ? "sun" : "moon"} size={18} /></button>
-          <a className="hm-pill" href={LINKS.javeda} {...ext}>Play JAVEDA</a>
+          <a ref={pill} key={zap} className={`hm-pill ${zap ? "is-zap" : ""}`} href={LINKS.javeda} {...ext}>Play JAVEDA</a>
         </div>
+        <PixelUfo target={pill} onLand={onLand} />
       </header>
       <div className="hm-frame">
         <video ref={vid} key={tall ? "t" : "w"} className="hm-reel" src={tall ? A.reel.tall : A.reel.wide} poster={tall ? A.reel.posterTall : A.reel.poster} autoPlay muted loop playsInline preload="auto" aria-label="Lazy Jo's music videos" />

@@ -24,7 +24,7 @@ interface Data {
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—");
 /** where a sign-up came from, in words (the raw source stays in the CSV) */
-const SOURCE_NAME: Record<string, string> = { "javeda-pack": "Zirka's pack (JAVEDA)", gate: "Universe gate", "merch-wolf": "Merch: wolf", "merch-thanks": "Merch: order", "merch-drop": "Merch: next drop" };
+const SOURCE_NAME: Record<string, string> = { "javeda-pack": "Zirka's pack (JAVEDA)", gate: "Universe gate", "merch-wolf": "Merch: wolf", "merch-thanks": "Merch: order", "merch-drop": "Merch: next drop", home: "Homepage" };
 const status = (f: Fan) => (f.unsubscribed_at ? "Unsubscribed" : f.confirmed_at ? "Confirmed" : "Waiting");
 
 function toCsv(fans: Fan[]) {

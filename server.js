@@ -918,7 +918,7 @@ app.post('/api/lazyjo/own-tap', async (req, res) => {
 app.post('/api/lazyjo/checkout', async (req, res) => {
   if (!stripe) return res.status(503).json({ error: 'Checkout is not configured yet' });
   try {
-    const { singleId, amountCents, src } = req.body || {};
+    const { singleId, amountCents, src, back } = req.body || {};
     const single = typeof singleId === 'string' ? lazyjoSingle(singleId) : null;
     if (!single) return res.status(404).json({ error: 'Unknown single' });
     if (single.forSale === false) return res.status(409).json({ error: 'This song isn’t for sale yet' });
@@ -970,8 +970,13 @@ app.post('/api/lazyjo/checkout', async (req, res) => {
       // EU VAT on digital sales: set LAZYJO_STRIPE_TAX=1 once Stripe Tax is set up
       ...(process.env.LAZYJO_STRIPE_TAX === '1' ? { automatic_tax: { enabled: true } } : {}),
       custom_text: { submit: { message: LAZYJO_NO_REFUND_TEXT } },
-      success_url: `${origin}/lazyjo/?purchase=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/lazyjo/?purchase=cancelled&single=${encodeURIComponent(single.id)}`,
+      // bought on the homepage (Music): come back there, the record lands on Lazy Jo's page; otherwise back to the Universe
+      success_url: back === 'home'
+        ? `${origin}/?a=lazy-jo&purchase=success&session_id={CHECKOUT_SESSION_ID}`
+        : `${origin}/lazyjo/?purchase=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: back === 'home'
+        ? `${origin}/?a=lazy-jo&music=${encodeURIComponent(single.id)}`
+        : `${origin}/lazyjo/?purchase=cancelled&single=${encodeURIComponent(single.id)}`,
       allow_promotion_codes: true,
     });
     res.json({ url: session.url });
@@ -1039,7 +1044,7 @@ app.get('/api/lazyjo/download', async (req, res) => {
 const LAZYJO_CONSENT_TEXT =
   'Yes, send me news from Lazy Jo: new music, drops and shows. I can unsubscribe anytime.';
 const LAZYJO_EMAIL_RE = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i;
-const LAZYJO_FAN_SOURCES = new Set(['universe', 'purchase', 'profile', 'card', 'gate', 'merch-wolf', 'merch-thanks', 'merch-drop', 'javeda-pack']);
+const LAZYJO_FAN_SOURCES = new Set(['universe', 'purchase', 'profile', 'card', 'gate', 'merch-wolf', 'merch-thanks', 'merch-drop', 'javeda-pack', 'home']);
 // JAVEDA's welcome for the key in Zirka's mystery packs (client/public/javeda/index.html #pkNews: keep PACK_CONSENT_TEXT identical
 // there). One box = JAVEDA news on the account + this list, source 'javeda-pack' (= came from Zirka's packs).
 const PACK_CONSENT_TEXT =

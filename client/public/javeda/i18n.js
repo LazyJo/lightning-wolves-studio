@@ -1002,6 +1002,9 @@ const S = [
   ["# / # songs", "# / # nummers", "# / # morceaux", "# / # canciones"],
   ["You finished JAVEDA!", "Je hebt JAVEDA uitgespeeld!", "Tu as terminé JAVEDA !", "¡Has terminado JAVEDA!"],
   ["You played the whole album. Thank you, from Lazy Jo.", "Je hebt het hele album gespeeld. Bedankt, van Lazy Jo.", "Tu as joué tout l'album. Merci, de la part de Lazy Jo.", "Has jugado el álbum entero. Gracias, de parte de Lazy Jo."],
+  ["The savanna at sunset. Savanna Leap: hop a lion cub to the sun past the herds, the rivers and the elephants - keep moving and your points multiply.","De savanne bij zonsondergang. Savanna Leap: laat een leeuwenwelpje naar de zon springen, langs de kuddes, de rivieren en de olifanten - blijf bewegen en je punten vermenigvuldigen.","La savane au coucher du soleil. Savanna Leap : fais sauter un lionceau jusqu'au soleil, entre les troupeaux, les rivières et les éléphants - continue de bouger et tes points se multiplient.","La sabana al atardecer. Savanna Leap: haz saltar a un cachorro de león hacia el sol entre las manadas, los ríos y los elefantes - sigue moviéndote y tus puntos se multiplican.","Die Savanne bei Sonnenuntergang. Savanna Leap: Lass ein Löwenjunges zur Sonne hüpfen, vorbei an Herden, Flüssen und Elefanten - bleib in Bewegung und deine Punkte vervielfachen sich."],
+  ["Opens for everyone when the Back Again goal is reached - together with Level #.","Gaat voor iedereen open zodra het Back Again-doel is gehaald - samen met Level #.","S'ouvre pour tout le monde quand l'objectif Back Again est atteint - en même temps que le niveau #.","Se abre para todos cuando se alcance el objetivo de Back Again - junto con el nivel #.","Öffnet sich für alle, sobald das Back-Again-Ziel erreicht ist - zusammen mit Level #."],
+  ["Locked","Op slot","Verrouillé","Bloqueado","Gesperrt"]
 ];
 
 /* ---- text with numbers in it: [the English as a pattern, nl, fr, es]; $1 $2 are the numbers or names in it,
@@ -1014,6 +1017,7 @@ const P = [
   [/^⚡ (\d+) keys are yours\. Tap 🔑 on any locked song to open it\.$/, "⚡ $1 sleutels zijn van jou. Tik 🔑 aan op een nummer dat op slot zit om het te openen.", "⚡ $1 clés sont à toi. Touche 🔑 sur un morceau verrouillé pour l'ouvrir.", "⚡ $1 llaves son tuyas. Toca 🔑 en una canción bloqueada para abrirla."],
   [/^Level (\d+) · (\d+) parts$/, "Level $1 · $2 delen", "Niveau $1 · $2 parties", "Nivel $1 · $2 partes"],
   [/^Level (\d+) · Endless ∞$/, "Level $1 · Eindeloos ∞", "Niveau $1 · Infini ∞", "Nivel $1 · Infinito ∞"],
+  [/^Level (\d+) · 🔒 Locked$/, "Level $1 · 🔒 Op slot", "Niveau $1 · 🔒 Verrouillé", "Nivel $1 · 🔒 Bloqueado"],
   [/^Level (\d+) · (.+)$/, "Level $1 · $2", "Niveau $1 · $2", "Nivel $1 · $2"],
   [/^Level (\d+) Part (\d) ∞$/, "Level $1 Deel $2 ∞", "Niveau $1 Partie $2 ∞", "Nivel $1 Parte $2 ∞"],
   [/^Level (\d+) Part (\d)$/, "Level $1 Deel $2", "Niveau $1 Partie $2", "Nivel $1 Parte $2"],

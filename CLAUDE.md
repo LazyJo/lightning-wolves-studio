@@ -217,8 +217,7 @@ buttons on phones). **Pop-up every 2 days** per device until reached, then once 
 sundown finale (kopje, roar, giant sun). **Locked until the Back Again goal is reached** so 29 + 30 open together: `GOAL_LEVELS` in
 javeda/index.html stay out of `LEVELS` (no counts/album/marathon) until `/api/release-goal` says reached (creators always have it), one locked
 card meanwhile. **`supabase-javeda-lvl29.sql` runs only then** (the goal email reminds Jo): javeda_levels feeds every "whole album" count.
-Music = the 30 s Apple preview looped (`SONG_URL` in audio.js) until Jo has the full file -> then `media/javeda/lvl29.mp3`. Its texts are English
-only so far (add them to i18n-levels.js + lang/*.js before the goal opens). Level 30's game still has to be built.
+Music = the 30 s Apple preview looped (`SONG_URL` in audio.js) until Jo has the full file -> then `media/javeda/lvl29.mp3`. Its texts are in all 11 languages (i18n-levels.js + lang/*.js; hub card in i18n.js, 2026-12-30). Level 30's game still has to be built.
 
 ## LAZY JO UNIVERSE (`/lazyjo/`)
 

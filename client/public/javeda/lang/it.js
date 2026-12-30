@@ -1563,6 +1563,7 @@ S: {
 "You did it! The new level opens now and the song drops on Spotify soon.":"Ce l'avete fatta! Il nuovo livello si apre ora e la canzone esce presto su Spotify.",
 "Each buyer counts once. A merch order counts five times.":"Ogni acquirente conta una volta. Un ordine di merch conta cinque volte.",
 "Own a song":"Compra una canzone",
+"Yes!":"Sì!",
 "Weekly":"Settimanale",
 "Last week":"La settimana scorsa",
 "Not played yet this week":"Non ancora giocato questa settimana",

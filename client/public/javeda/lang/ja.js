@@ -1563,6 +1563,7 @@ S: {
 "You did it! The new level opens now and the song drops on Spotify soon.":"達成！新しいレベルが今開放され、曲はもうすぐSpotifyで配信される。",
 "Each buyer counts once. A merch order counts five times.":"購入者は1人1カウント。グッズの注文は5人分。",
 "Own a song":"曲を買う",
+"Yes!":"やった！",
 "Weekly":"ウィークリー",
 "Last week":"先週",
 "Not played yet this week":"今週はまだプレイしていません",

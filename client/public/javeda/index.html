@@ -594,8 +594,13 @@ html:has(body.playing), body.playing{overflow:hidden; overscroll-behavior:none}
 @keyframes gfill{from{transform:scaleX(0)}}
 @keyframes gshine{60%,100%{transform:translateX(100%)}}
 .gnum{display:flex; align-items:baseline; gap:8px} .gnum b{font:400 26px/1 var(--display); color:#fff} .gnum span{font:700 11px/1 var(--cond); letter-spacing:.2em; text-transform:uppercase; color:var(--dim)}
+.fan.fgl{--ft:#4a3208; --fe:#ffd60a99} .fan.fgl .eb{color:#ffe08a}
+.fan .gpc{position:relative; justify-self:center; width:min(190px,52vw); aspect-ratio:1; border-radius:14px; overflow:visible}
+.fan .gpc img{width:100%; height:100%; object-fit:cover; display:block; border-radius:14px; box-shadow:0 14px 40px #000c,0 0 0 1px #ffd60a55,0 0 40px #ffd60a33}
+.fan .gpc span{position:absolute; right:-12px; top:-12px; min-width:46px; height:46px; padding:0 8px; border-radius:999px; display:grid; place-items:center; background:var(--gold); color:#2a1600; font:400 24px/1 var(--display); box-shadow:0 6px 18px #ffd60a66; transform:rotate(8deg)}
+.fan .gbar{height:14px} .fan .gbar i{animation:gfill 1.8s .35s cubic-bezier(.2,.8,.2,1) both} .fan .gnum{justify-content:center}
 .goalc.won{border-color:#ffd60a; box-shadow:0 0 0 1px #ffd60a55,0 0 28px #ffd60a33}
-@media (prefers-reduced-motion: reduce){ .gbar i::after, .goalc.anim .gbar i{animation:none} }
+@media (prefers-reduced-motion: reduce){ .gbar i::after, .goalc.anim .gbar i, .fan .gbar i{animation:none} }
 /* season events: the event card, the advent calendar, a prize */
 html[data-season="winter"]{ --blue:#5ab8f0 } html[data-season="valentine"]{ --blue:#e8508c } html[data-season="spring"]{ --blue:#2fbf86 }
 html[data-season="summer"]{ --blue:#f08a24 } html[data-season="halloween"]{ --blue:#e8761c }
@@ -2471,8 +2476,13 @@ function dailyCard(){
 let relGoal = null, goalAnimDone = false;
 const GOAL_PREVIEW = (() => { const v = new URLSearchParams(location.search).get("goal"); return v != null && /^\d{1,4}$/.test(v) ? +v : null; })();
 function loadGoal(){
-  if (GOAL_PREVIEW != null){ relGoal = { on:true, title:"Back Again", level:30, cover:"/lazyjo/covers/s03-back-again.webp", goal:10, count:GOAL_PREVIEW, reached:GOAL_PREVIEW >= 10 }; renderNow(); return; }
+  if (GOAL_PREVIEW != null){ relGoal = { on:true, song:"back-again", title:"Back Again", level:30, cover:"/lazyjo/covers/s03-back-again.webp", goal:10, count:GOAL_PREVIEW, reached:GOAL_PREVIEW >= 10 }; renderNow(); setTimeout(goalPreviewPop, 1500); return; }
   fetch("/api/release-goal").then(r => r.ok ? r.json() : null).then(d => { if (d && d.on && d.goal > 0){ relGoal = d; renderNow(); } }).catch(() => {});
+}
+// ?goal=N also shows the pop-up right away (whatever was shown today), so Jo can see it
+function goalPreviewPop(){
+  if (fanBusy() || STORE) return;
+  const card = fanCard("goal"), body = $("fcBody"); body.className = "card fan " + card.cls; body.innerHTML = card.html; fanCur = "goal"; openSheet("fanCard");
 }
 function goalCard(){
   const g = relGoal; if (!g || !g.on) return "";
@@ -3229,7 +3239,7 @@ function renderTabs(){
   const kind = boardKind(boardTab), pad = n => String(n).padStart(2, "0");
   if (kind === "level" || kind === "endless") lastBoard[kind] = boardTab;
   const cdot = chatDot.n && kind !== "chat" ? '<span class="cdot' + (chatDot.by ? ' gold' : '') + '" aria-label="New messages"></span>' : "";
-  $("tabs").innerHTML = [["points", "Points"], ["chat", "&#128172; Chat" + cdot], ["level", "Levels"], ["1v1", "Online"], ["endless", "Endless &#8734;", "g"], ["ult", ULT.title], ["daily", "Daily"], ["weekly", "&#127942; Weekly", "g"], ["marathon", "Marathon", "g"]].concat(evNow && evNow.on !== false && evOpen() ? [["event", EV[evNow.kind].e + " " + EV[evNow.kind].tab, "ev"]] : []).filter(([k]) => k !== "weekly" || !weeklyLocked()).map(([k, t, c]) =>
+  $("tabs").innerHTML = [["points", "Points"], ["daily", "Daily"], ["chat", "&#128172; Chat" + cdot], ["level", "Levels"], ["1v1", "Online"], ["endless", "Endless &#8734;", "g"], ["ult", ULT.title], ["weekly", "&#127942; Weekly", "g"], ["marathon", "Marathon", "g"]].concat(evNow && evNow.on !== false && evOpen() ? [["event", EV[evNow.kind].e + " " + EV[evNow.kind].tab, "ev"]] : []).filter(([k]) => k !== "weekly" || !weeklyLocked()).map(([k, t, c]) =>
     '<button role="tab" type="button" data-kind="' + k + '"' + (c ? ' class="' + c + '"' : '') + ' aria-selected="' + (k === kind) + '">' + t + '</button>').join("");
   requestAnimationFrame(hsAll);
   const el = $("etabs"); el.classList.toggle("gold", kind === "endless" || kind === "marathon");
@@ -5909,6 +5919,7 @@ function fanWants(k){
   if (k === "fans") return !STORE && cleared("lvl14");
   if (k === "album") return albumDone();
   if (k === "reel") return STANDALONE && Date.now() < FAN_REEL.until;
+  if (k === "goal") return !STORE && !!(relGoal && relGoal.on);
   return false;
 }
 // a cleared run, before it's saved (progress is still the old one): 3 stars on a song for the first time, a milestone
@@ -5924,8 +5935,17 @@ function fanPick(){
   const s = fanGet(), ok = k => k.startsWith("song:") ? !s.songs[k.slice(5)] : k === "reel" ? fanWants(k) && !s.c.reel : fanWants(k) && fanMay(s.c[k]);
   const now = ["album", "fans", "merch", "discord"].filter(k => fanNow.includes(k)).concat(fanNow.filter(k => k.startsWith("song:")).reverse());
   for (const k of now) if (ok(k)) return k;
+  if (goalDue(s)) return "goal";
   for (const k of ["reel", "discord", "ig", "merch", "fans", "album"]) if (ok(k)) return k;
   return s.pend && FAN_SONGS[s.pend] && !s.songs[s.pend] ? "song:" + s.pend : null;
+}
+// the release goal (Jo 2026-12-30): its card every 2 days until it's reached (a tap on its link doesn't stop it), then once
+// "goal reached" per song. Not in the store apps (no outside buy links there).
+function goalDue(s){
+  if (!fanWants("goal")) return false;
+  const c = s.c.goal || {};
+  if (relGoal.reached) return c.won !== relGoal.song;
+  return !(c.at > 0) || Date.now() - c.at >= 2 * 864e5;
 }
 // nothing else today: no fan card yet, and not the app card (browser) or the account card (app)
 function fanFree(){
@@ -5996,6 +6016,19 @@ function fanCard(k){
       (STORE ? (MERCH_ON ? fanA("fgo fmg", LINKS.merch, "merch", "&#128085;&nbsp; Shop the merch") : "")
         : fanA("fgo fev", LINKS.universe, "fans", "&#128156;&nbsp; Become a True Fan") + (MERCH_ON ? fanA("fol", LINKS.merch, "merch", "&#128085;&nbsp; Shop the merch") : "")) + FAN_NO };
   }
+  if (k === "goal"){
+    const g = relGoal, n = Math.min(g.count || 0, g.goal), pct = n / g.goal * 100;
+    return { cls:"fgl" + (g.reached ? " won" : ""), html:(g.reached ? FAN_SPARKS : "") + FAN_X +
+      '<div class="eb">' + (g.reached ? 'Goal reached' : 'Next song &middot; we open it together') + '</div>' +
+      (g.cover ? '<div class="gpc"><img src="' + esc(g.cover) + '" alt=""><span data-i18n-skip>' + g.level + '</span></div>' : '') +
+      '<h3 id="fcT" data-i18n-skip>' + esc(g.title) + '</h3>' +
+      '<div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + g.goal + '" aria-valuenow="' + n + '"><i style="--p:' + pct.toFixed(1) + '%"></i></div>' +
+      '<div class="gnum"><b data-i18n-skip>' + fmt(n) + ' / ' + fmt(g.goal) + '</b><span>supporters</span></div>' +
+      '<p>' + (g.reached ? 'You did it! The new level opens now and the song drops on Spotify soon.' : 'When enough of you own a song, the next level opens for everyone and the song drops on Spotify.') + '</p>' +
+      (g.reached ? '<button class="btn fgo fmg" type="button" data-close>&#9889;&nbsp; Yes!</button>'
+        : '<p class="fine">Each buyer counts once. A merch order counts five times.</p>' +
+          fanA("fgo fmg", "/lazyjo/?src=javeda-goal", "", "Own a song") + fanA("fol", "/merch?src=javeda-goal", "", "Merch") + FAN_NO) };
+  }
   return null;
 }
 // true: it's up; null: something else is open (try later); false: nothing for now
@@ -6008,6 +6041,7 @@ function fanShow(){
   body.className = "card fan " + card.cls; body.innerHTML = card.html; body.scrollTop = 0;
   s.day = fanDay(Date.now());
   if (k.startsWith("song:")){ s.songs[k.slice(5)] = 1; if (s.pend === k.slice(5)) delete s.pend; }
+  else if (k === "goal"){ const c = s.c.goal || {}; c.at = Date.now(); if (relGoal.reached) c.won = relGoal.song; s.c.goal = c; }
   else { const c = s.c[k] || { n:0 }; c.n = (c.n || 0) + 1; c.at = Date.now(); s.c[k] = c; }
   fanPut(s); fanCur = k; fanNow = fanNow.filter(x => x !== k);
   openSheet("fanCard"); return true;

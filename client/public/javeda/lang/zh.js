@@ -1563,6 +1563,7 @@ S: {
 "You did it! The new level opens now and the song drops on Spotify soon.":"你们做到了！新关卡现在开放，这首歌很快会在 Spotify 上线。",
 "Each buyer counts once. A merch order counts five times.":"每位买家算一次。一笔周边订单算五次。",
 "Own a song":"买一首歌",
+"Yes!":"太好了！",
 "Weekly":"每周",
 "Last week":"上周",
 "Not played yet this week":"本周还没玩",

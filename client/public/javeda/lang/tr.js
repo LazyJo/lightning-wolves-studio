@@ -236,6 +236,7 @@ S: {
 "You did it! The new level opens now and the song drops on Spotify soon.":"Başardınız! Yeni seviye şimdi açılıyor ve şarkı yakında Spotify'da.",
 "Each buyer counts once. A merch order counts five times.":"Her alıcı bir kez sayılır. Bir merch siparişi beş kez sayılır.",
 "Own a song":"Bir şarkı al",
+"Yes!":"Evet!",
 "Weekly":"Haftalık",
 "Last week":"Geçen hafta",
 "Not played yet this week":"Bu hafta henüz oynanmadı",

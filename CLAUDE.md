@@ -212,7 +212,7 @@ page (open.spotify.com/artist/1gxwDVgOKYnTA3iq2CjLtM) and Jo confirms it** befor
 (`confirmed: true` turns the bars on). Counts from `since`: each song buyer once (Universe + homepage Music shop) + each paid merch
 order x5 (Jo). `GET /api/release-goal` (server.js, 60 s cache); reaching it writes `lazyjo-masters/goal/<song>.json` (stays reached)
 and emails Jo. Bars: JAVEDA hub card (`goalCard()`, 10 languages) + Universe pill (`ui/GoalBar.tsx`, bottom right, under the top
-buttons on phones). `?goal=N` previews both with made-up numbers. Level 30's game still has to be built (after Jo picks Level 29's).
+buttons on phones). **Pop-up every 2 days** per device until reached, then once "goal reached" (JAVEDA: fan card `goal`, `goalDue()`, never in store apps; Universe: `GoalPop`, `lj-goal-pop`/`lj-goal-won`, not for visitors arriving to buy). `?goal=N` previews bars + pop-up with made-up numbers. Level 30's game still has to be built (after Jo picks Level 29's).
 
 ## LAZY JO UNIVERSE (`/lazyjo/`)
 

@@ -344,6 +344,7 @@ const S = [
   ["You did it! The new level opens now and the song drops on Spotify soon.", "Gelukt! Het nieuwe level gaat nu open en het nummer komt binnenkort op Spotify.", "Vous l'avez fait ! Le nouveau niveau s'ouvre maintenant et le morceau sort bientôt sur Spotify.", "¡Lo habéis conseguido! El nuevo nivel se abre ya y la canción sale pronto en Spotify."],
   ["Each buyer counts once. A merch order counts five times.", "Elke koper telt één keer. Een merch-bestelling telt vijf keer.", "Chaque acheteur compte une fois. Une commande de merch compte cinq fois.", "Cada comprador cuenta una vez. Un pedido de merch cuenta cinco veces."],
   ["Own a song", "Koop een nummer", "Achète un morceau", "Compra una canción"],
+  ["Yes!", "Ja!", "Oui !", "¡Sí!"],
   ["Double points all week on every part of this song, its endless and its remix.", "De hele week dubbele punten op elk deel van dit nummer, de eindeloze modus en de remix.", "Points doublés toute la semaine sur chaque partie de cette chanson, son mode infini et son remix.", "Puntos dobles toda la semana en cada parte de esta canción, su modo infinito y su remix."],
   ["Double points all week on this song and its endless.", "De hele week dubbele punten op dit nummer en de eindeloze modus.", "Points doublés toute la semaine sur cette chanson et son mode infini.", "Puntos dobles toda la semana en esta canción y su modo infinito."],
   ["Weekly", "Week", "Semaine", "Semanal"],

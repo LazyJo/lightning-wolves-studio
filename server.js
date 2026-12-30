@@ -1127,6 +1127,41 @@ async function lazyjoSendEmails(messages) {
 // MERCH_NOTIFY_EMAIL (the inbox the merch orders go to), with Reply going straight to the sender.
 const CONTACT_TOPICS = new Set(['Bookings', 'Press', 'My album as a game', 'Something else']);
 const contactHits = new Map();
+// Homepage link counter (supabase-home-links.sql): a link with ?src=<name> (the Instagram bio: ?src=ig-bio) is counted,
+// never who it was. The homepage sends 'person' (a device's first visit by that link) or 'click' (opened again).
+const HOME_SRC = /^[a-z0-9][a-z0-9_-]{0,23}$/;
+const homeVisitHits = new Map();
+app.post('/api/home/visit', async (req, res) => {
+  res.status(204).end();
+  try {
+    const { src, what, page } = req.body || {};
+    if (!supabase || !HOME_SRC.test(String(src || '')) || !['click', 'person'].includes(what)) return;
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const now = Date.now();
+    const hits = (homeVisitHits.get(ip) || []).filter((t) => now - t < 60 * 60 * 1000);
+    if (hits.length >= 20) return;               // one device can't pump the numbers
+    homeVisitHits.set(ip, [...hits, now]);
+    if (homeVisitHits.size > 5000) homeVisitHits.clear();
+    const { error } = await supabase.rpc('home_link_seen', { p_src: src, p_what: what, p_page: page === 'lazy-jo' ? 'lazy-jo' : 'home' });
+    if (error && !/could not find the function/i.test(error.message || '')) console.error('home visit:', error.message);
+  } catch (err) { console.error('home visit error:', err.message || err); }
+});
+app.get('/api/home/admin/links', async (req, res) => {
+  try {
+    if (!(await lazyjoRequireAdmin(req, res))) return;
+    if (!supabase) return res.status(503).json({ error: 'Supabase is not configured' });
+    const { data, error } = await supabase.rpc('home_link_stats');
+    if (error) {
+      if (/could not find the function|does not exist/i.test(error.message || '')) return res.json({ setup: true, links: [] });
+      throw error;
+    }
+    res.json(data || { links: [] });
+  } catch (err) {
+    console.error('home links admin error:', err.message || err);
+    res.status(500).json({ error: 'Could not load the homepage links' });
+  }
+});
+
 app.post('/api/contact', async (req, res) => {
   try {
     const { name, email, msg, topic, website } = req.body || {};

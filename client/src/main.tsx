@@ -1,5 +1,6 @@
 import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
+import { countVisit } from "./home/visits";
 
 /* lightningwolves.studio/ = the homepage (src/home). The old site lives at /invincible-wolf (Jo 2026-12-30: hidden, not linked).
    Old links that still point at / are sent on: ?wolf=lazy-jo opens Lazy Jo on the homepage; any other old link
@@ -27,6 +28,7 @@ const OldSite = lazy(() => import("./OldSite"));
 const which = route();
 
 if (which === "home") {
+  countVisit();   // ?src=ig-bio and the like: which link brought them (home/visits.ts)
   // the page behind the homepage matches its day/night look, so nothing flashes white or black around it
   let dark = false;
   try { dark = localStorage.getItem("lw-home-theme") === "dark"; } catch { /* private mode */ }

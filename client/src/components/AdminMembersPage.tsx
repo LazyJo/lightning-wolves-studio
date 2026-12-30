@@ -19,10 +19,12 @@ import {
   Mail,
   DoorOpen,
   Package,
+  Link2,
 } from "lucide-react";
 import { initSupabase } from "../lib/supabaseClient";
 import LazyJoFansTab from "./admin/LazyJoFansTab";
 import LazyJoRoomsTab from "./admin/LazyJoRoomsTab";
+import HomeLinksTab from "./admin/HomeLinksTab";
 import MerchOrdersTab from "./admin/MerchOrdersTab";
 import { useProfile } from "../lib/useProfile";
 import { useSession } from "../lib/useSession";
@@ -97,7 +99,7 @@ function displayNameOf(m: { display_name: string | null; email: string | null })
   return m.display_name || m.email?.split("@")[0] || "Wolf";
 }
 
-type Tab = "members" | "subscriptions" | "hub" | "studio" | "requests" | "fans" | "rooms" | "merch";
+type Tab = "members" | "subscriptions" | "hub" | "studio" | "requests" | "fans" | "rooms" | "merch" | "links";
 
 interface Props {
   onBack: () => void;
@@ -328,6 +330,9 @@ export default function AdminPage({ onBack }: Props) {
           <TabBtn active={tab === "merch"} onClick={() => setTab("merch")}>
             <Package size={14} /> Merch orders
           </TabBtn>
+          <TabBtn active={tab === "links"} onClick={() => setTab("links")}>
+            <Link2 size={14} /> Homepage links
+          </TabBtn>
           <TabBtn active={tab === "requests"} onClick={() => setTab("requests")}>
             <Zap size={14} /> Requests
             {pendingRequestCount > 0 && (
@@ -442,6 +447,7 @@ export default function AdminPage({ onBack }: Props) {
             {tab === "fans" && <LazyJoFansTab accessToken={accessToken} />}
             {tab === "rooms" && <LazyJoRoomsTab accessToken={accessToken} />}
             {tab === "merch" && <MerchOrdersTab accessToken={accessToken} />}
+            {tab === "links" && <HomeLinksTab accessToken={accessToken} />}
             {tab === "requests" && (
               <RequestsTab
                 onMembersChanged={(targetId, nextCredits) => {

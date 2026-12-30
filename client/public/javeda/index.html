@@ -2513,11 +2513,11 @@ function goalCard(){
     '<a class="btn gold small" href="/lazyjo/?src=javeda-goal" target="_blank" rel="noopener">Own a song</a></span>';
   return '<article class="daily goalc' + (g.reached ? ' won' : '') + (anim ? ' anim' : '') + '">' +
     (g.cover ? '<img class="gcov" src="' + esc(g.cover) + '" alt="" loading="lazy">' : '') +
-    '<span class="dl">' + (g.reached ? 'Goal reached' : 'Next song &middot; we open it together') + '</span>' +
+    '<span class="dl">' + (g.reached ? 'Goal reached' : 'Make it public &middot; together') + '</span>' +
     '<span class="dt">Level ' + g.level + ' &middot; ' + esc(g.title) + '</span>' +
     '<div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + g.goal + '" aria-valuenow="' + n + '"><i style="--p:' + pct.toFixed(1) + '%"></i></div>' +
     '<div class="gnum"><b data-i18n-skip>' + fmt(n) + ' / ' + fmt(g.goal) + '</b><span>supporters</span></div>' +
-    '<p class="dd">' + (g.reached ? 'You did it! The new level opens now and the song drops on Spotify soon.' : 'When enough of you own a song, the next level opens for everyone and the song drops on Spotify.') + '</p>' +
+    '<p class="dd">' + (g.reached ? 'You did it! The new level opens now and the song comes out on Spotify, Apple Music and every streaming platform soon.' : 'When enough of you own a song, the next level opens for everyone and the song comes out on Spotify, Apple Music and every streaming platform.') + '</p>' +
     (g.reached ? '' : '<p class="dl2">Each buyer counts once. A merch order counts five times.</p>') +
     (buy ? '<div class="row">' + buy + '</div>' : '') + '</article>';
 }
@@ -6070,12 +6070,12 @@ function fanCard(k){
   if (k === "goal"){
     const g = relGoal, n = Math.min(g.count || 0, g.goal), pct = n / g.goal * 100;
     return { cls:"fgl" + (g.reached ? " won" : ""), html:(g.reached ? FAN_SPARKS : "") + FAN_X +
-      '<div class="eb">' + (g.reached ? 'Goal reached' : 'Next song &middot; we open it together') + '</div>' +
+      '<div class="eb">' + (g.reached ? 'Goal reached' : 'Make it public &middot; together') + '</div>' +
       (g.cover ? '<div class="gpc"><img src="' + esc(g.cover) + '" alt=""><span data-i18n-skip>' + g.level + '</span></div>' : '') +
       '<h3 id="fcT" data-i18n-skip>' + esc(g.title) + '</h3>' +
       '<div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + g.goal + '" aria-valuenow="' + n + '"><i style="--p:' + pct.toFixed(1) + '%"></i></div>' +
       '<div class="gnum"><b data-i18n-skip>' + fmt(n) + ' / ' + fmt(g.goal) + '</b><span>supporters</span></div>' +
-      '<p>' + (g.reached ? 'You did it! The new level opens now and the song drops on Spotify soon.' : 'When enough of you own a song, the next level opens for everyone and the song drops on Spotify.') + '</p>' +
+      '<p>' + (g.reached ? 'You did it! The new level opens now and the song comes out on Spotify, Apple Music and every streaming platform soon.' : 'When enough of you own a song, the next level opens for everyone and the song comes out on Spotify, Apple Music and every streaming platform.') + '</p>' +
       (g.reached ? '<button class="btn fgo fmg" type="button" data-close>&#9889;&nbsp; Yes!</button>'
         : '<p class="fine">Each buyer counts once. A merch order counts five times.</p>' +
           fanA("fgo fmg", "/lazyjo/?src=javeda-goal", "", "Own a song") + fanA("fol", "/merch?src=javeda-goal", "", "Merch") + FAN_NO) };

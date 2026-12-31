@@ -16,7 +16,7 @@ import "./home.css";
    White by default, night mode with the moon button (localStorage lw-home-theme). */
 
 type Theme = "light" | "dark";
-type CardId = "music" | "videos" | "shop" | "join" | "links" | "contact";
+type CardId = "music" | "videos" | "shop" | "join" | "links" | "contact" | "book" | "collab";
 
 const SITE = A.preview ? "https://lightningwolves.studio" : "";
 const ext = A.preview ? { target: "_blank", rel: "noopener" } : {};
@@ -303,7 +303,7 @@ function LinksCard({ onClose }: { onClose: () => void }) {
 }
 
 /* ---------- Contact (pack page) ---------- */
-const TOPICS = ["Bookings", "Press", "My album as a game", "Something else"];
+const TOPICS = ["Press", "My album as a game", "Something else"];
 function ContactCard({ onClose }: { onClose: () => void }) {
   const [topic, setTopic] = useState(TOPICS[0]);
   const [f, setF] = useState({ name: "", email: "", msg: "", website: "" });
@@ -322,7 +322,7 @@ function ContactCard({ onClose }: { onClose: () => void }) {
         <div className="hm-done"><span className="hm-round is-big"><Icon name="bolt" size={26} /></span><h3 className="hm-h3">Message sent</h3><p className="hm-p">Thanks, {f.name.split(" ")[0] || "friend"}. We read every message and answer from our own inbox.</p></div>
       ) : (
         <form className="hm-form" onSubmit={send}>
-          <p className="hm-p">Bookings, press, or you're an artist and want your album turned into a game: tell us.</p>
+          <p className="hm-p">Press, or you're an artist and want your album turned into a game: tell us. Booking Lazy Jo? Use Book.</p>
           <div className="hm-chips" role="radiogroup" aria-label="What is it about?">
             {TOPICS.map((t) => <button type="button" key={t} role="radio" aria-checked={topic === t} className={topic === t ? "on" : ""} onClick={() => setTopic(t)}>{t}</button>)}
           </div>
@@ -334,6 +334,79 @@ function ContactCard({ onClose }: { onClose: () => void }) {
           {/* spam trap: people never see or fill this */}
           <input className="hm-sr" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} />
           <button className="hm-btn is-ink is-block" disabled={state === "busy"}>{state === "busy" ? "Sending…" : "Send"}</button>
+          {state === "error" && <p className="hm-small hm-warn">That didn't go through. Try again in a moment.</p>}
+        </form>
+      )}
+    </Sheet>
+  );
+}
+
+/* ---------- Book Lazy Jo + Collabs & brands (Jo 2026-12-31) ----------
+   Two short forms on the contact route (`kind` + `details`): shows from €400 for 30-60 min, travel and sound outside the
+   area extra; features and brand deals have their own form. Jo answers each one from his inbox, nothing is paid here. */
+type Ask = { q: string; key: string; opts: string[] };
+function RequestCard({ kind, onClose }: { kind: "book" | "collab"; onClose: () => void }) {
+  const book = kind === "book";
+  const TYPES = book ? ["Live show / festival", "Private event"] : ["Feature / collab", "Brand deal / content"];
+  const ASKS: Ask[] = book ? [
+    { q: "Expected crowd", key: "Crowd", opts: ["Under 100", "100–300", "300–1,000", "1,000+"] },
+    { q: "Set length", key: "Set", opts: ["30 min", "45 min", "60 min", "Longer"] },
+  ] : [];
+  const [topic, setTopic] = useState(TYPES[0]);
+  const [pick, setPick] = useState<Record<string, string>>({});
+  const [f, setF] = useState({ name: "", email: "", msg: "", website: "", date: "", city: "", venue: "", link: "", when: "" });
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault(); setState("busy");
+    const details: Record<string, string> = book
+      ? { Date: f.date, City: f.city, "Venue / event": f.venue, ...pick }
+      : { Link: f.link, Timing: f.when };
+    if (A.preview) { setTimeout(() => setState("done"), 600); return; }
+    try {
+      const r = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: f.name, email: f.email, msg: f.msg, website: f.website, topic, kind, details }) });
+      setState(r.ok ? "done" : "error");
+    } catch { setState("error"); }
+  };
+  const title = book ? "Book Lazy Jo" : "Collabs & brands";
+  return (
+    <Sheet title={title} label={title} onClose={onClose}>
+      {state === "done" ? (
+        <div className="hm-done"><span className="hm-round is-big"><Icon name="bolt" size={26} /></span><h3 className="hm-h3">Request sent</h3><p className="hm-p">Thanks, {f.name.split(" ")[0] || "friend"}. Lazy Jo reads every request and answers personally, usually within a few days.</p></div>
+      ) : (
+        <form className="hm-form" onSubmit={send}>
+          {book
+            ? <p className="hm-p"><strong>Shows from €400</strong> (30–60 min). Travel and sound outside the area are extra.</p>
+            : <p className="hm-p">A feature on your song, or a campaign for your brand: tell Lazy Jo what you have in mind.</p>}
+          <div className="hm-chips" role="radiogroup" aria-label={book ? "Type of event" : "What is it?"}>
+            {TYPES.map((t) => <button type="button" key={t} role="radio" aria-checked={topic === t} className={topic === t ? "on" : ""} onClick={() => setTopic(t)}>{t}</button>)}
+          </div>
+          {book ? (<>
+            <div className="hm-two">
+              <label className="hm-field"><span className="hm-fl">Date</span><input type="date" required value={f.date} onChange={set("date")} /></label>
+              <label className="hm-field"><span className="hm-sr">City</span><input required autoComplete="address-level2" placeholder="City" value={f.city} onChange={set("city")} /></label>
+            </div>
+            <label className="hm-field"><span className="hm-sr">Venue or event</span><input placeholder="Venue or event name" value={f.venue} onChange={set("venue")} /></label>
+            {ASKS.map((a) => (
+              <div key={a.key}>
+                <p className="hm-q">{a.q}</p>
+                <div className="hm-chips" role="radiogroup" aria-label={a.q}>
+                  {a.opts.map((o) => <button type="button" key={o} role="radio" aria-checked={pick[a.key] === o} className={pick[a.key] === o ? "on" : ""} onClick={() => setPick({ ...pick, [a.key]: o })}>{o}</button>)}
+                </div>
+              </div>
+            ))}
+          </>) : (<>
+            <label className="hm-field"><span className="hm-sr">Link</span><input type="url" inputMode="url" autoCapitalize="none" placeholder={topic === "Feature / collab" ? "Link to your song or demo" : "Your brand's website or Instagram"} value={f.link} onChange={set("link")} /></label>
+            <label className="hm-field"><span className="hm-sr">Timing</span><input placeholder="When do you need it?" value={f.when} onChange={set("when")} /></label>
+          </>)}
+          <div className="hm-two">
+            <label className="hm-field"><span className="hm-sr">Name</span><input required autoComplete="name" placeholder="Your name" value={f.name} onChange={set("name")} /></label>
+            <label className="hm-field"><span className="hm-sr">Email</span><input type="email" required autoComplete="email" autoCapitalize="none" placeholder="you@email.com" value={f.email} onChange={set("email")} /></label>
+          </div>
+          <label className="hm-field is-area"><span className="hm-sr">Message</span><textarea required={!book} rows={3} placeholder={book ? "Anything else? (optional)" : "Tell us about it"} value={f.msg} onChange={set("msg")} /></label>
+          <input className="hm-sr" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website} onChange={set("website")} />
+          <button className="hm-btn is-ink is-block" disabled={state === "busy"}>{state === "busy" ? "Sending…" : "Send request"}</button>
           {state === "error" && <p className="hm-small hm-warn">That didn't go through. Try again in a moment.</p>}
         </form>
       )}
@@ -449,6 +522,8 @@ export default function Home() {
             <div className="hm-more">
               <button onClick={() => setCard("videos")}>Videos</button>
               <a href={LINKS.merch} {...ext}>Shop</a>
+              <button onClick={() => setCard("book")}>Book</button>
+              <button onClick={() => setCard("collab")}>Collabs</button>
               <button onClick={() => setCard("contact")}>Contact</button>
             </div>
           </nav>
@@ -463,6 +538,8 @@ export default function Home() {
       {card === "join" && <JoinCard onClose={close} />}
       {card === "links" && <LinksCard onClose={close} />}
       {card === "contact" && <ContactCard onClose={close} />}
+      {card === "book" && <RequestCard kind="book" onClose={close} />}
+      {card === "collab" && <RequestCard kind="collab" onClose={close} />}
       {landed && <Landed d={landed} onClose={() => setLanded(null)} />}
       {toast && <div className="hm-toast" role="status">{toast}</div>}
       {intro && <Intro onDone={endIntro} />}
@@ -492,7 +569,7 @@ function JoPage({ theme, flip, back, open, card }: { theme: Theme; flip: () => v
   const pill = useRef<HTMLAnchorElement>(null);
   const [zap, setZap] = useState(0);
   const onLand = useCallback(() => setZap((z) => z + 1), []);
-  const menu: { id: CardId; label: string }[] = [{ id: "music", label: "Music" }, { id: "videos", label: "Videos" }, { id: "shop", label: "Shop" }, { id: "join", label: "Join" }, { id: "links", label: "Links" }];
+  const menu: { id: CardId; label: string }[] = [{ id: "music", label: "Music" }, { id: "videos", label: "Videos" }, { id: "shop", label: "Shop" }, { id: "book", label: "Book" }, { id: "collab", label: "Collabs" }, { id: "join", label: "Join" }, { id: "links", label: "Links" }];
   return (
     <section className="hm-jo" aria-label="Lazy Jo">
       <header className="hm-top">

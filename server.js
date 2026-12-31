@@ -1125,7 +1125,10 @@ async function lazyjoSendEmails(messages) {
 // Homepage Contact form (Jo 2026-12-30: "email to my inbox"). Each message is kept in the private bucket
 // (lazyjo-masters/contact/<time>.json, so nothing is lost if email fails) and mailed to CONTACT_EMAIL, else
 // MERCH_NOTIFY_EMAIL (the inbox the merch orders go to), with Reply going straight to the sender.
-const CONTACT_TOPICS = new Set(['Bookings', 'Press', 'My album as a game', 'Something else']);
+const CONTACT_TOPICS = new Set(['Bookings', 'Press', 'My album as a game', 'Something else',
+  // the homepage's Book Lazy Jo + Collabs & brands forms (2026-12-31): same route, `kind` + a few `details`
+  'Live show / festival', 'Private event', 'Feature / collab', 'Brand deal / content']);
+const CONTACT_KINDS = { book: { tag: 'Booking', eyebrow: 'Lazy Jo · Booking request' }, collab: { tag: 'Collab/Brand', eyebrow: 'Lazy Jo · Collab / brand request' } };
 const contactHits = new Map();
 // Homepage link counter (supabase-home-links.sql): a link with ?src=<name> (the Instagram bio: ?src=ig-bio) is counted,
 // never who it was. The homepage sends 'person' (a device's first visit by that link) or 'click' (opened again).
@@ -1164,7 +1167,15 @@ app.get('/api/home/admin/links', async (req, res) => {
 
 app.post('/api/contact', async (req, res) => {
   try {
-    const { name, email, msg, topic, website } = req.body || {};
+    const { name, email, msg, topic, website, kind: rawKind, details: rawDetails } = req.body || {};
+    const kind = CONTACT_KINDS[rawKind] ? rawKind : null;
+    const details = [];
+    if (kind && rawDetails && typeof rawDetails === 'object') {
+      for (const [k, v] of Object.entries(rawDetails).slice(0, 10)) {
+        const key = String(k).trim().slice(0, 40), val = String(v == null ? '' : v).trim().slice(0, 300);
+        if (key && val) details.push([key, val]);
+      }
+    }
     if (website) return res.json({ ok: true }); // honeypot
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     const now = Date.now();
@@ -1175,9 +1186,9 @@ app.post('/api/contact', async (req, res) => {
     const cleanEmail = String(email || '').trim().toLowerCase().slice(0, 200);
     const cleanMsg = String(msg || '').trim().slice(0, 5000);
     const cleanTopic = CONTACT_TOPICS.has(topic) ? topic : 'Something else';
-    if (!cleanName || !cleanMsg) return res.status(400).json({ error: 'Add your name and a message.' });
+    if (!cleanName || (!cleanMsg && !(kind === 'book' && details.length))) return res.status(400).json({ error: 'Add your name and a message.' });
     if (!LAZYJO_EMAIL_RE.test(cleanEmail)) return res.status(400).json({ error: 'That email doesn’t look right.' });
-    const record = { at: new Date(now).toISOString(), topic: cleanTopic, name: cleanName, email: cleanEmail, msg: cleanMsg };
+    const record = { at: new Date(now).toISOString(), topic: cleanTopic, name: cleanName, email: cleanEmail, msg: cleanMsg, ...(kind ? { kind, details: Object.fromEntries(details) } : {}) };
 
     let kept = false;
     if (supabase) {
@@ -1189,11 +1200,13 @@ app.post('/api/contact', async (req, res) => {
     let mailed = false;
     if (to) {
       const body = lazyjoEsc(cleanMsg).replace(/\n/g, '<br>');
+      const k = kind ? CONTACT_KINDS[kind] : null;
+      const facts = details.map(([a, b]) => `<strong>${lazyjoEsc(a)}:</strong> ${lazyjoEsc(b)}`).join('<br>');
       const html = lazyjoEmailHtml({
-        eyebrow: 'Lightning Wolves · Contact', heading: `${cleanTopic}: ${cleanName}`,
-        paragraphs: [`From ${cleanName} &lt;${lazyjoEsc(cleanEmail)}&gt;`, body, 'Hit Reply to answer them.'],
+        eyebrow: k ? k.eyebrow : 'Lightning Wolves · Contact', heading: `${cleanTopic}: ${lazyjoEsc(cleanName)}`,
+        paragraphs: [`From ${lazyjoEsc(cleanName)} &lt;${lazyjoEsc(cleanEmail)}&gt;`, ...(facts ? [facts] : []), ...(body ? [body] : []), 'Hit Reply to answer them.'],
       });
-      const { error } = await lazyjoSendEmails([{ to, subject: `[Contact] ${cleanTopic} from ${cleanName}`, html, replyTo: cleanEmail }]);
+      const { error } = await lazyjoSendEmails([{ to, subject: `[${k ? k.tag : 'Contact'}] ${cleanTopic} from ${cleanName}`, html, replyTo: cleanEmail }]);
       if (error) console.error('contact: mail failed', error); else mailed = true;
     }
     if (!kept && !mailed) return res.status(503).json({ error: 'Messages can’t be sent right now. Try again later.' });

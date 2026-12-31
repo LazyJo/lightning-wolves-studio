@@ -389,7 +389,7 @@
 .mu-wall { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; outline: none; }
 .mu-wall:active { cursor: grabbing; }
 .mu-layer { position: absolute; left: 0; top: 0; will-change: transform; }
-.mu-tile { position: absolute; display: block; text-align: left; -webkit-touch-callout: none; }
+.mu-tile { position: absolute; left: 0; top: 0; display: block; text-align: left; -webkit-touch-callout: none; }
 .mu-tile img { display: block; object-fit: cover; border-radius: 4px; background: var(--chip); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.45); transition: transform 220ms var(--ease); -webkit-user-drag: none; pointer-events: none; }
 .mu-tile span { display: block; margin-top: 8px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (hover: hover) and (pointer: fine) { .mu-tile:hover img { transform: translateY(-3px) scale(1.03); } }

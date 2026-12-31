@@ -47,8 +47,10 @@ function Wall({ onPick }: { onPick: (i: number) => void }) {
   const [cell, setCell] = useState({ cx: 0, cy: 0 });
   const cur = useRef(cell);
   const apply = useCallback(() => {
+    // the layer moves by the full offset and every tile sits at its own wall spot, so the picture never depends on
+    // React having re-rendered yet (re-basing the layer per cell made the whole wall jump one cover for a frame)
     const p = pos.current, cx = Math.floor(-p.x / TW), cy = Math.floor(-p.y / TH);
-    if (layer.current) layer.current.style.transform = `translate3d(${cx * TW + p.x}px, ${cy * TH + p.y}px, 0)`;
+    if (layer.current) layer.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
     if (cx !== cur.current.cx || cy !== cur.current.cy) { cur.current = { cx, cy }; setCell(cur.current); }
   }, [TW, TH]);
   // start centred on the newest song, then drift slowly until someone touches it
@@ -94,9 +96,10 @@ function Wall({ onPick }: { onPick: (i: number) => void }) {
     const k = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
     if (!k) return; e.preventDefault(); pos.current.drift = false; pos.current.vx = k[0] * 14; pos.current.vy = k[1] * 14;
   };
-  const cols = Math.ceil(w / TW) + 2, rows = Math.ceil(h / TH) + 2;
+  // one spare ring of covers all round, so a fast fling never shows an empty edge before the next render
+  const cols = Math.ceil(w / TW) + 3, rows = Math.ceil(h / TH) + 3;
   const tiles: { c: number; r: number; i: number }[] = [];
-  if (w) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) tiles.push({ c, r, i: at(cell.cx + c, cell.cy + r) });
+  if (w) for (let r = -1; r < rows - 1; r++) for (let c = -1; c < cols - 1; c++) tiles.push({ c: cell.cx + c, r: cell.cy + r, i: at(cell.cx + c, cell.cy + r) });
   return (
     <div ref={box} className="mu-wall" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} tabIndex={0}
       aria-label="All of Lazy Jo's songs. Drag in any direction, tap a cover to open it.">
@@ -104,9 +107,9 @@ function Wall({ onPick }: { onPick: (i: number) => void }) {
         {tiles.map(({ c, r, i }) => {
           const s = SONGS[i];
           return (
-            <button key={`${cell.cx + c}:${cell.cy + r}`} className="mu-tile" data-i={i} style={{ left: c * TW, top: r * TH, width: TS }}
+            <button key={`${c}:${r}`} className="mu-tile" data-i={i} style={{ transform: `translate3d(${c * TW}px, ${r * TH}px, 0)`, width: TS }}
               onKeyDown={(e) => e.key === "Enter" && onPick(i)} aria-label={s.title} tabIndex={-1}>
-              <img src={A.cover(s.cover || "")} alt="" draggable={false} loading="lazy" style={{ width: TS, height: TS }} />
+              <img src={A.cover(s.cover || "")} alt="" draggable={false} decoding="async" style={{ width: TS, height: TS }} />
               <span>{s.title}</span>
             </button>
           );

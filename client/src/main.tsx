@@ -7,10 +7,20 @@ import { countVisit } from "./home/visits";
    (another wolf, a challenge, a Studio payment return, a sign-in email) opens the old site, as before. */
 export const OLD_SITE = "/invincible-wolf";
 
+/* Lazy Jo's own domain (2026-12-31, his Instagram bio): it serves this same site, and its front door opens his page and is
+   counted in admin "Homepage links" under its own name. Google keeps lightningwolves.studio as the address (Home's canonical). */
+const OWN_DOMAINS: Record<string, string> = { "lazyjomusic.com": "lazyjomusic", "lazyjo.music": "lazyjo-music" };
+
 function route(): "home" | "old" {
   const { pathname, search, hash } = window.location;
   if (pathname === OLD_SITE || pathname.startsWith(OLD_SITE + "/")) return "old";
   const q = new URLSearchParams(search);
+  const own = OWN_DOMAINS[location.hostname.replace(/^www\./, "")];
+  if (own && pathname === "/" && !q.has("a") && !q.has("wolf")) {
+    q.set("a", "lazy-jo");
+    if (!q.has("src")) q.set("src", own);
+    history.replaceState(null, "", `/?${q}${hash}`);
+  }
   const wolf = q.get("wolf");
   if (wolf === "lazy-jo") {
     q.delete("wolf"); q.set("a", "lazy-jo");

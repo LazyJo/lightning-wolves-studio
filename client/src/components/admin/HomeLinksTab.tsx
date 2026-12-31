@@ -8,7 +8,7 @@ interface Stats { since?: string | null; links: LinkRow[]; setup?: boolean }
 
 const fmt = (d: string) => new Date(d + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 // friendly names for the tags Jo uses; any other tag shows as it is
-const NAMES: Record<string, string> = { "ig-bio": "Instagram bio", ig: "Instagram", "ig-story": "Instagram story", tiktok: "TikTok", yt: "YouTube", discord: "Discord", komi: "komi page" };
+const NAMES: Record<string, string> = { "ig-bio": "Instagram bio", ig: "Instagram", "ig-story": "Instagram story", tiktok: "TikTok", yt: "YouTube", discord: "Discord", komi: "komi page", lazyjomusic: "lazyjomusic.com", "lazyjo-music": "lazyjo.music" };
 
 export default function HomeLinksTab({ accessToken }: { accessToken: string | null }) {
   const [stats, setStats] = useState<Stats | null>(null);

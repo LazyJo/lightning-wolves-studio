@@ -268,6 +268,10 @@
 .hm-chips button.on { background: var(--ink); color: var(--card); box-shadow: none; }
 .hm-fl { flex: none; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
 .hm-field input[type="date"] { color-scheme: light dark; }
+.hm-info { margin-top: 10px; box-shadow: inset 0 0 0 1px var(--line); border-radius: 14px; padding: 10px 14px; }
+.hm-info span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.hm-info small { font-size: 12px; color: var(--mute); }
+@media (hover: hover) and (pointer: fine) { .hm-info:hover { background: var(--chip); } }
 .hm-q { margin: 2px 0 8px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
 .hm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .hm-two > * { min-width: 0; }

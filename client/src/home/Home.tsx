@@ -345,6 +345,12 @@ function ContactCard({ onClose }: { onClose: () => void }) {
    Two short forms on the contact route (`kind` + `details`): shows from €400 for 30-60 min, travel and sound outside the
    area extra; features and brand deals have their own form. Jo answers each one from his inbox, nothing is paid here. */
 type Ask = { q: string; key: string; opts: string[] };
+/* Jo's feature-request folders (Google Drive, 2026-12-31): one for professional artists/labels, one for independent artists. */
+const FEATURE_INFO: Record<string, string> = {
+  "Professional artist / label": "https://drive.google.com/drive/folders/1zjOuqUvek3zTEXKb2OBber6AAMsifq-vPgIYYERC5DwbuX-wtTywXThRyI5UkaYPIlrwoAWQ",
+  "Independent artist": "https://drive.google.com/drive/folders/1mFijSGn0fxnVxPJJFqEPq9CpdWNch4KGqd6VlzxyAkuquQu-FtIf61r2nTLLrbb4wU6B6jYs",
+};
+const WHO = Object.keys(FEATURE_INFO);
 function RequestCard({ kind, onClose }: { kind: "book" | "collab"; onClose: () => void }) {
   const book = kind === "book";
   const TYPES = book ? ["Live show / festival", "Private event"] : ["Feature / collab", "Brand deal / content"];
@@ -353,6 +359,8 @@ function RequestCard({ kind, onClose }: { kind: "book" | "collab"; onClose: () =
     { q: "Set length", key: "Set", opts: ["30 min", "45 min", "60 min", "Longer"] },
   ] : [];
   const [topic, setTopic] = useState(TYPES[0]);
+  const [who, setWho] = useState(WHO[0]);
+  const feature = !book && topic === "Feature / collab";
   const [pick, setPick] = useState<Record<string, string>>({});
   const [f, setF] = useState({ name: "", email: "", msg: "", website: "", date: "", city: "", venue: "", link: "", when: "" });
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
@@ -361,7 +369,7 @@ function RequestCard({ kind, onClose }: { kind: "book" | "collab"; onClose: () =
     e.preventDefault(); setState("busy");
     const details: Record<string, string> = book
       ? { Date: f.date, City: f.city, "Venue / event": f.venue, ...pick }
-      : { Link: f.link, Timing: f.when };
+      : { ...(feature ? { Artist: who } : {}), Link: f.link, Timing: f.when };
     if (A.preview) { setTimeout(() => setState("done"), 600); return; }
     try {
       const r = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -397,6 +405,13 @@ function RequestCard({ kind, onClose }: { kind: "book" | "collab"; onClose: () =
               </div>
             ))}
           </>) : (<>
+            {feature && (<div>
+              <p className="hm-q">Who are you?</p>
+              <div className="hm-chips" role="radiogroup" aria-label="Who are you?">
+                {WHO.map((w) => <button type="button" key={w} role="radio" aria-checked={who === w} className={who === w ? "on" : ""} onClick={() => setWho(w)}>{w}</button>)}
+              </div>
+              <a className="hm-row hm-info" href={FEATURE_INFO[who]} {...NEW_TAB}><Icon name="record" size={20} /><span><b>How features work</b><small>{who === WHO[0] ? "For professionals" : "For independent artists"} · read this first</small></span><Icon name="arrow" size={16} /></a>
+            </div>)}
             <label className="hm-field"><span className="hm-sr">Link</span><input type="url" inputMode="url" autoCapitalize="none" placeholder={topic === "Feature / collab" ? "Link to your song or demo" : "Your brand's website or Instagram"} value={f.link} onChange={set("link")} /></label>
             <label className="hm-field"><span className="hm-sr">Timing</span><input placeholder="When do you need it?" value={f.when} onChange={set("when")} /></label>
           </>)}

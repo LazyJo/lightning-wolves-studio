@@ -4,6 +4,8 @@
    it was; this browser keeps the note that makes a device count once. Devices where Lazy Jo opened the admin tab
    (lw-home-creator) or is a JAVEDA creator (javeda.creatorDevice) are never counted. The tag then leaves the address bar
    so a shared or bookmarked link doesn't carry it. */
+import { joInAddress } from "./domain";
+
 const KEY = "lw-home-link";
 const SRC = /^[a-z0-9][a-z0-9_-]{0,23}$/;
 
@@ -27,7 +29,7 @@ export function countVisit() {
     if (!what) return;
     seen[src] = now;
     localStorage.setItem(KEY, JSON.stringify(seen));
-    const page = q.get("a") === "lazy-jo" ? "lazy-jo" : "home";
+    const page = joInAddress(q) ? "lazy-jo" : "home";
     void fetch("/api/home/visit", {
       method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ src, what, page }),

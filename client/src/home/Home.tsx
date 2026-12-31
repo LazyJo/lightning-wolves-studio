@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ownDomain, joInAddress } from "./domain";
 import { JOIN_CONSENT_TEXT } from "../lazyjo/catalog";
 import { saveRoom, roomToken } from "../lazyjo/room/roomStore";
 import { A } from "./assets";
@@ -441,7 +442,7 @@ function useTheme(): [Theme, () => void] {
   return [t, () => setT((x) => (x === "dark" ? "light" : "dark"))];
 }
 
-const readView = () => (new URLSearchParams(location.search).get("a") === "lazy-jo" ? "jo" : "pack");
+const readView = () => (joInAddress(new URLSearchParams(location.search)) ? "jo" : "pack");
 
 export default function Home() {
   const [theme, flip] = useTheme();
@@ -492,7 +493,9 @@ export default function Home() {
 
   const go = (v: "pack" | "jo") => {
     const u = new URL(location.href);
-    if (v === "jo") u.searchParams.set("a", "lazy-jo"); else u.searchParams.delete("a");
+    // on Lazy Jo's own domain his page is the clean "/" and the pack page carries ?a=pack (home/domain.ts)
+    if (ownDomain()) { if (v === "pack") u.searchParams.set("a", "pack"); else u.searchParams.delete("a"); }
+    else if (v === "jo") u.searchParams.set("a", "lazy-jo"); else u.searchParams.delete("a");
     u.searchParams.delete("intro");
     try { history.pushState(null, "", u); } catch { /* sandboxed preview */ }
     setCard(null); setView(v); scrollTo(0, 0);

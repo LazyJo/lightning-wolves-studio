@@ -1,24 +1,21 @@
 import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { countVisit } from "./home/visits";
+import { ownDomain } from "./home/domain";
 
 /* lightningwolves.studio/ = the homepage (src/home). The old site lives at /invincible-wolf (Jo 2026-12-30: hidden, not linked).
    Old links that still point at / are sent on: ?wolf=lazy-jo opens Lazy Jo on the homepage; any other old link
    (another wolf, a challenge, a Studio payment return, a sign-in email) opens the old site, as before. */
 export const OLD_SITE = "/invincible-wolf";
 
-/* Lazy Jo's own domain (2026-12-31, his Instagram bio): it serves this same site, and its front door opens his page and is
-   counted in admin "Homepage links" under its own name. Google keeps lightningwolves.studio as the address (Home's canonical). */
-const OWN_DOMAINS: Record<string, string> = { "lazyjomusic.com": "lazyjomusic", "lazyjo.music": "lazyjo-music" };
-
 function route(): "home" | "old" {
   const { pathname, search, hash } = window.location;
   if (pathname === OLD_SITE || pathname.startsWith(OLD_SITE + "/")) return "old";
   const q = new URLSearchParams(search);
-  const own = OWN_DOMAINS[location.hostname.replace(/^www\./, "")];
-  if (own && pathname === "/" && !q.has("a") && !q.has("wolf")) {
-    q.set("a", "lazy-jo");
-    if (!q.has("src")) q.set("src", own);
+  // Lazy Jo's own domain (home/domain.ts): its front door is counted under the domain's name; countVisit() then takes the tag away
+  const own = ownDomain();
+  if (own && pathname === "/" && !q.has("a") && !q.has("wolf") && !q.has("src")) {
+    q.set("src", own);
     history.replaceState(null, "", `/?${q}${hash}`);
   }
   const wolf = q.get("wolf");

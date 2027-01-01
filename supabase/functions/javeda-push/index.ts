@@ -152,23 +152,6 @@ const NEWS: Record<string, { url: string; title: Words; body: Words }> = {
       zh: "已经有 50 人把 JAVEDA 装进手机。真心感谢！点开看看接下来有什么。",
       tw: "已經有 50 人把 JAVEDA 裝進手機。真心感謝！點開看看接下來有什麼。",
       pt: "50 de vocês puseram o JAVEDA no telemóvel. Obrigado, a sério. Toca para veres o que vem aí." } },
-  // the New Year / comeback reel (Jo, 2027-01-01): the tap opens JAVEDA with its card (?ny27)
-  ny27: { url: "/javeda/?ny27",
-    title: { en: "Happy New Year from Lazy Jo 🎆", nl: "Gelukkig nieuwjaar van Lazy Jo 🎆", fr: "Bonne année de la part de Lazy Jo 🎆",
-      es: "Feliz Año Nuevo de Lazy Jo 🎆", de: "Frohes neues Jahr von Lazy Jo 🎆", it: "Buon anno da Lazy Jo 🎆",
-      tr: "Lazy Jo'dan mutlu yıllar 🎆", ja: "Lazy Joからあけましておめでとう🎆", zh: "Lazy Jo 祝你新年快乐 🎆", tw: "Lazy Jo 祝你新年快樂 🎆",
-      pt: "Feliz Ano Novo do Lazy Jo 🎆" },
-    body: { en: "Lazy Jo is back for 2027. New video on Instagram: the songs, JAVEDA and what's coming. Tap to watch.",
-      nl: "Lazy Jo is terug voor 2027. Nieuwe video op Instagram: de nummers, JAVEDA en wat er komt. Tik om te kijken.",
-      fr: "Lazy Jo est de retour pour 2027. Nouvelle vidéo sur Instagram : les morceaux, JAVEDA et la suite. Touche pour regarder.",
-      es: "Lazy Jo vuelve en 2027. Nuevo vídeo en Instagram: las canciones, JAVEDA y lo que viene. Toca para verlo.",
-      de: "Lazy Jo ist zurück für 2027. Neues Video auf Instagram: die Songs, JAVEDA und was kommt. Tipp zum Anschauen.",
-      it: "Lazy Jo torna nel 2027. Nuovo video su Instagram: le canzoni, JAVEDA e cosa arriva. Tocca per guardarlo.",
-      tr: "Lazy Jo 2027 için geri döndü. Instagram'da yeni video: şarkılar, JAVEDA ve sırada olanlar. İzlemek için dokun.",
-      ja: "Lazy Joが2027年にカムバック。Instagramに新しい動画：曲、JAVEDA、これから。タップして見てね。",
-      zh: "Lazy Jo 2027 回归。Instagram 新视频：歌曲、JAVEDA 和接下来的计划。点开观看。",
-      tw: "Lazy Jo 2027 回歸。Instagram 新影片：歌曲、JAVEDA 和接下來的計畫。點開觀看。",
-      pt: "O Lazy Jo está de volta em 2027. Vídeo novo no Instagram: as músicas, o JAVEDA e o que vem aí. Toca para ver." } },
 };
 const L = (s: Sub): Lang => (["en", "nl", "fr", "es", "de", "it", "tr", "ja", "zh", "tw"].includes(s.lang) ? s.lang : "en");
 const LOCALE = { en: "en-GB", nl: "nl-BE", fr: "fr-BE", es: "es-ES", it: "it-IT", tr: "tr-TR", ja: "ja-JP", zh: "zh-CN", tw: "zh-TW" };

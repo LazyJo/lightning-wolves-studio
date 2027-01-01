@@ -6000,9 +6000,6 @@ const FAN_KEY = "javeda.fans.v1", FAN_IG = "https://www.instagram.com/lazyjo_/";
 // news for the app (Jo, 2026-11-28): My Fault judged live on stream, the Instagram reel. Once per phone, in the app only
 // (installed or store), until the date; it goes first among the catching-up cards.
 const FAN_REEL = { url:"https://www.instagram.com/reel/DgQOUYABMQa/", until:Date.parse("2027-01-01T00:00:00") };
-// news for everyone (Jo, 2027-01-01): the New Year / comeback reel on Instagram. Once per phone, browser and apps, until
-// the date, before every other card. The "ny27" notification (javeda-push NEWS) opens /javeda/?ny27 = this card straight away.
-const FAN_NY = { url:"https://www.instagram.com/reel/Dhpsi3XMlbz/", until:Date.parse("2027-02-01T00:00:00") };
 // each song's Spotify track and its cover (i.scdn.co/image/ab67616d0000b273 + the cover)
 const FAN_SONGS = {
   lvl1:["2ZBwbS5ItzQkZseIeRwsfv", "436cbbd71602aa526ef206ef"], lvl2:["31PRsSjiV670FTfVGGGQW7", "6a686f745db99404bfdc5ae3"], lvl3:["4iRoG0m5A58yN2jdbykrgl", "d4a9a4f0dfd9eb178672051a"], lvl4:["3jcDJJ5KvAWWRumGHMkdYH", "e8c65c4f1478f6f658ffd058"],
@@ -6031,7 +6028,6 @@ function fanWants(k){
   if (k === "fans") return !STORE && cleared("lvl14");
   if (k === "album") return albumDone();
   if (k === "reel") return STANDALONE && Date.now() < FAN_REEL.until;
-  if (k === "ny27") return Date.now() < FAN_NY.until;
   if (k === "goal") return !STORE && !!(relGoal && relGoal.on);
   return false;
 }
@@ -6045,10 +6041,9 @@ function fanRun(lv, m){
 }
 // which card: what was just earned (the biggest first), else catching up, else a song that's waiting
 function fanPick(){
-  const s = fanGet(), ok = k => k.startsWith("song:") ? !s.songs[k.slice(5)] : k === "reel" || k === "ny27" ? fanWants(k) && !s.c[k] : fanWants(k) && fanMay(s.c[k]);
+  const s = fanGet(), ok = k => k.startsWith("song:") ? !s.songs[k.slice(5)] : k === "reel" ? fanWants(k) && !s.c.reel : fanWants(k) && fanMay(s.c[k]);
   const now = ["album", "fans", "merch", "discord"].filter(k => fanNow.includes(k)).concat(fanNow.filter(k => k.startsWith("song:")).reverse());
   for (const k of now) if (ok(k)) return k;
-  if (ok("ny27")) return "ny27";
   if (goalDue(s)) return "goal";
   for (const k of ["reel", "discord", "ig", "merch", "fans", "album"]) if (ok(k)) return k;
   return s.pend && FAN_SONGS[s.pend] && !s.songs[s.pend] ? "song:" + s.pend : null;
@@ -6112,11 +6107,6 @@ function fanCard(k){
     '<h3 id="fcT">My Fault, judged live</h3>' +
     '<p>Four judges heard Lazy Jo\'s new single for the first time on a live stream. Watch how they reacted, then tell him your score in the comments.</p>' +
     fanA("fgo fig", FAN_REEL.url, "", "&#9654;&nbsp; Watch on Instagram") + FAN_NO };
-  if (k === "ny27") return { cls:"fig", html:FAN_X + '<div class="eb">New &middot; Happy New Year</div>' +
-    '<a class="art pt" href="' + FAN_NY.url + '" target="_blank" rel="noopener" data-go="" aria-label="Instagram"><img src="fans/ny27-reel.jpg" alt=""><span class="ytp ig"><i></i></span></a>' +
-    '<h3 id="fcT">Lazy Jo is back for 2027</h3>' +
-    '<p>A new year and a comeback. Lazy Jo looks back at the songs, JAVEDA and what\'s coming next. Watch it, then leave a comment.</p>' +
-    fanA("fgo fig", FAN_NY.url, "", "&#9654;&nbsp; Watch &amp; comment") + FAN_NO };
   if (k === "merch") return { cls:"fmg", html:FAN_X + fanEb("lvl10", true) + '<div class="tee">' + FAN_TEE + '<span class="b10" aria-hidden="true">10</span></div>' +
     '<h3 id="fcT">10 levels down! Wear the music</h3><p>Lazy Jo merch from Lightning Wolves. Rep the music you just played through.</p>' +
     fanA("fgo fmg", LINKS.merch, "", "&#128085;&nbsp; Shop the merch") + FAN_NO };
@@ -6151,9 +6141,9 @@ function fanCard(k){
   return null;
 }
 // true: it's up; null: something else is open (try later); false: nothing for now
-function fanShow(force){
-  if (navigator.onLine === false || (session && session.offline) || (!force && !fanFree())) return false;
-  const k = force || fanPick(); if (!k) return false;
+function fanShow(){
+  if (navigator.onLine === false || (session && session.offline) || !fanFree()) return false;
+  const k = fanPick(); if (!k) return false;
   if (fanBusy()) return null;
   const card = fanCard(k); if (!card) return false;
   const s = fanGet(), body = $("fcBody");
@@ -6174,14 +6164,7 @@ function maybeFan(wait){
   setTimeout(go, wait || 2600);
 }
 // the page opens: catching up, after the account card's moment
-// from the New Year notification (/javeda/?ny27): that card a moment after the page opens (even on a day another card
-// was up), then out of the address bar so a reload doesn't repeat it
-function fanBoot(){
-  if (!/[?&]ny27\b/.test(location.search)) return void maybeFan(9000);
-  try { history.replaceState(null, "", location.pathname + location.search.replace(/[?&]ny27\b/, "").replace(/^&/, "?") + location.hash); } catch(e){}
-  let n = 0; const go = () => { if (fanShow("ny27") === null && n++ < 5 && !document.body.classList.contains("playing")) setTimeout(go, 3000); };
-  setTimeout(go, 2500);
-}
+function fanBoot(){ maybeFan(9000); }
 
 // a notification's link: /javeda/#daily (the daily card), #board=<level, or daily> (that scoreboard), #chat or #join (the account card)
 function goTo(hash){
